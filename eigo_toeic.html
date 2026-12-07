@@ -427,6 +427,8 @@ details.hmore[open]>summary{margin-bottom:8px}
 .hdbtn:focus-visible{outline:2px solid #003864;outline-offset:2px}
 .hdbtn svg.kico,.top .robbtn.hdbtn svg.kico{width:18px!important;height:18px!important;background:none!important;flex:0 0 auto}
 .top .hback{flex:0 0 auto}
+.btn svg.kico{width:17px;height:17px;vertical-align:-3px;margin-right:5px}
+.hdbtn.hlang{width:auto!important;min-width:36px;padding:0 8px!important;font-size:13px;font-weight:800;letter-spacing:.04em}
 @media (max-width:900px){.top{padding-right:10px!important}.top .hdbtns{margin-left:auto}}
 /* 地図の下の欄:日付・ランク・報酬・ヒント */
 /* 地図・オフィスの左下のレベルと経験値(2026-12-06)。報酬とヒントは i を押す/のせると出る */
@@ -878,10 +880,10 @@ var TOWN_BLD={
   lab:{n:'ライトハウス・ラボ',x:35,y:12.6,w:5,d:3.4,h:3.0},
   light:{n:'灯台',x:31.6,y:18.6,w:1.6,d:1.6,h:7,top:8.4},
   pier:{n:'桟橋',x:4.6,y:17.6,w:2.6,d:3.6,h:.4},
-  crane:{n:'クレイン・ロジスティクス',x:1,y:-14.6,w:7.6,d:5.2,h:3.0,top:4.4},
-  yard:{n:'コンテナ置き場',x:9.4,y:-14.6,w:5.6,d:5.2,h:0,top:2.6},
-  fish:{n:'魚市場',x:15.8,y:-14.2,w:5,d:4.2,h:2.2,top:3.6},
-  rail:{n:'貨物駅',x:21.6,y:-14.2,w:4.2,d:4.2,h:2.4,top:3.4},
+  crane:{n:'クレイン・ロジスティクス',x:1,y:-16.4,w:7.6,d:5.2,h:3.0,top:4.4},
+  yard:{n:'コンテナ置き場',x:9.4,y:-16.4,w:5.6,d:5.2,h:0,top:2.6},
+  fish:{n:'魚市場',x:15.8,y:-15.4,w:5,d:4.2,h:2.2,top:3.6},
+  rail:{n:'貨物駅',x:21.6,y:-15.4,w:4.2,d:4.2,h:2.4,top:3.4},
   school:{n:'小学校',x:-16,y:12.5,w:7.8,d:3.3,h:2.8}
 };
 /* 地面の点 → 画面の点(外伝と同じ向き:x は右下へ、y は左下へ) */
@@ -890,7 +892,7 @@ var TOWN_MAN=.5;   // 町の人の大きさ(歩いている人も、立ってい
 function townP(x,y,z){return [TOWN_OX+(x-y)*0.866*TOWN_U, TOWN_OY+(x+y)*0.5*TOWN_U-(z||0)*TOWN_U];}
 function townMap(opt){
   opt=opt||{};
-  var W=TOWN_W,H=TOWN_H,g='',items=[],front=[];
+  var W=TOWN_W,H=TOWN_H,g='',items=[],front=[],lateX=[];
   function P(x,y,z){return townP(x,y,z);}
   function pts(a){return a.map(function(p){var q=P(p[0],p[1],p[2]);return q[0].toFixed(1)+','+q[1].toFixed(1);}).join(' ');}
   function poly(a,fill,extra){return '<polygon points="'+pts(a)+'" fill="'+fill+'"'+(extra||'')+'/>';}
@@ -914,7 +916,7 @@ function townMap(opt){
     o+='<polygon points="'+(c[0]-r-.6).toFixed(1)+','+(c[1]-4-hh).toFixed(1)+' '+(c[0]+r+.6).toFixed(1)+','+(c[1]-4-hh).toFixed(1)+' '+c[0].toFixed(1)+','+(c[1]-4-hh-3.4).toFixed(1)+'" fill="#5a4a3a"/>';return o;}
   function fireEsc(x0,x1,y,z0,z1){var o='';for(var z=z0;z<z1;z+=1.1)o+=fL(x0,x1,y+.25,z,z+.08,'#3a3a40')+fL(x0,x0+.06,y+.25,z,z+.5,'#3a3a40')+fL(x1-.06,x1,y+.25,z,z+.5,'#3a3a40');return o;}   // 非常階段(れんがのアパートの前の黒い鉄の階段)
   function add(dep,svg,fp){items.push({d:dep,s:svg,f:fp||null});}
-  function addF(dep,svg,fp){add(dep,svg,fp);front.push(svg);}
+  function addF(dep,svg,fp){add(dep,svg,fp);front.push({d:dep,s:svg});}
   function LP(x,y,z){return [(x-y)*0.866*TOWN_U,(x+y)*0.5*TOWN_U-(z||0)*TOWN_U];}
   function lpoly(a,fill,ex){return '<polygon points="'+a.map(function(p){var q=LP(p[0],p[1],p[2]);return q[0].toFixed(1)+','+q[1].toFixed(1);}).join(' ')+'" fill="'+fill+'"'+(ex||'')+'/>';}
   function lbox(x,y,z,w,d,h,col){var st=' stroke="'+shade(col,.6)+'" stroke-width=".3" stroke-linejoin="round"';return lpoly([[x,y+d,z],[x+w,y+d,z],[x+w,y+d,z+h],[x,y+d,z+h]],shade(col,.92),st)+lpoly([[x+w,y,z],[x+w,y+d,z],[x+w,y+d,z+h],[x+w,y,z+h]],shade(col,.78),st)+lpoly([[x,y,z+h],[x+w,y,z+h],[x+w,y+d,z+h],[x,y+d,z+h]],col,st);}
@@ -927,7 +929,7 @@ function townMap(opt){
     return lpoly([[-2*k,-.6,0],[1.6*k,-.6,0],[2.4*k,0,0],[1.6*k,.6,0],[-2*k,.6,0]],r?'#C8161D':'#2E3640')+lbox(r?-1.6:-1.8,-.55,0,3.4,1.1,.45,'#f8f8f8')+lbox(r?-.4:-1,-.4,.45,1.4,.8,.6,r?'#FFE8D0':'#ECEFF2')+lbox(r?0:-.2,-.1,1.05,.2,.2,.6,'#C8161D');}
   function walkerW(o){return '<g class="wkb" shape-rendering="crispEdges"><g transform="scale('+TOWN_MAN+') translate(-4.5 -22)">'+pxMan(0,0,Object.assign({noSh:false},o))+'</g></g>';}
   function mover(a,b2,dur,beg,svg,cls){var p=P(a[0],a[1],0),q=P(b2[0],b2[1],0);return '<g class="mv'+(cls?' '+cls:'')+'" aria-hidden="true"><animateMotion path="M'+p[0].toFixed(1)+' '+p[1].toFixed(1)+' L'+q[0].toFixed(1)+' '+q[1].toFixed(1)+'" dur="'+dur+'s" begin="-'+beg+'s" repeatCount="indefinite"/><animate attributeName="opacity" values="0;1;1;0" keyTimes="0;.06;.94;1" dur="'+dur+'s" begin="-'+beg+'s" repeatCount="indefinite"/>'+svg+'</g>';}
-  function addB(id,svg){var B=TOWN_BLD[id];add(B.x+B.w/2+B.y+B.d/2,svg,[B.x,B.y,B.x+B.w,B.y+B.d]);if(B.y>=12&&B.y<17)front.push(svg);}
+  function addB(id,svg){var B=TOWN_BLD[id];add(B.x+B.w/2+B.y+B.d/2,svg,[B.x,B.y,B.x+B.w,B.y+B.d]);if(B.y>=12&&B.y<17)front.push({d:B.x+B.w/2+B.y+B.d/2,s:svg});}
   // ----- 空と地面 -----
   g+='<rect x="0" y="0" width="'+W+'" height="'+H+'" fill="#E3F1FB"/>';
   g+=poly([[-40,-24,0],[70,-24,0],[70,40,0],[-40,40,0]],'#DCEFE0');
@@ -978,7 +980,7 @@ function townMap(opt){
     [.25,.55].forEach(function(f){var a=P(cx,cy,B.h*f),b=P(cx,cy,B.h*f+1.2),ra=r0-(r0-r1)*f,rb=r0-(r0-r1)*(f+1.2/B.h);o+='<polygon points="'+(a[0]-ra).toFixed(1)+','+a[1].toFixed(1)+' '+(a[0]+ra).toFixed(1)+','+a[1].toFixed(1)+' '+(b[0]+rb).toFixed(1)+','+b[1].toFixed(1)+' '+(b[0]-rb).toFixed(1)+','+b[1].toFixed(1)+'" fill="#C8161D"/>';});
     o+='<rect x="'+(top[0]-r1-.6).toFixed(1)+'" y="'+(top[1]-.6).toFixed(1)+'" width="'+(2*r1+1.2).toFixed(1)+'" height="1.2" fill="#2E3640"/><rect x="'+(top[0]-r1+.6).toFixed(1)+'" y="'+(top[1]-5).toFixed(1)+'" width="'+(2*r1-1.2).toFixed(1)+'" height="4.4" fill="#FFF3A0" stroke="#2E3640" stroke-width=".4"/><polygon points="'+(top[0]-r1).toFixed(1)+','+(top[1]-5).toFixed(1)+' '+(top[0]+r1).toFixed(1)+','+(top[1]-5).toFixed(1)+' '+top[0].toFixed(1)+','+(top[1]-8).toFixed(1)+'" fill="#C8161D"/>';
     o+='<g class="blink" opacity=".55"><polygon points="'+top[0].toFixed(1)+','+(top[1]-2.8).toFixed(1)+' '+(top[0]+22).toFixed(1)+','+(top[1]-6).toFixed(1)+' '+(top[0]+22).toFixed(1)+','+(top[1]+.4).toFixed(1)+'" fill="#FFF3A0"/></g>';
-    add(cx+cy+.5,o,[B.x,B.y,B.x+B.w,B.y+B.d]);})();
+    lateX.push({d:cx+cy+.5,s:o});})();   // 2026-12-08 前は商店街や歩く人の裏に描かれていた
   // ----- 奥の列 -----
   // 公立図書館:白い石の柱・三角の破風・緑の丸屋根
   (function(){var B=TOWN_BLD.library,o=box(B.x,B.y,0,B.w,B.d,B.h,'#F2EFE6',{line:'#B8B0A0'});
@@ -994,9 +996,8 @@ function townMap(opt){
     o+=cornice(B,'#9A8A70')+sign(B,'#1E3A6A','POLICE','#fff',3.2,B.h-.8,B.h-.15);
     var lp=P(B.x+1.3,B.y+B.d,1.6);o+='<circle class="blink" cx="'+lp[0].toFixed(1)+'" cy="'+lp[1].toFixed(1)+'" r="1.1" fill="#3D7FD0"/>';
     addB('police',o);})();
-  // ハーバーヒル・マシンワークス(町田製作所のお得意さま。のこぎり屋根の工場と、屋上の給水タンク)
+  // ハーバーヒル・マシンワークス(町田製作所のお得意さま。のこぎり屋根の工場。2026-12-08 屋上の給水タンクとえんとつは、何かわかりにくいので外した)
   (function(){var B=TOWN_BLD.works,o='',x=B.x,y=B.y,w=B.w,d=B.d,h=B.h,n=6,tw=w/n;
-    o+=box(x+w-2.4,y+.6,0,1,1,6.2,'#8a6050',{line:'#6a4436'});
     o+=box(x,y,0,w,d,h,'#E8DCCB',{line:'#B8AA90'});
     for(var j=0;j<n;j++){var x0=x+j*tw;
       o+=poly([[x0,y,h],[x0+tw,y,h+1.2],[x0+tw,y+d,h+1.2],[x0,y+d,h]],'#B9C0CA',' stroke="#A0A7B2" stroke-width=".4"');
@@ -1007,8 +1008,6 @@ function townMap(opt){
     o+=fL(x+10.6,x+12.6,y+d,0,1.9,'#A0A7B2',' stroke="#8C96A3" stroke-width=".4"');for(var sz=.3;sz<1.9;sz+=.3)o+=fL(x+10.6,x+12.6,y+d,sz,sz+.04,'#8C96A3');
     o+=winsR(x+w,y+.4,y+d-.4,1.1,2,3);
     o+=fL(x+4.1,x+10.1,y+d,.9,2.5,'#1F3A5A',' stroke="#10243A" stroke-width=".3"')+tL(x+7.1,y+d,1.95,'HARBOR HILL',2.5,'#fff',EN)+tL(x+7.1,y+d,1.15,'MACHINE WORKS',2.5,'#F0D060',EN);
-    o+=waterTower(x+3,y+2.6,h+1.2);
-    var cp=P(x+w-1.9,y+1.1,6.4);o+='<g class="blink" opacity=".65"><circle cx="'+cp[0].toFixed(1)+'" cy="'+(cp[1]-2).toFixed(1)+'" r="2" fill="#fff"/><circle cx="'+(cp[0]+2).toFixed(1)+'" cy="'+(cp[1]-5).toFixed(1)+'" r="2.6" fill="#fff"/></g>';
     addB('works',o);})();
   // シービュー・ホテル(奥の高いビル)・市役所(時計塔)
   (function(){var B=TOWN_BLD.hotel,o=box(B.x,B.y,0,B.w,B.d,B.h,'#E8D8C0',{line:'#B8A88A',left:'#EADCC6',right:'#D4C2A4'});
@@ -1066,7 +1065,7 @@ function townMap(opt){
     o+=fL(B.x+.4,B.x+B.w-.4,y,2.1,2.8,'#ffffff',' stroke="#2A8C7A" stroke-width=".3"')+tL(B.x+B.w/2,y,2.26,'LIGHTHOUSE LAB',1.9,'#2A8C7A',EN);
     addB('lab',o);})();
   // ----- 住宅街:れんがのアパート(非常階段)・木の家・公園の噴水・小学校 -----
-  function house(x,y,col,roof,fr){var o=box(x,y,0,2.6,2.4,1.7,col,{line:'#B9C0CA'})+fL(x+.3,x+.9,y+2.4,0,1,'#8a6a4a')+fL(x+1.3,x+2.2,y+2.4,.7,1.3,'#d8e8f8',' stroke="#A9C9E6" stroke-width=".3"')+gable(x-.15,y-.15,1.7,2.9,2.7,1.1,roof);add(x+1.3+y+1.2,o,[x-.15,y-.15,x+2.75,y+2.55]);if(fr)front.push(o);}
+  function house(x,y,col,roof,fr){var o=box(x,y,0,2.6,2.4,1.7,col,{line:'#B9C0CA'})+fL(x+.3,x+.9,y+2.4,0,1,'#8a6a4a')+fL(x+1.3,x+2.2,y+2.4,.7,1.3,'#d8e8f8',' stroke="#A9C9E6" stroke-width=".3"')+gable(x-.15,y-.15,1.7,2.9,2.7,1.1,roof);add(x+1.3+y+1.2,o,[x-.15,y-.15,x+2.75,y+2.55]);if(fr)front.push({d:x+1.3+y+1.2,s:o});}
   var HC=[['#F4F0E8','#5A5A6A'],['#E8F0F4','#3A5A7A'],['#FBF2E0','#8A4A3A'],['#EEF2E8','#4A6A4A'],['#FFF4E4','#6A4A3A'],['#F6EEE6','#3A4A5A']],hk=0;
   [-14.6,-11.4].forEach(function(x){[-.4,3.6].forEach(function(y){var c=HC[hk++%HC.length];house(x,y,c[0],c[1]);});});
   [-7.2,-4].forEach(function(x){var c=HC[hk++%HC.length];house(x,13,c[0],c[1],true);});
@@ -1083,7 +1082,7 @@ function townMap(opt){
   (function(){var B=TOWN_BLD.crane,o=box(B.x,B.y,0,B.w,B.d,B.h,'#D4D8DE',{line:'#9aa4b0'})+gable(B.x-.2,B.y-.2,B.h,B.w+.4,B.d+.4,1.2,'#5A6A7A');
     o+=fL(B.x+.5,B.x+2.5,B.y+B.d,0,1.8,'#A0A7B2')+fL(B.x+3,B.x+5,B.y+B.d,0,1.8,'#A0A7B2')+fL(B.x+5.4,B.x+7.2,B.y+B.d,0,1.8,'#A0A7B2');
     o+=fL(B.x+.4,B.x+B.w-.4,B.y+B.d,2.1,2.9,'#1A1A1A')+tL(B.x+B.w/2,B.y+B.d,2.28,'CRANE LOGISTICS',2.3,'#F0C020',EN);addB('crane',o);
-    add(B.x+1+B.y+B.d+1.2,truckW(B.x+1.4,B.y+B.d+.8,'#1A1A1A'),[B.x,B.y+B.d,B.x+2.4,B.y+B.d+1.2]);})();
+    add(B.x+1+B.y+B.d+1.2,truckW(B.x+1.4,B.y+B.d+.45,'#1A1A1A'),[B.x,B.y+B.d,B.x+2.4,B.y+B.d+1.2]);})();
   (function(){var B=TOWN_BLD.yard,cc=['#C8161D','#005EAD','#E0A800','#1F7A47','#C77400','#6A4AB0','#2E3640','#C8161D'],k=0,o='';
     for(var r=0;r<3;r++)for(var q=0;q<2;q++){o+=box(B.x+.3+r*1.8,B.y+.4+q*2.4,0,1.6,2.2,1,cc[k%cc.length],{line:shade(cc[k%cc.length],.7)});if((r+q)%2===0)o+=box(B.x+.3+r*1.8,B.y+.4+q*2.4,1,1.6,2.2,1,cc[(k+3)%cc.length],{line:shade(cc[(k+3)%cc.length],.7)});k++;}
     add(B.x+B.w/2+B.y+B.d/2,o,[B.x,B.y,B.x+B.w,B.y+B.d]);})();
@@ -1101,7 +1100,7 @@ function townMap(opt){
   function man(x,y,o){var p=P(x,y,0);return '<g shape-rendering="crispEdges" transform="translate('+p[0].toFixed(1)+' '+p[1].toFixed(1)+') scale('+TOWN_MAN+') translate(-4.5 -22)">'+pxMan(0,0,o)+'</g>';}
   var ppl=(opt.people||[]).map(function(p){var c=typeof CAST!=='undefined'&&CAST[p[0]];return c?[p[1],p[2],c.o]:null;}).filter(Boolean).concat(opt.crowd||[]);
   if(opt.me)ppl.push(opt.me);
-  var lateL=[];ppl.forEach(function(p){var sv=man(p[0],p[1],Object.assign({},p[2]));if(p[1]<12)add(p[0]+p[1]+.05,sv,[p[0]-.2,p[1]-.2,p[0]+.2,p[1]+.2]);else lateL.push({d:p[0]+p[1],s:sv});});
+  var lateL=lateX.slice();ppl.forEach(function(p){var sv=man(p[0],p[1],Object.assign({},p[2]));if(p[1]<12)add(p[0]+p[1]+.05,sv,[p[0]-.2,p[1]-.2,p[0]+.2,p[1]+.2]);else lateL.push({d:p[0]+p[1],s:sv});});
   lateL.sort(function(a,b){return a.d-b.d;});var lateP=lateL.map(function(x){return x.s;}).join('');
   items.sort(function(a,b){return a.d-b.d;});
   var ROAD_I=-8.6, ALLEY=-8, mv=opt.anim!==false&&!(window.matchMedia&&window.matchMedia('(prefers-reduced-motion: reduce)').matches);
@@ -1119,7 +1118,7 @@ function townMap(opt){
     [[8.5,1,0],[8.5,1,9],[8.5,1,17],[10.7,-1,4],[10.7,-1,13],[10.7,-1,21]].forEach(function(c,k){g+=mover(c[1]>0?[-30,c[0]]:[64,c[0]],c[1]>0?[64,c[0]]:[-30,c[0]],26,c[2],carW(CARC[k%CARC.length],CARC[k%CARC.length]==='#F0C020'));});
     g+=mover([64,10.6],[-30,10.6],34,6,busW());
   }
-  g+=front.filter(Boolean).join('');
+  front.sort(function(a,b){return a.d-b.d;});g+=front.map(function(x){return x.s;}).join('');   // 2026-12-08 手前の列も奥から順に(前は書いた順で、手前の家がダイナーの赤い看板を隠していた)
   if(mv){
     g+=mover([-30,18.4],[16,40],46,0,shipW())+mover([-6,40],[-34,22],52,20,shipW(1));
     g+=walk([[[-24,17],[44,17],60,0],[[44,16.6],[-24,16.6],64,22],[[-24,17.3],[44,17.3],70,40]],0);
@@ -1147,7 +1146,7 @@ function townScene(mk,opt){opt=opt||{};mk=mk||{};
    ・講義 lectHtml:上司がスライドで教える。絵は ilArt(図の命令の並び)。文字は少なく、絵で見せる
    ・メイン画面 hubHtml:画面の横いっぱいの舞台(タブ:下町の地図/オフィス/講義中/要点ノートなど)、その下に日付・ランク・報酬・ヒントの欄、その下に上司のアドバイスと分野ごとの習熟度(2026-12-06 依頼主の方針)
    ・タブ hubTabs:地図・オフィス・講義は舞台の切りかえ(data-act="stage")、要点ノートなどは各外伝の画面(HUB_PAGES=[[画面の名前, タブの字]])。hubPage は、その画面をタブの下に入れる
-   ・上のバーの右上は、AIロボ(青地に白の絵)と、経営ゲームのトップへ戻る家のボタン(homeBtn)だけ。依頼の最中などは、左に「‹ 町の地図」(hubBack)
+   ・上のバーの右上は、AIロボ(青地に白の絵)と、経営ゲームのトップへ戻る家のボタン(homeBtn)だけ。依頼の最中などは、左に町の地図へ戻る矢印つきのUターンの絵のボタン(hubBack。2026-12-08)。家のボタンの横に言語の切りかえ(langBtn)
    ※ この部品を直したら、shindanshi_houmu.html・shindanshi_joho.html・shindanshi_keizai.html・shindanshi_keiei.html の4つとも同じように直す */
 function kitLook(){return typeof myLook==='function'?myLook():lawyerLook();}
 function kitReduced(){return !!(window.matchMedia&&window.matchMedia('(prefers-reduced-motion: reduce)').matches);}
@@ -1397,13 +1396,24 @@ function pinLayer(list,more,me,self){
 }
 /* メイン画面ぜんたい。cfg:{stage, town, office, lect(HTML), officeN, adv:{face,who,text,btns}, mast(HTML), more(HTML)} */
 /* 上のバーの右上のボタン(2026-12-06 依頼主の方針:選定ツールの青いボタンと同じ、青地に白の絵) */
-function kitIco(k){var p=k==='home'?'<path d="M3.5 11.2L12 4l8.5 7.2"/><path d="M6 9.6V20h4.6v-5.6h2.8V20H18V9.6"/>':
+function kitIco(k){var p=k==='uturn'?'<path d="M9 14L4 9l5-5"/><path d="M4 9h10.5a5.5 5.5 0 0 1 0 11H11"/>':k==='home'?'<path d="M3.5 11.2L12 4l8.5 7.2"/><path d="M6 9.6V20h4.6v-5.6h2.8V20H18V9.6"/>':
   k==='robot'?'<path d="M12 3.6v3"/><circle cx="12" cy="2.6" r="1.1" fill="currentColor" stroke="none"/><rect x="4.6" y="6.8" width="14.8" height="11" rx="2.6"/><circle cx="9.3" cy="11.6" r="1.5" fill="currentColor" stroke="none"/><circle cx="14.7" cy="11.6" r="1.5" fill="currentColor" stroke="none"/><path d="M9.6 15h4.8M2.4 10.6v3.6M21.6 10.6v3.6M8 20.6h8"/>':'';
   return '<svg class="kico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false">'+p+'</svg>';}
 function homeBtn(){return '<button class="hdbtn" data-act="title" title="経営ゲームのトップへ" aria-label="経営ゲームのトップへ">'+kitIco('home')+'</button>';}
+/* 日本語版と English 版の切りかえ(2026-12-08 依頼主の方針:家のボタンの横に置く)。
+   同じゲームの言語ちがいなので、今の記録を相手の版に写して「つづきから」で開く。相手の版の前の記録は _bak に残す */
+var LANG_TO={file:'eigo_toeic_en.html',key:'finch_detective_save',names:[['あなた','You'],['速水','Mr. Hayami']]};
+function langBtn(){return '<button class="hdbtn hlang" data-act="lang" title="English に切りかえる (Switch to English)" aria-label="English に切りかえる (Switch to English)">EN</button>';}
+function uIco(){return kitIco('uturn');}   // 町の地図へ戻るボタンの、矢印つきのUターンの絵
+function switchLang(){
+  if((['mission','review','exam','labp','wdrill'].indexOf(ui.view)>=0||ui.paused)&&!confirm('依頼の途中です。言語を切りかえると、この依頼は最初からになります。切りかえますか?'))return;
+  var src=s||loadSave();
+  try{if(src){var o=JSON.parse(JSON.stringify(src));LANG_TO.names.forEach(function(n){if(o.name===n[0])o.name=n[1];});
+    var nw=JSON.stringify(o),old=localStorage.getItem(LANG_TO.key);if(old&&old!==nw)localStorage.setItem(LANG_TO.key+'_bak',old);localStorage.setItem(LANG_TO.key,nw);}}catch(e){}
+  location.href=LANG_TO.file+(src||LANG_TO.file==='eigo_toeic.html'?'?go=cont':'');}
 function hubPageOn(v){return (typeof HUB_PAGES!=='undefined'?HUB_PAGES:[]).some(function(p){return p[0]===v;});}
-/* 依頼の最中などは、上のバーの左に「‹ 町の地図」(メイン画面と、タブの画面では出さない) */
-function hubBack(){var v=ui.view;if(!s||v===MAIN_VIEW||hubPageOn(v)||v==='setup'||v==='title')return '';return '<button class="btn sm hback" data-act="'+MAIN_VIEW+'" title="下町の地図(メイン画面)へ">‹ 町の地図</button>';}
+/* 依頼の最中などは、上のバーの左に町の地図へ戻るUターンの絵のボタン(メイン画面と、タブの画面では出さない) */
+function hubBack(){var v=ui.view;if(!s||v===MAIN_VIEW||hubPageOn(v)||v==='setup'||v==='title')return '';return '<button class="hdbtn hback" data-act="'+MAIN_VIEW+'" title="下町の地図(メイン画面)へ戻る" aria-label="下町の地図(メイン画面)へ戻る">'+kitIco('uturn')+'</button>';}
 /* 舞台のタブの選ばれているもの(地図・オフィス・講義中・習熟度・成績) */
 function hubStage(){var v=ui.stage;return v==='lect'&&ui.lect?'lect':(v==='office'||v==='mast'||v==='more')?v:'town';}
 var HUB_ADV_W=340;   // 右上の上司のアドバイスの幅(px)
@@ -1519,7 +1529,7 @@ function renderSpReq(){var sp=ui.sp,e=sp&&evFind(sp.id);if(!e){ui.view=MAIN_VIEW
   else right='<div class="qcard"><div class="qhead"><span class="num">特別依頼の結果</span><span>'+okN+' / '+n+' 問 正解(合格は'+need+'問)</span></div>'+
     (sp.pass?'<div class="senmu" style="box-shadow:none">'+face(e.who,null,{happy:true})+'<div><div class="who">'+esc(c.n)+'</div><p>'+esc(e.thanks)+'</p></div></div><p class="evgot">報酬 <b>'+e.req.fee+'</b>ドル ・ 経験値 <b>+'+e.req.exp+'</b></p>':
       '<div class="senmu" style="box-shadow:none">'+face(EV_BOSS[0])+'<div><div class="who">'+esc(EV_BOSS[1])+'</div><p>あと少し。要点ノートで見直してから、もう一度受けてみましょう。特別依頼は、地図の★からいつでも受け直せます。</p></div></div><p class="evgot">経験値 <b>+'+okN*3+'</b></p>')+
-    '<div class="qfoot">'+(sp.pass?'':'<button class="btn" data-act="evgo" data-v="'+e.id+'">もう一度受ける</button>')+'<button class="btn primary" data-act="spquit">'+(MAIN_VIEW==='office'?'町の地図へ':'町の地図へ')+'</button></div></div>';
+    '<div class="qfoot">'+(sp.pass?'':'<button class="btn" data-act="evgo" data-v="'+e.id+'">もう一度受ける</button>')+'<button class="btn primary" data-act="spquit">'+(uIco()+'町の地図へ')+'</button></div></div>';
   return topBar()+'<div class="wide spq"><div class="spgrid">'+left+'<div>'+right+'</div></div></div>';}
 function evAct(a,v){
   if(a==='evlater'){ui.overlay=null;render();return true;}
@@ -3192,7 +3202,7 @@ function statusBits(){return '';}
 function topBar(){
   return '<header class="top"><span class="office">フィンチ探偵事務所</span>'+hubTopBits()+
     (ui.paused&&ui.view!==ui.paused?'<button class="btn sm resume" data-act="resume">▶ '+esc(pausedLabel())+'</button>':'')+
-    '<span class="sp"></span><span class="hdbtns">'+homeBtn()+'</span></header>';
+    '<span class="sp"></span><span class="hdbtns">'+langBtn()+homeBtn()+'</span></header>';
 }
 /* 師匠のあいさつ(はじめから直接遊ぶときは地図の上 ui.welcome) */
 function greetHtml(){return '<div class="senmu">'+face('finch')+'<div><div class="who">フィンチ所長(元新聞記者の探偵)</div><p>ようこそ、ハーバーヒルへ。速水さん、英語の契約書で失敗したそうね。でも大丈夫。探偵の仕事は、書類を読むことよ。だれよりも速く、正確にね。答えは、かならず本文の中にある。今日からあなたは見習い探偵。目標は TOEIC 860点。町の人の依頼を解きながら、英語の書類を「証拠」として読めるようにしてあげる。</p></div></div>';}
@@ -3280,7 +3290,7 @@ function missionResult(){
     '<div class="gain"><div>ゲームの★<b>'+r.gst+'</b></div>'+(m.qs.length?'<div>確認問題<b>'+ok+'/'+m.qs.length+'</b></div>':'')+'<div>経験値<b>+'+r.exp+'</b></div><div>報酬<b>+'+r.fee+'<span class="tiny">'+MONEY+'</span></b></div></div>'+
     (r.rep?'<p class="small muted" style="margin:0">2回目以降の依頼なので、経験値と報酬は★がふえた分だけです。</p>':'')+
     cardHtml(m,false)+
-    '<div class="qfoot"><button class="btn" data-act="note">要点ノートを見る</button><span class="sp"></span><button class="btn primary" data-act="'+(ui.rankup?'rankshow':'map')+'">'+(ui.rankup?'つづける':'町の地図へ')+'</button></div></div></div>';
+    '<div class="qfoot"><button class="btn" data-act="note">要点ノートを見る</button><span class="sp"></span><button class="btn primary" data-act="'+(ui.rankup?'rankshow':'map')+'">'+(ui.rankup?'つづける':uIco()+'町の地図へ')+'</button></div></div></div>';
 }
 function cardHtml(m,lock){
   if(lock)return '<div class="kcard lock"><h4>🔒 '+esc(m.t)+'</h4><div class="small">まだ受けていない依頼です('+esc(CAST[m.who].n)+')</div></div>';
@@ -3305,7 +3315,7 @@ function startReview(){var list=dueList().slice(0,5);ui.view='review';ui.rv={lis
 function renderReview(){
   var rv=ui.rv, o=topBar();
   if(rv.i>=rv.list.length){var ok=rv.res.filter(Boolean).length;
-    return o+'<div class="result"><div class="qcard"><h3 style="color:var(--blue)">'+(rv.weak?'解き直し':'定期点検')+'のまとめ</h3><div class="gain"><div>正解<b>'+ok+'/'+rv.list.length+'</b></div><div>経験値<b>+'+rv.exp+'</b></div></div><p class="small" style="margin:0">正解した問題は、つぎの点検までの間があきます。間違えた問題は、明日また出ます。</p><div class="qfoot"><span class="sp"></span><button class="btn primary" data-act="map">町の地図へ</button></div></div></div>';}
+    return o+'<div class="result"><div class="qcard"><h3 style="color:var(--blue)">'+(rv.weak?'解き直し':'定期点検')+'のまとめ</h3><div class="gain"><div>正解<b>'+ok+'/'+rv.list.length+'</b></div><div>経験値<b>+'+rv.exp+'</b></div></div><p class="small" style="margin:0">正解した問題は、つぎの点検までの間があきます。間違えた問題は、明日また出ます。</p><div class="qfoot"><span class="sp"></span><button class="btn primary" data-act="map">'+uIco()+'町の地図へ</button></div></div></div>';}
   var id=rv.list[rv.i], q=QS[id], st=rv.st, m=MISSION[q.mid];
   var head='<span class="num">'+(rv.weak?'解き直し':'定期点検')+' '+(rv.i+1)+'/'+rv.list.length+'</span>'+chTag(q.ch)+'<span>'+esc(m.t)+'('+esc(CAST[m.who].n)+')</span>';
   var b=qBlock(st,head);
@@ -3390,7 +3400,7 @@ function examResult(){
   '<div class="exhead"><div class="score"><b>'+ex.ok+'</b><span>問 / '+ex.list.length+'問</span></div><div class="gain"><div>正答率<b>'+ex.score+'%</b></div><div>かかった時間<b>'+mm+'分'+ss+'秒</b></div><div>目安の時間<b>'+mmss(ex.limit)+'</b></div>'+(ex.exp?'<div>経験値<b>+'+ex.exp+'</b></div>':'')+'</div></div>'+est+
   '<div class="senmu" style="box-shadow:none">'+face('finch',null,{happy:ex.pass})+'<div><div class="who">フィンチ所長</div><p>'+esc(say)+'</p></div></div>'+
   '<table class="bych"><thead><tr><th>分野</th><th>正解</th><th>正答率</th></tr></thead><tbody>'+rows+'</tbody></table>'+
-  '<div class="qfoot"><button class="btn primary" data-act="'+(ui.rankup?'rankshow':ui.ending?'endshow':'map')+'">'+(ui.rankup||ui.ending?'つづける':'町の地図へ')+'</button></div></div>'+
+  '<div class="qfoot"><button class="btn primary" data-act="'+(ui.rankup?'rankshow':ui.ending?'endshow':'map')+'">'+(ui.rankup||ui.ending?'つづける':uIco()+'町の地図へ')+'</button></div></div>'+
   '<h3 style="color:var(--blue);font-size:15px">1問ずつの答え合わせ</h3>'+list+'</div>';
 }
 function rankupHtml(){
@@ -3399,7 +3409,7 @@ function rankupHtml(){
   '<div class="senmu" style="box-shadow:none">'+face('finch',null,{happy:true})+'<div><div class="who">フィンチ所長</div><p>'+esc(r.say)+'</p></div></div>'+
   (news.length?'<div><b class="small">新しく依頼が来る分野</b><ul class="small">'+news.map(function(c){return '<li>'+chTag(c.id)+esc(c.n)+' … '+esc(c.d)+'</li>';}).join('')+'</ul></div>':'')+
   (s.rank===RANKS.length-1?'<p class="small" style="margin:0">アドバイスに<b>TOEIC模試</b>(40問・時間つき)のボタンが出ました。35問以上・時間内で合格です。</p>':'')+
-  '<div class="qfoot"><button class="btn primary" data-act="rankok">町の地図へ</button></div></div></div>';
+  '<div class="qfoot"><button class="btn primary" data-act="rankok">'+uIco()+'町の地図へ</button></div></div></div>';
 }
 function endingHtml(){
   var ok=0,n=0;Object.keys(s.qs).forEach(function(id){n+=s.qs[id].n;ok+=s.qs[id].ok;});
@@ -3409,7 +3419,7 @@ function endingHtml(){
   '<div class="senmu" style="box-shadow:none">'+face('finch',null,{happy:true})+'<div><div class="who">フィンチ所長</div><p>おめでとう、名探偵。英語の契約書で失敗して海を渡ってきたあなたが、今では町の事件を書類で解いてみせる。町工場の無実も、あなたが証明したのよ。本番の TOEIC でも、いつもどおり読みなさい。答えは、かならず本文の中にあるわ。</p></div></div>'+
   meFin()+
   '<div class="gain"><div>依頼<b>'+Object.keys(s.ms).length+'/'+MISSIONS.length+'件</b></div><div>集めた★<b>'+st3+'/'+MISSIONS.length*3+'</b></div><div>正答率<b>'+(n?Math.round(ok/n*100):0)+'%</b></div><div>読む速さ(最高)<b>'+wpmBest()+'<span class="tiny">wpm</span></b></div><div>覚えた単語<b>'+wMastered()+'語</b></div></div>'+
-  '<p class="small" style="margin:0">ここからも、単語帳・定期点検・練習ラボ・模試で続けられます。推定スコアは、このゲームの中での目安です。本番の前には、公式の問題集でも時間を測って確かめてください。</p><div class="qfoot"><button class="btn primary" data-act="endok">町の地図へ</button></div></div></div>';
+  '<p class="small" style="margin:0">ここからも、単語帳・定期点検・練習ラボ・模試で続けられます。推定スコアは、このゲームの中での目安です。本番の前には、公式の問題集でも時間を測って確かめてください。</p><div class="qfoot"><button class="btn primary" data-act="endok">'+uIco()+'町の地図へ</button></div></div></div>';
 }
 
 /* --- 要点ノート・単語帳・練習ラボ・備品・遊び方 --- */
@@ -3625,6 +3635,7 @@ document.addEventListener('click',function(e){
   if(gs&&/^g/.test(a)){if(gs.end)return;GAMES[gameKey()].act(gs,a,v);if(gs.end)afterGame();else render();return;}
   switch(a){
     case 'title':if(s&&!leave())return;goTop();break;
+    case 'lang':switchLang();break;
     case 'start':heroStart();break;
     case 'welcomex':ui.welcome=false;render();break;
     case 'help':try{window.open('index.html?help=toeic','_blank');}catch(e){}break;
