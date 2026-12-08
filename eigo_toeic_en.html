@@ -443,6 +443,9 @@ details.hmore[open]>summary{margin-bottom:8px}
 /* 地図・オフィスの左下のレベルと経験値(2026-12-06)。報酬とヒントは i を押す/のせると出る */
 .hlv{position:absolute;left:10px;bottom:10px;z-index:4;display:flex;align-items:center;gap:8px;background:rgba(255,255,255,.95);border:1px solid var(--line2);border-radius:6px;padding:5px 8px;box-shadow:0 2px 8px rgba(10,10,10,.12);font-size:13px}
 .hlv.st{position:static;align-self:flex-start;box-shadow:none}
+.hlv.mob{display:none}
+.qdr{margin:8px 0 2px;padding:8px 10px;border:1px solid var(--line2);border-radius:8px;background:#F7FAFD}.qdr .gbtns{margin-top:4px;flex-wrap:wrap}
+@media (max-width:900px){.sview>.hlv{display:none}.hlv.mob{display:flex;position:static;align-self:flex-start;margin:6px 8px 0;box-shadow:none}.hlv.mob .hpop{bottom:auto;top:calc(100% + 8px)}}   /* 2026-12-08 スマホでは舞台の下に出す(ロボと重なっていた) */
 .hinfo{position:relative;display:inline-flex}
 .hib{width:20px;height:20px;border-radius:50%;border:1.5px solid var(--blue);background:#fff;color:var(--blue);font:inherit;font-weight:900;font-style:italic;font-size:12px;line-height:16px;padding:0;cursor:pointer;font-family:Georgia,serif}
 .hib:hover,.hib:focus-visible{background:var(--blue);color:#fff;outline:none}
@@ -983,10 +986,13 @@ function townMap(opt){
     s+=poly([[18.6,23.2,0],[25.6,23.2,0],[26.6,24.1,0],[25.6,25,0],[18.6,25,0]],'#2A4A7A',LN);
     ['#C8161D','#005EAD','#E0A800','#1F7A47','#C77400'].forEach(function(cc,k){s+=box(19+k*1.3,23.5,.4,1.2,1.2,.7,cc,{line:shade(cc,.7)});});
     add(40,s);
-    // 桟橋のガントリークレーン(赤白)
-    var k2='';k2+=box(8.2,18.4,0,.3,.3,5,'#C8161D',{line:'#8a1010'})+box(8.2,20.6,0,.3,.3,5,'#C8161D',{line:'#8a1010'})+box(7.4,18.2,5,3.6,2.8,.4,'#E8E8E8',{line:'#a0a0a0'})+box(10.6,18.9,5.4,.8,1,.7,'#C8161D',{line:'#8a1010'});
-    var hp=P(9.8,19.6,5),hq=P(9.8,19.6,2.6);k2+='<line x1="'+hp[0].toFixed(1)+'" y1="'+hp[1].toFixed(1)+'" x2="'+hq[0].toFixed(1)+'" y2="'+hq[1].toFixed(1)+'" stroke="#2E3640" stroke-width=".5"/>'+box(9.3,19.2,1.8,1,.8,.8,'#005EAD',{line:'#00407a'});
-    add(32,k2);})();
+    // 桟橋のクレーン(赤)。2026-12-08 依頼主の方針:赤い柱は桟橋の上に左右対称に4本・低くして、すき間から後ろの依頼主が見えるわく組みに(前は海の中に2本だけでかたよっていた)。つり下げた青い箱はわかりにくいので外した
+    //   商店街より手前に描く(front)。町の人・依頼主はそのあとに描くので、クレーンに隠れない
+    var k2='',PB=TOWN_BLD.pier,cx0=PB.x+.35,cx1=PB.x+PB.w-.65,cy0=PB.y+.5,cy1=PB.y+PB.d-1.1,CH=2,bw=cx1-cx0+.3,RL={line:'#8a1010'};
+    [[cx0,cy0],[cx1,cy0],[cx0,cy1],[cx1,cy1]].forEach(function(l){k2+=box(l[0],l[1],PB.h,.3,.3,CH,'#C8161D',RL);});
+    k2+=box(cx0,cy0,PB.h+CH,bw,.3,.25,'#C8161D',RL)+box(cx0,cy0,PB.h+CH,.3,cy1-cy0+1.3,.25,'#C8161D',RL)+box(cx1,cy0,PB.h+CH,.3,cy1-cy0+1.3,.25,'#C8161D',RL)+box(cx0,cy1,PB.h+CH,bw,.3,.25,'#C8161D',RL);   // 上のわく(海の方へ少しのびる)
+    k2+=box(PB.x+PB.w/2-.4,cy0+(cy1-cy0)/2-.25,PB.h+CH+.25,.8,.8,.5,'#F2F2F2',{line:'#a0a0a0'});   // 運転室(まん中)
+    front.push({d:40,s:k2});})();
   // ----- 灯台(港の目印) -----
   (function(){var B=TOWN_BLD.light,o='',cx=B.x+B.w/2,cy=B.y+B.d/2,base=P(cx,cy,0),top=P(cx,cy,B.h),r0=1.1*TOWN_U*.866,r1=.7*TOWN_U*.866;
     o+='<polygon points="'+(base[0]-r0).toFixed(1)+','+base[1].toFixed(1)+' '+(base[0]+r0).toFixed(1)+','+base[1].toFixed(1)+' '+(top[0]+r1).toFixed(1)+','+top[1].toFixed(1)+' '+(top[0]-r1).toFixed(1)+','+top[1].toFixed(1)+'" fill="#F8F8F8" stroke="#A0A7B2" stroke-width=".4"/>';
@@ -1180,6 +1186,9 @@ function roboG(){
 function robotSvg(cls){return '<svg class="robo-px'+(cls?' '+cls:'')+'" viewBox="-1 -2.5 17 27" aria-hidden="true" shape-rendering="crispEdges">'+roboG()+'</svg>';}
 
 /* --- オフィス(アイソメトリック)。地図と同じ向き:x は右下へ(右の壁にそう)、y は左下へ(左の壁にそう) --- */
+/* 押せる札の幅(px)。字数からの見積もりでは英語の札が大きすぎ/日本語が小さすぎて、スマホで札が舞台の外へ出ていた(2026-12-08)。.oact span と同じ字(太字12px)で測る */
+var _oactCv=null;
+function oactW(txt){txt=String(txt);try{_oactCv=_oactCv||document.createElement('canvas');var c=_oactCv.getContext('2d');c.font='700 12px '+getComputedStyle(document.body).fontFamily;return Math.ceil(c.measureText(txt).width)+9*2+4+1+4;}catch(e){return txt.length*12.5+26;}}
 function isoRoom(cfg){
   var U=cfg.u||14.5, OX=cfg.ox||123, OY=cfg.oy||66, W=cfg.w||15, D=cfg.d||9, HH=cfg.h||4.2, items=[], g='';
   function P(x,y,z){return [OX+(x-y)*0.866*U, OY+(x+y)*0.5*U-(z||0)*U];}
@@ -1230,15 +1239,22 @@ function isoRoom(cfg){
   //   a.z は上の札が指す点の高さ(マス。頭の上)。下の札は足もと(床)を指す(線が人やロボにかからない)。a.edge='top'/'bottom' で札の側を決められる(なければ指す点が上半分なら上)。札が重ならないよう左右にずらす
   //   札の幅は、いまの舞台の幅(スマホでは狭い)から見積もる。1列に入りきらないときは、いちばん広い札を反対のはしへ移す
   var VW=320,VH=192, sv0=document.querySelector('.sview'), sw=sv0&&sv0.clientWidth>100?sv0.clientWidth:(window.innerWidth>900?Math.max(600,window.innerWidth-400):window.innerWidth-20), PXU=sw/VW, lines='', btns='';
-  var L=(cfg.acts||[]).filter(Boolean).map(function(a){var p=P(a.x,a.y,a.z||0),top=a.edge?a.edge==='top':p[1]<VH*.5;return {a:a,top:top,w:(String(a.label).length*12.5+26)/PXU};});
+  var L=(cfg.acts||[]).filter(Boolean).map(function(a){var p=P(a.x,a.y,a.z||0),top=a.edge?a.edge==='top':p[1]<VH*.5;return {a:a,top:top,w:oactW(a.label)/PXU};});
+  window.__isoSW=sw;   // 2026-12-08 描いたときの舞台の幅。実際の幅とちがえば描き直す(render の最後)
   var ADV=window.innerWidth>900?Math.min(VW*.45,(HUB_ADV_W+24)/PXU):0;   // 上の札は、右上の上司のアドバイス(パソコンだけ舞台の中)の下に入れない
   function rowW(tp){return L.filter(function(l){return l.top===tp;}).reduce(function(t,l){return t+l.w+3;},3)+(tp?ADV:0);}
-  for(var g2=0;g2<L.length;g2++){var big=null;[true,false].forEach(function(tp){if(rowW(tp)>VW&&rowW(!tp)<VW)L.forEach(function(l){if(l.top===tp&&!l.a.edge&&(!big||l.w>big.w))big=l;});});if(!big)break;big.top=!big.top;}
+  for(var g2=0;g2<L.length;g2++){var big=null;[true,false].forEach(function(tp){if(big||rowW(tp)<=VW)return;
+    var cand=L.filter(function(l){return l.top===tp&&!l.a.edge;}).sort(function(a,b){return b.w-a.w;});
+    cand.forEach(function(l){if(!big){l.top=!tp;if(rowW(true)<=VW&&rowW(false)<=VW)big=l;l.top=tp;}});   // 2026-12-08 両方の列に入る札を選んで移す(前はいちばん広い札だけを見ていて、スマホの英語の札が重なっていた)
+    if(!big&&rowW(!tp)<VW)big=cand[0]||null;});
+    if(!big)break;big.top=!big.top;}
   L.forEach(function(l){var a=l.a,p=P(a.x,a.y,l.top?(a.z||0):0);l.ax=p[0];l.ay=p[1];l.x=p[0];});
   [true,false].forEach(function(tp){var row=L.filter(function(l){return l.top===tp;}).sort(function(a,b){return a.ax-b.ax;});
     for(var k=0;k<row.length;k++){var lo=k?row[k-1].x+row[k-1].w/2+3+row[k].w/2:row[k].w/2+3;if(row[k].x<lo)row[k].x=lo;}
-    for(k=row.length-1;k>=0;k--){var hi=k<row.length-1?row[k+1].x-row[k+1].w/2-3-row[k].w/2:VW-(tp?ADV:0)-row[k].w/2-3;if(row[k].x>hi)row[k].x=hi;}});
-  L.forEach(function(l){var a=l.a,ly=l.top?9:VH-9;
+    for(k=row.length-1;k>=0;k--){var hi=k<row.length-1?row[k+1].x-row[k+1].w/2-3-row[k].w/2:VW-(tp?ADV:0)-row[k].w/2-3;if(row[k].x>hi)row[k].x=hi;}
+    row.forEach(function(l){l.x=Math.max(l.w/2+2,Math.min(VW-l.w/2-2,l.x));});});   // 2026-12-08 最後に、札が舞台の外へ出ないようにおさめる(入りきらないときは重なっても画面の中に)
+  L.forEach(function(l){var a=l.a,eh=Math.max(9,13/PXU),ly=l.top?eh:VH-eh;   // 札の高さ(約24px)の半分ははしから離す(スマホで上下が1〜2pxはみ出していた)
+   
     lines+='<line x1="'+l.x.toFixed(1)+'" y1="'+(l.top?ly+5:ly-5)+'" x2="'+l.ax.toFixed(1)+'" y2="'+l.ay.toFixed(1)+'" stroke="#8C96A3" stroke-width=".6"/><circle cx="'+l.ax.toFixed(1)+'" cy="'+l.ay.toFixed(1)+'" r="1.9" fill="#8C96A3" stroke="#FFFFFF" stroke-width=".7"/>';
     btns+='<button class="oact'+(a.sp?' sp':'')+'" style="left:'+(l.x/VW*100).toFixed(2)+'%;top:'+(ly/VH*100).toFixed(2)+'%;--pc:'+(a.col||'#005EAD')+'" data-act="'+a.act+'"'+(a.v!=null?' data-v="'+esc(a.v)+'"':'')+(a.tip?' title="'+esc(a.tip)+'"':'')+'><span>'+esc(a.label)+'</span></button>';});
   return '<svg role="img" aria-label="'+esc(cfg.label||'Office')+'" viewBox="0 0 '+VW+' '+VH+'" font-family="inherit">'+g+(deco||'')+items.map(function(x){return x.s;}).join('')+lines+'</svg>'+btns;
@@ -1444,7 +1460,7 @@ function hubPage(h){var i=h.indexOf('</header>');if(i<0)return h;i+=9;return h.s
 function hubLv(){var nx=nextRankExp(), pr=nx?Math.min(100,Math.round((s.exp-RANKS[s.rank].exp)/(nx-RANKS[s.rank].exp)*100)):100;
   return '<span class="rkb">Lv'+(s.rank+1)+' '+esc(typeof rkN==='function'?rkN(s.rank):RANKS[s.rank].n)+'</span><span class="expbar" title="EXP '+s.exp+(nx?' / next exam at '+nx:'')+'"><i style="width:'+Math.max(0,pr)+'%"></i></span><span class="tiny muted">'+s.exp+(nx?'/'+nx:'')+'</span>';}
 function hubMoney(){return 'Fees <b>$'+s.fee+'</b> · Hints <b>'+s.hint+'</b>';}
-function hubLvChip(cls){return '<div class="hlv'+(cls?' '+cls:'')+'" aria-label="Level and EXP">'+hubLv()+'<span class="hinfo"><button class="hib" aria-label="Fees and hints left" aria-describedby="hpop">i</button><span class="hpop" id="hpop" role="tooltip">'+hubMoney()+'</span></span></div>';}
+function hubLvChip(cls,pid){pid=pid||'hpop';return '<div class="hlv'+(cls?' '+cls:'')+'" aria-label="Level and EXP">'+hubLv()+'<span class="hinfo"><button class="hib" aria-label="Fees and hints left" aria-describedby="'+pid+'">i</button><span class="hpop" id="'+pid+'" role="tooltip">'+hubMoney()+'</span></span></div>';}
 /* 上のバーのタイトルの横(日付)と、メイン画面でないときのレベル・報酬 */
 function hubTopBits(){return '<span class="date">'+dateStr()+'</span>'+hubBack()+(ui.view===MAIN_VIEW?'':'<span class="rk">'+hubLv()+'</span><span class="money">'+hubMoney()+'</span>');}
 function hubHtml(cfg){
@@ -1456,7 +1472,7 @@ function hubHtml(cfg){
   // 上司のアドバイスは、地図・オフィスの中の右上(2026-12-06 依頼主の方針。スマホは舞台のすぐ下)。「−」で小さくたためる
   var adv=st==='lect'?'':'<section class="senmu adv advov'+(mn?' min':'')+'" aria-label="'+esc(cfg.adv.who)+'">'+cfg.adv.face+'<div class="advb"><div class="who">'+cfg.adv.who+'</div>'+(mn?'':'<p>'+esc(cfg.adv.text)+'</p>'+(cfg.adv.btns?'<div class="abtns">'+cfg.adv.btns+'</div>':''))+'</div>'+
     '<button class="advx" data-act="advmin" aria-expanded="'+!mn+'" title="'+(mn?'Show advice':'Hide advice')+'" aria-label="'+(mn?'Show advice':'Hide advice')+'">'+(mn?'+':'−')+'</button></section>';
-  return '<div class="hub"><section class="hstage">'+hubTabs(st)+'<div class="swrap"><div class="sview'+(st==='lect'?' lv':'')+'">'+body+(st==='lect'?'':hubLvChip())+'</div>'+adv+'</div>'+stat+'</section></div>';
+  return '<div class="hub"><section class="hstage">'+hubTabs(st)+'<div class="swrap"><div class="sview'+(st==='lect'?' lv':'')+'">'+body+(st==='lect'?'':hubLvChip())+'</div>'+(st==='lect'?'':hubLvChip('mob','hpop2'))+adv+'</div>'+stat+'</section></div>';
 }
 /* 分野の1行:名前・棒・終えた数・講義のボタン */
 function mastRow(c,u,mm,d,n,lectOK,done){return '<div class="mrow'+(u?'':' lock')+'" title="'+esc(c.d)+'"><span>'+(u?'':'🔒 ')+esc(c.n)+'</span><span class="bar"><i style="width:'+mm+'%;background:'+c.col+'"></i></span><span>'+(u?d+'/'+n:c.wip?'Coming soon':'Lv'+(c.rank+1))+'</span>'+
@@ -1651,8 +1667,8 @@ function p5Sent(t,fill){var h=esc(t);return h.replace(/_{3,}/,fill!=null?'<u sty
 GAMES.p5={
   n:'Part 5 Rush', d:'Choose the word or phrase that completes a short sentence, 20 seconds per question (real test pace).',
   rules:function(lv){return ['Choose the word or phrase that fills the blank. Look at the choices first and decide what is being tested (part of speech, tense, connector, or vocabulary). If the words around the blank are enough, answer right away.','At an 860 pace, each Part 5 question takes about 20 seconds. Don\'t translate the whole sentence.',
-    slowMode()?'Relaxed mode: no time limit.':Math.round(lv.sec*timeMul())+' seconds per question. A wrong answer or running out of time costs one life.','There are '+P5SETS[lv.set].length+' questions. No mistakes ★3, one mistake ★2, two or more ★1. You can also press keys 1–4 or A–D.'];},
-  init:function(lv){var L=shuf(P5SETS[lv.set]).map(function(r){var o=shuf([r[1]].concat(r[2]));return {r:r,opts:o,ai:o.indexOf(r[1])};});
+    slowMode()?'Relaxed mode: no time limit.':Math.round(lv.sec*timeMul())+' seconds per question. A wrong answer or running out of time costs one life.','There are '+Math.min(lv.n||999,P5SETS[lv.set].length)+' questions. No mistakes ★3, one mistake ★2, two or more ★1. You can also press keys 1–4 or A–D.'];},
+  init:function(lv){var L=shuf(P5SETS[lv.set]).slice(0,lv.n||999).map(function(r){var o=shuf([r[1]].concat(r[2]));return {r:r,opts:o,ai:o.indexOf(r[1])};});
     return {lv:lv,items:L,i:0,t:lv.sec*timeMul(),lives:3+extraLife(),max:3+extraLife(),miss:0,ok:0,score:0,slow:slowMode(),fb:null,used:0,done:0};},
   view:function(st){var it=st.items[st.i];
     return '<div class="wcard"><div class="p5">'+p5Sent(it.r[0])+'</div></div>'+(st.slow?'':'<div class="tbar" aria-hidden="true"><i id="g-bar" style="width:'+Math.max(0,st.t/(st.lv.sec*timeMul())*100)+'%"></i></div>')+
@@ -1674,31 +1690,33 @@ GAMES.p5={
 
 /* ---------- Paraphrase Pairs(証言の照合):左の言葉と同じ意味の右の言葉をつなぐ ---------- */
 /* PAIRS[id]=[[[左,右,日本語の意味],…5組], …ラウンド]。日本語の意味はレキシーだけが言う */
+/* 照合ゲームのラウンド(単語帳から遊ぶときは、セットからランダムに選んだラウンド st.R) */
+function pR(st){return st.R||PAIRS[st.lv.set];}
 GAMES.pair={
   n:'Paraphrase Pairs', d:'Match each English expression on the left with its paraphrase on the right. TOEIC answer choices usually paraphrase the passage.',
   rules:function(lv){return ['Tap a word on the left, then the word on the right that means the same thing (five pairs per round).','In Part 7, "put off" in the passage often becomes "postpone" in the answer choices. Read the choices as if you\'re seeing through a suspect\'s disguise.',
-    slowMode()?'Relaxed mode: no time limit.':Math.round(lv.sec*timeMul())+' seconds per round. A wrong match costs one life. If time runs out, you lose one life and move to the next round.','There are '+PAIRS[lv.set].length+' rounds. No mistakes ★3, one mistake ★2, two or more ★1.'];},
-  init:function(lv){var st={lv:lv,r:0,lives:3+extraLife(),max:3+extraLife(),miss:0,ok:0,score:0,slow:slowMode(),fb:null,seen:[]};this.setup(st);return st;},
-  setup:function(st){var R=PAIRS[st.lv.set][st.r];st.L=shuf(R.map(function(p,i){return i;}));st.Rr=shuf(R.map(function(p,i){return i;}));st.sel=null;st.done={};st.t=st.lv.sec*timeMul();},
-  view:function(st){var R=PAIRS[st.lv.set][st.r];
+    slowMode()?'Relaxed mode: no time limit.':Math.round(lv.sec*timeMul())+' seconds per round. A wrong match costs one life. If time runs out, you lose one life and move to the next round.','There are '+Math.min(lv.n||99,PAIRS[lv.set].length)+' rounds. No mistakes ★3, one mistake ★2, two or more ★1.'];},
+  init:function(lv){var st={lv:lv,r:0,lives:3+extraLife(),max:3+extraLife(),miss:0,ok:0,score:0,slow:slowMode(),fb:null,seen:[]};if(lv.n)st.R=shuf(PAIRS[lv.set].slice()).slice(0,lv.n);this.setup(st);return st;},
+  setup:function(st){var R=pR(st)[st.r];st.L=shuf(R.map(function(p,i){return i;}));st.Rr=shuf(R.map(function(p,i){return i;}));st.sel=null;st.done={};st.t=st.lv.sec*timeMul();},
+  view:function(st){var R=pR(st)[st.r];
     return (st.slow?'':'<div class="tbar" aria-hidden="true"><i id="g-bar" style="width:'+Math.max(0,st.t/(st.lv.sec*timeMul())*100)+'%"></i></div>')+
       '<div class="pgrid"><div class="pcol"><h4>In the passage</h4>'+st.L.map(function(i){return '<button class="pbtn'+(st.done[i]?' done':st.sel===i?' on':'')+'" data-act="gl" data-v="'+i+'"'+(st.done[i]?' disabled':'')+'>'+esc(R[i][0])+'</button>';}).join('')+'</div>'+
       '<div class="pcol"><h4>In the choices</h4>'+st.Rr.map(function(i){return '<button class="pbtn'+(st.done[i]?' done':'')+'" data-act="gr" data-v="'+i+'"'+(st.done[i]?' disabled':'')+'>'+esc(R[i][1])+'</button>';}).join('')+'</div></div>';},
-  chips:function(st){return chip('Lives',hearts(st.lives,st.max))+chip('Round',(st.r+1)+'/'+PAIRS[st.lv.set].length)+chip('Score',st.score);},
-  act:function(st,a,v){var R=PAIRS[st.lv.set][st.r];v=+v;
+  chips:function(st){return chip('Lives',hearts(st.lives,st.max))+chip('Round',Math.min(st.r+1,pR(st).length)+'/'+pR(st).length)+chip('Score',st.score);},
+  act:function(st,a,v){var R=pR(st)[st.r];v=+v;
     if(a==='gl'){if(!st.done[v])st.sel=v;return;}
     if(a!=='gr'||st.done[v])return;
     if(st.sel==null){st.fb={ok:0,h:'First tap an expression on the left ("In the passage").'};return;}
     if(st.sel===v){st.done[v]=1;st.ok++;st.seen.push(R[v]);st.score+=100+(st.slow?0:Math.round(st.t*3));st.fb={ok:1,h:'<b class="ok">○</b> <span class="en">'+esc(R[v][0])+' = '+esc(R[v][1])+'</span>'};st.sel=null;
       if(Object.keys(st.done).length===R.length)this.next(st);}
     else{st.miss++;st.lives--;st.fb={ok:0,h:'<b class="ng">×</b> <span class="en">'+esc(R[st.sel][0])+'</span> does not mean <span class="en">'+esc(R[v][1])+'</span>.'};st.sel=null;if(st.lives<=0)this.fin(st);}},
-  next:function(st){st.r++;if(st.r>=PAIRS[st.lv.set].length)this.fin(st);else this.setup(st);},
+  next:function(st){st.r++;if(st.r>=pR(st).length)this.fin(st);else this.setup(st);},
   fin:function(st){st.end={stars:lifeStars(st),score:st.score,lines:['Pairs matched: '+st.ok+' · Mistakes: '+st.miss,'No mistakes ★3, one mistake ★2, two or more ★1. Zero lives = fail.']};},
   key:function(){return false;},
   tick:function(st,dt){if(st.slow||st.end)return false;st.t-=dt;var el=document.getElementById('g-bar');if(el)el.style.width=Math.max(0,st.t/(st.lv.sec*timeMul())*100)+'%';
-    if(st.t<=0){st.miss++;st.lives--;var R=PAIRS[st.lv.set][st.r];R.forEach(function(p,i){if(!st.done[i])st.seen.push(p);});st.fb={ok:0,h:'<b class="ng">× Time\'s up.</b> Remaining pairs: '+R.filter(function(p,i){return !st.done[i];}).map(function(p){return '<span class="en">'+esc(p[0])+' = '+esc(p[1])+'</span>';}).join(', ')};if(st.lives<=0)this.fin(st);else this.next(st);return true;}return false;},
-  endx:function(st){return '<details class="rv"><summary>All paraphrases in this game</summary><table class="jtable" style="margin-top:6px">'+PAIRS[st.lv.set].map(function(R){return R.map(function(p){return '<tr><td>'+esc(p[0])+'</td><td>= '+esc(p[1])+'</td></tr>';}).join('');}).join('')+'</table></details>';},
-  ja:function(st){var L=st.end?[].concat.apply([],PAIRS[st.lv.set]):st.seen;if(!L.length)return '';
+    if(st.t<=0){st.miss++;st.lives--;var R=pR(st)[st.r];R.forEach(function(p,i){if(!st.done[i])st.seen.push(p);});st.fb={ok:0,h:'<b class="ng">× Time\'s up.</b> Remaining pairs: '+R.filter(function(p,i){return !st.done[i];}).map(function(p){return '<span class="en">'+esc(p[0])+' = '+esc(p[1])+'</span>';}).join(', ')};if(st.lives<=0)this.fin(st);else this.next(st);return true;}return false;},
+  endx:function(st){return '<details class="rv"><summary>All paraphrases in this game</summary><table class="jtable" style="margin-top:6px">'+pR(st).map(function(R){return R.map(function(p){return '<tr><td>'+esc(p[0])+'</td><td>= '+esc(p[1])+'</td></tr>';}).join('');}).join('')+'</table></details>';},
+  ja:function(st){var L=st.end?[].concat.apply([],pR(st)):st.seen;if(!L.length)return '';
     return '<p class="small">つないだ言いかえの日本語の意味です。</p><table class="jtable">'+L.map(function(p){return '<tr><td>'+esc(p[0])+' = '+esc(p[1])+'</td><td>'+esc(p[2])+'</td></tr>';}).join('')+'</table>';}
 };
 
@@ -1835,127 +1853,65 @@ GAMES.file={
 var POS={n:'noun',v:'verb',a:'adjective',ad:'adverb',ph:'phrase',pv:'phrasal verb',pr:'preposition',c:'conjunction'};
 var WORDS_RAW=[
 /* 飲食(eat) */
-'reservation|n|予約|I\'d like to make a reservation for four at 7 p.m.|午後7時に4人で予約したいのですが。|0|eat|reservations',
-'receipt|n|領収書・レシート|Please keep your receipt in case you need to return an item.|返品に備えて、レシートを保管してください。|0|eat|receipts',
-'beverage|n|飲み物|Food and beverages are not allowed in the reading room.|閲覧室への飲食物の持ちこみは禁止です。|0|eat|beverages',
 'refreshments|n|軽い飲食物(軽食)|Light refreshments will be served after the meeting.|会議のあと、軽食が出ます。|0|eat|refreshment',
 'complimentary|a|無料の|All guests receive a complimentary breakfast.|宿泊客には無料の朝食がつきます。|0|eat|',
 'cater|v|(行事の)料理を用意する|Dottie\'s Diner will cater the staff party.|ドッティーズが社員パーティーの料理を担当します。|0|eat|catered,caters,catering',
-'available|a|手に入る・空いている|The private room is available on Friday evening.|個室は金曜の夜なら空いています。|0|eat|availability',
-'serve|v|(料理を)出す・(客に)応対する|Lunch is served from 11 a.m. to 2 p.m.|昼食は午前11時から午後2時までです。|0|eat|served,serves,serving',
 'specialty|n|名物・専門|Clam chowder is the specialty of the house.|クラムチャウダーが店の名物です。|0|eat|specialties',
-'cuisine|n|料理(料理のしかた)|The restaurant offers authentic Italian cuisine.|その店は本格的なイタリア料理を出します。|0|eat|',
 'patron|n|常連客・利用者|Regular patrons get a free coffee on every tenth visit.|常連客は10回ごとにコーヒーが無料です。|0|eat|patrons',
-'ingredient|n|材料|We use only fresh, local ingredients.|地元の新鮮な材料だけを使っています。|0|eat|ingredients',
 'dietary|a|食事の|Please tell us about any dietary restrictions in advance.|食事の制限があれば、前もってお知らせください。|0|eat|',
 'party|n|(客の)一行・団体|The host seated the party of six by the window.|案内係は6人の一行を窓ぎわに通した。|0|eat|',
 /* 旅行・ホテル(trip) */
 'itinerary|n|旅程(表)|Your itinerary is attached to this e-mail.|旅程表をこのメールに添付しました。|0|trip|itineraries',
 'accommodation|n|宿泊施設|The package includes airfare and accommodations.|パックには航空券と宿泊がふくまれます。|0|trip|accommodations',
 'vacancy|n|空室・(職の)空き|The hotel has no vacancies this weekend.|このホテルは今週末、満室です。|0|trip|vacancies',
-'check out|pv|チェックアウトする・調べる|Guests must check out by 11 a.m.|午前11時までにチェックアウトしてください。|0|trip|checked out,checks out,checking out',
 'amenity|n|(ホテルなどの)設備|Amenities include a pool and a fitness center.|設備にはプールとジムがあります。|0|trip|amenities',
-'depart|v|出発する|The ferry departs at 8:30 a.m. every day.|フェリーは毎日午前8時30分に出ます。|0|trip|departs,departed,departing',
-'departure|n|出発|Please arrive 30 minutes before departure.|出発の30分前に来てください。|0|trip|departures',
-'destination|n|目的地・行き先|Our final destination is Boston.|最後の目的地はボストンです。|0|trip|destinations',
 'fare|n|運賃|The bus fare is $2.50 for adults.|大人のバス運賃は2ドル50セントです。|0|trip|fares',
-'luggage|n|手荷物|Each passenger may bring one piece of luggage.|手荷物は1人1個までです。|0|trip|',
 'reimburse|v|(立てかえた費用を)払い戻す|The company will reimburse your travel expenses.|会社が出張の費用を払い戻します。|0|trip|reimbursed,reimburses,reimbursing,reimbursement',
-'expense|n|費用・経費|Keep all receipts for your business expenses.|仕事の経費のレシートは全部とっておいて。|0|trip|expenses',
-'delay|v|遅らせる(名詞は「遅れ」)|The flight was delayed by two hours.|便は2時間遅れました。|0|trip|delayed,delays,delaying',
-'board|v|(乗り物に)乗る|Passengers may now board the ship.|乗客の皆さま、ただいまより乗船できます。|0|trip|boarded,boarding,boards',
 /* オフィス(office) */
-'supplies|n|備品・用品|Office supplies are kept in the storage room.|事務用品は倉庫にあります。|0|office|supply',
 'stationery|n|文房具・便せん|We ordered new stationery with our logo.|ロゴ入りの文房具を注文しました。|0|office|',
-'colleague|n|同僚|I asked a colleague to cover my shift.|同僚に勤務を代わってもらった。|0|office|colleagues',
-'deadline|n|締め切り|The deadline for the report is Friday.|報告書の締め切りは金曜です。|0|office|deadlines',
-'submit|v|提出する|Please submit your timesheet by Monday.|月曜までに勤務表を提出してください。|0|office|submitted,submits,submitting,submission',
-'attach|v|添付する・取りつける|I have attached the agenda for tomorrow.|明日の議題を添付しました。|0|office|attached,attaches,attaching,attachment',
-'agenda|n|議題(の一覧)|The first item on the agenda is the budget.|議題の最初は予算です。|0|office|agendas',
-'memo|n|社内の連絡文(メモ)|A memo was sent to all employees.|全社員に連絡文が送られた。|0|office|memos',
-'conference room|n|会議室|The meeting will be held in Conference Room B.|会議は会議室Bで行います。|0|office|conference rooms',
 'extension|n|内線・延長|Please call me at extension 214.|内線214にお電話ください。|0|office|extensions',
-'temporary|a|一時的な・臨時の|We hired temporary staff for the busy season.|忙しい時期に臨時の職員をやとった。|0|office|temporarily',
-'photocopier|n|コピー機|The photocopier on the third floor is out of order.|3階のコピー機は故障中です。|0|office|photocopiers',
 'out of order|ph|故障中で|The vending machine is out of order again.|自動販売機がまた故障中だ。|0|office|',
-'maintenance|n|保守・点検|The system will be down for maintenance on Sunday.|日曜は点検のためシステムが止まります。|0|office|',
 /* 求人・人事(job) */
-'applicant|n|応募者|All applicants must have a valid driver\'s license.|応募者は全員、有効な運転免許が必要です。|0|job|applicants',
-'apply for|pv|〜に応募する・申しこむ|She applied for the sales manager position.|彼女は営業部長の職に応募した。|0|job|applied for,applies for,applying for',
-'position|n|職・ポスト|The position requires three years of experience.|その職には3年の経験が必要です。|0|job|positions',
 'qualification|n|資格・必要な条件|Please list your qualifications in your cover letter.|添え状に資格を書いてください。|0|job|qualifications,qualified',
-'resume|n|履歴書(動詞は「再開する」)|Send your resume to the personnel office.|履歴書を人事課に送ってください。|0|job|resumes,resumed',
-'candidate|n|候補者|We interviewed five candidates for the job.|その仕事の候補者5人を面接した。|0|job|candidates',
-'hire|v|やとう|The bakery plans to hire two more bakers.|パン屋はあと2人パン職人をやとう予定だ。|0|job|hired,hires,hiring',
-'recruit|v|(人を)募集して採用する|The firm recruits graduates every spring.|その会社は毎春、新卒を採用する。|0|job|recruited,recruits,recruiting,recruitment',
 'preferred|a|(条件として)望ましい|Experience in sales is preferred but not required.|営業の経験があれば望ましいが、必須ではない。|0|job|',
-'interview|n|面接(動詞は「面接する」)|Interviews will be held next week.|面接は来週行われます。|0|job|interviews,interviewed,interviewing',
 'benefits|n|福利厚生・手当|The job offers excellent benefits, including health insurance.|その仕事は健康保険などの手厚い福利厚生がある。|0|job|benefit',
-'full-time|a|常勤の・フルタイムの|We are looking for a full-time receptionist.|常勤の受付係を探しています。|0|job|',
 'promote|v|昇進させる・宣伝する|Ms. Lee was promoted to director last month.|リーさんは先月、部長に昇進した。|0|job|promoted,promotes,promoting',
-'promotion|n|昇進・販売促進|Congratulations on your promotion!|昇進おめでとう!|0|job|promotions',
 'personnel|n|職員・人事(部)|Personnel will handle all job applications.|応募書類はすべて人事部が扱います。|0|job|',
-'orientation|n|(新人の)説明会・研修|New employees must attend a two-day orientation.|新入社員は2日間の研修に出なければならない。|0|job|',
 /* 行事(event) */
 'venue|n|会場|The venue for the conference has changed.|会議の会場が変わりました。|1|event|venues',
-'register|v|登録する・申しこむ|You can register for the workshop online.|講習会にはネットで申しこめます。|1|event|registered,registers,registering',
-'registration|n|登録・申しこみ|Registration closes on May 3.|申しこみは5月3日で締め切ります。|1|event|',
 'admission|n|入場(料)・入会|Admission is free for children under 12.|12歳未満は入場無料です。|1|event|',
-'attendee|n|出席者・参加者|Each attendee will receive a name tag.|参加者には名札が配られます。|1|event|attendees',
 'exhibit|n|展示(品)・展覧会(動詞は「展示する」)|The museum\'s new exhibit opens on Saturday.|博物館の新しい展示が土曜に始まる。|1|event|exhibits,exhibited,exhibition',
 'keynote|a|基調の(keynote speech=基調講演)|The keynote speech will be given by Dr. Owens.|基調講演はオーエンズ博士が行います。|1|event|',
-'sponsor|n|後援者・スポンサー(動詞は「後援する」)|The festival is sponsored by local businesses.|祭りは地元の企業が後援している。|1|event|sponsors,sponsored,sponsoring',
 'banquet|n|宴会・祝宴|The awards banquet starts at 7 p.m.|表彰の祝宴は午後7時からです。|1|event|banquets',
-'annual|a|毎年の・年1回の|The annual Harbor Festival draws thousands of visitors.|毎年のハーバー祭りには何千人も来る。|1|event|annually',
 'feature|v|呼びものにする・特集する|The fair will feature live music and food stands.|お祭りの呼びものは生演奏と屋台です。|1|event|features,featured,featuring',
 'launch|v|(新製品を)売り出す・始める|The company will launch its new app in June.|その会社は6月に新しいアプリを出す。|1|event|launched,launches,launching',
-'celebrate|v|祝う|We will celebrate our 50th anniversary in May.|5月に創業50周年を祝います。|1|event|celebrated,celebrates,celebrating,celebration',
 /* お金(money) */
 'invoice|n|請求書・送り状|Please pay the invoice within 30 days.|請求書は30日以内にお支払いください。|1|money|invoices,invoiced',
-'payment|n|支払い|Payment is due upon receipt.|受け取りしだいお支払いください。|1|money|payments',
 'due|a|(支払い・提出の)期限がきた|The rent is due on the first of each month.|家賃は毎月1日が期限です。|1|money|',
 'balance|n|残高・残金|The remaining balance must be paid by June 1.|残金は6月1日までに払うこと。|1|money|balances',
-'budget|n|予算|The project went over budget.|その計画は予算をこえた。|1|money|budgets',
 'estimate|n|見積もり(動詞は「見積もる」)|The contractor gave us an estimate of $4,000.|業者は4,000ドルの見積もりを出した。|1|money|estimates,estimated',
 'quote|n|見積もり(額)|Could you send me a quote for 200 units?|200個の見積もりを送ってくれますか。|1|money|quotes,quotation',
-'discount|n|割引|Members receive a 10 percent discount.|会員は1割引きです。|1|money|discounts,discounted',
-'refund|n|返金(動詞は「払い戻す」)|You may return the item for a full refund.|商品を返せば全額返金します。|1|money|refunds,refunded',
 'charge|v|(料金を)請求する(名詞は「料金」)|We do not charge for delivery.|配送料はいただきません。|1|money|charged,charges,charging',
 'deposit|n|手付金・預金|A $50 deposit is required to reserve the room.|部屋を予約するには50ドルの手付金が必要です。|1|money|deposits',
 'account|n|口座・取引先|Please transfer the money to the following account.|下記の口座に振りこんでください。|1|money|accounts',
 'revenue|n|収益・売上|The company\'s revenue rose 8 percent last year.|その会社の売上は去年8%のびた。|1|money|revenues',
-'profit|n|利益|Profits fell because of higher costs.|費用が上がって利益が落ちた。|1|money|profits,profitable',
 'expenditure|n|支出|The city cut its expenditures on road repairs.|市は道路の修理の支出を減らした。|1|money|expenditures',
 'fiscal year|n|会計年度|The fiscal year ends on March 31.|会計年度は3月31日に終わる。|1|money|',
 /* 発送・在庫(ship) */
-'shipment|n|発送(品)・積み荷|The shipment will arrive on Tuesday.|荷物は火曜に届きます。|1|ship|shipments',
-'deliver|v|配達する・届ける|We deliver free of charge within the city.|市内は無料で配達します。|1|ship|delivered,delivers,delivering',
-'delivery|n|配達・納品|Delivery usually takes three to five business days.|配達はふつう3〜5営業日かかります。|1|ship|deliveries',
-'warehouse|n|倉庫|The goods are stored in our harbor warehouse.|品物は港の倉庫に保管しています。|1|ship|warehouses',
 'inventory|n|在庫(品)・在庫の一覧|We take inventory every month.|毎月、棚卸し(在庫の確認)をします。|1|ship|',
-'in stock|ph|在庫がある|The blue model is currently in stock.|青い型は今、在庫があります。|1|ship|',
 'out of stock|ph|在庫切れで|The item you ordered is temporarily out of stock.|ご注文の品は一時的に在庫切れです。|1|ship|',
 'track|v|(荷物などを)追跡する|You can track your package online.|荷物はネットで追跡できます。|1|ship|tracked,tracking,tracks',
 'merchandise|n|商品(全体)|All merchandise is 20 percent off this week.|今週は全商品が2割引きです。|1|ship|',
-'supplier|n|供給業者・仕入れ先|We are looking for a new supplier of paper.|紙の新しい仕入れ先を探しています。|1|ship|suppliers',
 'place an order|ph|注文する|I would like to place an order for ten chairs.|いすを10脚注文したいのですが。|1|ship|placed an order,placing an order',
 'defective|a|欠陥のある|Defective items will be replaced at no cost.|欠陥品は無料で交換します。|1|ship|',
 'replacement|n|交換品・後任|We will send a replacement right away.|すぐに交換品を送ります。|1|ship|replacements',
 'crate|n|(輸送用の)木箱|Each crate holds 40 precision parts.|木箱1つに精密部品が40個入る。|1|ship|crates',
 /* 会議・連絡(meet) */
-'attend|v|出席する|About 50 people attended the seminar.|セミナーには約50人が出席した。|1|meet|attended,attends,attending,attendance',
-'participant|n|参加者|Participants should bring a laptop.|参加者はノートパソコンを持ってきてください。|1|meet|participants',
 'minutes|n|議事録|Ms. Park will take the minutes.|パクさんが議事録をとります。|1|meet|',
-'reschedule|v|予定を変更する|Can we reschedule the meeting for Thursday?|会議を木曜に変えられますか。|1|meet|rescheduled,reschedules,rescheduling',
-'confirm|v|確認する・確定する|Please confirm your attendance by e-mail.|出席をメールでお知らせ(確定)ください。|1|meet|confirmed,confirms,confirming,confirmation',
 'inquiry|n|問い合わせ|Thank you for your inquiry about our services.|サービスについてのお問い合わせ、ありがとうございます。|1|meet|inquiries,inquire',
-'respond|v|返事をする・対応する|We will respond to your e-mail within 24 hours.|24時間以内にメールに返事します。|1|meet|responded,responds,responding,response',
 'notify|v|知らせる・通知する|Please notify us of any change of address.|住所が変わったらお知らせください。|1|meet|notified,notifies,notifying,notification',
 'regarding|pr|〜について|I am writing regarding your recent order.|先日のご注文についてご連絡しています。|1|meet|',
 'upcoming|a|近く行われる・今度の|Please read the agenda for the upcoming meeting.|今度の会議の議題を読んでおいてください。|1|meet|',
-'handout|n|配布資料|Handouts will be available at the door.|配布資料は入口にあります。|1|meet|handouts',
-'proposal|n|提案(書)|The board approved the proposal.|役員会はその提案を承認した。|1|meet|proposals,propose,proposed',
-'approve|v|承認する|The manager approved my request for leave.|部長が休暇の申請を承認した。|1|meet|approved,approves,approving,approval',
 /* 熟語・句動詞(idiom) */
 'put off|pv|延期する(=postpone)|They put off the meeting until next week.|会議を来週に延期した。|2|idiom|puts off,putting off',
 'postpone|v|延期する|The game was postponed because of rain.|試合は雨で延期された。|2|idiom|postponed,postpones,postponing',
@@ -2158,10 +2114,8 @@ var WORDS_RAW=[
 'set aside|pv|取っておく|Please set aside an hour for the training.|研修のために1時間とっておいてください。|3|idiom|sets aside',
 'turn in|pv|提出する|Please turn in your reports by Friday.|金曜までに報告書を提出してください。|2|idiom|turned in,turns in',
 'lay off|pv|(一時)解雇する|The factory did not lay off any workers.|工場は1人も解雇しなかった。|4|idiom|laid off,lays off',
-'sign up for|pv|〜に申しこむ|You can sign up for the workshop online.|ワークショップはネットで申しこめる。|1|idiom|signed up for,signs up for',
 'follow up on|pv|〜について追って対応する|I\'m writing to follow up on our meeting.|先日の打ち合わせの件でご連絡しています。|3|idiom|followed up on,follow up',
 'fill in for|pv|〜の代わりを務める|Can you fill in for Ms. Lee tomorrow?|あした、リーさんの代わりをしてもらえますか。|3|idiom|filled in for',
-'hand out|pv|配る|Volunteers will hand out maps at the entrance.|ボランティアが入口で地図を配る。|1|idiom|handed out,hands out',
 'be in a position to|ph|〜できる立場にある|We are not in a position to offer a refund.|返金できる立場にございません。|4|idiom|in a position to',
 'on short notice|ph|急に・直前の知らせで|Thank you for coming on short notice.|急なお願いにもかかわらず来てくださってありがとう。|3|idiom|',
 'in the event of|ph|〜の場合には|In the event of rain, the concert will move indoors.|雨の場合、コンサートは屋内で行う。|3|idiom|',
@@ -2195,11 +2149,250 @@ var WORDS_RAW=[
 'viable|a|実行可能な・成り立つ|Renting tools is a viable business.|道具のレンタルは成り立つ商売だ。|4|adv|',
 'warrant|v|正当化する・必要とする|The results warrant further investigation.|その結果は、さらなる調査に値する。|4|adv|warranted,warrants',
 'witness|n|目撃者・証人|A witness saw the truck leave at 2 a.m.|目撃者がトラックが午前2時に出るのを見た。|2|adv|witnesses,witnessed',
+/* WORDS_ADD_20261208 依頼主の方針:Lv1・Lv2の基本語(reservation・receipt など)は身についているので外し、上級者でもまちがえやすい語(complimentary・patron・minutes など)は残す。650〜800点の語・形容詞と副詞・ネイティブがよく使う句動詞と熟語を足した(例文は会話・ビジネス文書の自然な英語) */
+'culinary|a|料理の|She\'s taking a culinary course to learn French cooking.|彼女はフランス料理を学ぶために料理の講座をとっている。|2|eat|',
+'savory|a|(甘くなく)塩味の・風味のよい|Do you want something sweet or savory for breakfast?|朝ごはんは甘いものと塩味のもの、どっちがいい?|3|eat|',
+'portion|n|一人前(の量)・部分|The portions here are huge, so let\'s share one.|ここは量が多いから、ひとつをシェアしよう。|2|eat|portions',
+'condiment|n|調味料(ケチャップ・からしなど)|Condiments and napkins are next to the register.|調味料と紙ナプキンはレジの横にあります。|3|eat|condiments',
+'utensil|n|(台所の)用具・(食事の)食器|Plastic utensils are no longer included with takeout orders.|持ち帰りの注文には、もうプラスチックの食器はつきません。|3|eat|utensils',
+'signature dish|n|看板料理|The clam chowder is our signature dish.|クラムチャウダーが当店の看板料理です。|2|eat|signature dishes',
+'on the house|ph|店のおごりで・無料で|Sorry about the wait. Dessert is on the house tonight.|お待たせしてすみません。今夜のデザートは店のおごりです。|3|eat|',
+'fully booked|ph|予約でいっぱいの|We\'re fully booked on Saturday, but we have a table at six on Sunday.|土曜は予約でいっぱいですが、日曜の6時なら席があります。|2|eat|',
+'pick up the tab|ph|勘定を持つ・おごる|Put your wallet away. The company is picking up the tab.|財布はしまって。会社持ちだから。|3|eat|picks up the tab,picked up the tab,picking up the tab',
+'sample|v|試食する・試飲する|Stop by our booth to sample our new cold brew.|ブースに寄って、新しい水出しコーヒーを試飲してください。|2|eat|sampled,samples,sampling',
+'seasonal|a|季節の・季節限定の|The menu changes with seasonal ingredients.|メニューは季節の食材に合わせて変わる。|2|eat|seasonally',
+'nutritious|a|栄養のある|We serve quick, nutritious lunches for busy office workers.|忙しい会社員のために、手早く栄養のある昼食を出しています。|2|eat|nutrition',
+'dine|v|食事をする|Guests can dine on the terrace when the weather is nice.|天気のよい日は、テラスで食事ができます。|2|eat|dined,dines,dining',
+'patio|n|(店の外の)テラス・中庭|Let\'s grab a table on the patio. It\'s a beautiful day.|天気がいいから、テラスの席にしよう。|3|eat|patios',
+'attentive|a|気配りのある・注意深い|Our server was friendly and very attentive.|担当の店員は親切で、とても気配りがきいていた。|3|eat|attentively',
+'layover|n|(飛行機の)乗り継ぎの待ち時間|I have a three-hour layover in Chicago.|シカゴで3時間の乗り継ぎ待ちがある。|3|trip|layovers',
+'en route|ad|途中で|The driver will pick up two more guests en route to the airport.|運転手は空港へ行く途中で、もう2人のお客を乗せます。|3|trip|',
+'inclement|a|(天候が)荒れ模様の|In case of inclement weather, the harbor tour will be canceled.|悪天候の場合、港めぐりは中止になります。|4|trip|',
+'excursion|n|小旅行・日帰り旅行|The hotel offers a half-day excursion to the islands.|ホテルは島への半日の小旅行を用意している。|3|trip|excursions',
+'scenic|a|景色のよい|We took the scenic route along the coast.|海岸ぞいの景色のよい道を通った。|2|trip|scenery',
+'commute|n|通勤|My commute takes about forty minutes each way.|通勤は片道40分くらいかかる。|2|trip|commutes,commuted,commuting,commuter',
+'lodging|n|宿泊(場所)|The conference fee covers meals and lodging.|会議の参加費は食事と宿泊をまかなう。|3|trip|',
+'overbooked|a|定員以上に予約を受けた|The flight was overbooked, so they offered us a free upgrade.|便が予約過多だったので、無料のアップグレードを提案された。|3|trip|overbook',
+'transit|n|輸送・公共交通機関|The package was damaged in transit.|荷物は輸送中に傷んだ。|3|trip|',
+'valid|a|有効な|Your passport must be valid for at least six months after you arrive.|パスポートは到着後少なくとも6か月有効でなければならない。|2|trip|',
+'per diem|n|日当(出張の1日あたりの手当)|Staff receive a per diem of $60 for meals while traveling.|社員は出張中、食事代として1日60ドルの日当を受け取る。|4|trip|',
+'travel arrangements|n|旅行の手配|My assistant will take care of the travel arrangements.|旅行の手配はアシスタントがやります。|2|trip|',
+'shuttle|n|シャトルバス・送迎の便|A free shuttle runs between the hotel and the convention center every 20 minutes.|ホテルと会議場の間を、無料のシャトルバスが20分おきに走っている。|2|trip|shuttles',
+'get around|pv|(あちこち)移動する|The easiest way to get around the city is by subway.|街を回るのにいちばん楽なのは地下鉄だ。|2|trip|gets around,got around',
+'workload|n|仕事量|Let me know if your workload gets too heavy.|仕事量が多くなりすぎたら言ってね。|2|office|workloads',
+'prioritize|v|優先する|Prioritize the client requests and leave the filing for later.|お客さまの依頼を優先して、書類の整理は後回しにして。|2|office|prioritized,prioritizes',
+'draft|n|下書き・草案|Could you take a look at my first draft before I send it out?|送る前に、最初の下書きを見てもらえる?|2|office|drafts,drafted',
+'proofread|v|校正する(読み直して誤りを直す)|Always proofread your e-mail before you hit "Send."|送信を押す前に、必ずメールを読み直して。|3|office|proofreads,proofreading',
+'malfunction|n|故障・不具合|A malfunction in the printer delayed the report.|プリンターの不具合で報告書が遅れた。|3|office|malfunctions,malfunctioned',
+'troubleshoot|v|(原因をさがして)問題を解決する|IT is still troubleshooting the network issue.|IT部はまだネットワークの問題を調べている。|3|office|troubleshooting,troubleshoots',
+'operational|a|稼働中の・使える状態の|The new elevator will be fully operational by Monday.|新しいエレベーターは月曜には完全に動くようになる。|3|office|',
+'in-house|a|社内の|We handle all of our design work in-house.|デザインの仕事はすべて社内でやっている。|3|office|',
+'be swamped|ph|(仕事に)追われている・手いっぱいだ|I\'m swamped this week. Can we push our meeting to Monday?|今週は手いっぱいなんだ。打ち合わせを月曜にずらせる?|3|office|swamped',
+'touch base|ph|(軽く)連絡をとり合う|Let\'s touch base on Friday and see where things stand.|金曜に一度連絡をとり合って、進み具合を確かめよう。|3|office|touched base,touching base',
+'keep A in the loop|ph|Aに情報を知らせ続ける|Please keep me in the loop on any changes to the schedule.|予定に変更があったら、私にも知らせてください。|3|office|',
+'get back to|pv|(あとで)折り返し連絡する|Let me check with my manager and get back to you.|上司に確認して、折り返しご連絡します。|2|office|got back to,gets back to',
+'outdated|a|時代遅れの・古くなった|The handbook is outdated, so don\'t rely on the phone numbers in it.|手引きは古いので、そこに載っている電話番号はあてにしないで。|2|office|',
+'ergonomic|a|人間工学に基づいた(体に負担の少ない)|All the desks will be replaced with ergonomic models.|机はすべて体に負担の少ないものに替わる。|4|office|',
+'credentials|n|資格・経歴(を証明するもの)|Her credentials include a master\'s degree and ten years in logistics.|彼女の経歴には、修士号と物流の仕事10年がある。|3|job|',
+'probation|n|試用期間|New employees are on probation for the first three months.|新入社員は最初の3か月が試用期間だ。|3|job|probationary',
+'competitive|a|(給与・価格が)他に負けない|We offer a competitive salary and flexible hours.|他社に負けない給与と、柔軟な勤務時間を用意しています。|2|job|',
+'reference|n|(人物の)照会先・推薦状|Please list two professional references on your application.|応募書類に、仕事上の照会先を2人書いてください。|2|job|references',
+'internship|n|インターンシップ(就業体験)|She landed a summer internship at an ad agency.|彼女は広告代理店の夏のインターンをつかんだ。|2|job|internships,intern',
+'on-the-job training|n|実地研修(OJT)|The position comes with three weeks of on-the-job training.|その職には3週間の実地研修がつく。|2|job|',
+'retire|v|退職する・引退する|Mr. Okada is retiring after thirty years with the firm.|岡田さんは会社に30年勤めて退職する。|2|job|retired,retires,retiring,retirement',
+'transfer|v|異動させる・転勤する|She\'s being transferred to the Boston office in June.|彼女は6月にボストン支社へ異動になる。|2|job|transferred,transfers',
+'resign|v|辞職する|He resigned to start his own business.|彼は自分の事業を始めるために辞職した。|2|job|resigned,resigns,resignation',
+'performance review|n|人事評価(の面談)|Performance reviews are held every December.|人事評価は毎年12月に行われる。|3|job|performance reviews',
+'workforce|n|(会社の)全従業員・労働力|About half of our workforce works remotely.|当社の従業員の約半分はリモートで働いている。|3|job|',
+'onboarding|n|(新入社員の)受け入れ・導入研修|Onboarding takes about two weeks and covers safety and our software.|受け入れ研修は約2週間で、安全とソフトの使い方を学ぶ。|3|job|',
+'seasoned|a|経験豊富な・熟練した|We\'re looking for a seasoned project manager.|経験豊富なプロジェクトマネージャーを探しています。|3|job|',
+'turnout|n|参加者数・人出|We had a great turnout despite the rain.|雨にもかかわらず、たくさんの人が来てくれた。|3|event|turnouts',
+'host|v|主催する|The museum will host a fundraiser next month.|美術館は来月、募金の催しを主催する。|2|event|hosted,hosts,hosting',
+'fundraiser|n|募金の催し・資金集めのイベント|All the money from the fundraiser goes to the children\'s hospital.|募金イベントのお金はすべて子ども病院に寄付される。|3|event|fundraisers,fundraising',
+'proceeds|n|収益(金)・売上金|Proceeds from ticket sales will be donated to the library.|チケットの売上金は図書館に寄付される。|3|event|',
+'showcase|v|(長所を)披露する・紹介する|The fair showcases products from local farms.|その見本市は地元の農場の産品を紹介する。|3|event|showcased,showcases',
+'trade show|n|見本市・展示会|We\'ll be exhibiting at the trade show in Las Vegas.|ラスベガスの見本市に出展します。|2|event|trade shows',
+'RSVP|v|(招待に)出欠の返事をする|Please RSVP by May 3 so we can plan the seating.|席を決めるので、5月3日までに出欠をお知らせください。|3|event|RSVPed',
+'attendance|n|出席・出席者数|Attendance is mandatory for all new staff.|新しいスタッフは全員、出席が必須です。|2|event|',
+'sold out|ph|売り切れの|The concert sold out within an hour.|コンサートは1時間で売り切れた。|2|event|sell out',
+'draw a crowd|ph|人を集める|The free concert drew a huge crowd.|無料コンサートには大勢の人が集まった。|3|event|drew a crowd,draws a crowd',
+'overcharge|v|過剰に請求する|I think we were overcharged for room service.|ルームサービスを多く請求されたと思う。|3|money|overcharged',
+'installment|n|分割払い(の1回分)|You can pay in three monthly installments.|3回の月払いにできます。|3|money|installments',
+'expense report|n|経費報告書|Turn in your expense report by the fifth of each month.|経費報告書は毎月5日までに出してください。|2|money|expense reports',
+'cost-effective|a|費用対効果の高い|Shipping by sea is slower but far more cost-effective.|船便は遅いが、はるかに費用対効果が高い。|3|money|',
+'affordable|a|(値段が)手ごろな|We\'re looking for affordable office space downtown.|ダウンタウンで手ごろな事務所を探している。|2|money|',
+'financial statement|n|財務諸表|The auditor reviewed the company\'s financial statements.|監査人が会社の財務諸表を確認した。|3|money|financial statements',
+'earnings|n|収益・所得|Quarterly earnings beat expectations.|四半期の収益は予想を上回った。|3|money|',
+'quarterly|a|四半期の(3か月ごとの)|The quarterly report will be released next Tuesday.|四半期の報告書は来週火曜に出る。|2|money|',
+'nonrefundable|a|払い戻しできない|Please note that the deposit is nonrefundable.|手付金は払い戻しできませんのでご注意ください。|3|money|non-refundable',
+'in the red|ph|赤字で|The shop has been in the red for two years.|その店は2年間赤字が続いている。|3|money|',
+'break even|pv|(収支が)トントンになる|We expect to break even by the end of next year.|来年の末には収支がトントンになる見込みだ。|3|money|broke even,breaks even',
+'backordered|a|入荷待ちの・取り寄せ中の|The blue model is backordered until next month.|青のモデルは来月まで入荷待ちです。|3|ship|backorder,back order',
+'in bulk|ph|大量に・まとめて|Buying paper in bulk saves us about 20 percent.|紙をまとめ買いすると2割ほど安くなる。|3|ship|',
+'fulfill|v|(注文を)処理する・(条件を)満たす|Orders are fulfilled within two business days.|注文は2営業日以内に処理されます。|3|ship|fulfilled,fulfills,fulfillment',
+'logistics|n|物流・(計画の)段取り|Our logistics team handles all overseas shipments.|物流チームが海外への発送をすべて担当している。|3|ship|',
+'packaging|n|梱包・包装|The packaging was crushed, but the item inside was fine.|包装はつぶれていたが、中の品物は無事だった。|2|ship|',
+'courier|n|宅配業者・急送便|We\'ll send the contract by courier this afternoon.|契約書は今日の午後、急送便で送ります。|3|ship|couriers',
+'restock|v|(商品を)補充する・再入荷する|We restock the shelves every morning before we open.|開店前に毎朝、棚に商品を補充する。|2|ship|restocked,restocks,restocking',
+'discontinue|v|(製造・販売を)中止する|This model has been discontinued, but we have a newer version.|この型は生産終了ですが、新しい型があります。|3|ship|discontinued,discontinues',
+'brainstorm|v|(みんなで)アイデアを出し合う|Let\'s brainstorm some names for the new product.|新商品の名前のアイデアを出し合おう。|2|meet|brainstorming,brainstormed',
+'consensus|n|(全員の)合意|After an hour of discussion, we finally reached a consensus.|1時間話し合って、ようやく合意に達した。|3|meet|',
+'convene|v|(会議を)招集する・(会議が)開かれる|The committee will convene again next Thursday.|委員会は来週木曜にまた開かれる。|4|meet|convened,convenes',
+'input|n|意見・助言|Thanks for your input. It really helped.|意見をありがとう。本当に助かった。|2|meet|',
+'follow-up|a|追加の・後続の|I\'ll send a follow-up e-mail with the details.|詳細は追ってメールで送ります。|2|meet|follow-ups',
+'point of contact|n|連絡窓口(の人)|Ms. Rivera will be your main point of contact for the project.|このプロジェクトでは、リベラさんが主な連絡窓口になります。|3|meet|',
+'recap|v|要点をまとめる|Let me quickly recap what we decided today.|今日決めたことを手短にまとめます。|3|meet|recapped,recaps',
+'teleconference|n|電話会議・テレビ会議|The teleconference starts at 9 a.m. Eastern Time.|電話会議は東部時間の午前9時に始まる。|3|meet|teleconferences',
+'address|v|(問題に)取り組む・(聴衆に)話す/名詞では「住所」|We need to address customer complaints more quickly.|お客さまの苦情に、もっと早く対応する必要がある。|2|meet|addressed,addresses',
+'leverage|v|(強みを)活用する|We can leverage our local network to reach new customers.|地元のつながりを生かして、新しいお客に届けられる。|4|biz|leveraged,leverages',
+'initiative|n|新しい取り組み・自発性|The recycling initiative cut our waste by a third.|リサイクルの取り組みで、ごみが3分の1減った。|3|biz|initiatives',
+'stakeholder|n|利害関係者|We\'ll share the plan with all stakeholders before the launch.|開始前に、すべての関係者に計画を共有します。|3|biz|stakeholders',
+'market share|n|市場占有率(シェア)|The company has doubled its market share in five years.|その会社は5年で市場シェアを倍にした。|3|biz|',
+'outsource|v|外部に委託する|We outsource our payroll to an accounting firm.|給与計算は会計事務所に外注している。|3|biz|outsourced,outsourcing',
+'competitor|n|競合他社|Our main competitor just cut its prices.|いちばんの競合が値下げしたところだ。|2|biz|competitors',
+'negotiate|v|交渉する|We managed to negotiate a lower rent.|なんとか家賃を下げる交渉ができた。|2|biz|negotiated,negotiation,negotiations',
+'partnership|n|提携|The two firms announced a partnership to develop electric buses.|両社は電気バスの開発で提携すると発表した。|2|biz|partnerships',
+'projection|n|予測・見通し|Sales projections for next year look promising.|来年の売上予測は明るい。|3|biz|projections,projected',
+'diversify|v|(事業を)多角化する|The firm is diversifying into organic foods.|その会社は有機食品へと事業を広げている。|4|biz|diversified,diversifying,diversification',
+'patent|n|特許|The company holds a patent on the design.|その会社はその設計の特許を持っている。|3|biz|patents',
+'downsize|v|(人員・規模を)縮小する|The plant was downsized after the merger.|合併のあと、工場は縮小された。|3|biz|downsized,downsizing',
+'startup|n|新興企業(スタートアップ)|She left a big bank to join a fintech startup.|彼女は大手銀行を辞めて、金融ITの新興企業に入った。|2|biz|startups',
+'exceed|v|(数量・限度を)超える|Demand has exceeded our expectations.|需要は予想を超えた。|2|biz|exceeded,exceeds',
+'surpass|v|上回る・しのぐ|October sales surpassed last year\'s total.|10月の売上は昨年の合計を上回った。|4|biz|surpassed,surpasses',
+'inspect|v|検査する|Every crate is inspected before it leaves the dock.|すべての木箱は、波止場を出る前に検査される。|2|case|inspected,inspection,inspector',
+'safeguard|v|守る・保護する|We use encryption to safeguard customer data.|お客さまのデータを守るために暗号化を使っている。|3|case|safeguarded,safeguards',
+'breach|n|(規則・契約の)違反・(情報の)流出|Sharing the file would be a breach of contract.|そのファイルを共有すれば契約違反になる。|4|case|breaches',
+'inconsistency|n|食いちがい・矛盾|There\'s an inconsistency between his statement and the receipt.|彼の証言と領収書には食いちがいがある。|3|case|inconsistent,inconsistencies',
+'on record|ph|記録に残って・公式に|This is the coldest winter on record.|記録が残る中でいちばん寒い冬だ。|3|case|',
+'disclose|v|開示する・公表する|The company did not disclose the price of the deal.|会社は取引の金額を公表しなかった。|4|case|disclosed,disclosure',
+'deem|v|〜とみなす|The building was deemed unsafe after the inspection.|検査のあと、その建物は危険とみなされた。|4|case|deemed,deems',
+'oversight|n|見落とし・監督|The billing error was just an oversight.|請求のまちがいは、ただの見落としだった。|4|case|oversights',
+'accrue|v|(利子・ポイントが)たまる|Interest accrues daily on any unpaid balance.|未払いの残高には毎日利息がつく。|4|adv|accrued,accrues',
+'remit|v|送金する|Please remit payment within 30 days of the invoice date.|請求日から30日以内にお支払い(送金)ください。|4|adv|remitted,remittance',
+'tangible|a|具体的な・目に見える|The new system has already produced tangible results.|新しいしくみは、すでに目に見える成果を生んでいる。|4|adv|',
+'acclaimed|a|高く評価された|The critically acclaimed chef is opening a second restaurant.|批評家に絶賛されたシェフが2店めを開く。|4|adv|',
+'conducive|a|(〜に)役立つ・好都合な|A quiet workspace is conducive to concentration.|静かな仕事場は集中しやすい。|4|adv|',
+'unforeseen|a|予期しない|Due to unforeseen circumstances, tonight\'s show has been canceled.|予期しない事情により、今夜の公演は中止になりました。|3|adv|',
+'accessible|a|行きやすい・利用しやすい|The venue is easily accessible by subway.|会場は地下鉄で簡単に行ける。|2|adj|accessibility',
+'convenient|a|(人にとって)都合のよい・便利な|Is Thursday afternoon convenient for you?|木曜の午後はご都合いかがですか?|2|adj|convenience,conveniently',
+'considerable|a|かなりの・相当な|The repairs will take a considerable amount of time.|修理にはかなりの時間がかかる。|2|adj|considerably',
+'considerate|a|思いやりのある・気がきく|It was very considerate of you to call ahead.|前もって電話してくれるなんて、気がきくね。|3|adj|',
+'informative|a|有益な(情報の多い)|Thanks for the informative presentation.|有益な発表をありがとう。|2|adj|',
+'knowledgeable|a|知識が豊富な・詳しい|Our staff are friendly and knowledgeable.|当店のスタッフは親切で知識が豊富です。|2|adj|',
+'reasonable|a|(値段が)手ごろな・妥当な|The rooms are clean and reasonably priced.|部屋は清潔で、値段も手ごろだ。|2|adj|reasonably',
+'punctual|a|時間を守る|He\'s always punctual, so something must have happened.|彼はいつも時間に正確だから、何かあったにちがいない。|3|adj|punctually,punctuality',
+'promptly|ad|すぐに・(時刻)ちょうどに|The meeting will start promptly at 9:00.|会議は9時ちょうどに始まります。|3|adj|',
+'relatively|ad|比較的|The software is relatively easy to learn.|そのソフトは比較的覚えやすい。|2|adj|',
+'previously|ad|以前に|Ms. Gomez previously worked as a chef in Boston.|ゴメスさんは以前、ボストンでシェフをしていた。|2|adj|',
+'extensive|a|広範囲の・豊富な|She has extensive experience in hotel management.|彼女はホテル経営の豊富な経験がある。|2|adj|extensively',
+'eager|a|(〜したくて)たまらない・熱心な|We\'re eager to hear your feedback on the new menu.|新メニューのご意見をぜひ聞かせてください。|2|adj|eagerly',
+'optional|a|任意の・自由参加の|Attendance at the dinner is optional.|夕食会への出席は自由です。|2|adj|',
+'apprehensive|a|不安な・心配して|Many staff were apprehensive about the new system.|多くの社員が新しいシステムに不安を感じていた。|4|adj|apprehension',
+'comparable|a|同等の・匹敵する|We offer comparable quality at a lower price.|同等の品質を、より安い価格で提供します。|3|adj|',
+'complementary|a|補い合う|Their skills are complementary. She plans, and he builds.|二人の能力は補い合っている。彼女が計画し、彼が作る。|4|adj|complement',
+'dependable|a|頼りになる|We need a dependable supplier who delivers on time.|時間どおりに納品する、頼れる業者が必要だ。|3|adj|',
+'exclusive|a|独占的な・限定の|Members get exclusive access to the early sale.|会員は先行セールに限定で参加できる。|3|adj|exclusively',
+'preliminary|a|予備の・初期の|Preliminary results look encouraging.|初期の結果は期待がもてる。|3|adj|',
+'promising|a|有望な・見込みのある|She\'s one of the most promising young architects in the city.|彼女は街でいちばん有望な若手建築家のひとりだ。|3|adj|',
+'sufficient|a|十分な|We don\'t have sufficient data to make a decision yet.|まだ判断できるだけのデータがない。|3|adj|',
+'respective|a|それぞれの|The two managers went back to their respective offices.|二人の部長は、それぞれのオフィスに戻った。|3|adj|respectively',
+'notable|a|注目すべき・目立った|One notable change is the new self-checkout area.|注目すべき変更のひとつは、新しいセルフレジだ。|3|adj|notably',
+'noticeable|a|はっきりわかる|There\'s been a noticeable drop in complaints since June.|6月から苦情がはっきり減っている。|3|adj|noticeably',
+'prominent|a|目立つ・著名な|The logo should appear in a prominent spot on the box.|ロゴは箱の目立つところに入れるべきだ。|3|adj|prominently',
+'tedious|a|退屈な・うんざりする|Entering data by hand is tedious and slow.|手でデータを入力するのは退屈で時間がかかる。|3|adj|',
+'hands-on|a|実践的な・実地の|The workshop gives you hands-on experience with the equipment.|研修では機器を実際にさわって経験できる。|3|adj|',
+'cutting-edge|a|最先端の|The lab uses cutting-edge technology.|その研究所は最先端の技術を使っている。|3|adj|',
+'upscale|a|高級な|The hotel is in an upscale neighborhood near the harbor.|ホテルは港の近くの高級な地区にある。|3|adj|',
+'vacant|a|空いている(人がいない)|There are two vacant units on the third floor.|3階に空き部屋が2つある。|2|adj|',
+'consistent|a|一貫した・安定した|The bakery is known for its consistent quality.|そのパン屋は品質が安定していることで有名だ。|3|adj|consistently,consistency',
+'thorough|a|徹底的な|The inspector did a thorough check of the kitchen.|検査官は台所を徹底的に調べた。|3|adj|thoroughly',
+'rigorous|a|厳密な・厳しい|All of our products go through rigorous testing.|当社の製品はすべて厳しい検査を受ける。|4|adj|rigorously',
+'lengthy|a|(長すぎるほど)長い|After a lengthy discussion, the board approved the plan.|長い議論のあと、取締役会は計画を承認した。|3|adj|length',
+'ongoing|a|進行中の|The investigation is still ongoing.|調査はまだ続いている。|3|adj|',
+'interim|a|暫定の・中間の|Ms. Park will serve as interim director until a replacement is found.|後任が見つかるまで、パークさんが暫定の部長を務める。|4|adj|',
+'inadvertently|ad|うっかり・意図せずに|I inadvertently deleted the file. Is there a backup?|うっかりファイルを消してしまった。バックアップはある?|4|adj|inadvertent',
+'readily|ad|すぐに・たやすく|Spare parts are readily available at most hardware stores.|予備の部品は、たいていの金物店ですぐ手に入る。|3|adj|',
+'markedly|ad|著しく・はっきりと|Sales improved markedly after the redesign.|デザインを変えてから、売上は著しく伸びた。|4|adj|',
+'solely|ad|もっぱら・〜だけ|The decision was based solely on cost.|その決定は、もっぱら費用だけをもとにしていた。|3|adj|',
+'seemingly|ad|一見したところ|The seemingly simple task took all day.|一見簡単な作業に、一日かかった。|3|adj|',
+'accordingly|ad|それに応じて・それに合わせて|Prices change each season, and the menu is updated accordingly.|価格は季節ごとに変わり、メニューもそれに合わせて更新される。|3|adj|',
+'virtually|ad|事実上・ほとんど|The new printer is virtually silent.|新しいプリンターはほとんど音がしない。|3|adj|',
+'increasingly|ad|ますます|Online orders are becoming increasingly popular.|ネット注文はますます人気になっている。|2|adj|',
+'steadily|ad|着実に|Membership has grown steadily over the past year.|会員数はこの1年で着実に増えた。|2|adj|',
+'sharply|ad|急激に|Fuel prices rose sharply in March.|燃料の価格は3月に急に上がった。|2|adj|',
+'temporarily|ad|一時的に|The east entrance is temporarily closed for repairs.|東口は修理のため一時的に閉まっている。|2|adj|',
+'indefinitely|ad|無期限に|The project has been put on hold indefinitely.|そのプロジェクトは無期限で保留になった。|4|adj|',
+'mutually|ad|互いに|Let\'s find a mutually convenient time.|お互いに都合のよい時間を探しましょう。|3|adj|',
+'intact|a|無傷の・損なわれていない|Despite the fall, the package arrived intact.|落としたのに、荷物は無傷で届いた。|4|adj|',
+'favorable|a|好意的な・有利な|The new menu has received favorable reviews.|新メニューは好意的な評価を受けている。|3|adj|favorably',
+'detrimental|a|有害な・損をもたらす|Long hours can be detrimental to your health.|長時間労働は健康に害になりうる。|4|adj|',
+'lenient|a|寛大な・(規則が)ゆるい|The new return policy is more lenient than the old one.|新しい返品の規定は、前のものよりゆるい。|4|adj|',
+'sturdy|a|頑丈な|We need sturdy boxes for the glassware.|ガラス食器用に頑丈な箱が必要だ。|3|adj|',
+'fragile|a|壊れやすい|Please handle this box with care. It\'s fragile.|この箱はていねいに扱ってください。壊れ物です。|2|adj|',
+'liable|a|(法的に)責任がある|The hotel is not liable for items left in the lockers.|ロッカーに置いた物について、ホテルは責任を負わない。|4|adj|',
+'anonymous|a|匿名の|The survey is completely anonymous.|その調査は完全に匿名です。|3|adj|anonymously',
+'authentic|a|本物の・本場の|The restaurant serves authentic Mexican food.|そのレストランは本場のメキシコ料理を出す。|3|adj|authenticity',
+'ambitious|a|野心的な・大がかりな|It\'s an ambitious plan, but I think we can pull it off.|大がかりな計画だけど、やりとげられると思う。|2|adj|',
+'proactive|a|先を見越した・積極的な|We need to be more proactive about customer feedback.|お客さまの声に、もっと先手を打って対応しなければならない。|3|adj|proactively',
+'courteous|a|礼儀正しい|The staff were courteous and helpful.|スタッフは礼儀正しく、親切だった。|3|adj|',
+'look over|pv|ざっと目を通す|Could you look over this contract before I sign it?|サインする前に、この契約書に目を通してもらえる?|2|idiom|looked over,looks over',
+'run into|pv|(問題に)ぶつかる・偶然会う|We ran into a few problems during the move.|引っ越しの間に、いくつか問題にぶつかった。|2|idiom|ran into,runs into',
+'point out|pv|指摘する|Thanks for pointing out the typo.|誤字を指摘してくれてありがとう。|2|idiom|pointed out,pointing out,points out',
+'back up|pv|(データを)控えておく・裏づける|Make sure you back up your files every Friday.|毎週金曜に、ファイルのバックアップを忘れずに。|2|idiom|backed up,backs up',
+'sort out|pv|(問題を)解決する・整理する|Don\'t worry. We\'ll sort out the billing issue today.|心配しないで。請求の件は今日中に片づけます。|2|idiom|sorted out,sorts out',
+'show up|pv|(人が)来る・現れる|Only half the people who signed up actually showed up.|申し込んだ人の半分しか、実際には来なかった。|2|idiom|showed up,shows up',
+'catch up on|pv|(たまった仕事を)片づける|I need to catch up on my e-mail after the trip.|出張のあと、たまったメールを片づけなきゃ。|2|idiom|caught up on,catches up on',
+'come across|pv|偶然見つける|I came across an old photo of the pier while cleaning.|掃除中に、桟橋の古い写真を偶然見つけた。|3|idiom|came across,comes across',
+'work out|pv|うまくいく・(答えを)見つけ出す|Don\'t worry. I\'m sure it\'ll all work out.|大丈夫。きっと全部うまくいくよ。|2|idiom|worked out,works out',
+'deal with|pv|対処する・(人・会社と)取引する|I\'ll deal with the customer complaint myself.|その苦情には私が自分で対応します。|2|idiom|dealt with,deals with',
+'push back|pv|(予定を)遅らせる|They pushed the launch back two weeks.|発売を2週間遅らせた。|3|idiom|pushed back,pushes back',
+'move up|pv|(予定を)早める|Can we move the meeting up to two o\'clock?|打ち合わせを2時に早められる?|3|idiom|moved up,moves up',
+'bring up|pv|(話題を)持ち出す|I\'ll bring up the budget issue at the next meeting.|予算の件は次の会議で持ち出します。|3|idiom|brought up,brings up',
+'follow through on|pv|最後までやりとげる|She always follows through on her promises.|彼女はいつも約束を最後まで守る。|3|idiom|followed through,follows through',
+'weigh in|pv|(議論に)意見を言う|Before we decide, I\'d like everyone to weigh in.|決める前に、みんなの意見を聞きたい。|3|idiom|weighed in,weighs in',
+'hold off on|pv|(しばらく)見合わせる|Let\'s hold off on ordering until we get the new prices.|新しい価格がわかるまで、注文は見合わせよう。|3|idiom|held off,holds off',
+'cut back on|pv|減らす・節約する|We need to cut back on overtime this quarter.|今期は残業を減らす必要がある。|3|idiom|cut back,cuts back',
+'fill in|pv|(人に)事情を教える・記入する|I missed the call. Can you fill me in?|電話に出られなかったんだ。どうなったか教えてくれる?|3|idiom|filled in,fills in',
+'turn out|pv|結果として〜だとわかる|The missing crate turned out to be in the wrong building.|消えた木箱は、ちがう建物にあったとわかった。|3|idiom|turned out,turns out',
+'get around to|pv|(のびのびになっていたことに)やっと手をつける|I finally got around to fixing the sign.|やっと看板を直すことができた。|3|idiom|got around to,gets around to',
+'step in|pv|(代わりに・助けに)入る|When the chef got sick, his assistant stepped in.|シェフが病気になったとき、助手が代わりに入った。|3|idiom|stepped in,steps in',
+'stick to|pv|(計画などを)守る|Let\'s stick to the plan so we finish on time.|時間どおりに終わるよう、計画どおりに進めよう。|3|idiom|stuck to,sticks to',
+'lay out|pv|(はっきり)示す・配置する|The report lays out three options for the new site.|報告書は新しい用地について3つの案を示している。|3|idiom|laid out,lays out',
+'run by|pv|(人に)話して意見を聞く|Let me run this idea by my boss first.|まず、この案を上司に話してみる。|3|idiom|ran by,runs by',
+'take on|pv|(仕事を)引き受ける・雇う|We can\'t take on any new clients until spring.|春までは新しいお客を引き受けられない。|3|idiom|took on,takes on',
+'in a timely manner|ph|迅速に・ちょうどよい時に|All inquiries will be handled in a timely manner.|すべてのお問い合わせに迅速に対応します。|3|idiom|',
+'at your earliest convenience|ph|ご都合がつきしだい|Please reply at your earliest convenience.|ご都合がつきしだい、お返事ください。|3|idiom|',
+'up and running|ph|(機械・しくみが)動いている|The new website should be up and running by Friday.|新しいサイトは金曜には動いているはずだ。|3|idiom|',
+'fall behind|pv|(予定に)遅れる|If we fall behind schedule, we\'ll have to pay a penalty.|予定より遅れたら、違約金を払わなければならない。|3|idiom|fell behind,falls behind',
+'spell out|pv|はっきり説明する|The contract spells out who pays for repairs.|契約書には、修理費をだれが払うかがはっきり書いてある。|4|idiom|spelled out,spells out',
+'scale back|pv|(規模を)縮小する|The festival was scaled back because of budget cuts.|予算の削減で、祭りは規模が縮小された。|4|idiom|scaled back,scales back',
+'roll out|pv|(新製品・制度を)展開する|The bank will roll out its new app next month.|銀行は来月、新しいアプリを公開する。|3|idiom|rolled out,rolls out,rollout',
+'wrap up|pv|終える・まとめる|Let\'s wrap up the meeting. We\'re out of time.|時間切れなので、会議を締めくくろう。|3|idiom|wrapped up,wraps up',
+'on hand|ph|(人が)待機して・(物が)手元に|Staff will be on hand to answer questions.|質問に答えるために、スタッフが待機しています。|3|idiom|',
+'on the same page|ph|(認識が)一致して|Before we start, let\'s make sure we\'re all on the same page.|始める前に、全員の認識がそろっているか確かめよう。|3|idiom|',
+'from scratch|ph|一から|We had to rebuild the database from scratch.|データベースを一から作り直さなければならなかった。|3|idiom|',
+'in the long run|ph|長い目で見れば|Better equipment saves money in the long run.|いい機材は、長い目で見ればお金の節約になる。|3|idiom|',
+'across the board|ph|全面的に・一律に|Prices will go up across the board next month.|来月、全品一律で値上がりする。|4|idiom|',
+'by the book|ph|規則どおりに|The inspector does everything by the book.|その検査官は、何でも規則どおりにやる。|4|idiom|',
+'in good hands|ph|安心して任せられて|Don\'t worry. Your project is in good hands with Leo.|心配しないで。レオに任せれば安心だよ。|4|idiom|',
+'in the pipeline|ph|準備中で・進行中で|We have several new products in the pipeline.|いくつかの新製品が準備中だ。|4|idiom|',
+'a long shot|ph|見込みの薄いこと|It\'s a long shot, but it\'s worth a try.|見込みは薄いけど、やってみる価値はある。|4|idiom|long shot',
+'cut corners|ph|手を抜く|We can\'t cut corners on safety.|安全面で手を抜くわけにはいかない。|4|idiom|cutting corners',
+'bear in mind|ph|心に留めておく|Bear in mind that the office closes early on Fridays.|金曜は事務所が早く閉まることを覚えておいて。|3|idiom|bearing in mind',
+'take into account|ph|考慮に入れる|The price takes into account delivery and setup.|この価格は配送と設置をふくめて考えてある。|3|idiom|takes into account,took into account,taken into account',
+'in terms of|ph|〜の点で|In terms of price, the second supplier is better.|価格の点では、2つめの業者のほうがいい。|3|idiom|',
+'as a token of|ph|〜のしるしとして|Please accept this gift as a token of our appreciation.|感謝のしるしとして、この品をお受け取りください。|4|idiom|',
+'regardless of|pr|〜に関係なく|The park is open daily, regardless of the weather.|公園は天気に関係なく毎日開いている。|3|idiom|',
+'in place of|pr|〜の代わりに|Mr. Shaw will speak in place of the director.|所長の代わりにショーさんが話す。|3|idiom|',
+'on account of|pr|〜のために(理由)|The game was delayed on account of the rain.|試合は雨のために遅れた。|3|idiom|',
+'with regard to|pr|〜に関して|With regard to your question, the answer is yes.|ご質問に関しては、答えは「はい」です。|3|idiom|',
+'in conjunction with|pr|〜と共同で・〜と合わせて|The event is organized in conjunction with the city library.|そのイベントは市立図書館と共同で開かれる。|4|idiom|',
+'in compliance with|pr|(規則)に従って|All parts are made in compliance with safety standards.|全部品が安全基準に従って作られている。|4|idiom|'
 ];
 var WORDS=WORDS_RAW.map(function(r){var a=r.split('|');return {w:a[0],p:a[1],m:a[2],e:a[3],j:a[4],lv:+a[5],dk:a[6],al:a[7]?a[7].split(','):[]};});
 var WMAP={};WORDS.forEach(function(w){WMAP[w.w]=w;});
 var WLV=['Lv1 Apprentice (450)','Lv2 Assistant (550)','Lv3 Investigator (650)','Lv4 Detective (730)','Lv5 Ace Detective (800+)'];
-var WDK={eat:'Dining',trip:'Travel & Hotels',office:'Office',job:'Jobs & HR',event:'Events',money:'Money',ship:'Shipping & Stock',meet:'Meetings & Messages',idiom:'Idioms & Phrasal Verbs',biz:'Business & Contracts',case:'Logistics & Investigation',adv:'Advanced (800–900)'};
+var WDK={eat:'Dining',trip:'Travel & Hotels',office:'Office',job:'Jobs & HR',event:'Events',money:'Money',ship:'Shipping & Stock',meet:'Meetings & Messages',idiom:'Idioms & Phrasal Verbs',biz:'Business & Contracts',case:'Logistics & Investigation',adv:'Advanced (800–900)',adj:'Adjectives & Adverbs'};
 /* 英英の意味(English version:単語フラッシュはこの意味で出す。日本語の意味 m はレキシーが言う) */
 var WDEF={
 'stipulate':'to state clearly as a rule in a contract','pending':'waiting to be decided or approved','itemize':'to list things one by one','commemorate':'to do something special to remember an event','liaison':'a person who helps two groups communicate','refurbish':'to repair and improve a building or room','stringent':'very strict','gratuity':'a tip; extra money given for service','proximity':'nearness in place','adjacent':'next to; beside','lucrative':'making a lot of money','conform':'to follow a rule or standard','rectify':'to correct a mistake','delegate':'to give part of your work to someone else','fluctuate':'to go up and down','jeopardize':'to put something in danger','reconcile':'to make two sets of figures agree','pertinent':'related to the matter','feasible':'possible to do','versatile':'able to be used in many ways','contingent':'depending on something else','imperative':'very important and necessary','adhere':'to follow a rule exactly','commensurate':'matching in size or amount','solicit':'to ask for something such as opinions or money','attire':'clothes, especially formal ones','retrieve':'to get something back','imminent':'about to happen very soon','endeavor':'an effort to do something','nominal':'very small in amount','tally':'to count; to match','unanimous':'agreed by everyone','succinct':'short and clear','exempt':'free from a rule or payment','scrutinize':'to examine very carefully','lapse':'to end because it was not renewed','disrupt':'to stop something from continuing normally','deteriorate':'to become worse','unprecedented':'never happened before','incur':'to have to pay a cost','waive':'to not require a fee or rule','bolster':'to make stronger','anticipate':'to expect','alleviate':'to make a problem less serious','defer':'to delay until later','surplus':'an amount that is more than needed','subsidiary':'a company owned by a larger company','consolidate':'to combine into one','commence':'to begin','streamline':'to make simpler and more efficient','prerequisite':'something required before something else','endorse':'to publicly support','tentative':'not yet final','adverse':'bad or harmful','reputable':'having a good reputation','outage':'a period when power or service stops','subsequent':'coming after something else','inaugural':'first in a series','redeem':'to exchange a coupon or points for something','renovate':'to repair and improve an old building','turnover':'the rate at which workers leave; total sales','provisional':'temporary, for now','amend':'to change a document slightly','adjourn':'to end or pause a meeting','procure':'to obtain, especially for a business','durable':'lasting a long time','consecutive':'following one after another','vendor':'a person or company that sells something','facilitate':'to make easier','prohibit':'to forbid by rule','incentive':'something that encourages people','collaborate':'to work together','diligent':'working hard and carefully','influx':'a large number arriving at once','ample':'more than enough','dormant':'not active for a time','stagnant':'not growing or moving','obsolete':'no longer used because it is out of date','hinder':'to make something difficult','meticulous':'very careful about details','thrive':'to grow and succeed','renowned':'famous and respected','comprehensive':'including everything','forthcoming':'coming soon','assess':'to judge the value or quality of something','retain':'to keep','prompt':'quick, without delay','reluctant':'not wanting to do something','proficient':'very skilled','accommodate':'to have room for; to meet someone\'s needs','patronage':'regular support from customers','allocate':'to give for a particular purpose','expedite':'to make something happen faster','contingency':'a possible future event that you must plan for','pool':'to put together for shared use','in accordance with':'following a rule or request','be subject to':'likely to be affected by','phase out':'to stop using something step by step','in light of':'because of; considering','iron out':'to solve small problems','at one\'s discretion':'as someone decides','fall through':'to fail to happen','set aside':'to save for a special purpose','turn in':'to hand in','lay off':'to stop employing because there is not enough work','sign up for':'to register for','follow up on':'to take further action on','fill in for':'to do someone\'s job while they are away','hand out':'to give to each person','be in a position to':'to be able to do something','on short notice':'with little warning','in the event of':'if something happens','be entitled to':'to have the right to','remind A to do':'to tell someone again so they don\'t forget','ahead of schedule':'earlier than planned','as of':'starting from a certain date','make up for':'to compensate for','account for':'to form a part of; to explain','draw up':'to prepare a written document','attribute':'to say something is caused by something','compile':'to collect information into a list or report','comply':'to obey','confiscate':'to take away officially','designate':'to choose for a special purpose','eligible':'having the right to do or get something','enclose':'to put in the same envelope','foresee':'to know in advance','inquire':'to ask for information','mediate':'to help two sides agree','overdue':'late; not done by the due time','perishable':'likely to go bad quickly','quota':'a fixed amount you must reach','relinquish':'to give up','reimbursement':'money paid back for costs','revise':'to change and improve','specify':'to state exactly','tenure':'the time someone holds a job','undergo':'to experience something such as repairs or tests','vacate':'to leave a place empty','viable':'able to work successfully','warrant':'to make something necessary or reasonable','witness':'a person who sees an event',
@@ -2213,10 +2406,12 @@ var WDEF={
 'attend':'to be present at an event','participant':'a person who takes part in an activity','minutes':'a written record of what was said at a meeting','reschedule':'to change the time of a planned event','confirm':'to say that something is true or definite','inquiry':'a question asking for information','respond':'to reply','notify':'to inform someone officially','regarding':'about','upcoming':'happening soon','handout':'a sheet of information given to people','proposal':'a written plan or suggestion','approve':'to officially accept',
 'put off':'to move to a later time','postpone':'to move to a later time','call off':'to cancel','look into':'to investigate','investigate':'to examine carefully to find the truth','carry out':'to perform or complete a task','conduct':'to organize and do (a survey or study)','set up':'to establish or arrange','turn down':'to refuse an offer or request','decline':'to politely refuse; to go down','fill out':'to write information on a form','figure out':'to understand or solve','go over':'to review carefully','take over':'to take control of a job from someone','hand in':'to give in (homework or a report)','run out of':'to have no more of','look forward to':'to be happy about something coming','in charge of':'responsible for','in advance':'before something happens','on behalf of':'as a representative of','due to':'because of','free of charge':'without cost','take place':'to happen','come up with':'to think of an idea','get in touch with':'to contact','keep track of':'to keep a record of','be eligible for':'to have the right to receive','comply with':'to obey a rule','step down':'to leave an important position','pick up':'to collect','drop off':'to leave something at a place','make a reservation':'to book a table, room, or seat','meet a deadline':'to finish something on time',
 'acquire':'to buy or obtain (a company)','merger':'the joining of two companies into one','expand':'to become larger','relocate':'to move to a new place','renovation':'the repair and improvement of a building','facility':'a building used for a purpose','implement':'to put a plan into action','policy':'an official rule or plan','regulation':'an official rule made by an authority','mandatory':'required by a rule','tenant':'a person who rents a room or building','lease':'a contract to rent property','contract':'a legal agreement','terms':'the conditions of an agreement','renew':'to extend the period of a contract','expire':'to reach the end of a valid period','warranty':'a promise to repair a product for free','prospective':'likely to become something in the future','enhance':'to improve','efficient':'working well without waste','reliable':'able to be trusted','outstanding':'excellent; not yet paid','substantial':'large in amount','approximately':'about; roughly','prior to':'before','subsequently':'afterwards','nevertheless':'in spite of that','whereas':'while on the other hand','provided that':'on the condition that','headquarters':'the main office of a company','client':'a customer of a professional service','board of directors':'the group that manages a company',
-'discrepancy':'a difference between things that should match','verify':'to check that something is true','authorize':'to give official permission','manifest':'a list of the goods carried on a ship','dispatch':'to send off','recipient':'a person who receives something','carrier':'a company that transports goods','customs':'the government office that checks imported goods','clearance':'official permission, e.g. from customs','audit':'an official check of records','irregularity':'something that is not normal or legal','allegation':'a claim made without proof','confidential':'meant to be kept secret','liability':'legal responsibility','compensation':'money paid for loss or damage','tamper with':'to change something without permission','seal':'something that closes a package so it can\'t be opened unseen','consignment':'a batch of goods sent to someone','bill of lading':'a document listing goods received for shipping','depot':'a place where goods are stored','oversee':'to supervise','testimony':'a statement of what a witness saw','coincide':'to happen at the same time','reroute':'to send by a different route','shortage':'a lack of something needed','premises':'the buildings and land of a business','surveillance':'close watching, e.g. by cameras','suspend':'to stop for a time; to remove from a job for a time'
+'discrepancy':'a difference between things that should match','verify':'to check that something is true','authorize':'to give official permission','manifest':'a list of the goods carried on a ship','dispatch':'to send off','recipient':'a person who receives something','carrier':'a company that transports goods','customs':'the government office that checks imported goods','clearance':'official permission, e.g. from customs','audit':'an official check of records','irregularity':'something that is not normal or legal','allegation':'a claim made without proof','confidential':'meant to be kept secret','liability':'legal responsibility','compensation':'money paid for loss or damage','tamper with':'to change something without permission','seal':'something that closes a package so it can\'t be opened unseen','consignment':'a batch of goods sent to someone','bill of lading':'a document listing goods received for shipping','depot':'a place where goods are stored','oversee':'to supervise','testimony':'a statement of what a witness saw','coincide':'to happen at the same time','reroute':'to send by a different route','shortage':'a lack of something needed','premises':'the buildings and land of a business','surveillance':'close watching, e.g. by cameras','suspend':'to stop for a time; to remove from a job for a time',
+/* 2026-12-08 追加 */
+'culinary':'relating to cooking','savory':'salty or spicy rather than sweet','portion':'an amount of food for one person; a part of something','condiment':'a sauce or powder added to food, such as ketchup or mustard','utensil':'a tool used for cooking or eating','signature dish':'the dish a restaurant is best known for','on the house':'free; paid for by the restaurant or business','fully booked':'having no tables, rooms, or seats left','pick up the tab':'to pay for everyone\'s meal or costs','sample':'to try a little food or drink to see what it is like','seasonal':'available or happening only at a certain time of year','nutritious':'healthy and good for your body','dine':'to eat a meal, especially dinner','patio':'a paved outdoor area next to a building, used for eating or relaxing','attentive':'paying close attention to what people need','layover':'a short stop between flights on a trip','en route':'on the way','inclement':'(of weather) cold, wet, or stormy','excursion':'a short trip for pleasure, often with a group','scenic':'having beautiful views of nature','commute':'the trip to and from work','lodging':'a place to stay for a short time','overbooked':'having sold more seats or rooms than are available','transit':'the moving of people or goods; public transportation','valid':'legally acceptable for use; not expired','per diem':'a fixed amount of money paid for each day of a business trip','travel arrangements':'plans for transport and hotels for a trip','shuttle':'a bus or plane that travels often between two places','get around':'to travel from place to place in an area','workload':'the amount of work a person has to do','prioritize':'to decide which tasks are most important and do them first','draft':'an early version of a document','proofread':'to read a text to find and correct mistakes','malfunction':'a failure to work correctly','troubleshoot':'to find and fix problems in a system or machine','operational':'working and ready for use','in-house':'done or existing inside a company, not by outsiders','be swamped':'to have too much work to do','touch base':'to briefly contact someone to share news or check progress','keep A in the loop':'to keep someone informed about something','get back to':'to contact someone again later, usually with an answer','outdated':'old and no longer useful or correct','ergonomic':'designed to be comfortable and safe for the body','credentials':'qualifications and experience that show you can do a job','probation':'a trial period at the start of a new job','competitive':'(of pay or prices) as good as or better than others','reference':'a person who can describe your work and character to an employer','internship':'a short period of work to gain experience','on-the-job training':'training given while doing the actual job','retire':'to stop working, usually because of age','transfer':'to move someone to a different job or place in the same company','resign':'to formally leave a job','performance review':'a meeting where a manager judges how well an employee works','workforce':'all the people who work for a company','onboarding':'the process of helping new employees start their jobs','seasoned':'having a lot of experience','turnout':'the number of people who come to an event','host':'to organize and hold an event','fundraiser':'an event held to raise money for a cause','proceeds':'the money received from selling something or from an event','showcase':'to show something in a way that draws attention to its best qualities','trade show':'a large event where companies show their products','RSVP':'to reply to an invitation to say whether you will come','attendance':'being present at an event; the number of people present','sold out':'(of tickets or goods) all sold, with none left','draw a crowd':'to attract many people','overcharge':'to ask too high a price','installment':'one of several payments made over time','expense report':'a document listing the costs an employee paid for work','cost-effective':'giving good value for the money spent','affordable':'cheap enough for most people to buy','financial statement':'an official record of a company\'s money, such as income and costs','earnings':'the money a company or person makes','quarterly':'happening every three months','nonrefundable':'that cannot be given back as a refund','in the red':'losing money; in debt','break even':'to earn as much money as you spend','backordered':'(of goods) ordered but not yet in stock','in bulk':'in large amounts, usually at a lower price','fulfill':'to complete an order; to meet a need or requirement','logistics':'the planning and movement of goods','packaging':'the box, paper, or plastic that a product is sold or sent in','courier':'a company or person that delivers documents and packages quickly','restock':'to fill shelves or a store with goods again','discontinue':'to stop making or selling a product','brainstorm':'to share many ideas quickly in a group','consensus':'agreement among everyone in a group','convene':'to come together for a formal meeting','input':'ideas or advice that you give to help a project','follow-up':'done later to check on or continue something','point of contact':'the person you should talk to about something','recap':'to repeat the main points of what was said','teleconference':'a meeting held by phone or video','address':'to deal with a problem; to speak to a group (as a noun: where someone lives)','leverage':'to use something you have to get the best result','initiative':'a new plan or action to solve a problem; the ability to act without being told','stakeholder':'a person or group affected by or involved in a business','market share':'the part of total sales in a market that one company has','outsource':'to pay another company to do work','competitor':'a company that sells similar products to the same customers','negotiate':'to discuss something to reach an agreement','partnership':'an agreement to work together in business','projection':'an estimate of future amounts based on current facts','diversify':'to start making different kinds of products to reduce risk','patent':'the legal right to be the only one to make or sell an invention','downsize':'to reduce the number of workers in a company','startup':'a new, small company','exceed':'to be more than a number or limit','surpass':'to be greater or better than something','inspect':'to look at something carefully to check it','safeguard':'to protect something from harm or loss','breach':'the breaking of a rule, law, or agreement','inconsistency':'a part that does not agree with something else','on record':'officially written down or recorded','disclose':'to make information known to the public','deem':'to consider something in a particular way','oversight':'a mistake made by not noticing something; supervision','accrue':'to gradually increase over time (money, interest, points)','remit':'to send money as payment','tangible':'real and able to be seen or measured','acclaimed':'praised by many people, especially critics','conducive':'helping something to happen','unforeseen':'not expected or planned for','accessible':'easy to reach, enter, or use','convenient':'suitable for your plans; easy to use','considerable':'large in amount or degree','considerate':'kind and thoughtful about other people','informative':'giving useful information','knowledgeable':'knowing a lot about a subject','reasonable':'fair and sensible; (of prices) not too high','punctual':'arriving or doing things at the expected time','promptly':'quickly; at exactly the stated time','relatively':'compared to other things','previously':'before now or before a certain time','extensive':'large in amount or area; covering many things','eager':'wanting very much to do something','optional':'not required; you can choose','apprehensive':'worried that something bad may happen','comparable':'similar in size, quality, or value','complementary':'going well together, each adding what the other lacks','dependable':'able to be trusted to do what is needed','exclusive':'limited to one person or group','preliminary':'coming before the main or final part','promising':'showing signs of future success','sufficient':'enough for a purpose','respective':'belonging to each one separately','notable':'important or interesting enough to be noticed','noticeable':'easy to see or notice','prominent':'easy to see; well known and important','tedious':'boring because it is long or repetitive','hands-on':'involving doing things yourself, not just learning about them','cutting-edge':'the newest and most advanced','upscale':'expensive and of high quality, for rich customers','vacant':'empty; not being used or lived in','consistent':'always the same in quality or behavior','thorough':'careful and complete','rigorous':'very careful, strict, and detailed','lengthy':'very long, often too long','ongoing':'continuing; still happening','interim':'temporary, until something permanent is arranged','inadvertently':'by accident, without meaning to','readily':'easily and quickly','markedly':'clearly and to a large degree','solely':'only; not involving anything else','seemingly':'appearing to be true, but maybe not','accordingly':'in a way that fits the situation','virtually':'almost completely','increasingly':'more and more','steadily':'gradually and in a regular way','sharply':'suddenly and by a large amount','temporarily':'for a short time only','indefinitely':'for a period with no fixed end','mutually':'in a way that both people share or agree on','intact':'not damaged or broken','favorable':'positive; good for someone','detrimental':'causing harm or damage','lenient':'not strict; allowing more than usual','sturdy':'strong and not easily broken','fragile':'easily broken','liable':'legally responsible for something','anonymous':'without a name being given or known','authentic':'real; not a copy','ambitious':'having a strong wish to succeed; needing a lot of effort','proactive':'acting early to prevent problems','courteous':'polite and respectful','look over':'to read or examine something quickly','run into':'to meet a problem or a person unexpectedly','point out':'to tell someone about a fact or mistake','back up':'to make a copy of computer files; to support','sort out':'to deal with a problem or put things in order','show up':'to arrive or appear','catch up on':'to do work that you did not have time to do earlier','come across':'to find something by chance','work out':'to end well; to find an answer or solution','deal with':'to take action to solve a problem','push back':'to move an event to a later time','move up':'to change an event to an earlier time','bring up':'to start talking about a subject','follow through on':'to complete something you said you would do','weigh in':'to give your opinion in a discussion','hold off on':'to wait before doing something','cut back on':'to reduce the amount of something','fill in':'to tell someone the details they missed','turn out':'to happen in a particular way; to be found to be','get around to':'to finally do something after a delay','step in':'to become involved to help or take someone\'s place','stick to':'to keep doing what was planned','lay out':'to explain or present something clearly','run by':'to tell someone about an idea to get their opinion','take on':'to accept work or responsibility; to hire','in a timely manner':'quickly; at the right time','at your earliest convenience':'as soon as you can','up and running':'working properly','fall behind':'to fail to do something as quickly as planned','spell out':'to explain something clearly and in detail','scale back':'to make something smaller than planned','roll out':'to introduce a new product or service to the public','wrap up':'to finish something','on hand':'available; present and ready to help','on the same page':'agreeing about something; understanding it the same way','from scratch':'from the very beginning','in the long run':'over a long period of time; eventually','across the board':'affecting everyone or everything equally','by the book':'exactly following the rules','in good hands':'being cared for by someone you can trust','in the pipeline':'being planned or developed; coming soon','a long shot':'something that is unlikely to succeed','cut corners':'to do something cheaply or quickly by not doing it properly','bear in mind':'to remember something important','take into account':'to consider something when making a decision','in terms of':'when talking about a particular aspect','as a token of':'as a small sign of a feeling','regardless of':'without being affected by something','in place of':'instead of','on account of':'because of','with regard to':'concerning; on the subject of','in conjunction with':'together with','in compliance with':'obeying a rule, law, or standard'
 };
 /* 同じ意味・同じ仲間の言葉は、単語フラッシュの選択肢に一緒に出さない(どちらも正解に見えるため) */
-var WSYN=[['put off','postpone'],['look into','investigate'],['carry out','conduct','implement'],['turn down','decline'],['hand in','submit'],['depart','departure'],['reservation','make a reservation'],['promote','promotion'],['deliver','delivery'],['register','registration'],['estimate','quote'],['attendee','participant'],['applicant','candidate'],['hire','recruit'],['in stock','out of stock','inventory'],['client','patron'],['refreshments','beverage'],['go over','verify'],['take place','coincide'],['regulation','policy'],['call off','suspend'],['dispatch','deliver','shipment'],['supervise','oversee'],['minutes','memo']];
+var WSYN=[['put off','postpone'],['look into','investigate'],['carry out','conduct','implement'],['turn down','decline'],['hand in','submit'],['depart','departure'],['reservation','make a reservation'],['promote','promotion'],['deliver','delivery'],['register','registration'],['estimate','quote'],['attendee','participant'],['applicant','candidate'],['hire','recruit'],['in stock','out of stock','inventory'],['client','patron'],['refreshments','beverage'],['go over','verify'],['take place','coincide'],['regulation','policy'],['call off','suspend'],['dispatch','deliver','shipment'],['supervise','oversee'],['minutes','memo'],['discrepancy','inconsistency'],['reliable','dependable'],['encouraging','promising'],['sufficient','ample'],['thorough','meticulous'],['rigorous','stringent'],['interim','provisional','tentative'],['adverse','detrimental'],['go over','look over'],['sort out','iron out','work out'],['address','deal with'],['put off','postpone','push back','hold off on','defer'],['cut back on','scale back','downsize'],['launch','roll out'],['operational','up and running'],['lay out','spell out','stipulate'],['due to','on account of','in light of'],['regarding','with regard to','in terms of'],['in accordance with','in compliance with','comply with','adhere'],['exceed','surpass'],['affordable','reasonable'],['notable','noticeable','prominent'],['retire','resign','step down'],['credentials','qualification'],['proceeds','earnings','revenue'],['vacant','vacancy'],['competitor','competitive'],['considerable','substantial'],['readily','promptly'],['fill in','fill in for','fill out'],['wrap up','adjourn'],['in the pipeline','forthcoming','upcoming'],['excursion','itinerary'],['inspect','scrutinize','audit','verify'],['come across','run into'],['take on','take over'],['lodging','accommodation']];
 var WSYN_MAP={};WSYN.forEach(function(g){g.forEach(function(w){WSYN_MAP[w]=(WSYN_MAP[w]||[]).concat(g);});});
 function wSyn(a,b){return (WSYN_MAP[a]||[]).indexOf(b)>=0;}
 WORDS.forEach(function(w){w.d=WDEF[w.w]||w.m;});
@@ -2231,6 +2426,7 @@ function facEn(){var n=facName();if(/^[\x20-\x7e]+$/.test(n))return n;var m=n.ma
 function facEnText(t){return String(t).split('FACNAME_EN').join(facEn());}
 
 /* ---------- Part 5 のセット(Part 5 ラッシュ)[空所(___)のある文, 正解, [ちがう選択肢×3], 説明] ---------- */
+var P5VOCAB=[{"id":"v2","n":"Vocabulary 650"},{"id":"v3","n":"Vocabulary 730–800"},{"id":"va","n":"Adjectives & Adverbs"},{"id":"vp","n":"Phrasal Verbs & Idioms"},{"id":"vc","n":"Collocations & Prepositions"},{"id":"v4","n":"Vocabulary 800+"},{"id":"vb","n":"Business Vocabulary"},{"id":"vx","n":"Confusing Words"},{"id":"vp2","n":"Phrasal Verbs & Idioms 2"},{"id":"vc2","n":"Collocations 2 (make / take)"}];   // 単語帳の「単語・熟語の問題」(2026-12-08)
 var P5SETS={
 g1:[   /* 品詞(語尾で見分ける) */
 ["The new manager made a ___ to extend the store's hours.","decision",["decide","decisive","decisively"],"冠詞 a のうしろ、動詞 made の目的語 → 名詞。-sion は名詞の語尾。"],
@@ -2331,6 +2527,246 @@ i4:[   /* よくいっしょに使う組み合わせ(コロケーション) */
 ["Mr. Turner ___ a complaint about the late delivery.","filed",["opened","applied","signed"],"file a complaint=苦情を申し立てる。"],
 ["The new policy will ___ effect on July 1.","take",["make","give","put"],"take effect=(規則が)効力をもつ。"],
 ["Please ___ in touch with us if you have any questions.","get",["make","take","hold"],"get in touch with=〜と連絡をとる。"]
+],
+v2:[   /* 単語・熟語:語彙 650点(2026-12-08 単語帳から遊ぶ。1回10問) */
+["The hotel offers a ___ shuttle to and from the airport.","complimentary",["complementary","compliant","comprehensive"],"Complimentary means free of charge. Don't mix it up with complementary (going well together).","complimentary=無料の。complementary(補い合う)とつづりが似ているので注意。"],
+["Please ___ the attached form and return it by Friday.","complete",["conclude","compose","comprise"],"Complete a form means fill it out.","complete a form=用紙に記入する(=fill out)。"],
+["Our new branch is ___ located near the central station.","conveniently",["comfortably","considerably","constantly"],"Conveniently located is a fixed phrase for a place that is easy to get to.","conveniently located=便利な場所にある。決まった組み合わせ。"],
+["The museum is closed ___ for renovations.","temporarily",["tentatively","previously","punctually"],"Temporarily means for a short time. Tentatively means as a plan that is not final.","一時的に閉まっている → temporarily。tentatively は「仮に(予定として)」。"],
+["Due to high ___, the workshop will be held in the larger hall.","demand",["request","supply","requirement"],"High demand means many people want it, so a bigger room is needed.","high demand=需要が多い(希望者が多い)。"],
+["The store manager ___ the staff to keep the shelves fully stocked.","reminded",["remembered","recalled","reminisced"],"Remind someone to do something. Remember does not take a person + to do.","remind A to do=Aに〜するよう念を押す。remember は「人 to do」の形をとらない。"],
+["Customers who are not satisfied may return the product for a full ___.","refund",["remedy","reward","receipt"],"A full refund means all the money is paid back.","a full refund=全額返金。"],
+["The new software will significantly ___ the time needed to process orders.","reduce",["fall","decline","rise"],"The blank needs a transitive verb because the time is its object. Fall and rise take no object.","空所のうしろに目的語(the time)があるので他動詞。fall・rise は自動詞。"],
+["Please keep your receipt as ___ of purchase.","proof",["claim","trace","mark"],"Proof of purchase is the standard phrase for a receipt that shows you bought something.","proof of purchase=購入の証明(レシートなど)。"],
+["The lease will ___ at the end of the year unless it is renewed.","expire",["exceed","expand","exempt"],"Expire means come to an end. The clue is unless it is renewed.","expire=(契約が)期限切れになる。unless it is renewed(更新しなければ)が手がかり。"],
+["Applicants must hold a ___ driver's license.","valid",["vacant","vital","various"],"Valid means legally usable and not expired. It goes with licenses, passports, and tickets.","valid=有効な。免許・パスポート・チケットとよく組む。"],
+["We apologize for any ___ this may cause.","inconvenience",["inconsistency","incident","incentive"],"We apologize for any inconvenience is a standard line in notices.","apologize for any inconvenience=ご不便をおかけしておわびします。お知らせの決まり文句。"],
+["The banquet hall can ___ groups of up to 200 people.","accommodate",["accumulate","accompany","acquaint"],"Accommodate means have enough room for a number of people.","accommodate=(人数を)収容できる。"],
+["The marketing team will ___ a survey to learn more about customer preferences.","conduct",["attend","admit","obtain"],"Conduct a survey means carry one out.","conduct a survey=調査を行う。"],
+["Ms. Ortiz will be ___ for training all new hires.","responsible",["capable","reliable","possible"],"Be responsible for means be in charge of. Capable takes of, not for.","be responsible for=〜を担当する・責任がある。capable は of をとる。"],
+["The training session was very ___, and I learned a lot.","informative",["informed","informal","information"],"Informative describes something that gives useful information. Informed describes a person who knows a lot.","(物事が)有益な → informative。informed は「(人が)よく知っている」。"],
+["The company plans to ___ its operations into South America next year.","expand",["expend","expose","exhaust"],"Expand into a new market means grow into it. Expend means use up money or energy.","expand into=〜へ事業を広げる。expend は「(お金・力を)使う」。"],
+["Audience members are asked to ___ from using their phones during the performance.","refrain",["restrain","retain","prevent"],"Refrain from doing something means not do it. Restrain and prevent need an object.","refrain from -ing=〜を控える。restrain・prevent は目的語(人)が必要。"],
+["Mr. Park's flight was delayed, so he will arrive ___ later than planned.","slightly",["lately","lightly","nearly"],"Slightly later means a little later. Lately means recently.","slightly later=少し遅れて。lately は「最近」。"],
+["Employees are ___ to a 10 percent discount on all store items.","entitled",["eligible","capable","allowed"],"Be entitled to + noun means have the right to it. Eligible takes for, and allowed takes to + verb.","be entitled to+名詞=〜を受ける権利がある。eligible は for、allowed は to+動詞。"],
+["The parking lot will be ___ on Saturday so that the lines can be repainted.","vacant",["vacation","vacancy","vague"],"After be, the blank needs an adjective. Vacant means empty.","be動詞のうしろ → 形容詞。vacant=空いている。"],
+["The new branch has been very ___, earning a profit in its first year.","successful",["success","succession","successive"],"After very, the blank needs an adjective. Successive means one after another.","very のうしろ → 形容詞。successive は「連続した」。"]
+],
+v3:[   /* 単語・熟語:語彙 730〜800点(2026-12-08 単語帳から遊ぶ。1回10問) */
+["The board ___ approved the merger, with all twelve members voting in favor.","unanimously",["anonymously","unusually","uniformly"],"Unanimously means with everyone agreeing. The clue is all twelve members.","unanimously=満場一致で。all twelve members が手がかり。anonymously は「匿名で」。"],
+["The factory had to ___ production after a key machine broke down.","suspend",["suspect","sustain","suppress"],"Suspend means stop for a while. Sustain means keep going.","suspend=一時停止する。sustain は「維持する」で逆の意味。"],
+["Ms. Ryan was ___ for her contributions to the community at the annual banquet.","recognized",["realized","recovered","reconciled"],"Be recognized for something means be honored for it.","be recognized for=〜で表彰される・功績を認められる。"],
+["Last year's revenue ___ even the company's most optimistic projections.","exceeded",["executed","excluded","exempted"],"Exceed means be greater than. Revenue was greater than the projections.","exceed=上回る。projections(予測)を超えた。"],
+["The airline will ___ passengers whose flights were canceled.","compensate",["complement","comprise","contend"],"Compensate means pay people for a loss. Complement means go well with.","compensate=補償する。complement は「補完する」。"],
+["Our goal is to ___ the checkout process so customers can pay in seconds.","streamline",["stream","stretch","straighten"],"Streamline means make a process simpler and faster.","streamline=(手順を)簡素化・効率化する。"],
+["The editor carefully ___ the article for spelling errors.","proofread",["published","punctuated","prolonged"],"Proofread means read a text to find mistakes. The clue is for spelling errors.","proofread=校正する。for spelling errors が手がかり。"],
+["The hotel's renovation is ___ on approval from the city council.","contingent",["continuous","consistent","contiguous"],"Contingent on means depending on.","contingent on=〜しだいの・〜を条件とする。"],
+["Mr. Lim was asked to ___ the new interns during their first week.","supervise",["supersede","supplement","suppose"],"Supervise means watch over and guide. Supersede means replace.","supervise=監督する・指導する。supersede は「取って代わる」。"],
+["Due to ___ weather, the outdoor ceremony will be moved indoors.","inclement",["incremental","inclusive","incoherent"],"Inclement weather means bad weather. It is a TOEIC favorite.","inclement weather=悪天候。TOEIC の定番。"],
+["The company has ___ a new policy that allows employees to work from home twice a week.","adopted",["adapted","adjoined","adjourned"],"Adopt a policy means start using it. Adapt means change to fit.","adopt a policy=方針を採用する。adapt は「適応させる」。"],
+["Department heads may approve small purchases at their own ___.","discretion",["discrepancy","discount","dispatch"],"At one's own discretion means as one decides.","at one's discretion=〜の判断で。"],
+["All visitors must ___ with the safety rules posted at the entrance.","comply",["obey","follow","conform"],"Comply with means obey. Obey and follow take no with, and conform takes to.","comply with=従う。obey・follow は with をとらない。conform は to。"],
+["The two companies have agreed to ___ their resources to develop the new engine.","pool",["poll","pull","pole"],"Pool resources means put them together to share.","pool resources=資源を出し合う。"],
+["Interest will ___ on the unpaid balance at a rate of 2 percent per month.","accrue",["accuse","account","acquire"],"Accrue means build up over time, like interest.","accrue=(利息が)たまる・つく。"],
+["Several customers complained about the ___ wait times at the service counter.","lengthy",["lengthen","lengthwise","length"],"Before the noun wait times, the blank needs an adjective. Lengthy means very long.","名詞 wait times の前 → 形容詞。lengthy=長い(長すぎる)。"],
+["The report was ___: just one page, with every key point clearly stated.","succinct",["lengthy","tedious","vague"],"The clues just one page and clearly stated point to succinct (short and clear).","just one page・clearly stated が手がかり → succinct(簡潔な)。"],
+["The warranty does not cover damage caused by ___ use of the product.","improper",["impartial","imperative","improbable"],"Improper use means using a product the wrong way. It is common in warranties.","improper use=誤った使い方。保証書の決まり文句。"],
+["Ms. Vega ___ the company's success to its loyal customers.","attributes",["contributes","distributes","allocates"],"Attribute A to B means say that B caused A.","attribute A to B=AをBのおかげとする。"],
+["Construction of the new terminal is expected to ___ next spring.","commence",["comment","commend","commute"],"Commence means begin.","commence=始まる(=begin)。"],
+["The manager asked for a ___ estimate of the repair costs before approving the work.","detailed",["detail","detailing","details"],"Before the noun estimate, the blank needs an adjective, so the past participle detailed.","名詞 estimate の前 → 形容詞の働きをする過去分詞 detailed。"],
+["The city council voted to ___ the old parking rules and introduce new ones.","revoke",["revive","reveal","revere"],"Revoke means cancel a rule or permit. It fits with introduce new ones.","revoke=(規則・許可を)取り消す。introduce new ones(新しいものを入れる)と組む。"]
+],
+va:[   /* 単語・熟語:形容詞・副詞(2026-12-08 単語帳から遊ぶ。1回10問) */
+["The colors of the curtains are ___ to the wooden furniture.","complementary",["complimentary","compulsory","comparative"],"Complementary to means going well with. Complimentary means free.","complementary to=〜を引き立てる・補い合う。complimentary は「無料の」。"],
+["It was very ___ of you to save me a seat.","considerate",["considerable","considered","consideration"],"Considerate means kind and thoughtful. Considerable means large in amount.","considerate=思いやりのある。considerable は「かなりの(量)」。"],
+["The new model is ___ more expensive than the old one.","considerably",["considerately","consideration","considerate"],"Considerably strengthens a comparative like more expensive.","比較級 more expensive を強める → considerably(かなり)。"],
+["Is 3 p.m. ___ for you?","convenient",["convenience","conveniently","convened"],"After be, the blank needs an adjective. Convenient for you means suits your plans.","be動詞のうしろ → 形容詞。convenient for you=あなたに都合がよい。"],
+["Please arrive ___ at 8:00, because the bus will leave on time.","promptly",["prompt","promptness","prompted"],"An adverb describes the verb arrive. Promptly at 8:00 means exactly at 8:00.","動詞 arrive を説明 → 副詞。promptly at 8:00=8時ちょうどに。"],
+["Our tour guides are highly ___ about local history.","knowledgeable",["acknowledged","known","knowledge"],"Knowledgeable about means knowing a lot about.","knowledgeable about=〜に詳しい。"],
+["Membership has grown ___ over the past five years, from 200 to 350.","steadily",["steady","steadiness","steadied"],"An adverb describes the verb grown. Steadily means gradually and regularly.","自動詞 grown を説明 → 副詞 steadily(着実に)。"],
+["Ticket sales dropped ___ after the price increase.","sharply",["sharp","sharpen","sharpness"],"An adverb describes dropped. Sharply means suddenly and by a lot. It is common with graphs.","dropped を説明 → 副詞 sharply(急に)。グラフの説明の定番。"],
+["The instructions were ___ clear, so no one had any questions.","remarkably",["remark","remarkable","remarked"],"An adverb strengthens the adjective clear. Remarkably means surprisingly.","形容詞 clear を強める → 副詞 remarkably(驚くほど)。"],
+["Ms. Diaz is ___ qualified for the position.","highly",["high","height","heighten"],"Highly qualified means very well qualified. Highly means very.","highly qualified=非常に適任の。highly は「非常に」。"],
+["The East and West branches are managed by Mr. Ito and Ms. Kay, ___.","respectively",["respectfully","respective","respectable"],"Respectively means in the order just mentioned. Respectfully means politely.","respectively=それぞれ(前に出た順に)。respectfully は「ていねいに」。"],
+["The museum is ___ accessible by public transportation.","easily",["ease","easy","easier"],"An adverb describes the adjective accessible.","形容詞 accessible を説明 → 副詞 easily。"],
+["Reviews of the new menu have been very ___, and most diners loved it.","favorable",["favorite","favorably","favor"],"After be and very, the blank needs an adjective. Favorable means positive.","be動詞+very のうしろ → 形容詞 favorable(好意的な)。"],
+["Please handle the package with care, because the contents are ___.","fragile",["fragrant","frequent","frugal"],"Fragile means easily broken. The clue is handle with care.","fragile=壊れやすい。with care が手がかり。"],
+["The hotel staff were extremely ___ and helped us with everything.","accommodating",["accommodated","accommodation","accommodate"],"Accommodating means helpful and willing to meet your needs.","accommodating=親切な・要望に応じてくれる。人を説明する -ing の形容詞。"],
+["The bridge will remain closed ___ while the city decides whether to repair or replace it.","indefinitely",["indefinite","definitely","definitively"],"Indefinitely means with no fixed end. No one knows when it will open.","indefinitely=無期限に。決まるまで、いつ開くかわからない。"],
+["This offer is available ___ to members of our rewards program.","exclusively",["exclusive","exclusion","excluding"],"Available exclusively to means only for.","available exclusively to=〜だけが利用できる。"],
+["The decision was based ___ on the results of the safety inspection.","solely",["sole","solitary","soul"],"Based solely on means based only on.","based solely on=〜だけにもとづいて。"],
+["I ___ sent the file to the wrong client and had to apologize.","inadvertently",["inadequately","adversely","adventurously"],"Inadvertently means by accident. The clue is had to apologize.","inadvertently=うっかり。had to apologize が手がかり。"],
+["We need a ___ supplier who can deliver on short notice.","dependable",["dependent","dependence","depending"],"Before the noun supplier, the blank needs an adjective. Dependable means trustworthy. Dependent means relying on others.","名詞 supplier の前 → 形容詞。dependable=頼れる、dependent=頼っている。"],
+["The ___ results of the study will be released next month, and the final report is due in June.","preliminary",["prominent","primitive","predictable"],"Preliminary results come before the final ones. The contrast is the final report.","preliminary results=初期の(暫定の)結果。final report と対になる。"],
+["The guided tour was ___ shorter than advertised, lasting only 30 minutes.","significantly",["significance","significant","signify"],"An adverb strengthens the comparative shorter.","比較級 shorter を強める → 副詞 significantly。"]
+],
+vp:[   /* 単語・熟語:句動詞・熟語(2026-12-08 単語帳から遊ぶ。1回10問) */
+["The launch has been pushed ___ to next month because of a parts shortage.","back",["up","off","in"],"Push back means move to a later time.","push back=(予定を)遅らせる。push up は「早める」ではなく「押し上げる」。"],
+["Can we move the meeting ___ to 10:00? Something came up this afternoon.","up",["over","out","off"],"Move up means change to an earlier time.","move up=(予定を)早める。"],
+["I missed yesterday's call. Could you fill me ___ on what was decided?","in",["out","up","on"],"Fill someone in on something means tell them what they missed. Fill out means complete a form.","fill A in on=Aに〜の事情を教える。fill out は「記入する」。"],
+["Let me run the idea ___ my manager before we commit to it.","by",["over","into","through"],"Run something by someone means tell them about it to get their opinion.","run A by B=AをBに話して意見を聞く。"],
+["We ran ___ a few problems while installing the new software.","into",["out","over","off"],"Run into problems means meet them unexpectedly.","run into=(問題に)ぶつかる。"],
+["Thanks for pointing ___ the error in the invoice.","out",["up","off","over"],"Point out means tell someone about a mistake or fact.","point out=指摘する。"],
+["Ms. Lee will step ___ as acting manager while Mr. Diaz is on leave.","in",["down","out","aside"],"Step in means take someone's place. Step down means resign.","step in=(代わりに)入る。step down は「辞任する」。"],
+["The new budget doesn't take ___ account the cost of shipping.","into",["in","on","to"],"Take something into account means consider it.","take A into account=Aを考慮に入れる。"],
+["Please bear ___ mind that the office will be closed on Monday.","in",["on","at","with"],"Bear in mind means remember.","bear in mind=心に留めておく。"],
+["Let's hold ___ on signing the lease until the inspection is done.","off",["up","out","over"],"Hold off on means wait before doing.","hold off on=見合わせる。"],
+["The missing files turned ___ to be in the old storage room.","out",["up","over","in"],"Turn out to be means be found to be. Turn up means appear and does not take to be.","turn out to be=結局〜だとわかる。turn up は「現れる」で to be をとらない。"],
+["I finally got ___ to answering all of the customer e-mails.","around",["over","along","through"],"Get around to doing something means finally do it.","get around to -ing=(のびのびだったことに)やっと手をつける。"],
+["Let's wrap ___ the meeting. We've covered everything on the agenda.","up",["out","off","over"],"Wrap up means finish.","wrap up=終える・締めくくる。"],
+["The new payment system will be rolled ___ to all branches in May.","out",["up","over","off"],"Roll out means introduce to the public or to all users.","roll out=(新しいしくみを)展開する・導入する。"],
+["Before we start, let's make sure we're all on the same ___.","page",["line","book","sheet"],"On the same page means agreeing and understanding things the same way.","on the same page=認識がそろっている。"],
+["After the server crashed, we had to rebuild the website from ___.","scratch",["start","zero","square"],"From scratch means from the very beginning.","from scratch=一から。"],
+["The supplier promised to deliver, but the deal fell ___ at the last minute.","through",["out","off","down"],"Fall through means fail to happen.","fall through=(計画・取引が)だめになる。"],
+["We can't afford to cut ___ when it comes to food safety.","corners",["edges","lines","angles"],"Cut corners means do something badly to save time or money.","cut corners=手を抜く。"],
+["Mr. Gupta will follow ___ with the client first thing tomorrow.","up",["along","by","over"],"Follow up with someone means contact them again.","follow up with=(人に)あらためて連絡する。"],
+["Please sort ___ the billing issue before the client calls again.","out",["up","off","through"],"Sort out means solve or put in order.","sort out=(問題を)片づける・解決する。"],
+["To make ___ for the noise, the hotel gave us a free night.","up",["out","off","over"],"Make up for means do something good to balance something bad.","make up for=埋め合わせをする。"],
+["We came ___ some old photos of the harbor while cleaning out the basement.","across",["along","around","about"],"Come across means find by chance.","come across=偶然見つける。"]
+],
+vc:[   /* 単語・熟語:よく組む語・前置詞(2026-12-08 単語帳から遊ぶ。1回10問) */
+["The new safety rules will take ___ on April 1.","effect",["affect","effort","efficacy"],"Take effect means start to apply. Affect is a verb.","take effect=(規則が)効力をもつ。affect は動詞。"],
+["Please make sure all forms are filled out in ___ with the guidelines.","accordance",["according","accordingly","accorded"],"In accordance with means following. Don't mix it with according to.","in accordance with=〜に従って。according to と混ぜない。"],
+["All prices are subject ___ change without notice.","to",["for","with","on"],"Be subject to change means may change.","be subject to change=変更されることがある。"],
+["The company is in the ___ of hiring a new sales director.","process",["procedure","proceeds","procession"],"In the process of doing something means in the middle of doing it.","in the process of -ing=〜している最中。"],
+["Mr. Tan is ___ charge of the Tokyo office.","in",["on","at","under"],"In charge of means responsible for.","in charge of=〜の責任者で。"],
+["The workshop is free ___ charge for all members.","of",["in","at","on"],"Free of charge means at no cost.","free of charge=無料で。"],
+["Please submit your expense reports ___ to the fifth of each month.","prior",["previous","preceding","earlier"],"Prior to means before.","prior to=〜より前に(=before)。"],
+["The decision was made ___ behalf of the entire board.","on",["in","at","for"],"On behalf of means as a representative of.","on behalf of=〜を代表して。"],
+["The park will remain open ___ of the weather.","regardless",["despite","nevertheless","however"],"Regardless of means not affected by. Despite never takes of.","regardless of=〜に関係なく。despite は of をとらない。"],
+["In the ___ of a fire, use the stairs, not the elevator.","event",["chance","moment","occasion"],"In the event of means if something happens.","in the event of=〜の場合には。"],
+["We will contact you as ___ as your order is ready.","soon",["early","quick","fast"],"As soon as means right after.","as soon as=〜するとすぐに。"],
+["Our sales this year are ___ par with last year's.","on",["in","at","by"],"On par with means at the same level as.","on par with=〜と同じ水準で。"],
+["The museum is ___ walking distance of the hotel.","within",["between","among","inside"],"Within walking distance of means close enough to walk to.","within walking distance of=〜から歩いて行ける距離に。"],
+["Mr. Ford will be out of the office ___ further notice.","until",["by","for","since"],"Until further notice means until you are told something new.","until further notice=追って知らせるまで。"],
+["Ms. Kim was praised for going ___ and beyond for her clients.","above",["over","up","far"],"Go above and beyond means do more than expected.","go above and beyond=期待以上のことをする。"],
+["The order was shipped ahead ___ schedule.","of",["to","in","on"],"Ahead of schedule means earlier than planned.","ahead of schedule=予定より早く。"],
+["We look forward ___ working with you.","to",["for","at","on"],"Look forward to + -ing. The to is a preposition here.","look forward to -ing。to のうしろは -ing。"],
+["Seats are available on a first-come, first-___ basis.","served",["serving","saved","seated"],"First-come, first-served means in the order people arrive.","first-come, first-served=先着順。"],
+["The new hire comes highly ___ by her former employer.","recommended",["recommendation","recommending","recommend"],"Come highly recommended means many people praise someone.","come highly recommended=強く推薦されている。"],
+["Please refrain ___ smoking anywhere on the premises.","from",["to","of","with"],"Refrain from doing something means not do it.","refrain from -ing=〜を控える。"],
+["Payment is due ___ receipt of the invoice.","upon",["within","until","under"],"Upon receipt means as soon as it is received.","upon receipt=受け取りしだい。"],
+["The hotel is conveniently located in close ___ to the airport.","proximity",["approximation","approach","propriety"],"In close proximity to means very near.","in close proximity to=〜のすぐ近くに。"]
+],
+v4:[   /* 単語・熟語:語彙 800点〜(2026-12-08 単語帳から遊ぶ。1回10問) */
+["The firm's ___ growth over the past decade has attracted many investors.","sustained",["suspended","subsided","subsidized"],"Sustained growth means growth that continues. Suspended means stopped for a while.","sustained growth=持続的な成長。suspended は「一時停止された」。"],
+["The committee will ___ every proposal before announcing its decision.","scrutinize",["scatter","scramble","scribble"],"Scrutinize means examine very carefully.","scrutinize=細かく調べる。"],
+["Ms. Okafor has been ___ as the new head of research.","appointed",["applied","appealed","appraised"],"Be appointed as means be chosen officially for a job.","be appointed as=〜に任命される。"],
+["To ___ the risk of data loss, back up your files every day.","mitigate",["militate","migrate","mediate"],"Mitigate a risk means make it smaller.","mitigate the risk=危険を和らげる・減らす。"],
+["The new law will ___ large companies to disclose their carbon emissions.","compel",["compile","compete","complete"],"Compel someone to do something means force them to do it.","compel A to do=Aに〜することを強いる。"],
+["The hotel will ___ the cancellation fee if you provide a doctor's note.","waive",["wave","wane","weave"],"Waive a fee means not charge it. Wave sounds the same but means move your hand.","waive a fee=料金を免除する。wave(手をふる)と同じ発音。"],
+["Because of the ___ storm, all afternoon ferries have been canceled.","impending",["impeccable","imparted","impartial"],"Impending means about to happen.","impending=差し迫った。"],
+["The two parties could not agree, so a neutral expert was brought in to ___.","mediate",["meditate","medicate","mitigate"],"Mediate means help two sides agree. Meditate means think quietly.","mediate=仲裁する。meditate は「瞑想する」。"],
+["Our analysts ___ that demand will double within five years.","project",["protect","protest","prolong"],"Project that means predict that.","project that=〜と予測する。"],
+["The museum ___ a wide range of artifacts, from ancient coins to modern sculptures.","houses",["harbors","hails","hurries"],"House can be a verb meaning hold or contain.","house=(建物が物を)収めている。"],
+["Ms. Grant's ___ attention to detail makes her an excellent editor.","meticulous",["ridiculous","momentous","mischievous"],"Meticulous attention to detail means very careful attention.","meticulous attention to detail=細部への細心の注意。"],
+["The renovation was ___ by a shortage of skilled workers.","hampered",["hammered","harbored","hastened"],"Hamper means slow down or make difficult. Hasten means speed up.","hamper=妨げる。人手不足で工事が遅れた。hasten は「早める」で逆。"],
+["Applicants must ___ proof of residency when they register.","furnish",["finish","flourish","fulfill"],"Furnish can mean provide documents or information, not only put furniture in a room.","furnish=(書類・情報を)提出する・提供する。「家具を備える」以外の意味に注意。"],
+["Despite the economic slowdown, the company's sales have remained ___.","resilient",["reluctant","resident","residual"],"Resilient means strong and able to recover quickly.","resilient=(不況などに)強い・すぐ立ち直る。"],
+["Please ___ all billing questions to the accounting department.","direct",["detect","deduct","depict"],"Direct questions to someone means send them to that person.","direct A to B=AをBに回す・向ける。"],
+["The retiring director gave a ___ speech that moved many employees to tears.","heartfelt",["heartless","heartened","hearten"],"Heartfelt means sincere and deeply felt.","heartfelt=心からの。"],
+["All staff are expected to ___ to the company dress code.","adhere",["comply","abide","attach"],"Adhere to means follow. Comply takes with, and abide takes by.","adhere to=従う。comply は with、abide は by をとる。"],
+["The report ___ several weaknesses in our current safety procedures.","highlights",["heightens","hinders","hosts"],"Highlight means draw attention to.","highlight=目立たせる・強調する。"],
+["The board voted to ___ a decision on the merger until the audit is complete.","defer",["differ","refer","infer"],"Defer means put off until later.","defer=延期する(=postpone)。"],
+["Due to a clerical ___, some customers were charged twice.","error",["defect","damage","blame"],"Clerical error is a fixed phrase for a mistake in paperwork.","clerical error=事務上のミス。決まった組み合わせ。"],
+["Ms. Liu ___ the team through a difficult transition.","steered",["stirred","stared","stored"],"Steer means guide or lead.","steer=(組織・人を)導く。"],
+["The new program is designed to ___ employees to make decisions on their own.","empower",["employ","embark","empty"],"Empower someone to do something means give them the power to do it.","empower A to do=Aに〜する力(権限)を与える。"]
+],
+vb:[   /* 単語・熟語:ビジネスの語彙(2026-12-08 単語帳から遊ぶ。1回10問) */
+["Please read the ___ and conditions carefully before signing.","terms",["terminals","termination","determination"],"Terms and conditions is a fixed phrase for the rules of a contract.","terms and conditions=契約条件。"],
+["Our new ___ will be located on the third floor of the Harbor Building.","headquarters",["headlines","headphones","headlights"],"Headquarters means a company's main office. It always ends in s.","headquarters=本社。単数でも s がつく。"],
+["The restaurant plans to ___ ten new servers before the summer season.","hire",["rent","lease","charter"],"Hire people. Rent, lease, and charter are for things such as rooms, cars, and boats.","人を雇う → hire。rent・lease・charter は物(部屋・車・船)を借りる。"],
+["The marketing department exceeded its sales ___ for the quarter.","target",["tariff","tenant","token"],"A sales target is the amount a team aims to sell.","sales target=販売目標。"],
+["The successful ___ will have at least five years of experience.","candidate",["candidacy","candid","candle"],"The successful candidate means the person who gets the job.","the successful candidate=採用される人。求人広告の決まり文句。"],
+["The new ___ requires all visitors to sign in at the front desk.","policy",["politics","polish","police"],"A policy is an official rule. Politics is about government.","policy=方針・規定。politics は「政治」。"],
+["We need to ___ the lease, or we'll have to move out next month.","renew",["rename","remove","repeal"],"Renew a lease means continue it for another period.","renew a lease=賃貸契約を更新する。"],
+["The company reported a 15 percent increase in ___ compared with last year.","revenue",["reverse","review","revival"],"Revenue means the money a company earns.","revenue=収益・売上高。"],
+["The two companies signed an ___ to share research data.","agreement",["agreeable","agreed","agreeably"],"After the article an, the blank needs a noun.","冠詞 an のうしろ → 名詞 agreement。"],
+["The old warehouse is being ___ into office space.","converted",["conversed","convinced","conveyed"],"Convert something into something else means change it.","convert A into B=AをBに作り変える。"],
+["Ms. Diaz will ___ the sales team while Mr. Kent is on leave.","oversee",["overlook","overhear","overtake"],"Oversee means supervise. Overlook means fail to notice, a common trap.","oversee=監督する。overlook は「見落とす・見渡す」で、まちがえやすい。"],
+["The ___ of the merger have not been made public yet.","details",["detours","debuts","devices"],"Details means the specific facts.","details=詳細。made public=公表された。"],
+["We offer a one-year ___ on all of our appliances.","warranty",["warrant","warden","wardrobe"],"A warranty is a promise to repair a product. A warrant is a legal order.","warranty=保証(書)。warrant は「令状・正当化する」。"],
+["The landlord agreed to ___ the lease for another two years.","extend",["extent","extract","exceed"],"Extend means make longer. Extent is a noun meaning degree.","extend=延長する。extent は名詞(程度)。"],
+["Customer ___ has improved since we added online chat support.","satisfaction",["satisfactory","satisfy","satisfied"],"The subject needs a noun. Customer satisfaction is a fixed phrase.","Customer のうしろで主語になる → 名詞 satisfaction。customer satisfaction=顧客満足。"],
+["The company is looking for ways to ___ costs without lowering quality.","cut",["cuts","cutter","cutting"],"After to, the blank needs the base form of the verb.","to のうしろ → 動詞の原形。cut costs=費用を削る。"],
+["All purchase ___ must be approved by the finance manager.","requests",["required","requiring","requisite"],"The subject needs a plural noun. A purchase request is a form asking to buy something.","All purchase ___ が主語 → 名詞の複数形。purchase request=購入申請。"],
+["The firm ___ in commercial real estate.","specializes",["specifies","specials","spectates"],"Specialize in means focus on one area of business.","specialize in=〜を専門にする。"],
+["Shareholders will vote on the proposal at the ___ meeting in June.","annual",["annul","annually","annuity"],"Before the noun meeting, the blank needs an adjective. Annual means once a year.","名詞 meeting の前 → 形容詞 annual(年に一度の)。"],
+["The new branch is expected to become ___ by the end of the year.","profitable",["profit","profitably","profiting"],"After become, the blank needs an adjective.","become のうしろ → 形容詞 profitable(利益の出る)。"],
+["The ___ for the project has been set at $2 million.","budget",["budgetary","budgeted","budgeting"],"After The, the subject needs a noun. Budgetary is an adjective.","冠詞 The のうしろで主語 → 名詞 budget。budgetary は形容詞。"],
+["Please send the signed contract to our legal ___.","department",["departure","deportment","depart"],"The legal department handles contracts. Departure means leaving.","legal department=法務部。departure は「出発」。"]
+],
+vx:[   /* 単語・熟語:まぎらわしい語(2026-12-08 単語帳から遊ぶ。1回10問) */
+["The new rules will ___ all employees, including part-time staff.","affect",["effect","infect","afflict"],"Affect is the verb meaning influence. Effect is usually the noun.","affect=影響する(動詞)。effect は名詞「影響」(動詞なら「もたらす」)。"],
+["The company plans to ___ prices next month.","raise",["rise","arise","rouse"],"Raise takes an object. Rise does not.","raise=上げる(他動詞・目的語あり)。rise は「上がる」(自動詞)。"],
+["Profits ___ by 8 percent last quarter.","rose",["raised","arose","aroused"],"There is no object, so the intransitive verb rise (past: rose).","目的語がない → 自動詞 rise の過去 rose。"],
+["Please ___ the documents on my desk when you're done.","lay",["lie","lain","lying"],"Lay means put down and takes an object. Lie means be in a flat position.","lay=置く(目的語あり)。lie は「横になる・ある」。"],
+["Could you ___ me your pen for a moment?","lend",["borrow","rent","owe"],"Lend means give for a while. Borrow means take for a while.","lend A B=AにBを貸す。borrow は「借りる」。"],
+["The event was ___ attended, with over 500 guests.","well",["good","nice","fine"],"An adverb describes attended. Well attended means many people came.","過去分詞 attended を説明 → 副詞 well。well attended=盛況。"],
+["Our new office is ___ larger than the old one.","much",["very","so","too"],"Much strengthens a comparative. Very does not.","比較級(larger)を強めるのは much。very は比較級を強めない。"],
+["___ all of the staff attended the training.","Almost",["Most","Mostly","Much"],"Almost all means nearly every one. Most needs of: most of the staff.","Almost all=ほとんどすべての。Most なら Most of the staff。"],
+["Please ___ me know if you have any questions.","let",["make","allow","have"],"Let me know is the fixed phrase. Allow would need to: allow me to know.","let me know=知らせてください。allow なら allow me to know。"],
+["The manager ___ us to submit the report by Friday.","told",["said","spoke","talked"],"Tell someone to do something. Say does not take a person directly.","tell 人 to do=人に〜するよう言う。say は人を直接とらない。"],
+["Ms. Ito ___ the customer that the item would arrive soon.","assured",["ensured","insured","secured"],"Assure someone that means promise them. Ensure takes no person.","assure 人 that=人に〜だと請け合う。ensure that は人をとらない。"],
+["Please ___ that all lights are turned off before you leave.","ensure",["assure","insure","reassure"],"Ensure that means make certain. Assure and reassure need a person, and insure is about insurance.","ensure that=必ず〜するようにする。assure・reassure は人が必要、insure は「保険をかける」。"],
+["The ___ of the new policy will be discussed at the meeting.","effects",["affects","effectives","effectually"],"The subject needs a noun. Effects means results.","The ___ of が主語 → 名詞 effects(効果・影響)。"],
+["Mr. Hall has been working here ___ 2015.","since",["for","from","during"],"Use since with a starting point. Use for with a length of time.","現在完了+since+起点(2015)。for は期間(for ten years)。"],
+["The bridge has been closed ___ three weeks.","for",["since","during","while"],"Use for with a length of time.","for+期間(three weeks)。"],
+["Please reply ___ Friday at the latest.","by",["until","till","within"],"By means no later than. Until means continuing up to.","by=〜までに(期限)。until は「〜までずっと」(継続)。"],
+["The store will stay open ___ 9 p.m. tonight.","until",["by","within","since"],"Until shows something continuing up to a time.","stay open until=〜までずっと開いている(継続)。"],
+["The hybrid model is much more ___ to run than the old truck.","economical",["economic","economy","economics"],"Economical means saving money. Economic means relating to the economy.","economical=経済的な(安くすむ)。economic は「経済の」。"],
+["We need to find a ___ for the broken projector.","replacement",["displacement","placement","replacing"],"After a, the blank needs a noun. A replacement is something that takes the place of another.","冠詞 a のうしろ → 名詞 replacement(代わりの物)。"],
+["The meeting room is ___ to the main lobby.","adjacent",["adjusted","adjourned","addicted"],"Adjacent to means next to.","adjacent to=〜のとなりの。"],
+["I'm ___ to working night shifts, so it doesn't bother me.","used",["use","using","usual"],"Be used to doing something means be familiar with it. It is different from used to do.","be used to -ing=〜に慣れている。used to do(昔は〜した)とちがう。"],
+["The documents are ___ to be ready by noon.","supposed",["suppose","supposing","supposition"],"Be supposed to do something means be expected to do it.","be supposed to do=〜することになっている。"]
+],
+vp2:[   /* 単語・熟語:句動詞・熟語 2(2026-12-08 単語帳から遊ぶ。1回10問) */
+["Don't leave ___ any details, even small ones.","out",["off","over","away"],"Leave out means omit.","leave out=省く。"],
+["Let's ___ off the meeting with a quick round of introductions.","kick",["knock","pick","back"],"Kick off means start.","kick off=始める。"],
+["The company had to lay ___ 200 workers after the plant closed.","off",["out","down","away"],"Lay off means let workers go. Lay out means present or arrange.","lay off=(人員を)解雇する。lay out は「示す・配置する」。"],
+["We've narrowed the list ___ to three candidates.","down",["up","off","out"],"Narrow down means reduce the number of choices.","narrow down=しぼりこむ。"],
+["The police have ruled ___ theft as the cause of the shortage.","out",["off","over","down"],"Rule out means decide that something is not possible.","rule out=(可能性を)除外する。"],
+["Could you fill ___ for me at the front desk while I'm at lunch?","in",["on","up","out"],"Fill in for someone means do their job while they are away. Fill out means complete a form.","fill in for=〜の代わりをする。fill out は「記入する」。"],
+["Everyone chipped ___ to buy a farewell gift for Mr. Ross.","in",["out","off","up"],"Chip in means each give some money.","chip in=(みんなでお金を)出し合う。"],
+["The manager signed ___ on the new budget this morning.","off",["up","out","in"],"Sign off on means approve. Sign up means register.","sign off on=承認する。sign up は「申し込む」。"],
+["We'll look ___ the cause of the error and get back to you.","into",["after","up","out"],"Look into means investigate. Look after means take care of.","look into=調べる。look after は「世話をする」。"],
+["Sales have picked ___ since the holiday season began.","up",["out","off","on"],"Pick up can mean improve or increase.","pick up=(景気・売上が)上向く。"],
+["Mr. Wu is tied ___ in meetings all afternoon.","up",["down","in","off"],"Be tied up means be too busy to do anything else.","be tied up=手がふさがっている。"],
+["The two firms teamed ___ to build a new ferry terminal.","up",["in","on","out"],"Team up means work together.","team up=手を組む。"],
+["I'm afraid the printer has broken ___ again.","down",["out","off","up"],"Break down means stop working.","break down=(機械が)故障する。"],
+["Could you hand ___ these flyers at the entrance?","out",["in","up","off"],"Hand out means give to each person. Hand in means submit.","hand out=配る。hand in は「提出する」。"],
+["We should set ___ some money for emergencies.","aside",["out","off","over"],"Set aside means save for a special purpose.","set aside=(お金・時間を)取っておく。"],
+["The new manager quickly got the hang ___ the job.","of",["on","at","for"],"Get the hang of something means learn how to do it.","get the hang of=こつをつかむ。"],
+["Let's call it a ___ and finish the rest tomorrow.","day",["time","work","end"],"Call it a day means stop working for today.","call it a day=(今日の仕事を)切り上げる。"],
+["It's time to get the ball ___ on the new project.","rolling",["bouncing","turning","spinning"],"Get the ball rolling means start something.","get the ball rolling=(物事を)始める。"],
+["New employees usually need a few weeks to learn the ___.","ropes",["roots","lines","steps"],"Learn the ropes means learn the basics of a job.","learn the ropes=仕事のこつを覚える。"],
+["We're short-___ today, so please be patient with us.","staffed",["stuffed","stopped","stocked"],"Short-staffed means not having enough workers. Don't misread stuffed.","short-staffed=人手不足の。stuffed(満腹の)と見まちがえやすい。"],
+["Let's touch ___ next week to see how the project is going.","base",["ground","point","score"],"Touch base means briefly contact someone.","touch base=連絡をとり合う。"],
+["Please keep me ___ the loop on any changes.","in",["on","at","into"],"Keep someone in the loop means keep them informed.","keep A in the loop=Aに情報を知らせ続ける。"]
+],
+vc2:[   /* 単語・熟語:よく組む語 2(make・take など)(2026-12-08 単語帳から遊ぶ。1回10問) */
+["We need to ___ a decision by the end of the week.","make",["do","give","set"],"Make a decision is the fixed phrase.","make a decision=決める。"],
+["Mr. Shaw will ___ a speech at the opening ceremony.","give",["say","talk","tell"],"Give a speech (or deliver a speech) is the fixed phrase.","give a speech=スピーチをする(deliver a speech も)。"],
+["Please ___ a look at the attached file.","take",["make","do","put"],"Take a look at means look at.","take a look at=〜を見る。"],
+["The company ___ a profit for the first time last year.","made",["did","took","put"],"Make a profit means earn more than you spend.","make a profit=利益を出す。"],
+["Our team is ___ good progress on the new design.","making",["doing","taking","getting"],"Make progress means move forward.","make progress=進歩する・はかどる。"],
+["Customers can ___ advantage of the discount until Sunday.","take",["make","have","get"],"Take advantage of means use an opportunity.","take advantage of=〜を利用する。"],
+["The new manager has ___ a good impression on the staff.","made",["done","taken","put"],"Make an impression on someone means affect how they see you.","make an impression on=〜に印象を与える。"],
+["Please ___ sure the door is locked when you leave.","make",["take","do","keep"],"Make sure means check that something is done.","make sure=必ず〜するようにする。"],
+["The festival will ___ place on the last weekend of July.","take",["make","have","give"],"Take place means happen.","take place=行われる。"],
+["The museum ___ host to over a million visitors last year.","played",["made","did","took"],"Play host to means receive as guests or be the place for.","play host to=〜を迎える・〜の会場になる。"],
+["We should ___ the most of the good weather.","make",["take","do","get"],"Make the most of means use as well as possible.","make the most of=〜を最大限に生かす。"],
+["The company decided to ___ legal action against the supplier.","take",["make","do","give"],"Take legal action means go to court.","take legal action=法的手段をとる。"],
+["Ms. Rao ___ a key role in the merger negotiations.","played",["made","did","gave"],"Play a role in means be an important part of.","play a role in=〜で役割を果たす。"],
+["The new meal kits ___ the needs of busy parents.","meet",["make","take","do"],"Meet the needs of means satisfy what people need.","meet the needs of=〜のニーズを満たす。"],
+["To ___ costs, the office now prints on both sides of the paper.","cut",["break","fall","short"],"Cut costs means spend less.","cut costs=費用を削る。"],
+["The proposal ___ strong support from the board.","received",["took","caught","held"],"Receive support means get it.","receive support=支持を得る。"],
+["Please ___ your attention to the screen at the front of the room.","turn",["make","do","set"],"Turn your attention to means start looking at or thinking about.","turn your attention to=〜に注意を向ける。"],
+["The bakery has ___ a reputation for excellent bread.","earned",["paid","spent","cost"],"Earn a reputation means become known for something.","earn a reputation=評判を得る。"],
+["The new safety law will ___ into force next year.","come",["take","make","set"],"Come into force means start to apply.","come into force=(法律が)施行される。"],
+["After months of talks, the two sides finally ___ an agreement.","reached",["arrived","got","came"],"Reach an agreement is the fixed phrase. Arrive would need at.","reach an agreement=合意に達する。arrive なら arrive at。"],
+["The company has ___ steps to improve safety in the warehouse.","taken",["made","done","given"],"Take steps means take action.","take steps to do=〜するための手段をとる。"],
+["The bank will ___ interest on your savings every month.","pay",["make","take","do"],"Pay interest is the fixed phrase.","pay interest=利息を払う。"]
 ]
 };
 
@@ -2444,6 +2880,7 @@ qs:[["On which date did the first shortage occur?","2.0","manifest(目録)と de
 };
 
 /* ---------- 言いかえペア(PAIRS)[[本文の言葉, 選択肢の言いかえ, 意味]] ---------- */
+var PVOCAB=[{"id":"pa","n":"Phrasal Verbs → One Word"},{"id":"pb","n":"Phrasal Verbs 730–800"},{"id":"pc","n":"Idioms → Plain English"},{"id":"pd","n":"Prepositional Phrases"},{"id":"pe","n":"Adjectives & Adverbs"}];   // 単語帳の「熟語の照合」(2026-12-08)
 var PAIRS={
 phr:[
 [["put off","postpone","延期する"],["call off","cancel","中止する"],["look into","investigate","調べる"],["hand in","submit","提出する"],["turn down","decline","断る"]],
@@ -2452,7 +2889,44 @@ phr:[
 sent:[
 [["The store opens at 9.","Business hours begin at 9 a.m.","開店は9時"],["Admission is free.","There is no charge to enter.","入場無料"],["The event was called off.","The event was canceled.","中止された"],["Seats are limited.","Space is restricted.","席に限りがある"]],
 [["Please hand in the form by Friday.","The form must be submitted by Friday.","金曜までに提出"],["We are short of staff.","We need more employees.","人手が足りない"],["The road is closed for repairs.","Construction is blocking the street.","工事で通行止め"],["She was promoted to manager.","She received a higher position.","昇進した"]],
-[["Refreshments will be provided.","Snacks and drinks will be available.","軽食が出る"],["The price went up.","The cost increased.","値上がりした"],["He is in charge of sales.","He leads the sales department.","営業の責任者"],["Shipping is free on all orders.","Delivery costs nothing.","送料無料"]]]
+[["Refreshments will be provided.","Snacks and drinks will be available.","軽食が出る"],["The price went up.","The cost increased.","値上がりした"],["He is in charge of sales.","He leads the sales department.","営業の責任者"],["Shipping is free on all orders.","Delivery costs nothing.","送料無料"]]],
+pa:[   /* 熟語の照合:句動詞 → 1語(2026-12-08 単語帳から遊ぶ。1回3ラウンド) */
+[["point out","indicate","指摘する"],["show up","arrive","来る・現れる"],["back up","support","裏づける・支える"],["sort out","organize","整理する・片づける"],["look over","examine","目を通す"]],
+[["run into","encounter","(問題に)ぶつかる"],["deal with","handle","対処する"],["bring up","raise","(話題を)持ち出す"],["leave out","omit","省く"],["make up for","compensate for","埋め合わせる"]],
+[["hold off","wait","見合わせる"],["cut back","reduce","減らす"],["pick up","collect","受け取りに行く"],["drop off","leave at a place","(物を)置いていく"],["give out","distribute","配る"]],
+[["turn out","prove","結果的に〜とわかる"],["fill in","inform","事情を教える"],["step in","intervene","介入する・代わりに入る"],["lay out","present","示す"],["take on","accept","引き受ける"]],
+[["go up","increase","上がる"],["go down","decrease","下がる"],["put together","assemble","組み立てる・まとめる"],["check in","register","(ホテルで)手続きをする"],["find out","discover","わかる・知る"]],
+[["get back to","respond to","折り返し連絡する"],["look up","search for","(情報を)調べる"],["wrap up","conclude","終える"],["roll out","launch","(新製品を)出す"],["iron out","resolve","(問題を)解決する"]]],
+pb:[   /* 熟語の照合:句動詞 730〜800点(2026-12-08 単語帳から遊ぶ。1回3ラウンド) */
+[["phase out","gradually stop","段階的に廃止する"],["draw up","prepare","(文書を)作成する"],["account for","explain","説明する・(割合を)占める"],["fall through","fail","だめになる"],["lay off","dismiss","解雇する"]],
+[["spell out","state clearly","はっきり説明する"],["follow through on","complete","最後までやりとげる"],["weigh in","give an opinion","意見を言う"],["run A by B","get feedback from B","Bに話して意見を聞く"],["hold off on","delay","見合わせる"]],
+[["get around to","finally do","やっと手をつける"],["fall behind","be late","遅れる"],["step down","resign","辞任する"],["stand in for","replace temporarily","代わりを務める"],["be tied up","be busy","手がふさがっている"]],
+[["carry over","move to the next period","(休暇などを)繰り越す"],["set aside","reserve","取っておく"],["turn around","greatly improve","(業績を)立て直す"],["kick off","start","始める"],["call for","require","必要とする・求める"]],
+[["back out of","withdraw from","(約束から)手を引く"],["opt out of","choose not to join","参加しないことを選ぶ"],["sign off on","approve","承認する"],["buy out","purchase","買収する"],["break down","itemize","(費用を)内訳に分ける"]],
+[["pin down","determine exactly","はっきり突き止める"],["narrow down","reduce the options","しぼりこむ"],["rule out","exclude","除外する"],["play down","minimize","軽く扱う"],["chip in","contribute","(お金を)出し合う"]]],
+pc:[   /* 熟語の照合:熟語 → ふつうの言い方(2026-12-08 単語帳から遊ぶ。1回3ラウンド) */
+[["on the same page","in agreement","認識が一致して"],["from scratch","from the beginning","一から"],["in the long run","eventually","長い目で見れば"],["across the board","for everyone","全面的に"],["by the book","following the rules","規則どおりに"]],
+[["a long shot","unlikely to succeed","見込みの薄いこと"],["cut corners","do a careless job to save time","手を抜く"],["up and running","working","動いている"],["on hand","available","待機して・手元に"],["in the pipeline","being developed","準備中で"]],
+[["be swamped","be very busy","手いっぱいだ"],["touch base","make brief contact","連絡をとり合う"],["keep A in the loop","keep A informed","Aに知らせ続ける"],["get the ball rolling","start","始める"],["call it a day","stop working","切り上げる"]],
+[["on short notice","with little warning","急に"],["ahead of schedule","early","予定より早く"],["behind schedule","late","予定より遅れて"],["around the clock","24 hours a day","24時間体制で"],["at your earliest convenience","as soon as you can","ご都合がつきしだい"]],
+[["go the extra mile","make an extra effort","ひと手間かける"],["think outside the box","be creative","型にはまらない発想をする"],["back to the drawing board","start planning again","計画をやり直す"],["hit the ground running","start quickly and well","すぐに全力で始める"],["learn the ropes","learn the basics of a job","仕事のこつを覚える"]],
+[["pick up the tab","pay the bill","勘定を持つ"],["on the house","free","店のおごりで"],["in the red","losing money","赤字で"],["break even","have no profit or loss","収支トントン"],["a ballpark figure","a rough estimate","おおよその数字"]],
+[["in good hands","well cared for","安心して任せられて"],["a no-brainer","an easy decision","考えるまでもないこと"],["the bottom line","the most important point","要するに・最終的な結果"],["make ends meet","have just enough money","やりくりする"],["word of mouth","people telling others","口コミ"]]],
+pd:[   /* 熟語の照合:前置詞の熟語(2026-12-08 単語帳から遊ぶ。1回3ラウンド) */
+[["due to","because of","〜のために"],["in place of","instead of","〜の代わりに"],["prior to","before","〜より前に"],["in addition to","as well as","〜に加えて"],["regardless of","without considering","〜に関係なく"]],
+[["with regard to","concerning","〜に関して"],["in accordance with","following","〜に従って"],["in the event of","if there is","〜の場合には"],["on behalf of","representing","〜を代表して"],["in charge of","responsible for","〜の責任者で"]],
+[["as of","starting from","〜付けで・〜から"],["in light of","considering","〜を考慮して"],["in terms of","from the viewpoint of","〜の点で"],["in conjunction with","in cooperation with","〜と共同で"],["aside from","except for","〜を除いて"]],
+[["subject to","likely to be affected by","〜を受けることがある"],["ahead of","earlier than","〜より早く"],["according to","as stated by","〜によれば"],["in exchange for","as payment for","〜と引きかえに"],["on account of","because of","〜のために"]],
+[["in compliance with","obeying","〜に従って"],["by means of","using","〜を使って"],["in favor of","supporting","〜に賛成して"],["in the course of","during","〜の間に"],["upon request","when asked","要望があれば"]],
+[["within walking distance","close enough to walk","歩いて行ける距離に"],["until further notice","until told otherwise","追って知らせるまで"],["free of charge","at no cost","無料で"],["first-come, first-served","in order of arrival","先着順"],["out of stock","sold out","在庫切れ"]]],
+pe:[   /* 熟語の照合:形容詞・副詞の言いかえ(2026-12-08 単語帳から遊ぶ。1回3ラウンド) */
+[["complimentary","free","無料の"],["complementary","matching well","補い合う"],["considerate","thoughtful","思いやりのある"],["considerable","large","かなりの"],["respective","individual","それぞれの"]],
+[["mandatory","required","必須の"],["optional","not required","任意の"],["tentative","not final","仮の"],["prompt","quick","迅速な"],["punctual","on time","時間を守る"]],
+[["approximately","about","約"],["subsequently","later","その後"],["previously","before","以前に"],["temporarily","for a short time","一時的に"],["indefinitely","without an end date","無期限に"]],
+[["durable","long-lasting","長持ちする"],["fragile","easily broken","壊れやすい"],["spacious","roomy","広々とした"],["vacant","empty","空いている"],["upscale","luxurious","高級な"]],
+[["knowledgeable","well-informed","知識が豊富な"],["courteous","polite","礼儀正しい"],["attentive","quick to notice needs","気配りのある"],["dependable","reliable","頼りになる"],["seasoned","experienced","経験豊富な"]],
+[["sufficient","enough","十分な"],["notable","remarkable","注目すべき"],["preliminary","initial","初期の"],["comparable","similar","同等の"],["obsolete","out of date","時代遅れの"]],
+[["sharply","rapidly","急激に"],["steadily","gradually","着実に"],["markedly","clearly","著しく"],["virtually","almost","ほとんど"],["solely","only","〜だけ"]]]
 };
 
 /* ---------- 事件ファイル(FILES)。Part 6 は空所 [[n]] と bl、Part 7 は証拠 {{id|文}} と ev、文の挿入は [n] と ins ---------- */
@@ -2933,7 +3407,7 @@ var EVENTS=[{"id":"e1","need":["plant","coffee"],"t":"ダイナーの英語お�
 function officeIso(){
   var F=s.furn||{};
   return isoRoom({label:'The Finch Detective Agency. Director Finch and Lexie the AI robot are here.',
-    acts:[evOfficeAct(10.6,2.4),{x:2.6,y:2.0,z:2.45,label:'Take a lecture',act:'lect',v:curLectCh(),col:'#E08A10',tip:'A lecture from Director Finch (current field)'},{x:9.0,y:4.8,z:2.1,label:'Lexie (AI robot)',act:'robopen',col:'#2f6fc4',tip:'Word help and Japanese support'}],
+    acts:[evOfficeAct(10.6,2.4),{x:2.6,y:2.0,z:2.45,label:'Take a lecture',act:'lect',v:curLectCh(),col:'#E08A10',tip:'A lecture from Director Finch (current field)'},{x:8.7,y:2.2,z:2.1,label:'Lexie (AI robot)',act:'robopen',col:'#2f6fc4',tip:'Word help and Japanese support'}],
     build:function(K){var o='';
       o+=K.onL(6.6,3.6,wWindow(36,22,true));
       o+=K.onL(8.8,2.9,wDoor(14,29));
@@ -2955,7 +3429,7 @@ function officeIso(){
       K.desk(4.6,3.5,2.7,1.2);K.pc(6.3,3.55);
       if(F.coffee)K.coffee(4.75,3.6);
       if(F.watch)K.add(5.8,4.6,K.box(5.5,4.3,.72,.3,.3,.06,'#E8ECF0'));
-      K.add(9.0,4.8,K.robo(9.0,4.8));
+      K.add(8.7,2.2,K.robo(8.7,2.2));
       if(F.kohai){K.add(12.3,6.2,K.man(13.0,6.25,Object.assign({},CAST.leo.o,{sit:true,stool:true,noSh:true})));K.desk(11.9,6.6,2.4,1.1);}
       return o;}});
 }
@@ -3689,7 +4163,7 @@ function gameScreen(gs,m,from){
     var e=gs.end;
     o+=(/^(file|photo|resp|talk)$/.test(m.g)?'':fbHtml(gs))+'<div class="pop" style="text-align:center;display:flex;flex-direction:column;gap:8px;align-items:center;padding:8px 0"><div class="big1">'+(e.stars?(from==='w'?'Drill complete!':'Case solved!'):'Not this time...')+'</div>'+stars(e.stars)+'<div class="small">'+e.lines.map(esc).join('<br>')+'</div><div class="small muted">Score '+e.score+(from==='l'&&s.hi[m.id]?' · High score '+s.hi[m.id]:'')+'</div>';
     if(from==='m')o+='<div class="gbtns">'+(e.stars?'<button class="btn" data-act="mretry">Try again (for more ★)</button><button class="btn primary" data-act="mquiz">'+(m.qs.length?'Go to review questions':'Go to summary')+'</button>':'<button class="btn" data-act="map">Stop for now</button><button class="btn primary" data-act="mretry">Try again</button>')+'</div>';
-    else if(from==='w')o+='<div class="gbtns"><button class="btn" data-act="words">Back to Word Book</button>'+(wDue().length?'<button class="btn primary" data-act="wdue">Review words again</button>':'')+'</div>';
+    else if(from==='w')o+='<div class="gbtns"><button class="btn" data-act="words">Back to Word Book</button>'+(m.g==='p5'?'<button class="btn primary" data-act="qdrill" data-v="'+m.lv.set+'">10 more questions</button>':m.g==='pair'?'<button class="btn primary" data-act="pdrill" data-v="'+m.lv.set+'">Play again (new rounds)</button>':'')+((!m.g||m.g==='flash')&&wDue().length?'<button class="btn primary" data-act="wdue">Review words again</button>':'')+'</div>';
     else o+='<div class="gbtns"><button class="btn" data-act="lab">Back to the Lab</button><button class="btn primary" data-act="labgo" data-v="'+m.id+'">Play again</button></div>';
     o+='</div>'+(G.endx?G.endx(gs):'');
   }else{
@@ -3867,9 +4341,13 @@ function renderWords(){
   var sub='<div class="tabs"><button class="'+(!dk?'on':'')+'" data-act="wdk" data-v="">All scenes</button>'+dks.map(function(d){return '<button class="'+(d===dk?'on':'')+'" data-act="wdk" data-v="'+d+'">'+esc(WDK[d]||d)+'</button>';}).join('')+'</div>';
   var rows=L.map(function(w){var r=s.wd[w.w];return '<div class="wrow'+(r&&r.box>=3?' m':'')+'"><span class="bx">'+(r?'Review '+(r.box>=3?'◎':'○'.repeat(r.box+1))+(r.due<=s.day?' · <b class="ng">today</b>':''):'new')+'</span><b>'+esc(w.w)+'</b><span class="pos">'+esc(POS[w.p]||w.p)+'</span><div>'+esc(w.d)+' <button class="jabtn" data-act="robterm" data-v="'+esc(w.w)+'" title="Ask Lexie (Japanese)">JA</button></div><span class="ex">'+esc(w.e)+'</span><button class="jabtn nbb" data-act="nbterm" data-v="'+esc(w.w)+'" title="Add to Notebook">'+(nbFind(w.w)?'📓✓':'📓+')+'</button></div>';}).join('');
   return o+'<div class="wide"><h2 style="color:var(--blue);font-size:20px">Word Book</h2><p class="small muted" style="margin:0">'+WORDS.length+' words and phrases that often appear on the TOEIC test. Words you answer in Word Flash go into review and come back at growing intervals each time you get them right: 1 → 2 → 4 → 8 → 16 → 32 days. ◎ (three or more correct in a row) counts as learned. Words learned so far: <b>'+wMastered()+'</b>. Tap <b>JA</b> to have Lexie tell you the Japanese meaning.</p>'+
-    '<div class="exhead">'+(due.length?'<button class="btn primary" data-act="wdue">Today\'s review: '+due.length+' words</button>':'<span class="small ok">No review today</span>')+'<button class="btn" data-act="wdrill" data-v="'+lv+'">20-word drill: '+esc(WLV[lv])+'</button><span class="small muted">The drill alternates word → definition and definition → word.</span></div>'+
+    '<div class="exhead">'+(due.length?'<button class="btn primary" data-act="wdue">Today\'s review: '+due.length+' words</button>':'<span class="small ok">No review today</span>')+'<button class="btn" data-act="wdrill" data-v="'+lv+(dk?':'+dk:'')+'">20-word drill: '+esc(WLV[lv])+(dk?' · '+esc(WDK[dk]||dk):'')+'</button><span class="small muted">The drill alternates word → definition and definition → word, starting with words you missed or haven\'t seen.</span></div>'+
+    '<div class="qdr"><b class="small">Vocabulary &amp; idiom questions (Part 5 style · 10 random questions, 20 sec each)</b><div class="gbtns" style="justify-content:flex-start">'+P5VOCAB.map(function(x){return '<button class="btn sm" data-act="qdrill" data-v="'+x.id+'">'+esc(x.n)+' <span class="tiny muted">'+P5SETS[x.id].length+'</span></button>';}).join('')+'</div>'+'<b class="small" style="display:block;margin-top:8px">Idiom matching (Paraphrase Pairs · 3 random rounds of 5 pairs)</b><div class="gbtns" style="justify-content:flex-start">'+PVOCAB.map(function(x){return '<button class="btn sm" data-act="pdrill" data-v="'+x.id+'">'+esc(x.n)+' <span class="tiny muted">'+PAIRS[x.id].length*5+'</span></button>';}).join('')+'</div>'+'</div>'+
     tabs+sub+'<div class="wlist">'+(rows||'<p class="muted">No words in this scene.</p>')+'</div></div>';
 }
+/* 単語・熟語の Part 5 問題(1回10問・1問20秒)。2026-12-08 */
+function startQDrill(set){var M=P5VOCAB.filter(function(x){return x.id===set;})[0];if(!M||!P5SETS[set])return;ui.wd={m:{who:'leo',t:M.n,g:'p5',lv:{set:set,sec:20,n:10}},g:null};ui.wd.g=GAMES.p5.init(JSON.parse(JSON.stringify(ui.wd.m.lv)));ui.view='wdrill';ui.rules=false;render();window.scrollTo(0,0);}
+function startPDrill(set){var M=PVOCAB.filter(function(x){return x.id===set;})[0];if(!M||!PAIRS[set])return;ui.wd={m:{who:'leo',t:M.n,g:'pair',lv:{set:set,sec:45,n:3}},g:null};ui.wd.g=GAMES.pair.init(JSON.parse(JSON.stringify(ui.wd.m.lv)));ui.view='wdrill';ui.rules=false;render();window.scrollTo(0,0);}
 function startWDrill(list,title){if(!list.length)return;ui.wd={m:{who:'leo',t:title,g:'flash',lv:{list:list,sec:9,mode:'mix'}},g:null};ui.wd.g=GAMES.flash.init(JSON.parse(JSON.stringify(ui.wd.m.lv)));ui.view='wdrill';ui.rules=false;render();window.scrollTo(0,0);}
 function renderWDrill(){return topBar()+gameScreen(ui.wd.g,ui.wd.m,'w');}
 function renderLab(){
@@ -4099,9 +4577,14 @@ function render(){
   if(v==='exam'&&ui.ex&&!ui.ex.done){tick();timerId=setInterval(tick,1000);}
   var gs=curGame();
   if(gs&&!gs.end&&GAMES[gameKey()].tick&&!raf){lastT=0;raf=requestAnimationFrame(frame);}
+  fitOffice();
   if(ui.focus){var el=document.querySelector(ui.focus);if(el){if(!el.hasAttribute('tabindex')&&!/^(BUTTON|INPUT|A|SELECT)$/.test(el.tagName))el.setAttribute('tabindex','-1');el.focus({preventScroll:true});}ui.focus=null;}
 }
-function gameKey(){if(ui.view==='mission'&&ui.ms)return MISSION[ui.ms.id].g;if(ui.view==='labp'&&ui.lab)return MISSION[ui.lab.id].g;if(ui.view==='wdrill'&&ui.wd)return 'flash';return null;}
+/* オフィスの札は舞台の幅で置き場所を決めるので、実際の幅が見積もりとちがうとき・画面の大きさが変わったときは描き直す(2026-12-08) */
+var _fitBusy=false,_fitT=null;
+function fitOffice(){if(_fitBusy)return;var sv=document.querySelector('.sview');if(!sv||!sv.querySelector('.oact'))return;if(Math.abs(sv.clientWidth-(window.__isoSW||0))>4){_fitBusy=true;try{render();}finally{_fitBusy=false;}}}
+window.addEventListener('resize',function(){clearTimeout(_fitT);_fitT=setTimeout(fitOffice,150);});
+function gameKey(){if(ui.view==='mission'&&ui.ms)return MISSION[ui.ms.id].g;if(ui.view==='labp'&&ui.lab)return MISSION[ui.lab.id].g;if(ui.view==='wdrill'&&ui.wd)return ui.wd.m.g||'flash';return null;}
 function frame(t){
   raf=null;var gs=curGame();if(!gs||gs.end)return;
   var dt=lastT?Math.min(.1,(t-lastT)/1000):0;lastT=t;
@@ -4163,7 +4646,10 @@ document.addEventListener('click',function(e){
     case 'wlv':ui.wLv=+v;ui.wDk='';render();break;
     case 'wdk':ui.wDk=v||'';render();break;
     case 'wdue':{if(!leave()||!dropPaused())return;var dl=wDue();dl.sort(function(){return Math.random()-.5;});startWDrill(dl.slice(0,20),'Today\'s word review');break;}
-    case 'wdrill':{if(!leave()||!dropPaused())return;var L=WORDS.filter(function(w){return w.lv===+v;}).map(function(w){return w.w;});L.sort(function(){return Math.random()-.5;});startWDrill(L.slice(0,20),'Word drill: '+WLV[+v]);break;}
+    case 'wdrill':{if(!leave()||!dropPaused())return;var vp=String(v).split(':'),lv0=+vp[0],dk0=vp[1]||'';var L=WORDS.filter(function(w){return w.lv===lv0&&(!dk0||w.dk===dk0);}).map(function(w){return w.w;});L.sort(function(){return Math.random()-.5;});var sc=function(w){var r=s.wd[w];return !r?1:r.box>=3?2:0;};L.sort(function(a,b){return sc(a)-sc(b);});   /* 2026-12-08 苦手(まちがえた・覚えかけ)→まだの語→覚えた語の順 */
+      startWDrill(L.slice(0,20),'Word drill: '+WLV[lv0]+(dk0?' · '+(WDK[dk0]||dk0):''));break;}
+    case 'qdrill':{if(!leave()||!dropPaused())return;startQDrill(v);break;}
+    case 'pdrill':{if(!leave()||!dropPaused())return;startPDrill(v);break;}
     case 'resume':{var pv=ui.paused;if(!pv)return;ui.paused=null;if(pv==='exam'&&ui.ex&&ui.ex.pauseAt){ui.ex.start+=Date.now()-ui.ex.pauseAt;ui.ex.pauseAt=null;}go(pv);break;}
     case 'rules':ui.rules=!ui.rules;render();break;
     case 'robopen':ui.rob=!ui.rob;render();break;
