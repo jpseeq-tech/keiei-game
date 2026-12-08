@@ -326,18 +326,6 @@ table.cm td.g{background:var(--greenbg);font-weight:800}table.cm td.r{background
 .mesay .portrait{width:36px;height:36px;flex:0 0 auto}
 .mesay b{font-size:12px;color:var(--blue,#005EAD)}
 .mesay p{margin:2px 0 0;font-size:14px;line-height:1.7}
-.ttsbar{display:flex;flex-wrap:wrap;gap:8px;align-items:center;margin:8px 0}
-.ttsst{display:inline-flex;gap:2px;align-items:flex-end;font-size:12px;color:var(--blue);font-weight:700}
-.ttsst i{display:inline-block;width:3px;height:6px;background:var(--blue);border-radius:1px}
-.ttsst.on i{animation:eq .6s ease-in-out infinite alternate}.ttsst.on i:nth-child(2){animation-delay:.2s}.ttsst.on i:nth-child(3){animation-delay:.4s}
-@keyframes eq{from{height:4px}to{height:14px}}
-@media (prefers-reduced-motion:reduce){.ttsst.on i{animation:none;height:10px}}
-.lisgrid{display:grid;grid-template-columns:minmax(0,1.1fr) minmax(0,1fr);gap:14px;align-items:start}
-@media (max-width:900px){.lisgrid{grid-template-columns:1fr}}
-.photo{border:6px solid #fff;box-shadow:0 2px 8px rgba(0,0,0,.18);background:#fff;border-radius:2px}.photo svg{display:block;width:100%;height:auto}
-.photo.sm{width:150px;flex:0 0 150px;border-width:3px}.lisrow{display:flex;gap:10px;align-items:flex-start;margin:8px 0}
-.script{font-family:"Helvetica Neue",Arial,sans-serif;font-size:15px;line-height:1.55;margin-top:6px}.script p{margin:4px 0;padding:2px 6px;border-radius:4px}.script p.hl{background:#FFE99A}
-.qsay{border:1px dashed #9CC9BE;border-radius:8px;background:#F4FBF9;padding:6px 10px;margin:6px 0}
 .nbtab{width:100%;border-collapse:collapse;margin-top:8px;font-size:14px}.nbtab th,.nbtab td{border-bottom:1px solid var(--line);padding:6px 6px;text-align:left;vertical-align:top}.nbtab tr.sent{opacity:.7}
 .nbja{width:100%;min-width:120px;border:1px solid var(--line2);border-radius:4px;padding:4px 6px;font:inherit;font-size:14px}
 .nbset{display:flex;flex-wrap:wrap;gap:12px}.nbset label{display:flex;flex-direction:column;gap:3px;min-width:240px;flex:1}.nbset input{border:1px solid var(--line2);border-radius:4px;padding:6px 8px;font:inherit}
@@ -745,7 +733,7 @@ var s=null, ui={view:'title'};
 function save(){if(!s)return;try{localStorage.setItem(SKEY,JSON.stringify(s));}catch(e){}}
 function loadSave(){try{var t=localStorage.getItem(SKEY);if(!t){t=localStorage.getItem(SKEY_OLD);if(t)localStorage.setItem(SKEY,t);}return t?JSON.parse(t):null;}catch(e){return null;}}
 /* wd=単語帳の復習の記録 {単語:{n,ok,box,due}}、wpm=速読の記録 [{d,wpm,ok}]、terms=英文の中の単語に点線(押すとロボが意味を言う) */
-function defState(){return {v:1,name:'You',look:'m',rank:0,exp:0,fee:0,feeTotal:0,hint:3,day:0,ms:{},qs:{},hi:{},furn:{},exams:[],promoTry:0,promoWait:0,cleared:false,clearDay:null,slow:false,log:[],wd:{},wpm:[],terms:true,nb:[],obs:{},rate:1};}
+function defState(){return {v:1,name:'You',look:'m',rank:0,exp:0,fee:0,feeTotal:0,hint:3,day:0,ms:{},qs:{},hi:{},furn:{},exams:[],promoTry:0,promoWait:0,cleared:false,clearDay:null,slow:false,log:[],wd:{},wpm:[],terms:true,nb:[],obs:{}};}
 function newGame(name,look){s=defState();s.name=name;s.look=look;save();}
 function migrate(o){var d=defState();Object.keys(d).forEach(function(k){if(o[k]==null)o[k]=d[k];});return o;}
 function unlocked(ch){return CH[ch].rank<=s.rank;}
@@ -1432,7 +1420,7 @@ function langBtn(){return '<button class="hdbtn hlang" data-act="lang" title="�
 function uIco(){return kitIco('uturn');}   // 町の地図へ戻るボタンの、矢印つきのUターンの絵
 function switchLang(){
   if((['mission','review','exam','labp','wdrill'].indexOf(ui.view)>=0||ui.paused)&&!confirm('このケースの途中です。言語を切りかえると、このケースは最初からになります。切りかえますか? (You are in the middle of a case. Switching the language restarts it.)'))return;
-  ttsStop();var src=s||loadSave();
+  var src=s||loadSave();
   try{if(src){var o=JSON.parse(JSON.stringify(src));LANG_TO.names.forEach(function(n){if(o.name===n[0])o.name=n[1];});
     var nw=JSON.stringify(o),old=localStorage.getItem(LANG_TO.key);if(old&&old!==nw)localStorage.setItem(LANG_TO.key+'_bak',old);localStorage.setItem(LANG_TO.key,nw);}}catch(e){}
   location.href=LANG_TO.file+(src||LANG_TO.file==='eigo_toeic.html'?'?go=cont':'');}
@@ -1836,175 +1824,6 @@ GAMES.file={
     if(st.end&&st.F.tr)h+='<p class="small" style="margin-top:8px"><b>書類のあらすじ</b> '+esc(st.F.tr)+'</p>';
     return h||'<p class="small">設問に答えると、ここに日本語の解説が出ます。まずは英語のまま、証拠の文を探してみましょう。</p>';}
 };
-
-/* ============================================================
-   リスニング(2026-12-07 依頼主の依頼で足した)。音はブラウザの読み上げ(Web Speech API の speechSynthesis)。外部の音声ファイル・ライブラリは使わない
-   ・声の役:w=女性(アメリカ)・m=男性(アメリカ)・w2=女性(イギリス・オーストラリアなど)・m2=男性(イギリスなど)・n=ナレーター
-     本番の TOEIC はアメリカ・イギリス・カナダ・オーストラリアの発音。端末にある英語の声から、役ごとにちがう声を選ぶ(ttsVoice)
-   ・読み上げの速さは設定(s.rate)。読み上げが使えない端末・終わりの合図が来ないとき(自動テストなど)も、ゲームは止まらない(答えはいつでも選べる。台本ボタンで文字を出せる)
-   ============================================================ */
-var TTS={ok:!!(window.speechSynthesis&&window.SpeechSynthesisUtterance),pick:null,run:0,playing:false};
-var TTS_BAD=/bad news|bells|bubbles|cellos|wobble|jester|organ|superstar|boing|bahh|good news|whisper|zarvox|trinoids|deranged|hysterical|pipe organ|junior|grandma|grandpa|albert|fred|ralph|kathy|novelty/i;
-var TTS_F=/samantha|karen|moira|tessa|serena|allison|ava|susan|victoria|flo\b|zira|hazel|female|fiona|nicky|joelle|shelley|sandy|catherine|kate|libby|sonia|natasha|jenny|aria|emma|olivia|amy|salli|joanna|kendra|kimberly|ivy|nicole/i;
-var TTS_M=/daniel|alex\b|\btom\b|aaron|arthur|eddy|reed|rishi|oliver|david|mark|george|male|james|gordon|\blee\b|rocko|guy|ryan|brian|matthew|justin|joey|russell|william|thomas/i;
-function ttsAll(){if(!TTS.ok)return [];return speechSynthesis.getVoices().filter(function(v){return /^en[-_]/i.test(v.lang)&&!TTS_BAD.test(v.name);});}
-function ttsAssign(){
-  var V=ttsAll(),used={},P={};if(!V.length){TTS.pick={};return;}
-  function g(v){return TTS_F.test(v.name)?'f':TTS_M.test(v.name)?'m':'';}
-  function us(v){return /en[-_]US/i.test(v.lang);}
-  function take(gen,usPref){var c=V.filter(function(v){return !used[v.name]&&g(v)===gen;});var a=c.filter(function(v){return usPref?us(v):!us(v);});var v=(a.length?a:c)[0]||null;if(v)used[v.name]=1;return v;}
-  P.w=take('f',true);P.m=take('m',true);P.w2=take('f',false);P.m2=take('m',false);P.n=take('m',true)||take('f',true);
-  var any=V.filter(function(v){return /en[-_]US/i.test(v.lang);})[0]||V[0];
-  ['w','m','w2','m2','n'].forEach(function(k){if(!P[k])P[k]=P[k.charAt(0)==='w'?'w':'m']||P.w||P.m||any;});
-  TTS.pick=P;}
-if(TTS.ok){try{speechSynthesis.onvoiceschanged=function(){ttsAssign();};ttsAssign();}catch(e){}}
-var TTS_PITCH={w:1.08,m:.92,w2:1.12,m2:.88,n:1};
-function ttsStop(){TTS.run++;TTS.playing=false;try{if(TTS.ok)speechSynthesis.cancel();}catch(e){}ttsMark(-1);}
-/* 台本 lines=[[声の役, 英語, (日本語)], …] を順に読む。each(i) は読み始めた行、done() は終わり */
-function ttsPlay(lines,each,done){
-  ttsStop();var run=++TTS.run;TTS.playing=true;if(!TTS.pick)ttsAssign();
-  var rate=(s&&s.rate)||1, i=0;
-  function fin(){if(run!==TTS.run)return;TTS.playing=false;ttsMark(-1);if(done)done();}
-  function next(){if(run!==TTS.run)return;if(i>=lines.length){fin();return;}
-    var L=lines[i],k=i;i++;if(each)each(k);ttsMark(k);
-    var words=String(L[1]).split(/\s+/).length, est=(words/2.4/rate+1.2)*1000, moved=false;
-    function go(){if(moved||run!==TTS.run)return;moved=true;setTimeout(next,L[0]==='n'?500:380);}
-    if(!TTS.ok){setTimeout(go,Math.min(est,2500));return;}
-    try{var u=new SpeechSynthesisUtterance(String(L[1]).replace(/[“”]/g,'"'));var v=TTS.pick&&TTS.pick[L[0]];if(v){u.voice=v;u.lang=v.lang;}else u.lang='en-US';
-      u.rate=rate;u.pitch=v&&(TTS_F.test(v.name)||TTS_M.test(v.name))?1:(TTS_PITCH[L[0]]||1);u.onend=go;u.onerror=go;speechSynthesis.speak(u);
-      setTimeout(go,est*2+4000);   // 終わりの合図が来ないときの保険
-    }catch(e){setTimeout(go,est);}
-  }
-  next();}
-/* 読んでいる行の印(画面の再描画なしで、再生ボタンの横の表示だけ変える) */
-function ttsMark(k){var el=document.getElementById('tts-st');if(!el)return;el.className='ttsst'+(k>=0?' on':'');el.innerHTML=k>=0?'<i></i><i></i><i></i> Playing…':'';}
-function ttsBtns(act,lab){return '<div class="ttsbar"><button class="btn primary sm" data-act="'+act+'">▶ '+(lab||'Play')+'</button><button class="btn sm" data-act="ttsstop">■ Stop</button><span class="ttsst" id="tts-st" aria-live="off"></span>'+(TTS.ok&&ttsAll().length?'':'<span class="tiny muted">(No English voice found on this device — use "Show script".)</span>')+'</div>';}
-function canAuto(){return !!(TTS.ok&&(!navigator.userActivation||navigator.userActivation.hasBeenActive));}
-function scriptHtml(lines,hi){var NM={w:'Woman',m:'Man',w2:'Woman 2',m2:'Man 2',n:'Narrator'};return '<div class="script en">'+lines.map(function(L,k){return '<p class="'+(hi&&hi[k]?'hl':'')+'"><b>'+(L[3]||NM[L[0]]||'')+':</b> '+markTerms(esc(L[1]))+'</p>';}).join('')+'</div>';}
-function scriptJa(lines){return '<table class="jtable">'+lines.map(function(L){return '<tr><td>'+esc(L[1])+'</td><td>'+esc(L[2]||'')+'</td></tr>';}).join('')+'</table>';}
-
-/* ---------- Part 1 写真描写(Photographs):写真を見て、聞こえた4つの文から写真に合うものを選ぶ ---------- */
-/* LIS_PHOTO[set]=[{sc:写真の絵の id, s:[文×4], a:正解, ex, exJa, tr:[文の訳×4]}] */
-GAMES.photo={
-  n:'Photo Statements (Part 1)', d:'Look at the photo, listen to four statements, and choose the one that best describes it.',
-  rules:function(lv){return ['Look at the photo first and think: who, what action, what things, where. Then press "Play" and listen to statements (A)–(D). The statements are NOT printed — just like the real test.','Choose the statement that best describes the photo. Watch out for words you can see in the photo used in a wrong way (for example, "being painted" when nothing is happening).','On the real test you hear each item only once. Here you may replay, but try to answer after one listening.','There are '+LIS_PHOTO[lv.set].length+' photos. No mistakes ★3, one mistake ★2, at least half correct ★1. After answering, Lexie can show the Japanese for each statement.'];},
-  init:function(lv){return {lv:lv,items:LIS_PHOTO[lv.set],i:0,pick:null,show:false,ok:0,miss:0,plays:0,res:[],fb:null};},
-  lines:function(it){return it.s.map(function(x,k){return ['n',['A','B','C','D'][k]+'. '+x];});},
-  view:function(st){var it=st.items[st.i];
-    var o='<div class="lisgrid"><div class="photo">'+photoSvg(it.sc)+'</div><div>'+ttsBtns('gplay','Play statements')+
-      '<div class="tchs" role="group" aria-label="Choices">'+['(A)','(B)','(C)','(D)'].map(function(L,j){var cls='tch';if(st.show){if(j===it.a)cls+=' right';else if(j===st.pick)cls+=' wrong';}
-        return '<button class="'+cls+'" data-act="g" data-v="'+j+'"'+(st.show?' disabled':'')+'><span class="lb">'+L+'</span><span class="en">'+(st.show?esc(it.s[j]):'<span class="muted">(listen)</span>')+'</span></button>';}).join('')+'</div>';
-    if(st.show)o+='<div class="exbox'+(st.pick===it.a?'':' ng')+'"><b class="'+(st.pick===it.a?'ok':'ng')+'">'+(st.pick===it.a?'○ Correct':'× The answer is '+TLB[it.a])+'</b> '+esc(it.ex)+'</div><div class="qfoot"><button class="btn primary" data-act="gnext">'+(st.i<st.items.length-1?'Next photo':'See results')+'</button></div>';
-    else o+='<div class="qfoot"><button class="btn sm ghost" data-act="gscript">Show script (practice)</button></div>'+(st.scr?'<div class="small en">'+it.s.map(function(x,k){return TLB[k]+' '+esc(x);}).join('<br>')+'</div>':'');
-    return o+'</div></div>';},
-  chips:function(st){return chip('Photo',(st.i+1)+'/'+st.items.length)+chip('Correct',st.ok)+chip('Plays',st.plays);},
-  start:function(st){if(canAuto())this.act(st,'gplay');},
-  act:function(st,a,v){var it=st.items[st.i];
-    if(a==='gplay'){st.plays++;ttsPlay(this.lines(it));return;}
-    if(a==='gscript'){st.scr=!st.scr;return;}
-    if(a==='g'&&!st.show){st.pick=+v;st.show=true;ttsStop();var ok=st.pick===it.a;st.res.push(ok);if(ok)st.ok++;else st.miss++;return;}
-    if(a==='gnext'&&st.show){st.i++;st.pick=null;st.show=false;st.scr=false;if(st.i>=st.items.length){st.i=st.items.length-1;st.show=true;this.fin(st);}else if(canAuto())this.act(st,'gplay');}},
-  fin:function(st){var n=st.items.length,stars=st.miss===0?3:st.miss===1?2:st.ok>=n/2?1:0;st.end={stars:stars,score:st.ok*100,lines:['Correct: '+st.ok+' / '+n,'No mistakes ★3, one mistake ★2, at least half ★1']};},
-  key:function(st,k){var m='abcd'.indexOf(String(k).toLowerCase());if(/^[1-4]$/.test(k))m=+k-1;if(m>=0&&!st.show){this.act(st,'g',m);return true;}if(k==='Enter'&&st.show){this.act(st,'gnext');return true;}if(k===' '){this.act(st,'gplay');return true;}},
-  endx:function(st){return '<details class="rv"><summary>All photos and statements</summary>'+st.items.map(function(it){return '<div class="lisrow"><div class="photo sm">'+photoSvg(it.sc)+'</div><div class="small en">'+it.s.map(function(x,k){return (k===it.a?'<b class="ok">':'')+TLB[k]+' '+esc(x)+(k===it.a?'</b>':'');}).join('<br>')+'<br><span class="muted">'+esc(it.ex)+'</span></div></div>';}).join('')+'</details>';},
-  ja:function(st){var L=st.items.slice(0,st.end?st.items.length:st.i+(st.show?1:0));if(!L.length)return '<p class="small">答えたあとに、4つの文の日本語訳と解説を見せますね。まずは写真の「だれが・何をしている・何がある」を英語で考えましょう。</p>';
-    return L.map(function(it,n){return '<p class="small" style="margin:6px 0 2px"><b>写真 '+(n+1)+'</b></p><table class="jtable">'+it.s.map(function(x,k){return '<tr><td>'+(k===it.a?'<b class="ok">○</b> ':'')+TLB[k]+' '+esc(x)+'</td><td>'+esc(it.tr[k]||'')+'</td></tr>';}).join('')+'</table><p class="small">'+esc(it.exJa||'')+'</p>';}).join('');}
-};
-
-/* ---------- Part 2 応答問題(Question-Response):質問を聞いて、3つの応答から最もふさわしいものを選ぶ ---------- */
-/* LIS_RESP[set]=[{v:[質問の声,答えの声], q:質問, r:[応答×3], a, ex, exJa, tr:{q:訳, r:[訳×3]}}] */
-GAMES.resp={
-  n:'Quick Responses (Part 2)', d:'Listen to a question or statement and three responses, then choose the best response.',
-  rules:function(lv){return ['Press "Play." You hear a question or statement, then three responses: (A), (B), and (C). Nothing is printed.','Catch the first word (Who / When / Where / Why / How / Do / Could …) — it decides what kind of answer fits.','Watch out for traps: a response that repeats a word from the question, or a word that sounds similar, is often wrong. Natural indirect answers ("Let me check.") are often right.','There are '+LIS_RESP[lv.set].length+' items. No mistakes ★3, one mistake ★2, at least half correct ★1.'];},
-  init:function(lv){return {lv:lv,items:LIS_RESP[lv.set],i:0,pick:null,show:false,ok:0,miss:0,plays:0,res:[]};},
-  lines:function(it){var v=it.v||['w','m'];return [[v[0],it.q]].concat(it.r.map(function(x,k){return [v[1],['A','B','C'][k]+'. '+x];}));},
-  view:function(st){var it=st.items[st.i];
-    var o='<div class="wcard"><div class="tiny muted">Item '+(st.i+1)+' of '+st.items.length+'</div><div class="'+(st.show?'p5':'w')+'" style="'+(st.show?'':'font-size:20px')+'">'+(st.show?esc(it.q):'🎧 Listen')+'</div></div>'+ttsBtns('gplay','Play');
-    o+='<div class="tchs" role="group" aria-label="Choices">'+['(A)','(B)','(C)'].map(function(L,j){var cls='tch';if(st.show){if(j===it.a)cls+=' right';else if(j===st.pick)cls+=' wrong';}
-      return '<button class="'+cls+'" data-act="g" data-v="'+j+'"'+(st.show?' disabled':'')+'><span class="lb">'+L+'</span><span class="en">'+(st.show?esc(it.r[j]):'<span class="muted">(listen)</span>')+'</span></button>';}).join('')+'</div>';
-    if(st.show)o+='<div class="exbox'+(st.pick===it.a?'':' ng')+'"><b class="'+(st.pick===it.a?'ok':'ng')+'">'+(st.pick===it.a?'○ Correct':'× The answer is '+TLB[it.a])+'</b> '+esc(it.ex)+'</div><div class="qfoot"><button class="btn primary" data-act="gnext">'+(st.i<st.items.length-1?'Next item':'See results')+'</button></div>';
-    else o+='<div class="qfoot"><button class="btn sm ghost" data-act="gscript">Show script (practice)</button></div>'+(st.scr?'<div class="small en">'+esc(it.q)+'<br>'+it.r.map(function(x,k){return TLB[k]+' '+esc(x);}).join('<br>')+'</div>':'');
-    return o;},
-  chips:function(st){return chip('Item',(st.i+1)+'/'+st.items.length)+chip('Correct',st.ok)+chip('Plays',st.plays);},
-  start:function(st){if(canAuto())this.act(st,'gplay');},
-  act:function(st,a,v){var it=st.items[st.i];
-    if(a==='gplay'){st.plays++;ttsPlay(this.lines(it));return;}
-    if(a==='gscript'){st.scr=!st.scr;return;}
-    if(a==='g'&&!st.show){st.pick=+v;st.show=true;ttsStop();var ok=st.pick===it.a;st.res.push(ok);if(ok)st.ok++;else st.miss++;return;}
-    if(a==='gnext'&&st.show){st.i++;st.pick=null;st.show=false;st.scr=false;if(st.i>=st.items.length){st.i=st.items.length-1;st.show=true;GAMES.photo.fin.call(this,st);}else if(canAuto())this.act(st,'gplay');}},
-  key:function(st,k){var m='abc'.indexOf(String(k).toLowerCase());if(/^[1-3]$/.test(k))m=+k-1;if(m>=0&&!st.show){this.act(st,'g',m);return true;}if(k==='Enter'&&st.show){this.act(st,'gnext');return true;}if(k===' '){this.act(st,'gplay');return true;}},
-  endx:function(st){return '<details class="rv"><summary>All questions and responses</summary><ol class="small" style="margin:6px 0 0;padding-left:20px">'+st.items.map(function(it){return '<li style="margin:4px 0"><span class="en"><b>'+esc(it.q)+'</b><br>'+it.r.map(function(x,k){return (k===it.a?'<b class="ok">':'')+TLB[k]+' '+esc(x)+(k===it.a?'</b>':'');}).join('<br>')+'</span><br><span class="muted">'+esc(it.ex)+'</span></li>';}).join('')+'</ol></details>';},
-  ja:function(st){var L=st.items.slice(0,st.end?st.items.length:st.i+(st.show?1:0));if(!L.length)return '<p class="small">答えたあとに、質問と応答の日本語訳を見せますね。最初の1語(Who・When・Where など)を聞きのがさないように。</p>';
-    return L.slice().reverse().map(function(it){return '<p class="small" style="margin:6px 0 2px"><b class="en">'+esc(it.q)+'</b><br>'+esc(it.tr.q)+'</p><table class="jtable">'+it.r.map(function(x,k){return '<tr><td>'+(k===it.a?'<b class="ok">○</b> ':'')+TLB[k]+' '+esc(x)+'</td><td>'+esc(it.tr.r[k]||'')+'</td></tr>';}).join('')+'</table><p class="small">'+esc(it.exJa||'')+'</p>';}).join('');}
-};
-
-/* ---------- Part 3・4 会話・説明文(Conversations / Talks):聞いて、印刷された3つの設問に答える ---------- */
-/* LIS_TALK[id]={k:種類, t:題, lines:[[声の役, 英語, 日本語, (話し手の名前)]], gr:{t,tb}(図表。Look at the graphic の問題), qs:[{q, c:[4], a, ln:根拠の行(配列), ex, exJa}]}
-   lv.sets=[id, id] … 1つのミッションで2つ。設問は先に読める(先読み)。3問を選んでから「答え合わせ」 */
-GAMES.talk={
-  n:'Listening Case (Parts 3–4)', d:'Read the questions first, listen to a conversation or talk, then answer three questions about it.',
-  rules:function(lv){return ['Before you press "Play," read the three questions (and the graphic, if there is one). Knowing what to listen for is the key to Parts 3 and 4.','Press "Play" and choose your answers while you listen. The answers come in the same order as the questions, usually.','When you have chosen all three, press "Check answers." You will see the script with the key lines highlighted.','There are '+lv.sets.length+' recordings ('+lv.sets.length*3+' questions). No mistakes ★3, one mistake ★2, at least half correct ★1. Lexie can show a Japanese translation of the script after you check.'];},
-  init:function(lv){return {lv:lv,si:0,picks:{},show:false,ok:0,miss:0,plays:0,res:[],n:lv.sets.length*3};},
-  cur:function(st){return LIS_TALK[st.lv.sets[st.si]];},
-  lines:function(T){return [['n',T.intro||('Questions refer to the following '+T.k.toLowerCase()+'.')]].concat(T.lines);},
-  view:function(st){var T=this.cur(st),o='<div class="lisgrid"><div><div class="slr" style="font-size:15px"><span class="dt">'+esc(T.k)+' · '+esc(T.t)+'</span>'+(st.show?scriptHtml(T.lines,this.hi(T)):'<p class="muted" style="margin:6px 0 0;font-family:inherit">🎧 The script is hidden until you check your answers.</p>')+'</div>'+ttsBtns('gplay','Play recording');
-    if(T.gr)o+='<div class="doc en" style="margin-top:8px"><div class="dk">Graphic</div>'+(T.gr.t?'<div class="dt">'+esc(T.gr.t)+'</div>':'')+'<table>'+T.gr.tb.map(function(r,i){return '<tr>'+r.map(function(c){return i?'<td>'+esc(c)+'</td>':'<th>'+esc(c)+'</th>';}).join('')+'</tr>';}).join('')+'</table></div>';
-    o+='</div><div>';
-    T.qs.forEach(function(q,qi){var p=st.picks[qi];o+='<div class="qcard" style="margin-bottom:8px"><div class="qhead"><span class="num">Q'+(st.si*3+qi+1)+'</span></div><div class="qtoe">'+esc(q.q)+'</div><div class="tchs">'+q.c.map(function(c,j){var cls='tch';if(st.show){if(j===q.a)cls+=' right';else if(j===p)cls+=' wrong';}else if(p===j)cls+=' sel';
-        return '<button class="'+cls+'" data-act="gp" data-v="'+qi+':'+j+'"'+(st.show?' disabled':'')+'><span class="lb">'+TLB[j]+'</span><span>'+esc(c)+'</span></button>';}).join('')+'</div>'+(st.show?'<div class="exbox'+(p===q.a?'':' ng')+'"><b class="'+(p===q.a?'ok':'ng')+'">'+(p===q.a?'○ Correct':'× The answer is '+TLB[q.a])+'</b> '+esc(q.ex)+'</div>':'')+'</div>';});
-    o+='<div class="qfoot">'+(st.show?'<button class="btn primary" data-act="gnext">'+(st.si<st.lv.sets.length-1?'Next recording':'See results')+'</button>':'<button class="btn primary" data-act="gcheck"'+(Object.keys(st.picks).length<3?' disabled':'')+'>Check answers</button>')+'</div>';
-    return o+'</div></div>';},
-  hi:function(T){var h={};T.qs.forEach(function(q){(q.ln||[]).forEach(function(k){h[k]=1;});});return h;},
-  chips:function(st){return chip('Recording',(st.si+1)+'/'+st.lv.sets.length)+chip('Correct',st.ok+'/'+st.n)+chip('Plays',st.plays);},
-  act:function(st,a,v){var T=this.cur(st);
-    if(a==='gplay'){st.plays++;ttsPlay(this.lines(T));return;}
-    if(a==='gp'&&!st.show){var p=String(v).split(':');st.picks[+p[0]]=+p[1];return;}
-    if(a==='gcheck'&&!st.show&&Object.keys(st.picks).length>=3){st.show=true;ttsStop();T.qs.forEach(function(q,qi){var ok=st.picks[qi]===q.a;st.res.push(ok);if(ok)st.ok++;else st.miss++;});return;}
-    if(a==='gnext'&&st.show){st.si++;st.picks={};st.show=false;if(st.si>=st.lv.sets.length){st.si=st.lv.sets.length-1;st.show=true;var n=st.n,stars=st.miss===0?3:st.miss===1?2:st.ok>=n/2?1:0;st.end={stars:stars,score:st.ok*100,lines:['Correct: '+st.ok+' / '+n,'No mistakes ★3, one mistake ★2, at least half ★1']};}}},
-  key:function(st,k){if(k===' '){this.act(st,'gplay');return true;}if(k==='Enter'){if(st.show)this.act(st,'gnext');else this.act(st,'gcheck');return true;}},
-  endx:function(st){var self=this;return '<details class="rv"><summary>Scripts and questions</summary>'+st.lv.sets.map(function(id){var T=LIS_TALK[id];return '<div class="slr" style="font-size:14px;margin-top:6px"><span class="dt">'+esc(T.k)+' · '+esc(T.t)+'</span>'+scriptHtml(T.lines,self.hi(T))+'</div><ol class="small">'+T.qs.map(function(q){return '<li><span class="en">'+esc(q.q)+' → <b>'+esc(q.c[q.a])+'</b></span><br><span class="muted">'+esc(q.ex)+'</span></li>';}).join('')+'</ol>';}).join('')+'</details>';},
-  ja:function(st){var ids=st.lv.sets.slice(0,st.end?st.lv.sets.length:st.si+(st.show?1:0));if(!ids.length)return '<p class="small">答え合わせのあとに、台本の日本語訳と解説を見せますね。いまは設問を先に読んで、何を聞き取るか決めておきましょう。</p>';
-    return ids.map(function(id){var T=LIS_TALK[id];return '<p class="small"><b>'+esc(T.t)+'(台本の訳)</b></p>'+scriptJa(T.lines)+'<ol class="small jalist">'+T.qs.map(function(q){return '<li><span class="en">'+esc(q.q)+' → '+esc(q.c[q.a])+'</span><br>'+esc(q.exJa||'')+'</li>';}).join('')+'</ol>';}).join('');}
-};
-
-/* ---------- Part 1 の写真(絵)。320×200 の場面を、町工場ゲームと同じドット絵の人物と図形で描く ---------- */
-function photoSvg(id){
-  function man(x,y,k,o,flip){return '<g transform="translate('+(flip?x+9*k:x)+','+y+') scale('+(flip?-k:k)+','+k+')">'+pxMan(0,0,o)+'</g>';}   // flip=左右反転(上げた腕を右側に)
-  function r(x,y,w,h,c,ex){return '<rect x="'+x+'" y="'+y+'" width="'+w+'" height="'+h+'" fill="'+c+(ex||'')+'"/>';}
-  var g='',W={suit:'#3a6a8a',shirt:'#f8f8f8'};
-  if(id==='desk'){g+=r(0,0,320,200,'#E9EEF2')+r(0,150,320,50,'#C9B79A')+r(210,22,80,62,'#BFD9EE')+r(208,20,84,4,'#8a9aa8')+r(248,22,3,62,'#8a9aa8');
-    g+=r(40,120,30,30,'#b8684a')+'<ellipse cx="55" cy="105" rx="22" ry="16" fill="#4aa04a"/><ellipse cx="48" cy="92" rx="12" ry="10" fill="#5ab85a"/>';
-    g+=r(132,92,40,46,'#2E3640')+r(128,136,48,6,'#46505e');
-    g+=man(140,86,3,{fem:true,hs:'bob',hair:'#5a3a20',suit:'#7a2a4a',shirt:'#f8f8f8',sit:true,stool:true,hold:true,noSh:true});
-    g+=r(110,126,150,8,'#8a6a4a')+r(118,134,6,46,'#6a4a2a')+r(246,134,6,46,'#6a4a2a')+r(186,106,46,18,'#2E3640')+r(182,122,54,4,'#46505e')+r(189,108,40,13,'#6FA8DC');}
-  else if(id==='cart'){g+=r(0,0,320,200,'#D9D4C8')+r(0,160,320,40,'#9a9080');
-    [20,60,100].forEach(function(y){g+=r(10,y,90,6,'#6a5a48')+r(16,y-24,22,24,'#C9A46A')+r(42,y-20,22,20,'#B88E56')+r(68,y-24,24,24,'#C9A46A');});g+=r(10,20,5,150,'#4a3a2a')+r(95,20,5,150,'#4a3a2a');
-    g+=man(150,96,3,{hair:'#2a2a2a',hs:'crew',suit:'#E0A800',shirt:'#f8f8f8',work:true,hold:true});
-    g+=r(190,140,90,10,'#46505e')+r(276,104,6,46,'#46505e')+'<circle cx="202" cy="158" r="8" fill="#2E3640"/><circle cx="268" cy="158" r="8" fill="#2E3640"/>'+r(196,112,36,28,'#C9A46A')+r(236,116,34,24,'#B88E56')+r(206,90,30,22,'#C9A46A');}
-  else if(id==='pier'){g+=r(0,0,320,110,'#CFE6F5')+r(0,110,320,90,'#4A8CC8')+'<path d="M0 130 Q40 124 80 130 T160 130 T240 130 T320 130" stroke="#7FB2E0" stroke-width="3" fill="none"/>';
-    g+=r(0,98,180,14,'#8a6a3a')+[20,60,100,140].map(function(x){return r(x,112,8,40,'#6a4a2a');}).join('');
-    g+='<path d="M120 120 L290 120 L270 152 L140 152 Z" fill="#fff" stroke="#46505e" stroke-width="2"/>'+r(170,92,60,28,'#E8ECF0','" stroke="#46505e')+r(178,98,14,10,'#6FA8DC')+r(198,98,14,10,'#6FA8DC')+'<path d="M150 112 L124 104" stroke="#3a2a1a" stroke-width="2"/>'+r(118,100,8,8,'#3a2a1a');
-    g+=r(272,30,16,70,'#fff')+r(272,44,16,10,'#C8161D')+r(272,66,16,10,'#C8161D')+r(268,22,24,10,'#2E3640')+'<polygon points="268,22 292,22 280,12" fill="#C8161D"/>';}
-  else if(id==='diner'){g+=r(0,0,320,200,'#F6E9D6')+r(0,0,320,40,'#C8502a')+r(0,40,320,6,'#fff')+r(0,128,320,72,'#E8D2B0')+r(20,118,280,12,'#B0303A')+r(28,130,264,40,'#7a2a2a');
-    [50,90,250].forEach(function(x){g+=r(x,104,14,14,'#fff','" stroke="#9aa3ad')+r(x+14,108,4,6,'#fff','" stroke="#9aa3ad');});
-    g+=man(150,58,3,{fem:true,hs:'pony',hair:'#c8502a',suit:'#d84a4a',shirt:'#f8f8f8',ribbon:'#f8f8f8',hold:true});
-    g+=r(188,72,16,22,'#2E3640')+r(186,68,20,6,'#46505e')+r(204,76,6,10,'#2E3640','" opacity=".9')+r(190,88,12,6,'#6a3a1a');}
-  else if(id==='board'){g+=r(0,0,320,200,'#EEF1F4')+r(0,165,320,35,'#B8C2CC')+r(110,24,180,104,'#fff','" stroke="#9aa3ad" stroke-width="3')+'<polyline points="130,108 170,92 210,98 250,62 275,48" fill="none" stroke="#005EAD" stroke-width="4"/>'+r(130,110,150,2,'#46505e')+r(130,40,2,70,'#46505e')+r(136,96,16,12,'#9ab0d0')+r(176,84,16,24,'#9ab0d0')+r(216,70,16,38,'#9ab0d0')+r(256,52,16,56,'#9ab0d0');
-    g+=man(70,84,3.2,{hair:'#a07040',hs:'part',suit:'#2a3a4a',shirt:'#f8f8f8',tie:'#005EAD',hold:true});
-    g+=man(12,120,2.2,{fem:true,hs:'long',hair:'#1a1a1a',suit:'#7a2a4a',shirt:'#f8f8f8',sit:true});}
-  else if(id==='shelf'){g+=r(0,0,320,200,'#E6E0D4')+r(0,172,320,28,'#9a7a5a');
-    [150,230].forEach(function(x0){g+=r(x0,14,74,158,'#6a4a2a');[22,62,102,142].forEach(function(y){g+=r(x0+4,y,66,32,'#3a2a1a');var c=['#C8161D','#005EAD','#1F7A47','#C77400','#6A4AB0','#2E3640'];for(var b=0;b<7;b++)if(!(x0===150&&y===22&&b===5))g+=r(x0+6+b*9,y+4+(b%3),7,28-(b%3),c[(b+y)%6]);});});
-    g+=man(108,80,4.2,{hair:'#e0e0e0',hs:'thin',suit:'#5a6a4a',shirt:'#f8f8f8',glass:true,tie:'#8a2a2a',up:true},true);}
-  else if(id==='bikes'){g+=r(0,0,320,120,'#CFE6F5')+r(0,120,320,80,'#BDB6A8')+r(0,108,320,4,'#8a7a5a');for(var x=4;x<320;x+=14)g+=r(x,80,4,40,'#8a7a5a');g+=r(0,86,320,3,'#8a7a5a');
-    g+='<circle cx="280" cy="40" r="30" fill="#5aa04a"/>'+r(276,60,8,60,'#6a4a2a');
-    [30,95,160,225].forEach(function(x,i){var c=['#C8161D','#005EAD','#1F7A47','#E0A800'][i];g+='<circle cx="'+x+'" cy="160" r="18" fill="none" stroke="#2E3640" stroke-width="4"/><circle cx="'+(x+46)+'" cy="160" r="18" fill="none" stroke="#2E3640" stroke-width="4"/><path d="M'+x+' 160 L'+(x+18)+' 132 L'+(x+40)+' 132 L'+(x+46)+' 160 M'+(x+18)+' 132 L'+(x+24)+' 160 L'+(x+40)+' 132 M'+(x+40)+' 132 L'+(x+38)+' 122 L'+(x+48)+' 122 M'+(x+18)+' 132 L'+(x+16)+' 126" stroke="'+c+'" stroke-width="4" fill="none"/>'+r(x+10,123,12,4,'#2E3640');});}
-  else if(id==='lobby'){g+=r(0,0,320,200,'#F1EBE0')+r(0,160,320,40,'#C9B79A')+r(150,30,120,50,'#7a2a4a')+'<text x="210" y="62" font-size="16" font-weight="800" fill="#fff" text-anchor="middle" font-family="Georgia,serif">SEAVIEW</text>';
-    g+=man(190,76,2.6,{fem:true,hs:'long',hair:'#1a1a1a',suit:'#7a2a4a',shirt:'#f8f8f8',earring:'#e8c030'});
-    g+=r(140,118,160,44,'#8a5a3a')+r(136,112,168,8,'#6a4a2a');
-    g+=man(60,82,3,{fem:true,hs:'bob',hair:'#3a2a20',suit:'#2A8C7A',shirt:'#f8f8f8',hold:true});
-    g+=r(100,128,30,40,'#C8161D','" rx="4')+r(110,118,10,12,'none','" stroke="#46505e" stroke-width="3')+'<circle cx="106" cy="170" r="4" fill="#2E3640"/><circle cx="124" cy="170" r="4" fill="#2E3640"/>';}
-  return '<svg viewBox="0 0 320 200" role="img" aria-label="Photo" shape-rendering="crispEdges">'+g+'</svg>';
-}
 
 /* ============================================================
    6. 単語帳(AIロボ「レキシー」の辞書を兼ねる)。'英語|品詞|意味|例文|例文の訳|レベル|場面|変化形(,区切り)'
@@ -3181,7 +3000,7 @@ function renderMap(){
     wpmChart()+
     '<label class="small" style="display:flex;gap:8px;align-items:flex-start;margin-top:10px"><input type="checkbox" data-f="slow"'+(s.slow?' checked':'')+(reduced()?' disabled checked':'')+'> <span><b>Relaxed mode</b>: removes time limits in games (in slash reading, you read at your own pace and your wpm is measured)'+(reduced()?' (always on, because this device is set to reduce motion)':'')+'.</span></label>'+
     '<label class="small" style="display:flex;gap:8px;align-items:flex-start;margin-top:6px"><input type="checkbox" data-f="terms"'+(s.terms!==false?' checked':'')+'> <span><b>Dotted underlines on words</b>: Word Book words get a dotted underline; tap one and Lexie the AI robot gives you its meaning and an example (turn this off to make practice closer to the real test).</span></label>'+
-    '<div class="small" style="margin-top:10px"><b>Listening voice speed</b> <select data-f="rate">'+[[.8,'Slow (0.8×)'],[.9,'A little slow (0.9×)'],[1,'Normal (1.0×)'],[1.1,'Test-like fast (1.1×)']].map(function(x){return '<option value="'+x[0]+'"'+((s.rate||1)===x[0]?' selected':'')+'>'+x[1]+'</option>';}).join('')+'</select> <button class="btn sm" data-act="voicetest">🔊 Sound check</button><div class="tiny muted">Voices on this device: '+esc(ttsAll().map(function(v){return v.name.replace(/\s*[(（].*$/,'')+' ('+v.lang+')';}).filter(function(x,i,a){return a.indexOf(x)===i;}).slice(0,8).join(', ')||'none found — listening games still work with "Show script"')+'</div></div></section>';
+    '</section>';
   return topBar()+hubHtml({stat:'',stage:st,town:town,office:st==='office'?officeIso():'',lect:lect,officeN:officeTabN(),
     adv:{face:face('finch'),who:'Advice from Director Finch (your mentor)',text:mentorTip(),btns:b},
     mast:mast,mastNote:'Numbers show cases closed / all cases. In "Lecture," Director Finch teaches with pictures.',more:more,moreN:moreN});
@@ -3778,290 +3597,6 @@ var LECT_TX={'飲食':'Dining','ホテル':'Hotel','オフィス':'Office','求�
   (sl.a||[]).forEach(function(c){for(var k=1;k<c.length;k++){if(typeof c[k]==='string'&&/[ぁ-んァ-ン一-龥]/.test(c[k])){if(LECT_TX[c[k]]!=null)c[k]=LECT_TX[c[k]];else miss.push(c[k]);}}});});});
   window.__lectMiss=miss;})();
 
-/* ============================================================
-   リスニングのデータ(2026-12-07 依頼主の依頼で足した)。英文・問題はすべてこのゲームのために書いたもの
-   LIS_PHOTO=Part 1、LIS_RESP=Part 2、LIS_TALK=Part 3(会話)・Part 4(説明文)。日本語(tr・exJa・行の3つめ)はレキシー用
-   ============================================================ */
-var LIS_PHOTO={
-ph1:[
- {sc:"desk",s:["A woman is using a laptop.","A woman is watering a plant.","Some papers are being printed.","A woman is standing near a window."],a:0,
-  ex:"She is sitting at a desk with her hands on a laptop. The plant and window are in the photo, but no one is watering the plant or standing by the window.",
-  exJa:"女性は机に座ってノートパソコンを使っている。植物や窓は写っているが、水やり・窓のそばに立つ動作はない。写っている物の名前を使ったひっかけに注意。",
-  tr:["女性がノートパソコンを使っている。","女性が植物に水をやっている。","書類が印刷されているところだ。","女性が窓の近くに立っている。"]},
- {sc:"cart",s:["Boxes are being unloaded from a truck.","A man is pushing a cart.","A man is climbing a ladder.","All of the shelves are empty."],a:1,
-  ex:"The man is behind a cart loaded with boxes. There is no truck or ladder, and the shelves are full of boxes.",
-  exJa:"男性が箱を積んだ台車を押している。トラックもはしごもなく、棚には箱が並んでいる(empty は×)。",
-  tr:["箱がトラックから降ろされているところだ。","男性が台車を押している。","男性がはしごを登っている。","棚はすべて空だ。"]},
- {sc:"pier",s:["Some people are boarding a boat.","A lighthouse is being painted.","A boat is tied up at a pier.","Waves are crashing over a bridge."],a:2,
-  ex:"There are no people in the photo. A boat is tied to the pier with a rope. \"Being painted\" needs someone painting right now.",
-  exJa:"人は写っていない。船がロープで桟橋につながれている。「being painted(塗られているところ)」は、今だれかが塗っていないと×。",
-  tr:["人々が船に乗りこんでいる。","灯台が塗装されているところだ。","船が桟橋につながれている。","波が橋に打ち寄せている。"]},
- {sc:"diner",s:["Customers are seated at a counter.","A server is holding a coffee pot.","A waiter is wiping a table.","Some cups are stacked in a sink."],a:1,
-  ex:"A server is holding a coffee pot. The counter has cups but no customers.",
-  exJa:"店員がコーヒーポットを持っている。カウンターにカップはあるが、客は座っていない。",
-  tr:["客がカウンターに座っている。","店員がコーヒーポットを持っている。","ウェイターがテーブルをふいている。","カップが流しに積み重ねられている。"]}],
-ph2:[
- {sc:"board",s:["A woman is writing on a board.","Some chairs are being stacked.","A man is pointing at a chart.","A projector is being installed."],a:2,
-  ex:"The man is raising his arm toward the chart on the board. The woman is sitting, not writing.",
-  exJa:"男性がボードのグラフのほうへ腕を上げて指している。女性は座っていて、書いていない。",
-  tr:["女性がボードに書いている。","いすが積み重ねられているところだ。","男性がグラフを指さしている。","プロジェクターが取りつけられているところだ。"]},
- {sc:"shelf",s:["A man is reading at a table.","A man is reaching for a book.","Books are being packed into boxes.","A man is opening a window."],a:1,
-  ex:"The man is stretching his arm up toward a shelf of books. \"Reach for\" = stretch out your hand to get something.",
-  exJa:"男性が本棚の本へ手をのばしている。reach for=〜を取ろうと手をのばす。",
-  tr:["男性がテーブルで読書している。","男性が本に手をのばしている。","本が箱に詰められているところだ。","男性が窓を開けている。"]},
- {sc:"bikes",s:["A man is riding a bicycle.","A fence is being repaired.","Bicycles are being loaded onto a bus.","Some bicycles are parked in a row."],a:3,
-  ex:"Four bicycles are lined up along a fence. No one is in the photo, so actions with people are wrong.",
-  exJa:"4台の自転車がフェンスにそって並んでとめてある。人がいないので、人の動作の文は×。in a row=1列に。",
-  tr:["男性が自転車に乗っている。","フェンスが修理されているところだ。","自転車がバスに積みこまれているところだ。","何台かの自転車が1列にとめてある。"]},
- {sc:"lobby",s:["A woman is unpacking a suitcase.","A woman is standing near a suitcase.","A clerk is carrying some luggage.","Some guests are waiting in line."],a:1,
-  ex:"A guest is standing next to her suitcase in the hotel lobby. She is not opening it, and there is only one guest.",
-  exJa:"客の女性がスーツケースの横に立っている。開けてはいないし、客は1人だけなので「列に並んでいる」も×。",
-  tr:["女性がスーツケースの荷をほどいている。","女性がスーツケースの近くに立っている。","フロント係が荷物を運んでいる。","何人かの客が列に並んで待っている。"]}]
-};
-var LIS_RESP={
-rp1:[
- {v:["w","m"],q:"When does the shuttle to the airport leave?",r:["Every hour on the hour.","Yes, it's a big airport.","At the front entrance."],a:0,ex:"\"When\" asks for a time. (C) answers \"Where.\" (B) repeats \"airport.\"",exJa:"When=いつ → 時を答える。(C)は場所(Where の答え)。(B)は airport をくり返したひっかけ。",tr:{q:"空港行きのシャトルはいつ出ますか。",r:["毎時ちょうどです。","はい、大きな空港です。","正面玄関です。"]}},
- {v:["m2","w"],q:"Could I get a late checkout tomorrow?",r:["I checked it twice.","Let me see what's available.","It's on the fifth floor."],a:1,ex:"A polite request. \"Let me see\" is a natural, indirect answer. (A) uses the similar word \"checked.\"",exJa:"お願いの文。「確認してみます」が自然な遠回しの答え。(A)は check の音を使ったひっかけ。",tr:{q:"明日、チェックアウトを遅くしてもらえますか。",r:["2回確認しました。","空きを確かめてみます。","5階です。"]}},
- {v:["w2","m"],q:"Where should I leave the room key?",r:["Just drop it in the box at the front desk.","No, I didn't leave yet.","The rooms were very clean."],a:0,ex:"\"Where\" → a place: the box at the front desk. (B) repeats \"leave.\"",exJa:"Where=どこ → 場所。(B)は leave をくり返したひっかけ。",tr:{q:"部屋のかぎはどこに置けばいいですか。",r:["フロントの箱に入れておいてください。","いいえ、まだ出発していません。","部屋はとてもきれいでした。"]}},
- {v:["m","w2"],q:"Who's in charge of the banquet tonight?",r:["It starts at seven.","Ms. Patel is, I believe.","In the main ballroom."],a:1,ex:"\"Who\" → a person. (A) is a time, (C) is a place.",exJa:"Who=だれ → 人を答える。(A)は時刻、(C)は場所。",tr:{q:"今夜の宴会の担当はだれですか。",r:["7時に始まります。","パテルさんだと思います。","大宴会場です。"]}},
- {v:["w","m2"],q:"Why was the pool closed this morning?",r:["Yes, it's very close.","For about two hours.","It was being cleaned."],a:2,ex:"\"Why\" → a reason. (A) uses \"close,\" which sounds like \"closed.\"",exJa:"Why=なぜ → 理由。(A)は closed と似た音の close(近い)のひっかけ。",tr:{q:"今朝、なぜプールが閉まっていたのですか。",r:["はい、とても近いです。","2時間くらいです。","清掃中だったんです。"]}},
- {v:["m","w"],q:"Would you like a room with a sea view or a garden view?",r:["Whichever is cheaper.","Yes, I would.","I saw it yesterday."],a:0,ex:"A choice question (A or B?) — \"Yes\" doesn't answer it. \"Whichever is cheaper\" is a natural choice.",exJa:"A か B かの選択の質問には Yes/No で答えない。「安いほうで」が自然。",tr:{q:"海の見える部屋と庭の見える部屋、どちらがよろしいですか。",r:["安いほうで。","はい、そうします。","きのう見ました。"]}},
- {v:["w2","m2"],q:"The conference room projector isn't working.",r:["I'll call maintenance right away.","He works on the third floor.","A two-day conference."],a:0,ex:"A statement about a problem. A natural reply offers a solution. (B) and (C) repeat words.",exJa:"問題を伝える文には、解決の申し出が自然。(B)(C)は working・conference をくり返したひっかけ。",tr:{q:"会議室のプロジェクターが動きません。",r:["すぐに保守係を呼びます。","彼は3階で働いています。","2日間の会議です。"]}},
- {v:["m","w"],q:"Haven't the guests from Japan arrived yet?",r:["Their flight was delayed.","Yes, I've been there.","The rooms are ready."],a:0,ex:"A negative question = \"Have they arrived?\" The delayed flight explains why they haven't.",exJa:"否定の疑問文は「もう着いた?」と同じ。「便が遅れた」がまだ着いていない理由になる。(C)は関連がありそうでも答えになっていない。",tr:{q:"日本からのお客さまは、まだ着いていないのですか。",r:["飛行機が遅れたんです。","はい、行ったことがあります。","部屋は用意できています。"]}}],
-rp2:[
- {v:["m","w"],q:"How many crates were reported missing?",r:["Two from each shipment.","At the depot.","They were reported yesterday."],a:0,ex:"\"How many\" → a number. (C) repeats \"reported.\"",exJa:"How many=いくつ → 数を答える。(C)は reported をくり返したひっかけ。",tr:{q:"何箱がなくなったと届けられましたか。",r:["それぞれの配送で2箱ずつです。","集積所でです。","きのう届けられました。"]}},
- {v:["w2","m"],q:"Did you check the security camera?",r:["Yes, I paid by check.","It was switched off that night.","The camera store on Main Street."],a:1,ex:"An indirect answer: the camera was off, so there was nothing to check. (A) uses \"check\" with a different meaning.",exJa:"遠回しの答え:「その夜は切られていた」。(A)は check(小切手)の別の意味のひっかけ。",tr:{q:"防犯カメラは確認しましたか。",r:["はい、小切手で払いました。","あの夜は切られていたんです。","メインストリートのカメラ店です。"]}},
- {v:["m2","w"],q:"Shouldn't we tell Mr. Crane about this?",r:["Not until we have more evidence.","He told me a story.","It's a long crane."],a:0,ex:"A suggestion as a negative question. \"Not until ...\" = not yet. (C) plays on \"crane\" (a machine).",exJa:"否定の形の提案。「証拠がそろうまではまだ」が自然。(C)は crane(クレーン)の音のひっかけ。",tr:{q:"このことをクレイン社長に伝えるべきでは?",r:["もっと証拠がそろうまでは、やめておきましょう。","彼は私に話をしてくれました。","長いクレーンです。"]}},
- {v:["w","m2"],q:"Who signed for the delivery on May 6?",r:["Around seven in the morning.","The receiving clerk, Mr. Ortiz.","Yes, sixteen crates."],a:1,ex:"\"Who\" → a person: the receiving clerk.",exJa:"Who → 人。受け取り係のオルティスさん。",tr:{q:"5月6日の配送の受け取りにサインしたのはだれですか。",r:["朝の7時ごろです。","受け取り係のオルティスさんです。","はい、16箱です。"]}},
- {v:["m","w2"],q:"Would you mind waiting a few minutes?",r:["Not at all.","Yes, it's my mind.","A few minutes ago."],a:0,ex:"\"Would you mind ...?\" = Is it OK? \"Not at all\" means \"No problem.\" (B) and (C) repeat words.",exJa:"Would you mind 〜?=〜してもかまいませんか。Not at all=まったくかまいません。(B)(C)はくり返しのひっかけ。",tr:{q:"少し待っていただいてもかまいませんか。",r:["もちろん、かまいません。","はい、それは私の心です。","数分前です。"]}},
- {v:["w2","m"],q:"Where was the white truck seen?",r:["At about two in the morning.","Leaving the depot on Pier Road.","It was a rental."],a:1,ex:"\"Where\" → a place: leaving the depot on Pier Road. (A) is a time.",exJa:"Where → 場所。(A)は時刻(When の答え)。",tr:{q:"白いトラックはどこで目撃されましたか。",r:["午前2時ごろです。","ピア・ロードの集積所から出ていくところです。","レンタカーでした。"]}},
- {v:["m2","w2"],q:"I can't find the report from last night.",r:["It's on your desk, under the folder.","I didn't sleep well last night.","Report it to the police."],a:0,ex:"A statement of a problem. The helpful reply tells where the report is. (B) repeats \"last night.\"",exJa:"困っていることを伝える文。「フォルダーの下にあります」と場所を教えるのが自然。(B)は last night をくり返したひっかけ。",tr:{q:"ゆうべの報告書が見つかりません。",r:["あなたの机の、フォルダーの下にありますよ。","ゆうべはよく眠れませんでした。","警察に届けてください。"]}},
- {v:["w","m"],q:"Why don't we interview the night staff tomorrow?",r:["Because they work at night.","Good idea. I'll set it up.","Yes, I didn't."],a:1,ex:"\"Why don't we ...?\" is a suggestion, not a question about a reason. (A) answers \"why\" literally.",exJa:"Why don't we 〜?=〜しませんか(提案)。理由を答える(A)はひっかけ。「いい考えね、準備する」が自然。",tr:{q:"あした、夜勤の人たちに話を聞きませんか。",r:["夜に働いているからです。","いい考えですね。手配します。","はい、しませんでした。"]}}]
-};
-var LIS_TALK={
-cv1:{k:"Conversation",t:"A late delivery at the diner",lines:[
-  ["w","Hi, this is Dottie from Dottie's Diner. Our coffee beans were supposed to arrive this morning, but nothing's come yet.","もしもし、ドッティーズ・ダイナーのドッティです。コーヒー豆が今朝届くはずだったのに、まだ何も来ていないの。","Woman"],
-  ["m","I'm sorry about that, Ms. Russo. Let me check... It looks like the truck broke down on the highway.","申し訳ありません、ルッソさん。確認します……トラックが高速道路で故障したようです。","Man"],
-  ["w","Oh no. We serve breakfast until eleven, and we're almost out of coffee.","まあ。うちは11時まで朝食を出すのに、コーヒーがほとんど残っていないのよ。","Woman"],
-  ["m","I can have one of our drivers bring two bags over in a van within the hour. There'll be no delivery charge, of course.","1時間以内に、運転手にバンで2袋お届けさせます。もちろん配送料はいただきません。","Man"],
-  ["w","That would be a big help. Thank you.","それはとても助かるわ。ありがとう。","Woman"]],
- qs:[{q:"Why is the woman calling?",c:["An order has not arrived.","A bill is incorrect.","She wants to change a menu.","She is looking for a new driver."],a:0,ln:[0],ex:"\"Our coffee beans were supposed to arrive this morning, but nothing's come yet.\"",exJa:"「今朝届くはずのコーヒー豆が、まだ来ていない」→ 注文が届いていない。"},
-     {q:"What caused the problem?",c:["A road was closed.","A truck broke down.","An order form was lost.","A worker was sick."],a:1,ln:[1],ex:"\"the truck broke down on the highway.\"",exJa:"トラックが高速道路で故障した。"},
-     {q:"What does the man offer to do?",c:["Give a discount on the next order","Send a different kind of coffee","Deliver some items for free","Call the woman back tomorrow"],a:2,ln:[3],ex:"\"There'll be no delivery charge\" → deliver for free (paraphrase).",exJa:"「配送料はいただきません」→ 無料で届ける(言いかえ)。"}]},
-cv2:{k:"Conversation",t:"Two customers at the counter",lines:[
-  ["m","Hey, Carla. You look tired. Long night at the depot?","やあ、カーラ。疲れてるね。集積所で長い夜だった?","Man"],
-  ["w2","Very. Dale asked me to switch to the night shift again this week. That's the third time this spring.","ほんとに。デールに今週また夜勤に替わってくれって言われたの。この春で3回目よ。","Woman"],
-  ["m","Again? Doesn't he usually work nights himself?","また? 彼はふだん自分で夜勤をしてるんじゃないの?","Man"],
-  ["w2","He does. He says he needs an extra person to help load the special orders. But honestly, I never see any special orders on the list.","そうなの。特別注文の積みこみにもう1人必要だって言うの。でも正直、リストに特別注文なんて見たことがないのよ。","Woman"],
-  ["m","That's strange. Maybe you should mention it to the office.","それは妙だね。事務所に言ってみたら?","Man"]],
- qs:[{q:"Where does the woman most likely work?",c:["At a diner","At a depot","At a hotel","At a library"],a:1,ln:[0],ex:"\"Long night at the depot?\" — she answers \"Very.\"",exJa:"「集積所で長い夜だった?」に「ほんとに」と答えている。"},
-     {q:"What did Dale ask the woman to do?",c:["Order more supplies","Train a new worker","Work a different shift","Check a delivery list"],a:2,ln:[1],ex:"\"switch to the night shift\" → work a different shift.",exJa:"夜勤に替わる → ちがう勤務時間で働く(言いかえ)。"},
-     {q:"Why does the woman think the situation is strange?",c:["She has not seen any special orders.","The depot is closed at night.","Dale has never worked at night.","Her pay has not changed."],a:0,ln:[3],ex:"\"I never see any special orders on the list.\"",exJa:"「リストに特別注文を見たことがない」。"}]},
-cv3:{k:"Conversation (three speakers)",t:"The count at the receiving dock",lines:[
-  ["m","Mr. Ortiz, how many crates came off the truck this morning?","オルティスさん、今朝トラックから何箱降ろした?","Mr. Turner"],
-  ["m2","Fourteen, sir. But the delivery slip says sixteen.","14箱です。でも伝票には16とあります。","Mr. Ortiz"],
-  ["w","I'm the driver. I just picked up the load at the depot. I didn't open anything.","私は運転手です。集積所で荷物を受け取っただけで、何も開けていません。","Driver"],
-  ["m","I understand. Mr. Ortiz, please write the difference on the slip and take a photo of the seals.","わかりました。オルティスさん、差を伝票に書いて、封印の写真を撮ってくれ。","Mr. Turner"],
-  ["m2","Will do. I'll send you the photos before nine.","やります。9時までに写真をお送りします。","Mr. Ortiz"]],
- qs:[{q:"What problem are the speakers discussing?",c:["A truck arrived late.","Some crates are missing.","A seal is broken.","A slip was lost."],a:1,ln:[1],ex:"Fourteen arrived but the slip says sixteen → some crates are missing.",exJa:"14箱しかないのに伝票は16 → 足りない。"},
-     {q:"Who most likely is the woman?",c:["A receiving clerk","A purchasing manager","A truck driver","A police officer"],a:2,ln:[2],ex:"\"I'm the driver.\"",exJa:"「私は運転手です」。"},
-     {q:"What will Mr. Ortiz send before nine?",c:["A delivery slip","Some photos","A new order","An invoice"],a:1,ln:[3,4],ex:"\"I'll send you the photos before nine.\"",exJa:"「9時までに写真を送ります」。"}]},
-cv4:{k:"Conversation with a graphic",t:"Booking rooms for visitors",gr:{t:"Seaview Hotel — Room Rates (per night)",tb:[["Room type","View","Rate"],["Standard","City","$120"],["Standard","Sea","$145"],["Deluxe","City","$170"],["Deluxe","Sea","$195"]]},lines:[
-  ["m","Ms. Patel, two engineers from Japan are visiting us next week. I'd like to book rooms for three nights.","パテルさん、来週、日本から技術者が2人来ます。3泊で部屋を予約したいのですが。","Mr. Turner"],
-  ["w2","Of course. Would they prefer a standard room or a deluxe room?","かしこまりました。スタンダードとデラックス、どちらがよろしいでしょうか。","Ms. Patel"],
-  ["m","Standard is fine. Our budget is a bit tight this quarter. But they've never seen the ocean from this side, so a sea view would be nice.","スタンダードで結構です。今期は予算が少し厳しくて。でも、こちら側の海を見たことがないので、海の見える部屋だとうれしいですね。","Mr. Turner"],
-  ["w2","Certainly. I'll also add our free airport shuttle to the booking.","承知しました。無料の空港シャトルも予約に加えておきます。","Ms. Patel"]],
- qs:[{q:"Who will stay at the hotel?",c:["Some engineers","Some reporters","A sales team","A tour group"],a:0,ln:[0],ex:"\"two engineers from Japan are visiting us.\"",exJa:"日本から技術者が2人来る。"},
-     {q:"Look at the graphic. How much will each room cost per night?",c:["$120","$145","$170","$195"],a:1,ln:[2],ex:"Standard (budget is tight) + sea view → $145. Combine what you hear with the table.",exJa:"スタンダード(予算が厳しい)+海の眺め → 表で 145ドル。聞いた情報と図表を組み合わせる。"},
-     {q:"What will the woman add to the booking?",c:["A dinner reservation","A late checkout","An airport shuttle","A city tour"],a:2,ln:[3],ex:"\"I'll also add our free airport shuttle.\"",exJa:"「無料の空港シャトルも加えます」。"}]},
-cv5:{k:"Conversation with a graphic",t:"Renting a pressure washer",gr:{t:"Lucky's Hardware — Tool Rental",tb:[["Tool","4 hours","1 day","1 week"],["Pressure washer","$35","$55","$180"],["Carpet cleaner","$30","$45","$150"],["Tile saw","$40","$60","$200"]]},lines:[
-  ["w","Hi. I'd like to rent a pressure washer. I need to clean the deck at my café before Saturday.","こんにちは。高圧洗浄機を借りたいんです。土曜までにカフェのデッキをきれいにしないといけなくて。","Ava"],
-  ["m","Sure. How long will you need it? We rent by the half day, the day, or the week.","いいですよ。どのくらい使います? 半日・1日・1週間で貸しています。","Sam"],
-  ["w","The deck is pretty big, so four hours probably won't be enough. Let's say one day.","デッキがかなり広いので、4時間では足りないと思います。1日にします。","Ava"],
-  ["m","No problem. And if you join our Tool Club today, you get fifteen percent off.","わかりました。今日ツールクラブに入ると、15%引きになりますよ。","Sam"],
-  ["w","Oh, I'm already a member, actually.","あら、実はもう会員なんです。","Ava"]],
- qs:[{q:"Why does the woman need the tool?",c:["To repair a fence","To clean a deck","To paint a wall","To cut some tiles"],a:1,ln:[0],ex:"\"I need to clean the deck at my café.\"",exJa:"「カフェのデッキをきれいにしたい」。"},
-     {q:"Look at the graphic. What is the regular price of the rental the woman chooses?",c:["$35","$45","$55","$180"],a:2,ln:[2],ex:"Pressure washer for one day → $55 (before the member discount).",exJa:"高圧洗浄機を1日 → 表で 55ドル(会員割引の前の値段)。"},
-     {q:"What does the woman say about the Tool Club?",c:["She is already a member.","It costs too much.","She will join next week.","She has never heard of it."],a:0,ln:[4],ex:"\"I'm already a member, actually.\"",exJa:"「もう会員です」。"}]},
-cv6:{k:"Conversation",t:"A busy weekend at the store",lines:[
-  ["m","Jenna, we sold every single bag of potting soil this weekend.","ジェナ、この週末、園芸用の土が1袋残らず売れたよ。","Sam"],
-  ["w2","Really? That's a first.","本当に? そんなの初めてね。","Jenna"],
-  ["m","I know. I think the article about community gardens in the Gazette helped. Could you call our supplier and order fifty more bags?","だろう。ガゼット紙の市民農園の記事が効いたんだと思う。仕入れ先に電話して、あと50袋注文してくれる?","Sam"],
-  ["w2","Sure. I'll also put up a sign saying more will arrive on Thursday.","いいわよ。木曜にまた入るって貼り紙もしておくわ。","Jenna"]],
- qs:[{q:"What does the woman mean when she says, \"That's a first\"?",c:["She has never seen that happen before.","She was the first customer.","She wants to be first in line.","She thinks the product is the best."],a:0,ln:[1],ex:"\"That's a first\" = this has never happened before. For intention questions, think about what was said just before.",exJa:"That's a first=そんなことは初めて。意図の問題は、直前の発言(全部売れた)と合わせて考える。"},
-     {q:"According to the man, what helped sales?",c:["A radio ad","A newspaper article","A holiday sale","A new store sign"],a:1,ln:[2],ex:"\"the article about community gardens in the Gazette helped.\" Gazette = a newspaper.",exJa:"ガゼット紙の記事 → 新聞の記事。"},
-     {q:"What will the woman do?",c:["Contact a supplier","Write an article","Visit a garden","Close the store early"],a:0,ln:[2,3],ex:"He asks her to call the supplier, and she says \"Sure\" → contact a supplier.",exJa:"仕入れ先に電話して → contact a supplier(連絡する)の言いかえ。"}]},
-tk1:{k:"Announcement",t:"At the ferry terminal",lines:[
-  ["w","Attention, passengers on the 10:30 ferry to Gull Island.","カモメ島行き10時30分のフェリーにご乗船のお客さまにお知らせします。","Announcer"],
-  ["w","Because of strong winds this morning, departure has been delayed by forty-five minutes.","今朝の強風のため、出発が45分遅れております。","Announcer"],
-  ["w","The ferry will now leave at 11:15 from Pier 3, not Pier 2.","フェリーは2番桟橋ではなく、3番桟橋から11時15分に出発いたします。","Announcer"],
-  ["w","While you wait, free coffee and tea are available at the terminal café. Please show your ticket at the counter.","お待ちのあいだ、ターミナルのカフェで無料のコーヒーと紅茶をご用意しております。カウンターで乗船券をお見せください。","Announcer"],
-  ["w","We apologize for the inconvenience.","ご不便をおかけして申し訳ございません。","Announcer"]],
- qs:[{q:"Why has the departure been delayed?",c:["A ship needs repairs.","The weather is bad.","A crew member is late.","The pier is being cleaned."],a:1,ln:[1],ex:"\"Because of strong winds\" → bad weather (paraphrase).",exJa:"強風のため → 天気が悪い(言いかえ)。"},
-     {q:"Where will the ferry leave from?",c:["Pier 1","Pier 2","Pier 3","Pier 4"],a:2,ln:[2],ex:"\"from Pier 3, not Pier 2.\" Don't pick the first number you hear.",exJa:"「2番ではなく3番桟橋」。先に聞こえた数字に飛びつかない。"},
-     {q:"What are listeners asked to do to get a free drink?",c:["Show a ticket","Fill out a survey","Join a club","Pay at the counter"],a:0,ln:[3],ex:"\"Please show your ticket at the counter.\"",exJa:"「カウンターで乗船券を見せてください」。"}]},
-tk2:{k:"Radio advertisement",t:"An ad on Harbor Hill radio",lines:[
-  ["m","Are you a contractor, a repair shop, or a factory on a budget? Then come to Bayside Tools, right next to the Crane Logistics depot.","予算の限られた工務店・修理店・工場の皆さん、クレイン・ロジスティクスの集積所のすぐとなり、ベイサイド・ツールズへどうぞ。","Announcer"],
-  ["m","This month only, we have imported precision bearings at prices you won't believe: just eighteen dollars each.","今月限り、輸入の精密ベアリングを信じられない値段でご用意。なんと1個18ドル。","Announcer"],
-  ["m","Supplies are limited, and we accept cash only.","数に限りがあります。お支払いは現金のみです。","Announcer"],
-  ["m","Bayside Tools. Open late every night except Sunday.","ベイサイド・ツールズ。日曜以外は毎晩遅くまで営業。","Announcer"]],
- qs:[{q:"Who is the advertisement mainly for?",c:["Business owners","Tourists","Students","Newspaper readers"],a:0,ln:[0],ex:"Contractors, repair shops, and factories → businesses.",exJa:"工務店・修理店・工場 → 事業をしている人たち。"},
-     {q:"What is special about the bearings?",c:["They are made locally.","They come with a warranty.","They are very cheap.","They are delivered for free."],a:2,ln:[1],ex:"\"prices you won't believe: just eighteen dollars each.\"",exJa:"「信じられない値段、1個18ドル」→ とても安い。"},
-     {q:"What is indicated about Bayside Tools?",c:["It only takes cash.","It is closed on Saturdays.","It has several branches.","It opens early in the morning."],a:0,ln:[2],ex:"\"we accept cash only.\" A detail that matters for the case!",exJa:"「現金のみ」。事件にも関係しそうな情報。"}]},
-tk3:{k:"Talk",t:"A tour of the library archive",lines:[
-  ["m2","Welcome to the Harbor Hill Public Library archive. My name is Robert Ellis, and I'm the library director.","ハーバーヒル公立図書館の資料室へようこそ。館長のロバート・エリスです。","Mr. Ellis"],
-  ["m2","This room holds every issue of the Harbor Hill Gazette since 1921, as well as old shipping records from the port.","この部屋には、1921年からのハーバーヒル・ガゼットのすべての号と、港の古い船の記録があります。","Mr. Ellis"],
-  ["m2","Because the paper is very old, please wear the cotton gloves on the table before you touch anything.","紙がとても古いので、何かにさわる前に、テーブルの綿の手袋をつけてください。","Mr. Ellis"],
-  ["m2","Photographs are allowed, but please turn off your flash.","写真は撮ってかまいませんが、フラッシュは切ってください。","Mr. Ellis"],
-  ["m2","After the tour, our volunteers will be happy to help you search the records.","見学のあとは、ボランティアが記録をさがすお手伝いをします。","Mr. Ellis"]],
- qs:[{q:"Who is the speaker?",c:["A library director","A newspaper reporter","A ship captain","A tour bus driver"],a:0,ln:[0],ex:"\"I'm the library director.\"",exJa:"「館長です」。"},
-     {q:"What are listeners asked to do before touching anything?",c:["Sign a form","Wear gloves","Wash their hands","Turn off their phones"],a:1,ln:[2],ex:"\"please wear the cotton gloves.\"",exJa:"「綿の手袋をつけてください」。"},
-     {q:"What will happen after the tour?",c:["A film will be shown.","Volunteers will help with searches.","Visitors will get a free book.","The archive will close."],a:1,ln:[4],ex:"\"our volunteers will be happy to help you search the records.\"",exJa:"ボランティアが記録さがしを手伝う。"}]},
-tk4:{k:"Voicemail",t:"A message for Ms. Finch",lines:[
-  ["w2","Hello, Ms. Finch. This message is for you and your apprentice. I can't give my name, but I work at the Crane Logistics depot.","もしもし、フィンチさん。あなたと、お弟子さんへの伝言です。名前は言えませんが、クレイン・ロジスティクスの集積所で働いています。","Caller"],
-  ["w2","I read in the paper that you're looking into the missing crates. There's something you should know.","新聞で、消えた木箱を調べていると読みました。知っておいてほしいことがあります。","Caller"],
-  ["w2","The camera in Bay 7 is turned off some Tuesday nights. I don't know who does it, but the logbook should show who was on duty.","7番区画のカメラは、火曜の夜にときどき切られています。だれがやっているかは知りませんが、記録簿を見ればだれが当番だったかわかるはずです。","Caller"],
-  ["w2","Please don't call this number back. I'll contact you again next week.","この番号にはかけ直さないでください。来週また連絡します。","Caller"]],
- qs:[{q:"Where does the speaker work?",c:["At a newspaper","At a depot","At a police station","At a hotel"],a:1,ln:[0],ex:"\"I work at the Crane Logistics depot.\"",exJa:"「集積所で働いている」。"},
-     {q:"What does the speaker say about the camera in Bay 7?",c:["It is broken.","It was recently installed.","It is sometimes turned off.","It records only in the daytime."],a:2,ln:[2],ex:"\"The camera in Bay 7 is turned off some Tuesday nights.\"",exJa:"「火曜の夜にときどき切られている」。"},
-     {q:"What does the speaker ask the listener NOT to do?",c:["Visit the depot","Call her back","Tell the police","Read the logbook"],a:1,ln:[3],ex:"\"Please don't call this number back.\"",exJa:"「かけ直さないで」。"}]},
-tk5:{k:"Talk (staff meeting)",t:"Mr. Crane speaks to the depot staff",lines:[
-  ["m","Good morning, everyone. I'll keep this short. As you know, a customer has reported missing crates, and a local detective agency is asking questions.","みなさん、おはよう。手短に言う。知ってのとおり、お客さまから木箱がなくなったと届けがあり、町の探偵事務所が聞きこみをしている。","Mr. Crane"],
-  ["m","Starting today, every special order must have my signature before it leaves this building. No exceptions.","今日から、特別注文はすべて、この建物を出る前に私のサインが必要だ。例外はない。","Mr. Crane"],
-  ["m","Also, the security cameras will stay on twenty-four hours a day. If you see one that's off, report it to the front office right away.","また、防犯カメラは24時間つけたままにする。切れているカメラを見たら、すぐ事務所に報告すること。","Mr. Crane"],
-  ["m","I'm sure this is all a misunderstanding. Now, let's get back to work.","きっと何かの誤解だろう。さあ、仕事に戻ろう。","Mr. Crane"]],
- qs:[{q:"What is the purpose of the talk?",c:["To announce new rules","To introduce a new employee","To celebrate an anniversary","To explain a new product"],a:0,ln:[1,2],ex:"Signatures for special orders and cameras on all day → new rules.",exJa:"特別注文にサイン・カメラは24時間 → 新しい決まりの発表。"},
-     {q:"What must every special order have?",c:["A photo","A receipt","The speaker's signature","A customs form"],a:2,ln:[1],ex:"\"every special order must have my signature.\"",exJa:"「私のサインが必要」→ 話し手のサイン。"},
-     {q:"What does the speaker mean when he says, \"I'm sure this is all a misunderstanding\"?",c:["He does not believe his staff stole anything.","He thinks the detective is very skilled.","He forgot the details of the report.","He wants the staff to ask questions."],a:0,ln:[3],ex:"He believes there is an innocent explanation — he doesn't think his staff did anything wrong.",exJa:"「何かの誤解だろう」=自分の部下が悪いことをしたとは思っていない。"}]},
-tk6:{k:"Weather report with a graphic",t:"The Harbor Hill weather",gr:{t:"5-Day Forecast",tb:[["Mon","Tue","Wed","Thu","Fri"],["Sunny","Windy","Heavy rain","Cloudy","Sunny"]]},lines:[
-  ["w","Good morning, Harbor Hill. Here's your weather for the week.","おはようございます、ハーバーヒル。今週の天気です。","Reporter"],
-  ["w","We'll start with sunshine, but a storm will reach the coast in the middle of the week, bringing heavy rain.","晴れで始まりますが、週の半ばに嵐が海岸に来て、大雨になります。","Reporter"],
-  ["w","The port authority says that no container ships will enter the harbor on that day, so expect some shipping delays.","港湾局によると、その日はコンテナ船が港に入らないため、配送の遅れが見こまれます。","Reporter"],
-  ["w","Ships will start arriving again the next day, once the clouds roll in and the wind calms down.","雲が広がって風がおさまる翌日から、船がまた入ってきます。","Reporter"]],
- qs:[{q:"What is the report mainly about?",c:["Traffic","The weather","A sports event","A new ship"],a:1,ln:[0],ex:"\"Here's your weather for the week.\"",exJa:"今週の天気。"},
-     {q:"Look at the graphic. On which day will no container ships enter the harbor?",c:["Monday","Tuesday","Wednesday","Thursday"],a:2,ln:[1,2],ex:"The storm with heavy rain comes mid-week → Wednesday on the forecast.",exJa:"週の半ばの大雨の日 → 表で水曜日。"},
-     {q:"When will ships start arriving again?",c:["On Tuesday","On Wednesday","On Thursday","On Friday"],a:2,ln:[3],ex:"\"the next day, once the clouds roll in\" → the cloudy day after the rain: Thursday.",exJa:"大雨の翌日、曇りの日 → 木曜日。"}]}
-};
-
-/* リスニングの3つの分野(CHAPTERS に入れる) */
-(function(){
-  function ins(after,c){var i=CHAPTERS.findIndex(function(x){return x.id===after;});CHAPTERS.splice(i+1,0,c);}
-  ins('scan',{id:'lis12',n:'Listening: Photos & Responses',s:'L1-2',rank:1,fee:8,col:'#C2407F',d:'Parts 1–2: describe a photo (who, what action, what things) and choose the natural response to a question or statement. Watch out for repeated or similar-sounding words.'});
-  ins('p6',{id:'lis3',n:'Listening: Conversations',s:'L3',rank:2,fee:10,col:'#6E4FC2',d:'Part 3: conversations between two or three people. Read the questions first, catch who says what, and combine what you hear with a graphic.'});
-  ins('p7s',{id:'lis4',n:'Listening: Talks',s:'L4',rank:3,fee:12,col:'#2A84AE',d:'Part 4: announcements, voicemails, ads, tours, and reports. The first sentences tell you the type and purpose. Intention questions too.'});
-  CH={};CHAPTERS.forEach(function(c,i){c.i=i;CH[c.id]=c;});
-})();
-
-/* リスニングのミッション。英語と日本語(*Ja・選択肢の3つめ・pJa)を最初から両方入れる。確認問題 say=音声で聞く問題 */
-addMissions('lis12',[
-{id:'l1',who:'nora',t:'Captions for the Gazette Photos',tJa:'ガゼット紙の写真の説明文',g:'photo',lv:{set:'ph1'},
- story:["Our photographer took some great pictures around town, but the captions got mixed up. I need someone who can match a sentence to a photo in a second.","Listen to the possible captions and pick the one that really describes each photo. Careful — some captions mention things in the picture but get the action wrong."],
- storyJa:["カメラマンが町でいい写真を撮ってくれたんだけど、説明文がごちゃまぜになっちゃって。写真に合う文を一瞬で選べる人が必要なの。","説明文の候補を聞いて、写真を本当に説明しているものを選んで。写っている物の名前は出てくるのに、動作がちがう文に気をつけてね。"],
- me:"Who is in the photo, what are they doing, what can I see... I'll check the photo before the first word.",meJa:"写っているのはだれ、何をしている、何がある……最初の1語の前に、写真を確かめておきます。",
- card:{t:'Part 1: Photographs',b:['Before the audio, look at the photo: who? doing what? what things? where?','"is being + past participle" means someone is doing it right now (is being painted). If no one is doing it, it\'s wrong.','A choice that names something in the photo but with the wrong action is a classic trap.','Photos with no people: listen for things and positions (is tied up, are parked in a row, are stacked).']},
- cardJa:{t:'Part 1:写真描写',b:['音声の前に写真を見る:だれ・何をしている・何がある・どこ','is being+過去分詞は「今だれかがしている」(is being painted)。だれもしていなければ×','写っている物の名前を使い、動作をまちがえる選択肢が定番のひっかけ','人がいない写真:物と位置の表現(is tied up・are parked in a row・are stacked)を聞く']},
- qs:[{say:[['m','Excuse me, is this seat taken?'],['w','No, go ahead. I\'m just waiting for my coffee.']],q:'What is the woman doing?',c:[['Waiting for a drink','Correct. "waiting for my coffee" → waiting for a drink.','正解。コーヒーを待っている → 飲み物を待っている(言いかえ)。'],['Looking for a seat','It\'s the man who asks about the seat.','席をさがしているのは男性のほう。'],['Ordering lunch','She doesn\'t mention lunch.','昼食の話はない。'],['Cleaning a table','No cleaning is mentioned.','そうじの話はない。']],p:'In listening too, the answer comes as a paraphrase: coffee → a drink.',pJa:'リスニングでも、答えは言いかえで来る。coffee → a drink。'},
-     {say:[['w2','The boxes in aisle three need to go on the top shelf.'],['m','OK. I\'ll get the ladder from the back room.']],q:'What will the man most likely do next?',c:[['Get a ladder','Correct. "I\'ll get the ladder."','正解。「はしごを取ってくる」。'],['Open the boxes','He doesn\'t say he will open them.','箱を開けるとは言っていない。'],['Clean the back room','The back room is only where the ladder is.','奥の部屋は、はしごがある場所。'],['Call a coworker','No call is mentioned.','電話の話はない。']],p:'"What will ... do next?" — listen for "I\'ll ..." at the end.',pJa:'「次に何をするか」は、最後のほうの I\'ll 〜 が証拠。'}]},
-{id:'l2',who:'patel',t:'The Front Desk Phone',tJa:'フロントの電話',g:'resp',lv:{set:'rp1'},
- story:["Our front desk phone rings all day: guests asking when, where, who, and why. One of my staff is out sick, so could you help me practice the right replies?","On the phone you can\'t see anyone, so catch the first word of each question. It tells you what kind of answer the guest expects."],
- storyJa:["フロントの電話は一日中鳴りっぱなし。いつ・どこ・だれ・なぜ、とお客さまが聞いてくるの。スタッフが1人病欠で、正しい受け答えの練習を手伝ってもらえないかしら。","電話では相手が見えないから、質問の最初の1語を聞き取って。お客さまがどんな答えを求めているかがわかるわ。"],
- me:"When, where, who, why... The first word is the witness. I won\'t let it slip by.",meJa:"いつ・どこ・だれ・なぜ……最初の1語が証人です。聞きのがしません。",
- card:{t:'Part 2: Question-Response',b:['The first word decides the answer type: When → time, Where → place, Who → person, Why → reason, How many → number.','A response that repeats a word from the question, or uses a similar sound (closed / close), is often a trap.','Indirect answers are often correct: "Let me check." "I\'ll ask the manager."','Choice questions (A or B?) and suggestions (Why don\'t we ...?) are not answered with a simple Yes.']},
- cardJa:{t:'Part 2:応答問題',b:['最初の1語で答えの型が決まる:When→時、Where→場所、Who→人、Why→理由、How many→数','質問と同じ語をくり返す応答、似た音(closed/close)の応答はひっかけが多い','遠回しの答えが正解になりやすい:「確認します」「店長に聞いてみます」','A か B かの質問や、Why don\'t we 〜?(提案)には、ただの Yes で答えない']},
- qs:[{say:[['m','How long will the renovation of the lobby take?']],q:'Choose the best response.',c:[['About three weeks.','Correct. "How long" → a length of time.','正解。How long=どのくらいの期間 → 期間を答える。'],['On the first floor.','That answers "Where."','Where の答え。'],['It looks very nice.','It doesn\'t answer "how long."','期間の答えになっていない。'],['Yes, it\'s long.','It repeats "long."','long をくり返したひっかけ。']],p:'How long = a period of time. Don\'t confuse it with How far or How often.',pJa:'How long=期間。How far(距離)・How often(回数)と区別して。'},
-     {say:[['w2','Would you like me to call a taxi for you?']],q:'Choose the best response.',c:[['That would be great, thanks.','Correct. A natural way to accept an offer.','正解。申し出を受ける自然な言い方。'],['I called him yesterday.','It repeats "call."','call をくり返したひっかけ。'],['The taxi was yellow.','It doesn\'t respond to the offer.','申し出への返事になっていない。'],['No, I don\'t like it.','"like" here isn\'t about liking something.','would like は「〜しましょうか」。好き嫌いの話ではない。']],p:'"Would you like me to ...?" is an offer. Accept or decline it politely.',pJa:'Would you like me to 〜?=〜しましょうか(申し出)。受けるか、ていねいに断る。'}]},
-{id:'l3',who:'ellis',t:'The Library Photo Exhibit',tJa:'図書館の写真展',g:'photo',lv:{set:'ph2'},
- story:["We are holding a photo exhibit called \"Harbor Hill at Work.\" Each photo needs a one-sentence description for visitors who can\'t see well.","I\'ll read out the candidate sentences. Choose the one that is accurate. Accuracy matters more than beautiful words."],
- storyJa:["「働くハーバーヒル」という写真展を開くのだ。目の不自由な来館者のために、写真ごとに1文の説明が必要でね。","候補の文を読み上げるから、正確なものを選んでくれたまえ。美しい言葉より、正確さが大事だ。"],
- me:"Accurate, not beautiful... Exactly what a detective\'s report needs.",meJa:"美しさより正確さ……探偵の報告書と同じですね。",
- card:{t:'Part 1: actions and positions',b:['Actions: is pointing at, is reaching for, is holding, is pushing.','Positions: are parked in a row, are lined up, is standing near, is stacked on.','If there is only one person, "Some guests are waiting in line" is wrong.','Don\'t choose a sentence just because it has a word you heard and saw.']},
- cardJa:{t:'Part 1:動作と位置',b:['動作:is pointing at(指さす)・is reaching for(手をのばす)・is holding(持つ)・is pushing(押す)','位置:are parked in a row(1列にとめてある)・are lined up・is standing near・is stacked on','1人しかいないのに「何人かが列に並んでいる」は×','聞こえた語と見えた物が同じというだけで選ばない']},
- qs:[{say:[['w','The new display cases arrived this morning.'],['m2','Great. Let\'s put them by the entrance so visitors see them first.']],q:'Where will the display cases be placed?',c:[['Near the entrance','Correct. "by the entrance" → near the entrance.','正解。by the entrance → 入口の近く。'],['In the storage room','Not mentioned.','倉庫とは言っていない。'],['Next to the windows','Not mentioned.','窓のそばとは言っていない。'],['In the reading room','Not mentioned.','閲覧室とは言っていない。']],p:'"by" here means "next to." Prepositions of place are small words with big meanings.',pJa:'ここの by は「〜のそばに」。場所の前置詞は小さいけれど大事。'},
-     {say:[['m2','Could you take a picture of our volunteers?'],['w2','Sure, but let\'s go outside. The light is better there.']],q:'What does the woman suggest?',c:[['Moving outdoors','Correct. "let\'s go outside" → moving outdoors.','正解。外へ行こう → 屋外へ移る。'],['Buying a new camera','Not mentioned.','カメラを買う話はない。'],['Turning on the lights','She talks about natural light outside.','外の光の話。'],['Asking the volunteers to leave','Not mentioned.','ボランティアを帰す話はない。']],p:'"Let\'s ..." is a suggestion. Suggestion questions often hide there.',pJa:'Let\'s 〜 は提案。提案の問題の答えはそこにある。'}]},
-{id:'l4',who:'ramirez',t:'Questions at the Station',tJa:'署での質問',g:'resp',lv:{set:'rp2'},
- story:["I\'m interviewing people about the missing crates, and their answers are... not always direct. Some answer a question with another question.","A good investigator can tell whether an answer really fits the question. Let\'s see if you can."],
- storyJa:["消えた木箱について聞きこみをしているが、みんなの答えが……いつもまっすぐとは限らない。質問に質問で返すやつもいる。","いい捜査官は、答えが本当に質問に合っているかを見分けられる。君はどうかな。"],
- me:"An answer that sounds right but doesn\'t fit the question... That\'s a disguise I know well.",meJa:"もっともらしいのに、質問に合っていない答え……よく知っている変装です。",
- card:{t:'Part 2: tricky questions',b:['Negative questions (Haven\'t they ...? Shouldn\'t we ...?) work like normal questions.','"Would you mind ...?" → "Not at all" means "no problem."','"Why don\'t we ...?" is a suggestion, not a request for a reason.','Statements (I can\'t find the report.) need a helpful reply, not an answer.']},
- cardJa:{t:'Part 2:手ごわい質問',b:['否定の疑問文(Haven\'t they 〜? Shouldn\'t we 〜?)はふつうの疑問文と同じに考える','Would you mind 〜? → Not at all は「かまいません」','Why don\'t we 〜? は提案。理由を聞いているのではない','平叙文(報告書が見つからない)には、役に立つ返事を選ぶ']},
- qs:[{say:[['w','Hasn\'t the report been sent to Ms. Finch yet?']],q:'Choose the best response.',c:[['I\'ll send it this afternoon.','Correct. It means "not yet, but soon."','正解。「午後に送ります」=まだだけど、もうすぐ。'],['She\'s a detective.','It doesn\'t answer the question.','答えになっていない。'],['Yes, it\'s a long report.','It repeats "report."','report をくり返したひっかけ。'],['At the police station.','That answers "Where."','Where の答え。']],p:'Treat "Hasn\'t ... yet?" as "Has ... yet?" and the answer becomes clear.',pJa:'Hasn\'t 〜 yet? は Has 〜 yet? と同じと考えれば、答えが見える。'},
-     {say:[['m','Who has the key to Bay 7?']],q:'Choose the best response.',c:[['Only the night supervisor.','Correct. "Who" → a person.','正解。Who → 人。'],['It\'s on Pier Road.','That answers "Where."','Where の答え。'],['Seven o\'clock.','It plays on "7."','7の音のひっかけ。'],['The key is silver.','It describes the key, not a person.','かぎの説明で、人ではない。']],p:'Who → a person or a job title. "The night supervisor" is a person.',pJa:'Who → 人か役職。夜勤の監督は人。'}]}
-]);
-addMissions('lis3',[
-{id:'l5',who:'dottie',t:'Overheard at the Diner',tJa:'ダイナーで聞いた話',g:'talk',lv:{sets:['cv1','cv2']},
- story:["Two things happened this morning. First, my coffee delivery didn\'t come. Then two customers at the counter said something that sounded... important.","I wrote down what they said as best I could. Listen to both and tell me what you think."],
- storyJa:["今朝ふたつ事件があったの。まずコーヒーの配達が来なかった。それから、カウンターのお客さんがふたり、なんだか……大事そうな話をしていたのよ。","聞いたことをできるだけ書きとめておいたわ。両方聞いて、どう思うか教えて。"],
- me:"A conversation is testimony with two witnesses. I\'ll read the questions before they start talking.",meJa:"会話は、証人がふたりいる証言です。話し始める前に、設問を読んでおきます。",
- card:{t:'Part 3: the basics',b:['Read the three questions before the audio and decide what to listen for.','Answers usually come in the same order as the questions.','Questions say "the man" or "the woman" — keep track of who says what.','The first lines usually tell you the place, the people, and the problem.']},
- cardJa:{t:'Part 3:基本',b:['音声の前に3つの設問を読み、何を聞くか決める','答えはふつう、設問の順に出てくる','設問は the man / the woman で聞いてくる。だれが言ったかを追う','最初の数行で、場所・人物・問題がわかることが多い']},
- qs:[{say:[['w','I\'m sorry, we\'re out of blueberry pancakes.'],['m','That\'s fine. I\'ll have the eggs instead.']],q:'What will the man most likely order?',c:[['Eggs','Correct. "I\'ll have the eggs instead."','正解。「代わりに卵料理を」。'],['Blueberry pancakes','They are sold out.','売り切れ。'],['Coffee','Not mentioned.','コーヒーの話はない。'],['A sandwich','Not mentioned.','サンドイッチの話はない。']],p:'"instead" signals a change of plan. The new plan is the answer.',pJa:'instead(代わりに)は予定の変更の合図。新しいほうが答え。'},
-     {say:[['m2','Didn\'t you work the night shift last week too?'],['w2','Yes. I\'ve worked more nights this month than days.']],q:'What does the woman imply?',c:[['She has worked many night shifts.','Correct. More nights than days → many night shifts.','正解。昼より夜の勤務が多い → 夜勤が多い。'],['She prefers working days.','She doesn\'t say what she prefers.','好みは言っていない。'],['She will quit her job.','Not mentioned.','辞める話はない。'],['She was on vacation.','Not mentioned.','休暇の話はない。']],p:'"imply" questions: what does it suggest, even if not said directly?',pJa:'imply(ほのめかす)の問題:はっきり言っていなくても、何を伝えているか。'}]},
-{id:'l6',who:'turner',t:'Calls at the Receiving Dock',tJa:'荷受け場での会話',g:'talk',lv:{sets:['cv3','cv4']},
- story:["I recorded this morning\'s talk at the receiving dock, and my call with the hotel about our visitors from your company.","Three people talk in the first one. In the second, use the rate table. Your company\'s good name may depend on what you hear."],
- storyJa:["今朝の荷受け場でのやりとりと、きみの会社からのお客さまのためにホテルとした電話を録音しておいた。","最初のは3人が話す。2つめは料金表を使ってくれ。きみの会社の名誉が、聞き取りにかかっているかもしれない。"],
- me:"Three speakers and a rate table... I\'ll connect the voices to the people and the numbers to the table.",meJa:"3人の話し手と料金表……声と人物を、数字と表をつなぎます。",
- card:{t:'Part 3: three speakers and graphics',b:['With three speakers, names are often said ("Mr. Ortiz, ...") — use them.','"Who most likely is the woman?" → listen for a job title or what she does.','"Look at the graphic": what you hear gives one condition (standard, sea view); the table gives the answer ($145).','The answer is often not the number you hear but the one you find in the table.']},
- cardJa:{t:'Part 3:3人の会話と図表',b:['3人の会話では、名前を呼ぶこと(Mr. Ortiz, …)が多い。手がかりにする','「女性はだれか」→ 職業名や、していることを聞く','「Look at the graphic」:聞いた条件(スタンダード・海の眺め)で表を引き、答え(145ドル)を出す','答えは、聞こえた数字ではなく表の数字のことが多い']},
- qs:[{say:[['m','How many people are coming from Japan?'],['w2','Two engineers and one sales manager.']],q:'How many visitors are coming?',c:[['Three','Correct. Two engineers + one sales manager = three.','正解。技術者2人+営業部長1人=3人。'],['Two','Two is only the engineers.','2は技術者だけの数。'],['One','One is only the sales manager.','1は営業部長だけ。'],['Four','Not mentioned.','4人とは言っていない。']],p:'Sometimes you have to add numbers you hear. Don\'t just pick the first one.',pJa:'聞いた数字を足すこともある。最初に聞こえた数字だけで選ばないこと。'},
-     {say:[['m2','Should I sign for the shipment now?'],['m','Not until you\'ve counted every crate.']],q:'What does the man tell the clerk to do first?',c:[['Count the crates','Correct. "Not until you\'ve counted every crate" → count first.','正解。「全部数えるまではだめ」→ まず数える。'],['Sign the slip','He says not to sign yet.','まだサインするなと言っている。'],['Call the driver','Not mentioned.','運転手に電話する話はない。'],['Open the crates','Counting, not opening.','開けるのではなく、数える。']],p:'"Not until ..." = do ... first. A useful pattern in Parts 2 and 3.',pJa:'Not until 〜=〜するまではだめ=まず〜。Part 2・3 でよく出る形。'}]},
-{id:'l7',who:'sam',t:'Customers at Lucky\'s',tJa:'ラッキーズのお客さん',g:'talk',lv:{sets:['cv5','cv6']},
- story:["I put a little recorder by the counter to train my new staff. Turns out it\'s great listening practice too.","There\'s a price table in the first one, and in the second, Jenna says something short — tell me what she really means."],
- storyJa:["新しい店員の研修用に、カウンターに小さな録音機を置いたんだ。リスニングの練習にもぴったりだったよ。","最初のには料金表がある。2つめでジェナが短いひとことを言う——本当は何が言いたいのか教えてくれ。"],
- me:"A short line like \"That\'s a first\"... I\'ll listen to what comes right before it.",meJa:"「That\'s a first」みたいな短いひとこと……直前の発言を聞いておきます。",
- card:{t:'Part 3: intention questions',b:['"What does the woman mean when she says ...?" → think about the line right before it.','Short expressions: That\'s a first (never happened before), I\'m on it (I\'ll do it now), That\'s not like him (unusual for him).','Graphic + condition: one day, member price, etc. Read the table headings before the audio.','Paraphrases: call the supplier → contact a supplier.']},
- cardJa:{t:'Part 3:意図の問題',b:['「〜と言ったのはどういう意味か」→ その直前の発言を考える','短い表現:That\'s a first(初めてのこと)・I\'m on it(すぐやる)・That\'s not like him(彼らしくない)','図表+条件:1日・会員価格など。音声の前に表の見出しを読む','言いかえ:call the supplier → contact a supplier']},
- qs:[{say:[['w','The paint you ordered won\'t arrive until Monday.'],['m','That\'s not ideal. I wanted to finish the job this weekend.']],q:'What does the man mean when he says, "That\'s not ideal"?',c:[['He is unhappy about the delay.','Correct. He wanted to finish this weekend, so a Monday delivery is a problem.','正解。週末に終えたかったので、月曜の到着は困る。'],['He thinks the paint is the wrong color.','Color isn\'t mentioned.','色の話はない。'],['He wants a refund.','Not mentioned.','返金の話はない。'],['He will work on Monday.','He wanted to finish earlier.','もっと早く終えたかった。']],p:'"That\'s not ideal" is a polite way to say "That\'s a problem."',pJa:'That\'s not ideal は「困ったな」のていねいな言い方。'},
-     {say:[['w2','Can you put up the new price signs before we open?'],['m','I\'m on it.']],q:'What does the man mean when he says, "I\'m on it"?',c:[['He will do the task now.','Correct. "I\'m on it" = I\'ll take care of it right away.','正解。I\'m on it=すぐやります。'],['He is standing on a ladder.','Not the literal meaning.','文字どおりの意味ではない。'],['He disagrees with the prices.','Not mentioned.','値段に反対してはいない。'],['He already opened the store.','Not mentioned.','もう店を開けたわけではない。']],p:'Learn short spoken phrases as a set. They show up in intention questions.',pJa:'短い話し言葉は、まとめて覚える。意図の問題に出る。'}]}
-]);
-addMissions('lis4',[
-{id:'l8',who:'leo',t:'Announcements Around Town',tJa:'町のアナウンス',g:'talk',lv:{sets:['tk1','tk2']},
- story:["I\'m going back to Gull Island, and they just made an announcement — but it was so fast! Then the radio in the terminal café played a weird ad.","You listen to both, Detective. That ad... the bearings sounded really cheap."],
- storyJa:["またカモメ島に行くんだけど、アナウンスがあって——すごく速かったんだ! それからターミナルのカフェのラジオで、変な広告が流れたよ。","探偵さん、両方聞いてみて。あの広告……ベアリングがすごく安かったんだ。"],
- me:"An announcement and a radio ad. The first sentence tells me what kind of talk it is.",meJa:"アナウンスとラジオの広告。最初の1文で、どんな話かがわかります。",
- card:{t:'Part 4: types of talks',b:['The first sentence tells you the type: "Attention, passengers ..." (announcement), "Are you ...?" (ad), "Hello, this message is for ..." (voicemail).','Announcements: change → reason → what to do. Ads: who it\'s for → what\'s special → how to buy.','Corrections like "Pier 3, not Pier 2" are tested. Don\'t pick the first number you hear.','"Because of strong winds" → "The weather is bad" (paraphrase).']},
- cardJa:{t:'Part 4:説明文の種類',b:['最初の1文で種類がわかる:Attention, passengers…(アナウンス)・Are you …?(広告)・Hello, this message is for…(留守電)','アナウンス:変更 → 理由 → してほしいこと。広告:だれ向け → 何が特別 → 買い方','「2番ではなく3番桟橋」のような訂正がよく問われる。最初に聞こえた数字に飛びつかない','Because of strong winds → The weather is bad(言いかえ)']},
- qs:[{say:[['n','Attention, shoppers. The store will close in fifteen minutes. Please bring your items to the registers at the front.']],q:'What are listeners asked to do?',c:[['Go to the checkout','Correct. "bring your items to the registers" → go to the checkout.','正解。レジへ品物を → 会計に行く(言いかえ)。'],['Leave the store now','They have fifteen minutes.','あと15分ある。'],['Return their items','They should pay for them, not return them.','返すのではなく会計する。'],['Wait at the entrance','Not mentioned.','入口で待つとは言っていない。']],p:'register = checkout. Learn paraphrases for places, too.',pJa:'register(レジ)=checkout。場所の言いかえも覚えて。'},
-     {say:[['m','Visit Harbor Hill Books this Saturday and get a free tote bag with any purchase over twenty dollars.']],q:'How can listeners get a free bag?',c:[['By spending more than twenty dollars','Correct. "with any purchase over twenty dollars."','正解。20ドルをこえる買い物で。'],['By visiting on Sunday','It\'s Saturday.','土曜日。'],['By joining a club','Not mentioned.','会員の話はない。'],['By bringing a coupon','Not mentioned.','クーポンの話はない。']],p:'Conditions like "with any purchase over ..." are favorite question points.',pJa:'「〜をこえる購入で」のような条件は、よく問われる所。'}]},
-{id:'l9',who:'ellis',t:'Voices in the Archive',tJa:'資料室の声',g:'talk',lv:{sets:['tk3','tk4']},
- story:["I recorded my archive tour for our website. And Ms. Finch asked me to keep a copy of a strange voicemail that came to the library\'s public phone for her.","Listen to my talk first — then the message. I must say, the second one gave me chills."],
- storyJa:["資料室の見学の説明を、ウェブサイト用に録音したのだ。それから、フィンチさんあてに図書館の公衆電話へ入った奇妙な留守電を、写しておいてくれと頼まれてね。","まず私の話を、それから伝言を聞いてくれたまえ。2つめは、正直ぞっとしたよ。"],
- me:"A tour and an anonymous voicemail. Who is speaking, what they ask, what they ask me not to do.",meJa:"見学の案内と、名のらない留守電。だれが話し、何を頼み、何をしないでと言うのか。",
- card:{t:'Part 4: tours and voicemails',b:['Tours: who the speaker is, what the place has, rules (wear gloves, no flash), what happens after.','Voicemails: who is calling, why, what they want the listener to do (or not do).','NOT questions ("What does the speaker ask the listener NOT to do?") — listen for "please don\'t".','The speaker\'s job is often in the first lines: "I\'m the library director."']},
- cardJa:{t:'Part 4:見学案内と留守電',b:['見学案内:話し手はだれ・何がある所か・決まり(手袋・フラッシュ禁止)・そのあと何がある','留守電:だれから・なぜ・聞き手に何をしてほしいか(してほしくないか)','NOT の問題(何をしないでと言っているか)→ please don\'t を聞く','話し手の職業は最初のほうで言うことが多い:I\'m the library director']},
- qs:[{say:[['w2','Hi, this is Karen from Harbor Dental. I\'m calling to remind you of your appointment tomorrow at ten. Please call us if you need to reschedule.']],q:'Why is the speaker calling?',c:[['To remind someone of an appointment','Correct. "I\'m calling to remind you of your appointment."','正解。「予約をお知らせするための電話」。'],['To cancel an appointment','She doesn\'t cancel it.','取り消してはいない。'],['To offer a discount','Not mentioned.','割引の話はない。'],['To ask for a payment','Not mentioned.','支払いの話はない。']],p:'"I\'m calling to ..." — the purpose of a voicemail comes right after it.',pJa:'I\'m calling to 〜 のすぐあとに、留守電の目的がある。'},
-     {say:[['m2','During the tour, please keep your voices down. Other visitors are studying in the reading room next door.']],q:'Why are listeners asked to be quiet?',c:[['People are studying nearby.','Correct. "Other visitors are studying in the reading room next door."','正解。となりで勉強している人がいる。'],['A recording is being made.','Not mentioned.','録音の話はない。'],['The building is very old.','Not the reason given.','理由として言っていない。'],['A meeting is in progress.','Not mentioned.','会議の話はない。']],p:'The reason usually comes right after the request. Request → reason.',pJa:'理由は、お願いのすぐあとに来ることが多い。お願い → 理由。'}]},
-{id:'l10',who:'crane',t:'The Depot Staff Meeting',tJa:'集積所の朝礼',g:'talk',lv:{sets:['tk5','tk6']},
- story:["Hmph. So you want to hear what I told my staff this morning? Fine. I have nothing to hide.","And you may as well listen to the weather report. It\'ll show you how storms delay ships — just as I said."],
- storyJa:["ふん。今朝、部下に何を話したか聞きたいだと? いいだろう。隠すことなど何もない。","ついでに天気予報も聞いておけ。嵐で船が遅れることがわかるだろう——私の言ったとおりにな。"],
- me:"His own words and the weather. If the storm days and the missing days don\'t match... I\'ll hear it.",meJa:"本人の言葉と天気。嵐の日と、消えた日が合わなければ……聞き取ってみせます。",
- card:{t:'Part 4: meetings and reports',b:['Meetings: "Starting today, ..." = a new rule. The purpose is often to announce changes.','Intention: "I\'m sure this is all a misunderstanding" → he doesn\'t think his staff did anything wrong.','Weather + graphic: "in the middle of the week" → find the day in the table.','"the next day, once the clouds roll in" → the cloudy day after the rain.']},
- cardJa:{t:'Part 4:朝礼と報道',b:['朝礼:Starting today, … =新しい決まり。目的は変更の発表が多い','意図:「きっと誤解だ」→ 部下が悪いことをしたとは思っていない','天気+図表:「週の半ば」→ 表で曜日を見つける','「雲が広がる翌日」→ 雨の次の、曇りの日']},
- qs:[{say:[['m','Effective immediately, all visitors must sign in at the front office and wear a badge at all times.']],q:'What is the speaker announcing?',c:[['A new rule for visitors','Correct. "Effective immediately" introduces a new rule.','正解。Effective immediately(ただちに有効)=新しい決まり。'],['A new office location','Not mentioned.','事務所の場所の話ではない。'],['A visit from a client','Not mentioned.','お客さまの訪問の話ではない。'],['A change in work hours','Not mentioned.','勤務時間の話ではない。']],p:'"Effective immediately" and "Starting today" both announce rules.',pJa:'Effective immediately も Starting today も、決まりの発表の合図。'},
-     {say:[['w','Thursday will be cloudy, but the rain should stay away until the weekend.']],q:'What does the speaker say about Thursday?',c:[['It will not rain.','Correct. "the rain should stay away until the weekend."','正解。週末まで雨は降らない見こみ。'],['It will be sunny.','It will be cloudy.','曇り。'],['It will rain heavily.','The rain stays away.','雨は来ない。'],['It will be windy.','Wind isn\'t mentioned.','風の話はない。']],p:'"stay away" = not come. Weather reports love these phrases.',pJa:'stay away=来ない・離れている。天気予報によく出る言い方。'}]}
-]);
-
-/* リスニングの講義(フィンチ所長のスライド。日本語は tJa・sJa) */
-LECT.lis12=[
- {t:'Part 1: look before you listen',tJa:'Part 1:聞く前に見る',a:[['B',20,30,110,70,'lb','Who?\n(a woman,\na clerk)','b',13],['B',145,30,110,70,'lo','Doing what?\n(holding,\npointing at)','o',13],['B',270,30,110,70,'lg','Things &\nplace','g',13],['I','question',200,150,40]],
-  s:'Before the audio starts, look at the photo and ask: who, doing what, what things, where. Then you can check each statement against your own description.',sJa:'音声の前に写真を見て、だれが・何をしている・何がある・どこ、と考えておく。そうすれば、聞こえた文を自分の描写と照らせるわ。'},
- {t:'"is being painted" — someone is doing it now',tJa:'is being painted は「今だれかがしている」',a:[['B',20,30,170,70,'lg','is being painted\n= someone is\npainting it now','g',13],['B',210,30,170,70,'lr','has been painted\n= the work is\nalready done','r',13],['T',200,140,'No one painting in the photo → "is being painted" is wrong',12,'k'],['T',200,170,'Photos with no people: is tied up / are parked / are stacked',12,'s']],
-  s:'"Is being painted" means someone is painting it right now. If no one is in the photo, that statement is a trap. For photos without people, listen for things and their positions.',sJa:'is being painted は今まさにだれかが塗っているということ。写真に人がいなければ、ひっかけよ。人のいない写真は、物と位置の表現を聞きなさい。'},
- {t:'Part 2: the first word decides',tJa:'Part 2:最初の1語で決まる',a:[['B',14,24,120,40,'lb','When → time','b',13],['B',140,24,120,40,'lb','Where → place','b',13],['B',266,24,120,40,'lb','Who → person','b',13],['B',14,76,120,40,'lg','Why → reason','g',13],['B',140,76,120,40,'lg','How many → count','g',12],['B',266,76,120,40,'lo','A or B? → no "Yes"','o',12],['B',40,130,320,44,'ly','Indirect answers are often right:\n"Let me check." "I\'ll ask the manager."','k',12]],
-  s:'In Part 2, catch the first word. It tells you the type of answer. Repeated words and similar sounds are traps, and indirect answers like "Let me check" are often correct.',sJa:'Part 2 は最初の1語を聞き取ること。答えの型がわかるわ。同じ語のくり返しや似た音はひっかけ、「確認します」のような遠回しの答えは正解のことが多いの。'}];
-LECT.lis3=[
- {t:'Read the questions before the audio',tJa:'音声の前に設問を読む',a:[['B',20,40,110,70,'lb','1. Read the\n3 questions','b',13],['A',134,75,154,75,'s',2.6],['B',158,40,110,70,'lo','2. Decide what\nto listen for','o',13],['A',272,75,292,75,'s',2.6],['B',296,40,90,70,'lg','3. Answer\nwhile\nlistening','g',12],['T',200,150,'Answers come in the order of the questions',13,'k']],
-  s:'In Part 3, read the three questions before the conversation starts. Then answer while you listen. The answers usually come in the same order as the questions.',sJa:'Part 3 は、会話が始まる前に3つの設問を読む。そして聞きながら答えるの。答えはふつう、設問の順に出てくるわ。'},
- {t:'Who says what?',tJa:'だれが何を言ったか',a:[['I','person',90,70,44,'the man','b'],['I','person',310,70,44,'the woman','r'],['B',125,40,150,60,'ly','"What does the woman\noffer to do?"','k',12],['T',200,150,'Questions point to one speaker — follow that voice',12,'k']],
-  s:'Questions ask about "the man" or "the woman." When a question asks what the woman offers, listen to her lines, not his. With three speakers, names help.',sJa:'設問は「男性は」「女性は」と聞いてくる。女性が何を申し出たかなら、女性の発言を聞くこと。3人の会話では、名前が手がかりになるわ。'},
- {t:'Look at the graphic',tJa:'図表を見る問題',a:[['R',40,30,180,120,'w'],['L','40,30 220,30 220,150 40,150 40,30','s',1.2],['L','40,60 220,60','s',1],['L','40,90 220,90','s',1],['L','40,120 220,120','s',1],['T',130,50,'Standard · Sea · $145',11,'k',null,400],['R',42,62,176,26,'ly'],['T',130,80,'← you hear "standard" + "sea view"',10,'r'],['B',240,50,150,70,'lg','Answer = the\nnumber in\nthe table','g',13]],
-  s:'In graphic questions, what you hear gives a condition, and the table gives the answer. The answer is usually not the word you hear, but what you find in the table.',sJa:'図表の問題では、聞いた内容が条件で、表が答えをくれる。答えは聞こえた言葉そのものではなく、表で見つけたものが多いの。'}];
-LECT.lis4=[
- {t:'The first sentence tells you the type',tJa:'最初の1文で種類がわかる',a:[['B',14,24,186,40,'lb','"Attention, passengers…"\n→ announcement','b',11],['B',206,24,180,40,'lo','"Are you…? Come to…"\n→ advertisement','o',11],['B',14,76,186,40,'lg','"This message is for…"\n→ voicemail','g',11],['B',206,76,180,40,'lp','"Welcome to…"\n→ tour / talk','p',11],['T',200,150,'Type → purpose → details',14,'k']],
-  s:'In Part 4 only one person speaks. The first sentence tells you the type of talk, and the type tells you what comes next: an announcement gives a change, a reason, and what to do.',sJa:'Part 4 は1人で話す。最初の1文で話の種類がわかり、種類がわかれば次に何が来るかがわかる。アナウンスなら、変更・理由・してほしいこと、の順ね。'},
- {t:'Corrections and conditions',tJa:'訂正と条件',a:[['B',30,30,340,44,'lr','"…from Pier 3, not Pier 2."','r',15],['T',200,96,'The second number is the answer',13,'k'],['B',30,120,340,44,'lb','"…with any purchase over $20."','b',15],['T',200,186,'Conditions are favorite question points',12,'s']],
-  s:'Speakers often correct themselves: "Pier 3, not Pier 2." Don\'t pick the first number you hear. Conditions like "with any purchase over twenty dollars" are often tested too.',sJa:'話し手はよく訂正する:「2番ではなく3番桟橋」。最初に聞こえた数字を選ばないこと。「20ドルをこえる買い物で」のような条件もよく問われるわ。'},
- {t:'What does the speaker mean?',tJa:'話し手の意図',a:[['B',30,30,340,40,'ly','"I\'m sure this is all a misunderstanding."','k',14],['A',200,74,200,96,'s',2.4],['B',30,100,340,40,'lg','= He doesn\'t think his staff did anything wrong','g',13],['T',200,170,'Think about the situation, not the dictionary meaning',12,'s']],
-  s:'For intention questions, ask why the speaker says it in that situation. The dictionary meaning is not enough — connect it to what came before.',sJa:'意図の問題は、その場面でなぜそう言ったかを考える。辞書の意味だけでは足りないの。直前の話とつなげなさい。'}];
 
 var app=document.getElementById('app');
 var LB=TLB;   // 選択肢の記号は TOEIC と同じ (A)〜(D)
@@ -4073,7 +3608,7 @@ function wideScreen(){return !window.matchMedia||window.matchMedia('(min-width:9
 function isEn(t){var a=String(t).replace(/[^A-Za-z぀-ヿ一-鿿]/g,''),e=a.replace(/[^A-Za-z]/g,'').length;return a.length&&e/a.length>.6;}
 /* 確認問題の英文:___ を空所の線に。英語の文は .en の書体で */
 function qText(t){var h=esc(t).replace(/_{3,}/g,'<span class="bl" aria-label="blank"></span>').replace(/\n/g,'<br>');return markTerms(h);}
-function qKind(q){return q.say?'Listening':q.doc?'Part 7 style':/_{3,}/.test(q.q)?'Part 5 style':'';}
+function qKind(q){return q.doc?'Part 7 style':/_{3,}/.test(q.q)?'Part 5 style':'';}
 function statusBits(){return '';}
 function topBar(){
   return '<header class="top"><span class="office">Finch Detective Agency</span>'+hubTopBits()+
@@ -4087,9 +3622,9 @@ function greetHtml(){return '<div class="senmu">'+face('finch')+'<div><div class
 /* タイトル画面(2026-12-07 経営ゲームから独立して足した) */
 function renderTitle(){var sv=loadSave(),info='';
   if(sv){var r=RANKS[sv.rank||0];info='<div class="tsave small"><b>Saved game</b> · Lv'+((sv.rank||0)+1)+' '+esc(r?r.n:'')+' · '+esc(dateStr(sv.day||0))+' · '+Object.keys(sv.ms||{}).length+' cases closed</div>';}
-  return '<div class="ttl"><div class="ttlmap" aria-hidden="true">'+townMap({crowd:[],self:'finch',anim:true})+'</div><main class="tbox ttlbox"><div class="kicker">A TOEIC READING &amp; LISTENING MYSTERY</div><h1>Finch Detective Agency<small>The Harbor Hill Case Files</small></h1>'+
-    '<p class="small" style="margin:0">Read English documents as evidence, listen to witnesses, and solve the cases of an American port town — on your way to a TOEIC score of 860. Everything is in English. When you need help, Lexie the AI robot explains in Japanese, and you can save unknown words to your Obsidian notes.</p>'+info+
-    '<div class="tbtns">'+(sv?'<button class="btn primary" data-act="tcont">Continue</button><button class="btn" data-act="tnew">New game</button>':'<button class="btn primary" data-act="tnew">New game</button>')+'<button class="btn" data-act="help">How to play</button><button class="btn" data-act="voicetest">🔊 Sound check</button><button class="btn" data-act="title">✈️ Management Game top</button><button class="btn" data-act="lang" title="日本語に切りかえる">🌐 日本語</button></div>'+
+  return '<div class="ttl"><div class="ttlmap" aria-hidden="true">'+townMap({crowd:[],self:'finch',anim:true})+'</div><main class="tbox ttlbox"><div class="kicker">A TOEIC READING MYSTERY</div><h1>Finch Detective Agency<small>The Harbor Hill Case Files</small></h1>'+
+    '<p class="small" style="margin:0">Read English documents as evidence and solve the cases of an American port town — on your way to a TOEIC score of 860. Everything is in English. When you need help, Lexie the AI robot explains in Japanese, and you can save unknown words to your Obsidian notes.</p>'+info+
+    '<div class="tbtns">'+(sv?'<button class="btn primary" data-act="tcont">Continue</button><button class="btn" data-act="tnew">New game</button>':'<button class="btn primary" data-act="tnew">New game</button>')+'<button class="btn" data-act="help">How to play</button><button class="btn" data-act="title">✈️ Management Game top</button><button class="btn" data-act="lang" title="日本語に切りかえる">🌐 日本語</button></div>'+
     '<div class="tiny muted">All towns, companies, and people are fictional. TOEIC is a registered trademark of ETS; this game is not affiliated with ETS or IIBC.</div></main></div>';}
 function renderSetup(){
   return '<div class="center"><main class="tbox" style="max-width:640px"><h1 style="font-size:24px">Joining the Agency</h1>'+greetHtml()+
@@ -4101,7 +3636,7 @@ function missionCard(m,cls){var c=CAST[m.who];return '<button class="ccard'+(cls
 /* --- 問題1問ぶん(確認問題・定期点検・試験で共通)。短い文書(doc)があれば上に出す --- */
 function qBlock(st,head){
   var q=QS[st.id], o='', en=isEn(q.q);
-  o+='<div class="qcard"><div class="qhead">'+head+'</div>'+(q.doc?'<div class="qdoc">'+docHtml(q.doc,{})+'</div>':'')+(q.say?'<div class="qsay"><div class="ttsbar"><b>🎧 Listening</b><button class="btn primary sm" data-act="qplay" data-v="'+q.id+'">▶ Play</button><button class="btn sm" data-act="ttsstop">■ Stop</button><span class="ttsst" id="tts-st"></span></div>'+(st.show?scriptHtml(q.say):'<div class="tiny muted">The script appears after you answer.</div>')+'</div>':'')+'<div class="qtext'+(en?' en':'')+'">'+qText(q.q)+'</div><div class="chs" role="group" aria-label="Choices">';
+  o+='<div class="qcard"><div class="qhead">'+head+'</div>'+(q.doc?'<div class="qdoc">'+docHtml(q.doc,{})+'</div>':'')+'<div class="qtext'+(en?' en':'')+'">'+qText(q.q)+'</div><div class="chs" role="group" aria-label="Choices">';
   st.order.forEach(function(ci,pos){
     var c=q.c[ci], cls='ch', right=ci===0;
     if(st.show){if(right)cls+=' right';else if(st.pick===pos)cls+=' wrong';}
@@ -4212,7 +3747,7 @@ function renderReview(){
 /* --- 試験(腕だめし・昇格審査・TOEIC模試) ---
    時間:Part 5 形式は1問20秒、文書つきは 30秒+文書の語数を1分150語で読む時間(860点のペース)
    推定スコア:正答率からリーディング(5〜495点)をおおまかに出す。トータルの目安はリーディングの2倍(リスニングも同じくらいとして)。公式の換算ではない */
-function qSec(id){var q=QS[id];if(q.say)return Math.round(14+q.say.reduce(function(a,L){return a+wcount(L[1]);},0)/2.4);return q.doc?Math.round(30+docWords(q.doc)/150*60):20;}
+function qSec(id){var q=QS[id];return q.doc?Math.round(30+docWords(q.doc)/150*60):20;}
 function estR(ok,n){if(!n)return 5;var r=ok/n;return Math.max(5,Math.min(495,Math.round((5+490*r)/5)*5));}
 function pickQs(n,chs,preferSeen){
   var pool=QLIST.filter(function(id){return chs.indexOf(QS[id].ch)>=0;});
@@ -4360,8 +3895,7 @@ function helpBody(){
   '<h4>Everything is in English — Lexie helps in Japanese</h4><p>The whole game is in English. When you need help, tap the robot button at the top right (or a dotted word) to call <b>Lexie, the AI robot</b>. Lexie gives you, in Japanese: word meanings and example translations, the Japanese version of the case story and key points, explanations for questions you have already answered, a chunk-by-chunk translation after Slash Reading, and a summary of each Case File. Try in English first, then check with Lexie.</p>'+
   '<h4>Main screen</h4><p>Switch between the "Town map" (Harbor Hill) and the "Finch Detective Agency (office)" with the tabs. Tap a person with a "!" on the map to take a case. In the office, tap Director Finch for a lecture, or Lexie for help. Director Finch\'s advice (with buttons for promotion exams, word review, checkups, and mock exams) is at the top right. <b>Collect office items to trigger an event and a "★ Special case"</b>.</p>'+
   '<h4>A day\'s work</h4><ul><li>Read the client\'s story and the rules, then play a mini-game. Do well to earn ★1–3. ★0 is a fail (you can retry as often as you like).</li><li>After the game come two "how it appears on the test" review questions (Part 5 or Part 7 style). After you answer, you see an explanation for each choice and a word from Director Finch.</li><li>Finally you get a key-points card, EXP, and a fee (in dollars). Each case takes one day.</li></ul>'+
-  '<h4>Mini-games</h4><ul><li><b>Word Flash</b>: see an English word and choose its English definition (or the other way around). Words go into your Word Book for spaced review.</li><li><b>Slash Reading</b>: the passage lights up chunk by chunk, and chunks you\'ve read fade out so you can\'t go back. Speed (words per minute) rises from 100 to 160. In relaxed mode you read at your own pace and measure your wpm.</li><li><b>Part 5 Rush</b>: choose the word for the blank, 20 seconds per question (parts of speech, tense, voice, pronouns, conjunctions, relative pronouns, verb forms, phrasal verbs, collocations).</li><li><b>Clue Hunt</b>: find the part of a timetable, flyer, invoice, or booking list that answers each question (scanning).</li><li><b>Paraphrase Pairs</b>: match words in the text with their paraphrases in the choices (put off = postpone, etc.).</li><li><b>Photo Statements (Part 1)</b>: look at a photo, listen to four statements, and choose the one that describes it.</li><li><b>Quick Responses (Part 2)</b>: listen to a question and three responses, and choose the natural one.</li><li><b>Listening Case (Parts 3–4)</b>: read the questions first, listen to a conversation or talk (some with a graphic), and answer three questions. The script appears after you check your answers.</li><li><b>Case File</b>: Part 6 (text completion) and Part 7 (one to three documents) with real-test question types. When you answer, the sentence that proves it lights up in yellow as a CLUE. All correct within the target time (reading at 150 wpm plus 15 seconds per question) earns ★3.</li></ul>'+
-  '<h4>Listening</h4><p>The audio is read aloud by your browser\'s English voices (American, British, Australian, and others, depending on your device). Press "▶ Play" to listen. Change the speed and try a sound check in "Record & settings." On the real test each recording plays only once — try to answer after one listening. If your device has no English voice, use "Show script."</p>'+
+  '<h4>Mini-games</h4><ul><li><b>Word Flash</b>: see an English word and choose its English definition (or the other way around). Words go into your Word Book for spaced review.</li><li><b>Slash Reading</b>: the passage lights up chunk by chunk, and chunks you\'ve read fade out so you can\'t go back. Speed (words per minute) rises from 100 to 160. In relaxed mode you read at your own pace and measure your wpm.</li><li><b>Part 5 Rush</b>: choose the word for the blank, 20 seconds per question (parts of speech, tense, voice, pronouns, conjunctions, relative pronouns, verb forms, phrasal verbs, collocations).</li><li><b>Clue Hunt</b>: find the part of a timetable, flyer, invoice, or booking list that answers each question (scanning).</li><li><b>Paraphrase Pairs</b>: match words in the text with their paraphrases in the choices (put off = postpone, etc.).</li><li><b>Case File</b>: Part 6 (text completion) and Part 7 (one to three documents) with real-test question types. When you answer, the sentence that proves it lights up in yellow as a CLUE. All correct within the target time (reading at 150 wpm plus 15 seconds per question) earns ★3.</li></ul>'+
   '<h4>📓 Notebook → Obsidian</h4><p>When you meet a word or phrase you don\'t know, select it with your mouse and press "📓 Add," or press "📓" in Lexie\'s panel or the Word Book. In the Notebook tab you can type the Japanese meaning, then press "Send to Obsidian": the Obsidian app adds a table of your words to the note <b>英語学習/TOEIC/TOEIC_フィンチ単語メモ</b> in your vault (you can change the vault and note in the Notebook tab). "Copy as Markdown" and "Download .md" also work without Obsidian.</p>'+
   '<h4>Ranks and promotion exams</h4><p>Apprentice Detective (450) → Detective Assistant (550) → Investigator (650) → Detective (730) → Ace Detective (800) → Master Detective (860). When you have enough EXP and have closed every available case, take the promotion exam (10 questions, pass with 7). As Master Detective you can take the TOEIC practice test (40 timed questions; pass with 35 or more, in time). Results include a rough estimated reading score based on your accuracy (not an official conversion).</p>'+
   '<h4>Study tools</h4><ul><li><b>Word Book</b>: about 350 TOEIC words and phrases by level and scene, with English definitions and examples. Today\'s review and 20-word drills.</li><li><b>Checkups</b>: review questions you answered before come back at growing intervals (1 → 2 → 4 → 8 → 16 → 32 days).</li><li><b>Notes</b>: your key-points cards and "Often missed" questions.</li><li><b>Practice Lab</b>: replay the games from closed cases.</li><li><b>Mock exams</b>: 10, 20, or 40 questions.</li><li><b>Record</b>: a chart of your reading speed (wpm), words learned, and practice-test estimates.</li></ul>'+
@@ -4391,7 +3925,7 @@ function pausedLabel(){var v=ui.paused;
   if(v==='review'&&ui.rv)return 'Continue '+(ui.rv.weak?'retry':'checkup')+' ('+(ui.rv.i+1)+'/'+ui.rv.list.length+')';
   if(v==='exam'&&ui.ex)return 'Continue mock exam ('+Object.keys(ui.ex.ans).length+'/'+ui.ex.list.length+')';
   return 'Continue';}
-function leave(){ttsStop();
+function leave(){
   var v=ui.view;
   if(v==='wdrill'){ui.wd=null;return true;}
   if(v==='mission'||v==='review'||v==='exam'||v==='labp'){
@@ -4435,7 +3969,7 @@ function termSearch(q){q=(q||'').trim();if(!q)return GLOSS.map(function(g){retur
 function termChips(list){return list.length?list.map(function(k){return '<button data-act="robterm" data-v="'+esc(k)+'" class="'+(k===ui.robTerm?'on':'')+'">'+esc(k)+'</button>';}).join(''):'<span class="small muted" lang="ja">見つかりません。ほかの言い方でさがしてみてください。</span>';}
 /* --- レキシーの日本語ヘルプ(English version で足した):いまの画面の英語を、日本語で助ける ---
    答える前の問題の答えは言わない(答えたあと・読み終えたあとだけ)。単語の意味はいつでも */
-function qJa(q){return (q.say?'<p class="small" style="margin:4px 0"><b>音声の台本</b></p>'+scriptJa(q.say):'')+'<p class="small" style="margin:6px 0 2px"><b>選択肢ごとの解説</b></p><ul class="small jalist">'+q.c.map(function(c,i){return '<li>'+(i===0?'<b class="ok">正解</b> ':'')+'<span class="en">'+esc(c[0])+'</span>:'+esc(c[2]||'')+'</li>';}).join('')+'</ul>'+(q.pJa?'<p class="small" style="margin:4px 0 0"><b>フィンチ所長</b> '+esc(q.pJa)+'</p>':'');}
+function qJa(q){return '<p class="small" style="margin:6px 0 2px"><b>選択肢ごとの解説</b></p><ul class="small jalist">'+q.c.map(function(c,i){return '<li>'+(i===0?'<b class="ok">正解</b> ':'')+'<span class="en">'+esc(c[0])+'</span>:'+esc(c[2]||'')+'</li>';}).join('')+'</ul>'+(q.pJa?'<p class="small" style="margin:4px 0 0"><b>フィンチ所長</b> '+esc(q.pJa)+'</p>':'');}
 function jaHelp(){
   var v=ui.view,o='',gs=curGame(),gk=gameKey();
   if(ui.overlay==='event'){var e0=evFind(ui.evId);if(e0)return '<p class="small"><b>'+esc(e0.tJa||'')+'</b></p>'+(e0.storyJa||[]).map(function(p){return '<p class="small">'+esc(p)+'</p>';}).join('')+'<p class="small"><b>フィンチ所長</b> '+esc(e0.bossJa||'')+'</p><p class="small"><b>特別依頼「'+esc(e0.req.tJa||'')+'」</b></p>';}
@@ -4535,7 +4069,7 @@ document.addEventListener('mouseup',function(){setTimeout(nbSelCheck,10);});
 document.addEventListener('touchend',function(){setTimeout(nbSelCheck,250);});
 document.addEventListener('keyup',function(e){if(e.shiftKey)nbSelCheck();});
 
-function goTop(){ttsStop();try{location.href='index.html';}catch(e){}}   // 家のボタン → 経営ゲームのトップ(✈️ から選ぶ)
+function goTop(){try{location.href='index.html';}catch(e){}}   // 家のボタン → 経営ゲームのトップ(✈️ から選ぶ)
 var timerId=null, raf=null, lastT=0;
 function render(){
   if(timerId){clearInterval(timerId);timerId=null;}
@@ -4563,7 +4097,6 @@ function render(){
   if(robOK()){var ctx=termsIn(app.textContent),hdr=app.querySelector('header.top');var hb=hdr&&hdr.querySelector('.hdbtns');if(hb)hb.insertAdjacentHTML('afterbegin',robBtn());else if(hdr)hdr.insertAdjacentHTML('beforeend',robBtn());else app.insertAdjacentHTML('beforeend',robBtn());if(ui.rob)app.insertAdjacentHTML('beforeend',robPanel(ctx));}
   if(ui.welcome&&s&&ui.view==='map'){var hw=app.querySelector('header.top');if(hw)hw.insertAdjacentHTML('afterend','<div class="welcome" role="note">'+facText(greetHtml())+'<div class="welx"><button class="btn sm primary" data-act="welcomex">Yes, let\'s begin</button></div></div>');}
   if(v==='exam'&&ui.ex&&!ui.ex.done){tick();timerId=setInterval(tick,1000);}
-  if(TTS.playing)ttsMark(0);
   var gs=curGame();
   if(gs&&!gs.end&&GAMES[gameKey()].tick&&!raf){lastT=0;raf=requestAnimationFrame(frame);}
   if(ui.focus){var el=document.querySelector(ui.focus);if(el){if(!el.hasAttribute('tabindex')&&!/^(BUTTON|INPUT|A|SELECT)$/.test(el.tagName))el.setAttribute('tabindex','-1');el.focus({preventScroll:true});}ui.focus=null;}
@@ -4589,7 +4122,7 @@ function afterGame(){
 function tick(){var el=document.getElementById('timer');if(!el||!ui.ex)return;var left=ui.ex.limit-Math.round((Date.now()-ui.ex.start)/1000);var a=Math.abs(left);el.textContent=(left<0?'Over ':'Left ')+Math.floor(a/60)+':'+('0'+a%60).slice(-2);el.className='timer'+(left<120?' warn':'');}
 function toast(t){var d=document.createElement('div');d.className='toast';d.setAttribute('role','status');d.textContent=t;document.body.appendChild(d);setTimeout(function(){d.remove();},1800);}
 function heroStart(){ui.welcome=true;var nm=HERO.sur;newGame('Mr. '+nm,'hero');go('map');toast('Welcome to the Finch Detective Agency, Mr. '+nm+'!');}
-function go(v){ttsStop();if(v!=='map')ui.welcome=false;ui.view=v;window.scrollTo(0,0);render();}
+function go(v){if(v!=='map')ui.welcome=false;ui.view=v;window.scrollTo(0,0);render();}
 
 function judgeQ(){
   var ms=ui.ms, st=ms.st;if(st.pick==null||st.show)return;
@@ -4644,21 +4177,18 @@ document.addEventListener('click',function(e){
     case 'nbdl':nbDownload(nbMd(s.nb||[],true));break;
     case 'nbunsend':(s.nb||[]).forEach(function(e){e.sent=false;});save();render();break;
     case 'nbdel':s.nb=(s.nb||[]).filter(function(e){return e.id!==v;});save();render();break;
-    case 'ttsstop':ttsStop();break;
-    case 'qplay':{var qq=QS[v];if(qq&&qq.say)ttsPlay(qq.say);break;}
-    case 'voicetest':{if(!TTS.ok){toast('This browser cannot read text aloud.');break;}ttsAssign();ttsPlay([['n','Welcome to Harbor Hill.'],['w','Good morning. Is this the Finch Detective Agency?'],['m2','Yes, it is. How can we help you?'],['w2','I think someone took my package.'],['m','Let\'s look at the evidence.']]);break;}
     case 'term':case 'robterm':{var g=gKey(v);ui.rob=true;ui.robTerm=g?g[0]:v;render();var pnl=document.querySelector('.robpanel');if(pnl)pnl.scrollTop=0;break;}
     case 'notech':ui.noteCh=v;render();break;
     case 'mis':{var m0=MISSION[v];if(!m0)return;if(!leave()||!dropPaused())return;startMission(v);window.scrollTo(0,0);break;}
     case 'mstart':{var ms=ui.ms;ms.ph='game';ui.rules=false;ms.g=newGameState(MISSION[ms.id]);render();window.scrollTo(0,0);break;}
     case 'mretry':{var ms2=ui.ms;ms2.ph='game';ms2.g=newGameState(MISSION[ms2.id]);render();window.scrollTo(0,0);break;}
     case 'mquiz':{var ms3=ui.ms,m3=MISSION[ms3.id];ms3.gst=ms3.g.end.stars;ui.storyOpen=false;
-      if(m3.qs.length){ms3.ph='quiz';ms3.qi=0;ms3.st=newQState(m3.qs[0].id,'ans');ui.focus='.qcard .qtext';if(m3.qs[0].say&&canAuto())setTimeout(function(){ttsPlay(m3.qs[0].say);},300);}else{finishMission();}
+      if(m3.qs.length){ms3.ph='quiz';ms3.qi=0;ms3.st=newQState(m3.qs[0].id,'ans');ui.focus='.qcard .qtext';}else{finishMission();}
       render();window.scrollTo(0,0);break;}
     case 'ans':{var st=ui.ms.st;if(st.show)return;st.pick=+v;render();break;}
     case 'judge':judgeQ();break;
     case 'hint':useHint();break;
-    case 'qnext':{var ms4=ui.ms,m4=MISSION[ms4.id];ms4.qi++;if(ms4.qi<m4.qs.length){ms4.st=newQState(m4.qs[ms4.qi].id,'ans');ui.focus='.qcard .qtext';var q4=m4.qs[ms4.qi];if(q4.say&&canAuto())setTimeout(function(){ttsPlay(q4.say);},300);}else finishMission();render();window.scrollTo(0,0);break;}
+    case 'qnext':{var ms4=ui.ms,m4=MISSION[ms4.id];ms4.qi++;if(ms4.qi<m4.qs.length){ms4.st=newQState(m4.qs[ms4.qi].id,'ans');ui.focus='.qcard .qtext';}else finishMission();render();window.scrollTo(0,0);break;}
     case 'labgo':{if(!MISSION[v]||!s.ms[v])return;if(ui.view!=='labp'&&!dropPaused())return;ui.lab={id:v,g:newGameState(MISSION[v])};ui.paused=ui.paused==='labp'?null:ui.paused;ui.view='labp';ui.rules=false;render();window.scrollTo(0,0);break;}
     case 'review':if(!dropPaused())return;startReview();window.scrollTo(0,0);break;
     case 'rans':{var st2=ui.rv.st;if(st2.show)return;st2.pick=+v;render();break;}
@@ -4685,7 +4215,6 @@ document.addEventListener('change',function(e){
   var el=e.target;if(!el||!el.getAttribute)return;var f=el.getAttribute('data-f');if(!f)return;
   if(f==='slow'){if(!s)return;s.slow=!!el.checked;save();render();return;}
   if(f==='terms'){if(!s)return;s.terms=!!el.checked;save();render();return;}
-  if(f==='rate'){if(!s)return;s.rate=+el.value||1;save();return;}
   if(f==='nbja'){var e1=(s.nb||[]).filter(function(x){return x.id===el.getAttribute('data-v');})[0];if(e1){e1.ja=el.value.trim();if(e1.sent)e1.sent=false;save();}return;}
   if(f==='obsvault'||f==='obsfile'){var c0=nbCfg(),val=el.value.trim().replace(/\.md$/,'');if(f==='obsvault')c0.vault=val||NB_DEF.vault;else{if(val!==c0.file)c0.hdr=false;c0.file=val||NB_DEF.file;}save();return;}
   var gs=curGame();if(gs&&!gs.end&&GAMES[gameKey()].change){if(GAMES[gameKey()].change(gs,el))render();}
@@ -4720,7 +4249,7 @@ document.addEventListener('keydown',function(e){if(hubKey(e))return;
 window.__toeic={
   helpBody:function(){return helpBody();},
   get s(){return s;}, ui:function(){return ui;}, LECT:LECT, IC:IC, EVENTS:EVENTS, officeIso:function(){return officeIso();}, GAMES:GAMES, MISSIONS:MISSIONS, MISSION:MISSION, QS:QS, QLIST:QLIST, CHAPTERS:CHAPTERS, RANKS:RANKS, CAST:CAST, WORDS:WORDS, WMAP:WMAP, GLOSS:GLOSS, GMAP:GMAP,
-  H:{LIS_PHOTO:LIS_PHOTO,LIS_RESP:LIS_RESP,LIS_TALK:LIS_TALK,photoSvg:photoSvg,nbMd:function(l,h){return nbMd(l,h);},nbAdd:function(w,c){return nbAdd(w,c);},nbObsidian:function(){return nbObsidian();},P5SETS:P5SETS,SPEED:SPEED,HUNT:HUNT,PAIRS:PAIRS,FILES:FILES,huntRows:huntRows,fileTarget:fileTarget,fileWords:fileWords,docWords:docWords,estR:estR,facEn:facEn,TOWN_BLD:TOWN_BLD,HOME:HOME,FURN:FURN},
+  H:{nbMd:function(l,h){return nbMd(l,h);},nbAdd:function(w,c){return nbAdd(w,c);},nbObsidian:function(){return nbObsidian();},P5SETS:P5SETS,SPEED:SPEED,HUNT:HUNT,PAIRS:PAIRS,FILES:FILES,huntRows:huntRows,fileTarget:fileTarget,fileWords:fileWords,docWords:docWords,estR:estR,facEn:facEn,TOWN_BLD:TOWN_BLD,HOME:HOME,FURN:FURN},
   newGame:function(n,l){newGame(n||'テスト',l||'hero');ui={view:'map'};render();},
   render:render, dueList:dueList, mastery:mastery, todayMissions:todayMissions, canPromo:canPromo, curGame:curGame, wDue:wDue,
   gact:function(a,v){var gs=curGame();if(!gs||gs.end)return;GAMES[gameKey()].act(gs,a,v==null?v:String(v));if(gs.end)afterGame();else render();},
