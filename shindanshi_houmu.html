@@ -252,6 +252,17 @@ details.story summary{cursor:pointer;font-size:12px;font-weight:700;color:var(--
 .mesay p{margin:2px 0 0;font-size:14px;line-height:1.7}
 .hero-card{display:flex;gap:12px;align-items:flex-start;border:1px solid var(--line2,#C5CBD3);border-radius:8px;padding:10px 12px;background:#fff}
 .hero-card .portrait{width:72px;height:72px;flex:0 0 auto;background:#EEF0F3;border-radius:4px}
+/* 2026-12-09 機関設計ゲーム */
+.kkwrap{display:grid;grid-template-columns:minmax(0,1.1fr) minmax(0,1fr);gap:16px;align-items:start;margin-top:10px}
+.kkfig{background:#fff;border:1px solid var(--line,#D5DAE1);border-radius:8px;padding:6px}
+.kkmap{width:100%;height:auto;display:block}
+.kkn{cursor:pointer}.kkn:hover rect,.kkn:focus-visible rect{stroke:#C77400;stroke-width:3}.kkn:focus{outline:none}
+.kkrules{margin:0 0 8px;padding-left:18px;font-size:13px;line-height:1.7}
+.kkbtns{display:flex;flex-wrap:wrap;gap:8px;margin:10px 0}
+.kkq{background:#F7FAFD;border:2px solid var(--blue,#005EAD);border-radius:8px;padding:10px 12px;font-size:14px;line-height:1.7}
+.kkprof{font-weight:800;color:#003864;margin:4px 0}
+.kkwrap .gfb{border-radius:8px;padding:8px 12px;font-size:13.5px;line-height:1.6;margin-top:10px;background:#F4F5F7}.kkwrap .gfb.ok{background:#E6F4EC}.kkwrap .gfb.ng{background:#FDECEC}.kkwrap .gfb .ok{color:#1F7A47}.kkwrap .gfb .ng{color:#C8161D}
+@media (max-width:760px){.kkwrap{grid-template-columns:1fr}}
 /*HUBKIT_CSS 外伝共通のメイン画面(2026-12-06。4本の外伝で同じ)*/
 .hub{display:flex;flex-direction:column;gap:12px;padding:12px 16px}   /* 2026-12-06 舞台は画面の横いっぱい。上司のアドバイスは舞台の中の右上、習熟度・成績はタブ */
 .hpage>.wide{max-width:1100px}
@@ -3000,7 +3011,7 @@ function shochoTip(){
 }
 /*HUB_GAME メイン画面(2026-12-06 依頼主の方針:地図に依頼人を出し、事務所と講義を同じ舞台で切りかえる)*/
 var MAIN_VIEW='office', LECT_WHO='shocho';
-var HUB_PAGES=[['note','要点ノート'],['book','事件簿'],['shop','模様替え']];   // 2026-12-06 舞台のタブに並べる画面(上のバーからは外した)
+var HUB_PAGES=[['note','要点ノート'],['book','事件簿'],['kikan','機関設計ゲーム'],['shop','模様替え']];   // 2026-12-09 機関設計ゲーム(図で覚える)を足した   // 2026-12-06 舞台のタブに並べる画面(上のバーからは外した)
 /* 過去問の出題年度(2026-12-06 依頼主の方針。くわしくは共通部品の pastBadge の説明):問題id → 似た問題が出た「年度-問題番号」(R5再=令和5年度の再試験) */
 var PASTQ={"kei1-2":["R2-1"],"kei1-3":["R5再-18"],"kei2-1":["R8-19","R6-20"],"kei2-2":["R3-20"],"kei3-1":["R8-16","R4-18","R2-18"],"kei3-2":["R8-16","R4-18","R2-18"],"kei3-3":["R2-1"],"kei4-1":["R2-21"],"kei4-2":["R7-20","R2-22"],"kai1-1":["R5再-1","R5-5","R2-2"],"kai1-2":["R5-5","R2-2"],"kai1-3":["R7-5","R5再-5","R4-4"],"kai2-1":["R8-1"],"kai2-2":["R7-3","R4-2"],"kai3-2":["R5再-4"],"kai4-2":["R8-2","R4-4","R1-1"],"kai4-3":["R6-4"],"tok1-2":["R4-14"],"tok1-3":["R6-11","R2-12"],"tok2-1":["R7-9","R6-17"],"tok2-2":["R7-9","R6-17"],"tok2-3":["R2-13"],"tok3-1":["R4-9","R1-13"],"tok3-2":["R4-9","R1-13"],"tok3-3":["R6-10"],"tok4-1":["R8-11","R5再-13","R4-12"],"tok4-2":["R8-10","R6-16","R2-10"],"tok4-3":["R5再-16","R3-14"],"sho1-1":["R5再-11"],"sho1-2":["R5再-11","R3-9"],"sho1-3":["R8-14","H30-8"],"sho2-1":["R8-13"],"sho2-3":["R7-16"],"sho3-1":["R8-13","R6-18"],"sho3-2":["R1-14"],"sho3-3":["R5再-17","R3-12"],"sho4-1":["R4-13","H30-14"],"cho1-1":["R5再-12","R4-10"],"cho1-2":["R7-15","R4-15"],"cho1-3":["R7-15","R4-15"],"cho2-1":["R7-11","R6-12"],"cho2-2":["R8-12","R7-11","R2-14"],"cho3-1":["R2-15"],"cho3-2":["R8-9","R4-10"],"cho4-1":["R8-12","R2-14","H30-11"],"sho2-2":["R7-12","H30-12"],"cho4-2":["R5再-14","R4-11","R2-14"],"cho2-3":["R7-11","R5-12"],"tan1-1":["R1-18"],"tan1-3":["R1-18"],"tan2-1":["R7-18","R4-19"],"tan2-2":["R4-19","R2-20"],"tan2-3":["R7-18","R4-19","R2-20"],"tan3-1":["R7-24"],"tan3-3":["R5再-22"],"tan4-1":["R7-24"],"tan4-2":["R7-8","R5-16"],"tor1-2":["R7-7","R1-7"],"tor1-3":["R7-7"],"tor2-1":["R5再-9","R5-7"],"tor2-2":["R6-9","R5-7"],"tor2-3":["R6-9","R5再-9"],"tor3-1":["R8-23","R6-23"],"tor3-3":["R8-23","R6-23"],"tor4-1":["R7-23","R5-18"],"tor4-2":["R7-23","R5-18"],"kab1-1":["R7-4"],"kab2-1":["R7-6","R5-6","R4-5","R1-2"],"kab2-2":["R4-5"],"kab2-3":["R5再-7","R3-3","H30-2"],"kab3-1":["H30-4"],"kab4-1":["H30-22"],"kab4-2":["R8-7"],"kab4-3":["R8-8","H30-22"],"soz1-1":["R4-21","H30-20"],"soz1-2":["R4-21","H30-20"],"soz1-3":["R8-22","R2-4"],"soz2-1":["R7-21","R5再-25"],"soz2-3":["R7-22","R5再-6"],"soz3-1":["R4-22"],"soz4-1":["R5再-6","R5-17"],"soz4-2":["R5-17"],"soz4-3":["R5再-6","R5-17"],"tos1-1":["R3-4"],"tos1-2":["R3-4"],"tos1-3":["R3-4"],"tos3-1":["R5再-8","R1-3"],"tos3-2":["R1-3"],"kok1-1":["R6-19"],"kok2-1":["R5再-19"],"kok2-2":["R5再-19"],"kok2-3":["R7-8","R5-16"],"kok3-1":["R7-8","R5-16","R2-16"],"kok3-2":["R8-24"],"kok3-3":["R8-24"],"kei5-1":["R8-18","R5再-23","R3-19"],"kei5-3":["R8-21","R6-24"],"kai5-1":["R5再-2","R5-1"],"kai5-2":["R5-1"],"kai5-3":["R8-6","R6-1"],"tok5-1":["R5-10","R2-8","R1-12"],"cho5-2":["R4-15"],"cho5-3":["R1-11"],"tos4-1":["R3-4"],"tos4-2":["R3-4"],"tos4-3":["R3-4"],"kok4-1":["R3-16"],"kok4-2":["R3-17"],"kei6-1":["R5再-24"],"kei8-1":["R2-19"],"kai7-1":["R5再-3","R2-7"],"kai7-2":["H30-7"]};
 function officeTabN(){return (s&&s.rank>=4?'自分の事務所':'法律事務所')+'(オフィス)';}
@@ -4028,6 +4039,7 @@ function render(){
   else if(v==='exam')h=renderExam();
   else if(v==='note')h=hubPage(renderNote());
   else if(v==='book')h=hubPage(renderBook());
+  else if(v==='kikan')h=hubPage(renderKikan());
   else if(v==='shop')h=hubPage(renderShop());
   else if(v==='spreq')h=renderSpReq();   // 2026-12-06 備品のイベントの特別依頼
   if(ui.overlay==='rankup')h+=rankupHtml();
@@ -4086,6 +4098,13 @@ document.addEventListener('click',function(e){
     case 'term':case 'robterm':ui.rob=true;ui.robTerm=GMAP[v]?GMAP[v][0]:v;render();var pnl=document.querySelector('.robpanel');if(pnl)pnl.scrollTop=0;break;
     case 'notech':ui.noteCh=v;render();break;
     case 'book':if(!leave())return;go('book');break;
+    case 'kikan':if(!leave())return;ui.kk=null;go('kikan');break;
+    case 'kkgo':kkStart(v);render();break;
+    case 'kk':kkTap(v);render();break;
+    case 'kkok':kkJudge();render();break;
+    case 'kkj':kkJudge(v);render();break;
+    case 'kknext':kkNext();render();window.scrollTo(0,0);break;
+    case 'kkback':ui.kk=null;render();break;
     case 'shop':if(!leave())return;go('shop');break;
     case 'case':if(!dropPaused())return;startCase(v);window.scrollTo(0,0);break;
     case 'cnext':{var cs=ui.cs,k=CASE[cs.id];cs.i++;ui.storyOpen=false;if(cs.i<k.qs.length){cs.st=newQState(k.qs[cs.i].id,'ans');}else finishCase();render();ui.focus='.qcard .qtext, .qcard h3';window.scrollTo(0,0);break;}
@@ -4130,7 +4149,80 @@ document.addEventListener('keydown',function(e){if(hubKey(e))return;
 });
 
 /* テスト用の入口(自動テストから使う) */
+/* ===== 機関設計ゲーム(2026-12-09 依頼主の方針:図で覚えたほうが定着するものは、ゲームで覚える)
+   株主総会から上へ進む「道すじ図」(四角=そこで止まれる、丸=止まれずに上へ進む)で、株式会社の機関設計を組み立てる・判定する。
+   決まりは会社法 326〜328条(2026年12月時点)。会計参与はどの会社でも置ける。 ===== */
+var KK_N={tori:'取締役',kai:'取締役会',kansa:'監査役',kansakai:'監査役会',touki:'監査等委員会',shimei:'指名委員会等',c:'会計監査人',s:'会計参与'};
+function kkPick(a){return a[Math.floor(Math.random()*a.length)];}
+function kkCom(a){return a==='touki'||a==='shimei';}
+function kkErr(d,pub,big){var e=[];
+  if(pub&&d.m!=='kai')e.push('公開会社は、取締役会を置かなければならない(327条1項1号)');
+  if((d.a==='kansakai'||kkCom(d.a))&&d.m!=='kai')e.push('監査役会や委員会を置く会社は、取締役会が必要(327条1項)');
+  if(d.m==='kai'&&d.a==='none'&&!(!pub&&d.s))e.push('取締役会を置くなら、監査役(または委員会)が必要。非公開会社なら会計参与でもよい(327条2項)');
+  if(kkCom(d.a)&&!d.c)e.push('監査等委員会・指名委員会等を置く会社は、会計監査人が必要(327条5項)');
+  if(d.c&&d.a==='none')e.push('会計監査人を置くには、監査役(または委員会)が必要(327条3項)');
+  if(big&&!d.c)e.push('大会社は、会計監査人を置かなければならない(328条)');
+  if(big&&pub&&!(d.a==='kansakai'||kkCom(d.a)))e.push('公開会社である大会社は、監査役会(または委員会)が必要(328条1項)');
+  return e;}
+function kkW(d){return (d.m==='kai'?1:0)+({none:0,kansa:1,kansakai:2,touki:2,shimei:2})[d.a]+(d.c?1:0)+(d.s?1:0);}
+function kkAll(){var o=[];['tori','kai'].forEach(function(m){['none','kansa','kansakai','touki','shimei'].forEach(function(a){[0,1].forEach(function(c){[0,1].forEach(function(t){o.push({m:m,a:a,c:!!c,s:!!t});});});});});return o;}
+function kkTxt(d){var L=['株主総会',KK_N[d.m]];if(d.a!=='none')L.push(KK_N[d.a]);if(d.c)L.push('会計監査人');if(d.s)L.push('会計参与');return L.join(' + ');}
+var KK_WANT=[[null,''],['kai','取締役会を置きたい'],['c','会計監査人を置きたい'],['kansakai','監査役会を置きたい'],['touki','監査等委員会設置会社にしたい'],['shimei','指名委員会等設置会社にしたい'],['s','会計参与を置きたい']];
+function kkWantOK(d,w){return !w||(w==='kai'?d.m==='kai':w==='c'?d.c:w==='s'?d.s:d.a===w);}
+function kkProf(){return {pub:Math.random()<.5,big:Math.random()<.45};}
+function kkProfTxt(r){return (r.pub?'公開会社(譲渡制限のない株式がある)':'非公開会社(すべての株式に譲渡制限)')+' ・ '+(r.big?'大会社(資本金5億円以上 または 負債200億円以上)':'大会社ではない');}
+function kkMakeBuild(){for(var t=0;t<80;t++){var P=kkProf(),w=kkPick(KK_WANT);
+    if(!w[0]&&!P.pub&&!P.big&&Math.random()<.6)continue;   // いちばん簡単な問題(株主総会+取締役)を出しすぎない
+    var ok=kkAll().filter(function(d){return !kkErr(d,P.pub,P.big).length&&kkWantOK(d,w[0]);});if(!ok.length)continue;
+    var mn=Math.min.apply(null,ok.map(kkW));return {k:'build',pub:P.pub,big:P.big,w:w,sol:ok.filter(function(d){return kkW(d)===mn;})};}
+  return {k:'build',pub:true,big:false,w:KK_WANT[0],sol:[{m:'kai',a:'kansa',c:false,s:false}]};}
+function kkMakeJudge(){var P=kkProf(),good=Math.random()<.5,L=kkAll().filter(function(d){return (!kkErr(d,P.pub,P.big).length)===good&&!(d.s&&Math.random()<.6);});var d=kkPick(L);return {k:'judge',pub:P.pub,big:P.big,d:d,good:good,err:kkErr(d,P.pub,P.big)};}
+function kkStart(mode){var rs=[];for(var i=0;i<8;i++)rs.push(mode==='build'||(mode==='mix'&&i%2===0)?kkMakeBuild():kkMakeJudge());
+  ui.kk={mode:mode,rs:rs,i:0,d:{m:'tori',a:'none',c:false,s:false},lives:3,miss:0,ok:0,fb:null,wait:false,end:null};}
+/* 道すじ図(SVG)。live=押して組み立てられる */
+var KK_POS={sh:[230,268,'株主総会','r'],tori:[120,198,'取締役','r'],kai:[270,198,'取締役会','o'],s:[408,198,'会計参与','d'],kansa:[58,124,'監査役','r'],kansakai:[166,124,'監査役会','r'],touki:[280,124,'監査等委員会','o'],shimei:[396,124,'指名委員会等','o'],c:[227,46,'会計監査人','r']};
+var KK_E=[['sh','tori'],['sh','kai'],['tori','kansa'],['kai','kansa'],['kai','kansakai'],['kai','touki'],['kai','shimei'],['kansa','c'],['kansakai','c'],['touki','c'],['shimei','c'],['tori','s',1],['kai','s',2]];
+function kkOn(d,k){return k==='sh'||k===d.m||k===d.a||(k==='c'&&d.c)||(k==='s'&&d.s);}
+function kkMap(d,live,label){var o='<defs><marker id="kkar" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto"><path d="M0 0L10 5L0 10z" fill="#8A93A0"/></marker><marker id="kkab" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto"><path d="M0 0L10 5L0 10z" fill="#005EAD"/></marker></defs>';
+  KK_E.forEach(function(e){var a=KK_POS[e[0]],b=KK_POS[e[1]],on=d&&kkOn(d,e[0])&&kkOn(d,e[1]);var dx=b[0]-a[0],dy=b[1]-a[1],r=Math.sqrt(dx*dx+dy*dy),ux=dx/r,uy=dy/r,s1=e[1]==='s'?44:18,s2=e[1]==='s'?36:20;
+    o+='<line x1="'+(a[0]+ux*s1).toFixed(1)+'" y1="'+(a[1]+uy*s1).toFixed(1)+'" x2="'+(b[0]-ux*s2).toFixed(1)+'" y2="'+(b[1]-uy*s2).toFixed(1)+'" stroke="'+(on?'#005EAD':e[2]===2?'#C8161D':'#B5BCC6')+'" stroke-width="'+(on?3.2:1.8)+'"'+(e[2]?' stroke-dasharray="5 4"':'')+' marker-end="url(#'+(on?'kkab':'kkar')+')"/>';});
+  o+='<text x="342" y="178" font-size="9.5" fill="#C8161D" text-anchor="middle">裏ルート(非公開・非大会社)</text>';
+  Object.keys(KK_POS).forEach(function(k){var p=KK_POS[k],on=d&&kkOn(d,k),w=k==='touki'||k==='shimei'?96:k==='sh'||k==='c'?92:80,h=34,shp=p[3]==='o'?'<rect x="'+(p[0]-w/2)+'" y="'+(p[1]-h/2)+'" width="'+w+'" height="'+h+'" rx="17"':'<rect x="'+(p[0]-w/2)+'" y="'+(p[1]-h/2)+'" width="'+w+'" height="'+h+'" rx="3"';
+    var fill=on?'#005EAD':'#fff',st=on?'#005EAD':p[3]==='d'?'#8A93A0':'#5A6470';
+    var g=shp+' fill="'+fill+'" stroke="'+st+'" stroke-width="2"'+(p[3]==='d'?' stroke-dasharray="4 3"':'')+'/><text x="'+p[0]+'" y="'+(p[1]+4.5)+'" font-size="12.5" font-weight="800" text-anchor="middle" fill="'+(on?'#fff':'#2E3640')+'">'+p[2]+'</text>';
+    o+=live&&k!=='sh'?'<g class="kkn" data-act="kk" data-v="'+k+'" role="button" tabindex="0" aria-pressed="'+!!on+'" aria-label="'+p[2]+'">'+g+'</g>':'<g>'+g+'</g>';});
+  o+='<text x="10" y="16" font-size="10" fill="#69717F">↑ 外部の監査</text><text x="10" y="94" font-size="10" fill="#69717F">↑ 内部の監査</text><text x="10" y="168" font-size="10" fill="#69717F">↑ 経営</text>';
+  return '<svg class="kkmap" viewBox="0 0 460 292" role="img" aria-label="'+(label||'機関設計の道すじ図')+'">'+o+'</svg>';}
+function kkJudge(v){var K=ui.kk,r=K.rs[K.i];if(!K||K.wait||K.end)return;var good,h;
+  if(r.k==='build'){var e=kkErr(K.d,r.pub,r.big),wo=kkWantOK(K.d,r.w[0]),light=r.sol.some(function(x){return kkW(x)===kkW(K.d);});
+    good=!e.length&&wo&&light;
+    h=good?'その設計で登記できます。'+(r.sol.length>1?'ほかに同じくらい身軽な設計:'+r.sol.filter(function(x){return !(x.m===K.d.m&&x.a===K.d.a&&x.c===K.d.c&&x.s===K.d.s);}).map(kkTxt).join(' / '):'')
+      :(e.length?e.join('。'):!wo?'ご希望(「'+r.w[1]+'」)をかなえていません':'登記はできますが、もっと身軽にできます')+'。例:'+kkTxt(r.sol[0]);}
+  else{good=(+v===1)===r.good;h=r.good?'この設計は会社法の決まりを満たしています。':'決まりに反しています:'+r.err.join('。');}
+  if(good){K.ok++;K.fb={ok:1,h:'<b class="ok">○ 正解!</b> '+esc(h)};}else{K.miss++;K.lives--;K.fb={ok:0,h:'<b class="ng">× ちがいます。</b> '+esc(h)};}
+  K.wait=true;}
+function kkNext(){var K=ui.kk;if(!K)return;K.i++;K.wait=false;K.fb=null;K.d={m:'tori',a:'none',c:false,s:false};
+  if(K.lives<=0||K.i>=K.rs.length){K.i=Math.min(K.i,K.rs.length-1);var st=K.lives<=0?0:K.miss===0?3:K.miss===1?2:1;K.end={stars:st};s.kikan=s.kikan||{};s.kikan.plays=(s.kikan.plays||0)+1;s.kikan.best=Math.max(s.kikan.best||0,st);save();}}
+function kkTap(v){var K=ui.kk;if(!K||K.wait||K.end)return;var r=K.rs[K.i];if(r.k!=='build')return;var d=K.d;
+  if(v==='tori'||v==='kai')d.m=v;else if(v==='c')d.c=!d.c;else if(v==='s')d.s=!d.s;else if(KK_N[v])d.a=d.a===v?'none':v;}
+function renderKikan(){var o=topBar(),K=ui.kk,best=s.kikan&&s.kikan.best;
+  var head='<h2 style="color:var(--blue);font-size:20px">機関設計ゲーム</h2><p class="small muted" style="margin:0">株式会社の機関設計は、表で丸暗記するより「道すじ図」で覚えるのが近道。図を何回かなぞると、条文や表の中身が1枚の図に収まります。</p>';
+  var rules='<ul class="kkrules"><li>必ず<b>株主総会</b>から出発し、<b>上へ</b>だけ進む(下へはもどれない)。</li><li><b>四角</b>の機関では止まってよい。<b>角の丸い機関</b>(取締役会・委員会)では止まれず、上へ進む。</li><li>右の道ほど、しっかりした会社のしくみ(取締役→取締役会、監査役→監査役会→委員会)。監査等委員会と指名委員会等は、どちらか一方。</li><li>上書きの決まり:① <b>大会社</b>は会計監査人まで行く ② <b>公開会社の大会社</b>は監査役会か委員会を通る ③ <b>公開会社</b>は取締役会を通る ④ <b>非公開で大会社でない</b>会社だけ、取締役会から会計参与への<span style="color:#C8161D">裏ルート</span>で止まれる ⑤ <b>会計参与</b>はどの会社でも置ける。</li></ul>';
+  if(!K){return o+'<div class="wide">'+head+'<div class="kkwrap"><div class="kkfig">'+kkMap(null,false)+'</div><div>'+rules+
+    '<div class="small">'+(best!=null?'これまでの最高:'+stars(best)+' ・ 遊んだ回数 '+((s.kikan&&s.kikan.plays)||0)+'回':'まだ遊んでいません。')+'</div>'+
+    '<div class="kkbtns"><button class="btn primary" data-act="kkgo" data-v="mix">8問(組み立て4+判定4)</button><button class="btn" data-act="kkgo" data-v="build">組み立てだけ 8問</button><button class="btn" data-act="kkgo" data-v="judge">○×判定だけ 8問</button></div>'+
+    '<p class="tiny muted">組み立て:会社の条件とご希望に合う、いちばん身軽な(置く機関の少ない)機関設計を図の上で組み立てます。判定:示された機関設計が会社法の決まりを満たすかを○×で答えます。まちがえるとライフが1つ減ります(ミスなし★3)。</p></div></div></div>';}
+  if(K.end)return o+'<div class="wide">'+head+'<div class="qcard" style="text-align:center"><h3 style="color:var(--blue)">'+(K.end.stars?'機関設計ゲーム クリア!':'ライフがなくなりました')+'</h3>'+stars(K.end.stars)+'<p class="small">正解 '+K.ok+'問 ・ ミス '+K.miss+'回。紙に道すじ図を3回描いてから、もう一度挑戦すると、ぐっと覚えやすくなります。</p><div class="kkbtns" style="justify-content:center"><button class="btn" data-act="kkback">図とルールにもどる</button><button class="btn primary" data-act="kkgo" data-v="'+K.mode+'">もう一度</button></div></div></div>';
+  var r=K.rs[K.i],d=r.k==='judge'?r.d:K.d;
+  var q='<div class="kkq"><span class="tag" style="background:#1F7A47">'+(r.k==='build'?'組み立て':'判定')+'</span> <b>第'+(K.i+1)+'問 / '+K.rs.length+'</b> ・ ライフ '+'<span style="color:#C8161D">'+'♥'.repeat(Math.max(0,K.lives))+'</span><div class="kkprof">'+esc(kkProfTxt(r))+'</div>'+
+    (r.k==='build'?'<div>'+(r.w[0]?'ご希望:<b>'+esc(r.w[1])+'</b>。':'')+'条件に合う、<b>いちばん身軽な</b>機関設計を、図の機関を押して組み立ててください。</div>':'<div>この会社の機関設計「<b>'+esc(kkTxt(d))+'</b>」は、会社法の決まりを満たしている?</div>')+'</div>';
+  var act=K.wait?'<div class="gfb '+(K.fb.ok?'ok':'ng')+'" role="status">'+K.fb.h+'</div><div class="kkbtns"><button class="btn primary" data-act="kknext">'+(K.i<K.rs.length-1&&K.lives>0?'つぎへ':'結果を見る')+'</button></div>'
+    :r.k==='build'?'<div class="small">いまの設計:<b>'+esc(kkTxt(d))+'</b></div><div class="kkbtns"><button class="btn" data-act="kkback">やめる</button><button class="btn primary" data-act="kkok">この設計で登記する</button></div>'
+    :'<div class="kkbtns"><button class="btn" data-act="kkback">やめる</button><button class="btn primary" data-act="kkj" data-v="1">○ 満たしている</button><button class="btn primary" data-act="kkj" data-v="0">× 決まりに反する</button></div>';
+  return o+'<div class="wide">'+head+'<div class="kkwrap"><div class="kkfig">'+kkMap(d,r.k==='build'&&!K.wait)+'</div><div>'+q+act+'<details class="small"><summary>図のルールを見る</summary>'+rules+'</details></div></div></div>';}
+
 window.__houmu={
+  kkErr:kkErr, kkAll:kkAll,
   helpBody:function(){return helpBody();},
   get s(){return s;}, ui:function(){return ui;}, LECT:LECT, IC:IC, EVENTS:EVENTS, officeIso:function(){return officeIso();}, GLOSS:GLOSS, CARD_EASY:CARD_EASY, GMAP:GMAP, CASES:CASES, QS:QS, QLIST:QLIST, PASTQ:PASTQ, CHAPTERS:CHAPTERS, RANKS:RANKS, CAST:CAST,
   newGame:function(n,l){newGame(n||'テスト',l||'m');ui={view:'office'};render();},

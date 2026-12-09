@@ -449,6 +449,19 @@ button.ccell:hover,button.ccell:focus-visible{border-color:var(--blue);outline:n
 .mesay p{margin:2px 0 0;font-size:14px;line-height:1.7}
 .hero-card{display:flex;gap:12px;align-items:flex-start;border:1px solid var(--line2,#C5CBD3);border-radius:8px;padding:10px 12px;background:#fff}
 .hero-card .portrait{width:72px;height:72px;flex:0 0 auto;background:#EEF0F3;border-radius:4px}
+/* 2026-12-09 運営管理:ラインを区切る・覚え方・習熟度の見出し */
+.lnrow{display:flex;align-items:stretch;gap:0;margin:4px 0}
+.lntask{display:flex;flex-direction:column;align-items:center;justify-content:center;color:#fff;border-radius:6px;padding:6px 2px;min-width:30px;min-height:52px}
+.lntask b{font-size:15px}.lntask i{font-style:normal;font-size:12px}
+.lncut{font:inherit;cursor:pointer;border:2px dashed #C5CBD3;background:#fff;color:#A0A7B2;width:26px;margin:0 3px;border-radius:6px;font-weight:900;font-size:18px}
+.lncut.on{border:2px solid #C8161D;background:#FDECEC;color:#C8161D}
+.lncut:hover,.lncut:focus-visible{border-color:var(--blue);outline:none}
+.lnchart{max-width:520px;width:100%;display:block;margin:6px auto}
+.goro{margin:6px 0 2px;padding:6px 10px;background:#FFF8D6;border-left:4px solid #E0A800;border-radius:4px;font-size:13px;line-height:1.5}
+.mhead{font-size:12px;font-weight:800;color:var(--sub,#46505e);margin:8px 0 2px;letter-spacing:.04em}
+.tsep{align-self:center;font-size:12px;font-weight:800;color:var(--sub,#46505e);margin-left:6px}
+.calcfig{max-width:720px;margin:4px auto;background:#fff;border:1px solid var(--line);border-radius:8px}
+.calcfig svg.il,svg.il.lnchart{width:100%;height:auto;display:block}
 /*HUBKIT_CSS 外伝共通のメイン画面(2026-12-06。4本の外伝で同じ)*/
 .hub{display:flex;flex-direction:column;gap:12px;padding:12px 16px}   /* 2026-12-06 舞台は画面の横いっぱい。上司のアドバイスは舞台の中の右上、習熟度・成績はタブ */
 .hpage>.wide{max-width:1100px}
@@ -619,15 +632,28 @@ var CHAPTERS=[
   {id:'jinji',  n:'人事と労働のルール', s:'人事',  rank:4, fee:15, col:'#2A8C7A', d:'人事評価・賃金・能力開発・労働基準法・社会保険(準備中)', wip:true},
   {id:'stp',    n:'市場と顧客',         s:'市場',  rank:4, fee:15, col:'#8A5A28', d:'STP・消費者行動・市場調査・関係性マーケティング(準備中)', wip:true},
   {id:'mix',    n:'4Pとブランド',       s:'4P',    rank:5, fee:18, col:'#3A6AA8', d:'製品・価格・流通・販売促進・ブランド・製品ライフサイクル(準備中)', wip:true},
-  {id:'boss',   n:'大手コンサルとのコンペ', s:'決戦', rank:5, fee:20, col:'#3A3A48', d:'これまでの知識をすべて使う総まとめ(準備中)', wip:true}
+  {id:'boss',   n:'大手コンサルとのコンペ', s:'決戦', rank:5, fee:20, col:'#3A3A48', d:'これまでの知識をすべて使う総まとめ(準備中)', wip:true},
+  /* 2026-12-09 依頼主の方針:運営管理を、軍司が下町の現場(工場・ハヤシマート・坂上不動産・下町運送)をまわって学ぶ。sj:'unei'=運営管理(企業経営理論の昇格審査・本試験には入れず、昇格の条件にもしない)。lw=講義をする人 */
+  {id:'useisan', n:'生産のしくみ',       s:'生産',  rank:0, fee:5,  col:'#4A6A8A', sj:'unei', lw:'kojo',     d:'見込生産と受注生産・個別/ロット/連続生産・レイアウトとP-Q分析・SLP・セル生産・サイクルタイム'},
+  {id:'uritchi', n:'立地と商圏',         s:'立地',  rank:0, fee:5,  col:'#A0601A', sj:'unei', lw:'sakagami', d:'商圏・ハフモデル・ライリーの法則・まちづくり三法・用途地域・商店街の類型・最寄品と買回り品'},
+  {id:'ukoutei', n:'工程と日程の管理',   s:'工程',  rank:1, fee:8,  col:'#2F6F9F', sj:'unei', lw:'kojo',     d:'PERTとクリティカルパス・ガントチャート・生産統制(進度・現品・余力)・ジョンソン法・ラインバランシング'},
+  {id:'umd',     n:'品ぞろえと値付け',   s:'MD',    rank:1, fee:8,  col:'#C83030', sj:'unei', lw:'hayashi',  d:'GMROI・交差比率・値入率・インストア・マーチャンダイジング・棚割・PI値・客単価'},
+  {id:'uie',     n:'作業の改善(IE)',     s:'IE',    rank:2, fee:10, col:'#3A7A5A', sj:'unei', lw:'kojo',     d:'工程分析と工程図記号・ECRS・動作経済の原則・標準時間・レイティング・作業測定(PTS・ワークサンプリング)'},
+  {id:'ubutsu',  n:'在庫と物流',         s:'物流',  rank:2, fee:10, col:'#7A5A2A', sj:'unei', lw:'nita',     d:'発注点・安全在庫・EOQ・定量/定期発注・ABC分析・DC/TC/PDC・共同配送・モーダルシフト・物流ABC'},
+  {id:'uqc',     n:'品質と設備保全',     s:'品質',  rank:3, fee:12, col:'#6A3A8A', sj:'unei', lw:'kojo',     d:'QC7つ道具・管理図・新QC7つ道具・保全の種類・TPM・設備総合効率・MTBFとMTTR'},
+  {id:'ujoho',   n:'流通の情報と店づくり', s:'流通', rank:3, fee:12, col:'#B04A6A', sj:'unei', lw:'hayashi',  d:'JANコードとチェックデジット・ITF・GS1-128・RFID・EDI・POS・陳列・期限表示とHACCP'}
 ];
+/* 科目のなかま:企業経営理論の分野か、運営管理の分野か */
+function isUnei(ch){var c=CH[ch];return !!(c&&c.sj==='unei');}
+function keieiChs(){return CHAPTERS.filter(function(c){return !c.sj;});}
+function uneiChs(){return CHAPTERS.filter(function(c){return c.sj==='unei';});}
 var CH={};CHAPTERS.forEach(function(c,i){c.i=i;CH[c.id]=c;});
 /* 昇格審査を受けられる上限(ランクの番号)。2026-12-06 の作りはじめでは Lv3(番号2)まで。分野を足したら上げる */
 var OPEN_RANK=4;   // 2026-12-06 Lv4(組織のかたち・やる気とリーダー)を足したので、Lv5 への昇格審査まで
 
 /* ランク(exp=昇格審査を受けられる経験値) */
 var RANKS=[
-  {n:'見習いコンサル',         exp:0,    say:'まずは社長の話をよく聞くこと。強み・弱み・機会・脅威に分けて整理できれば、打ち手は自然に見えてきますよ。'},
+  {n:'見習いコンサル',         exp:0,    say:'まずは社長の話をよく聞くこと。強み・弱み・機会・脅威に分けて整理できれば、打ち手は自然に見えてきますよ。工場やお店の現場の相談(運営管理)も来ます。現場を知るコンサルは強いですよ。'},
   {n:'アシスタント・コンサル', exp:420,  say:'次はPPMと競争の戦略。事業の組み合わせと、業界の力関係を読む目を養いましょう。'},
   {n:'コンサルタント',         exp:840,  say:'次は経営資源とイノベーション。会社の中にある本当の強みと、新しい価値の生み出し方を見ていきましょう。'},
   {n:'シニア・コンサルタント', exp:1260, say:'次は組織のかたちと、人のやる気。戦略を動かすのは、結局は人なのです。'},
@@ -747,7 +773,7 @@ function mastery(ch){
   ms.forEach(function(m){var r=s.ms[m.id];a+=r?r.st/3:0;m.qs.forEach(function(q){qn++;var b=qbox(q.id);if(b>=0)qt+=Math.min(b+1,4)/4;});});
   return Math.round((a/ms.length*.6+(qn?qt/qn:0)*.4)*100);
 }
-function missionsLeft(){return MISSIONS.filter(function(m){return unlocked(m.ch)&&!s.ms[m.id];}).length;}
+function missionsLeft(){return MISSIONS.filter(function(m){return unlocked(m.ch)&&!isUnei(m.ch)&&!s.ms[m.id];}).length;}   // 2026-12-09 運営管理の依頼は昇格の条件にしない
 function canPromo(){return s.rank<OPEN_RANK&&s.rank<RANKS.length-1&&s.exp>=RANKS[s.rank+1].exp&&missionsLeft()===0&&s.promoWait<=0;}
 function nextRankExp(){return s.rank<RANKS.length-1&&s.rank<OPEN_RANK?RANKS[s.rank+1].exp:null;}
 /* 今日の依頼:解放された分野ごとに、まだ終えていない最初のミッション */
@@ -1763,7 +1789,7 @@ GAMES.calc={
   init:function(lv){var qs=[];for(var i=0;i<lv.n;i++){var q=CALC_GEN[lv.kinds[i%lv.kinds.length]]();q.ai=q.opts.indexOf(q.a);qs.push(q);}
     return {lv:lv,qs:shuf(qs),i:0,t:lv.sec*timeMul(),lives:3+extraLife(),max:3+extraLife(),miss:0,ok:0,score:0,slow:slowMode(),fb:null};},
   view:function(st){var q=st.qs[st.i];
-    return '<div class="factcard" aria-live="polite"><span class="fl">第'+(st.i+1)+'問</span>'+markTerms(esc(q.q))+'</div>'+(st.slow?'':'<div class="tbar" aria-hidden="true"><i id="g-bar" style="width:'+Math.max(0,st.t/(st.lv.sec*timeMul())*100)+'%"></i></div>')+
+    return (q.fig?'<div class="calcfig">'+q.fig+'</div>':'')+'<div class="factcard" aria-live="polite"><span class="fl">第'+(st.i+1)+'問</span>'+markTerms(esc(q.q))+'</div>'+(st.slow?'':'<div class="tbar" aria-hidden="true"><i id="g-bar" style="width:'+Math.max(0,st.t/(st.lv.sec*timeMul())*100)+'%"></i></div>')+
       '<div class="bins">'+q.opts.map(function(x,j){return '<button class="bin" data-act="g" data-v="'+j+'"><span class="tiny muted">'+(j+1)+'</span> '+esc(nf(x,1))+' '+esc(q.unit)+'</button>';}).join('')+'</div>';},
   chips:function(st){return chip('ライフ',hearts(st.lives,st.max))+chip('問題',(st.i+1)+'/'+st.qs.length)+chip('点',st.score);},
   act:function(st,a,v){if(a!=='g')return;var q=st.qs[st.i], ok=+v===q.ai;
@@ -2511,7 +2537,7 @@ function renderMap(){
   var st=hubStage();   // 地図・オフィス・講義中・習熟度・成績のタブ
   var lect='';
   if(st==='lect'){var L=ui.lect,tm=td.filter(function(m){return m.ch===L.ch;})[0];
-    lect=lectHtml({ch:CH[L.ch],deck:LECT[L.ch],i:L.i,who:LECT_WHO,whoN:'三上所長',last:tm?'<button class="btn sm" data-act="mis" data-v="'+tm.id+'">この分野の依頼を受ける</button>':''});}
+    var lw=CH[L.ch].lw||LECT_WHO;lect=lectHtml({ch:CH[L.ch],deck:LECT[L.ch],i:L.i,who:lw,whoN:CAST[lw].n,last:tm?'<button class="btn sm" data-act="mis" data-v="'+tm.id+'">この分野の依頼を受ける</button>':''});}
   var b='';
   if(ui.paused)b+='<button class="abtn org" data-act="resume">▶ 再開:'+esc(pausedLabel())+'</button>';
   b+=evAdvBtn();
@@ -2520,7 +2546,8 @@ function renderMap(){
   if(due.length)b+='<button class="abtn org" data-act="review">定期点検 '+due.length+'問</button>';
   var lc=curLectCh();if(LECT[lc]&&!(s.lect&&s.lect[lc]))b+='<button class="abtn lec" data-act="lect" data-v="'+lc+'">講義「'+esc(CH[lc].n)+'」</button>';
   b+='<button class="abtn" data-act="exam">模擬試験(腕だめし)</button>';
-  var mast=CHAPTERS.map(function(c){var u=unlocked(c.id)&&!c.wip,ms=MISSIONS.filter(function(m){return m.ch===c.id;}),d=ms.filter(function(m){return s.ms[m.id];}).length;return mastRow(c,u,mastery(c.id),d,ms.length,!!LECT[c.id],s.lect&&s.lect[c.id]);}).join('');
+  var mrow=function(c){var u=unlocked(c.id)&&!c.wip,ms=MISSIONS.filter(function(m){return m.ch===c.id;}),d=ms.filter(function(m){return s.ms[m.id];}).length;return mastRow(c,u,mastery(c.id),d,ms.length,!!LECT[c.id],s.lect&&s.lect[c.id]);};
+  var mast='<div class="mhead">企業経営理論</div>'+keieiChs().map(mrow).join('')+'<div class="mhead">運営管理(現場めぐり:工場・ハヤシマート・坂上不動産・下町運送)</div>'+uneiChs().map(mrow).join('');
   var nq=Object.keys(s.qs).length, okR=0,nn=0;Object.keys(s.qs).forEach(function(id){nn+=s.qs[id].n;okR+=s.qs[id].ok;});
   var st3=MISSIONS.reduce(function(a,m){return a+(s.ms[m.id]?s.ms[m.id].st:0);},0);
   var moreN='これまでの成績・設定', more='<section class="panel hmore"><h3>これまでの成績・設定</h3><div class="stats"><div>全体の習熟度<b>'+mastery()+'%</b></div><div>集めた★<b>'+st3+'/'+MISSIONS.length*3+'</b></div><div>確認問題の正答率<b>'+(nn?Math.round(okR/nn*100):0)+'%</b></div><div>答えた問題<b>'+nq+'/'+QLIST.length+'</b></div></div>'+
@@ -2770,7 +2797,7 @@ function gameScreen(gs,m,from){
 }
 function thanksMsg(m,good){
   var c=CAST[m.who];
-  var T={machida:'助かったよ! うちの強みが何なのか、やっと言葉にできた。',sakura:'ありがとう! お礼に焼きたてのメロンパン、持っていってね。',bucho:'うむ、見事だ。役員会でも、この整理で説明しよう。',shiten:'よくわかった。お客さまの計画づくりにも、さっそく使わせてもらうよ。',mikami:'よくできました。その調子ですよ。',mama:'ありがとう、今度一杯おごるわね。',haruka:'ありがとう! 次の一手が見えてきました。',sakagami:'うむ、さすがだ。引き継ぎの話も、また相談させてくれ。',okami:'まあ、心強いわ。お礼に温泉に入っていって。',hayashi:'助かりました! 店のみんなとも共有します。',aoki:'ありがとう! これでうちの事業の地図がはっきりしたよ。',mori:'ありがとう。小さくても戦える場所が、見えてきたわ。'};
+  var T={machida:'助かったよ! うちの強みが何なのか、やっと言葉にできた。',sakura:'ありがとう! お礼に焼きたてのメロンパン、持っていってね。',bucho:'うむ、見事だ。役員会でも、この整理で説明しよう。',shiten:'よくわかった。お客さまの計画づくりにも、さっそく使わせてもらうよ。',mikami:'よくできました。その調子ですよ。',mama:'ありがとう、今度一杯おごるわね。',haruka:'ありがとう! 次の一手が見えてきました。',sakagami:'うむ、さすがだ。引き継ぎの話も、また相談させてくれ。',okami:'まあ、心強いわ。お礼に温泉に入っていって。',hayashi:'助かりました! 店のみんなとも共有します。',aoki:'ありがとう! これでうちの事業の地図がはっきりしたよ。',mori:'ありがとう。小さくても戦える場所が、見えてきたわ。',kojo:'助かりました! さっそく現場の朝礼で話してみます。',nita:'なるほどな! トラックの回し方、さっそく見直してみるよ。'};
   return good?(T[m.who]||'ありがとう!'):c.n+':ありがとう。また相談させてね。';
 }
 function missionResult(){
@@ -2786,7 +2813,7 @@ function missionResult(){
 function cardHtml(m,lock){
   if(lock)return '<div class="kcard lock"><h4>🔒 '+esc(m.t)+'</h4><div class="small">まだ受けていない依頼です('+esc(CAST[m.who].n)+')</div></div>';
   var best=s.ms[m.id];
-  return '<div class="kcard"><h4>'+chTag(m.ch)+esc(m.card.t)+(best?' <span class="cleared">'+'★'.repeat(best.st)+'</span>':'')+'</h4><ul>'+m.card.b.map(function(x){return '<li>'+markTerms(esc(x))+'</li>';}).join('')+'</ul>'+pastLine(m.id)+'<div class="src">ミッション「'+esc(m.t)+'」('+esc(CAST[m.who].n)+')・'+esc(GAMES[m.g].n)+'</div></div>';
+  return '<div class="kcard"><h4>'+chTag(m.ch)+esc(m.card.t)+(best?' <span class="cleared">'+'★'.repeat(best.st)+'</span>':'')+'</h4><ul>'+m.card.b.map(function(x){return '<li>'+markTerms(esc(x))+'</li>';}).join('')+'</ul>'+(m.card.m?'<div class="goro"><b>💡 覚え方</b> '+esc(m.card.m)+'</div>':'')+pastLine(m.id)+'<div class="src">ミッション「'+esc(m.t)+'」('+esc(CAST[m.who].n)+')・'+esc(GAMES[m.g].n)+'</div></div>';
 }
 function finishMission(){
   var ms=ui.ms, m=MISSION[ms.id], prev=s.ms[m.id], gst=ms.gst, ok=ms.res.filter(Boolean).length, ng=ms.res.length-ok, exp, fee, rep=!!prev;
@@ -2829,22 +2856,24 @@ function pickQs(n,chs,preferSeen){
 }
 function weakList(){return Object.keys(s.qs).filter(function(id){var r=s.qs[id];return QS[id]&&r.n>r.ok;}).sort(function(a,b){var A=s.qs[a],B=s.qs[b];return (A.ok/A.n-B.ok/B.n)||(B.n-A.n);});}
 function startExam(kind,n,scope){
-  var chs=scope==='all'?CHAPTERS.map(function(c){return c.id;}):CH[scope]?[scope]:CHAPTERS.filter(function(c){return unlocked(c.id);}).map(function(c){return c.id;});
-  if(kind==='promo')n=PROMO_N;
-  if(kind==='final'){n=25;chs=CHAPTERS.map(function(c){return c.id;});}
+  var ids=function(L){return L.map(function(c){return c.id;});};   // 2026-12-09 企業経営理論の試験には運営管理を入れない。運営管理は scope='unei'
+  var chs=scope==='all'?ids(keieiChs()):scope==='unei'?ids(uneiChs().filter(function(c){return unlocked(c.id);})):CH[scope]?[scope]:ids(keieiChs().filter(function(c){return unlocked(c.id);}));
+  if(kind==='promo'){n=PROMO_N;chs=ids(keieiChs().filter(function(c){return unlocked(c.id);}));}
+  if(kind==='final'){n=25;chs=ids(keieiChs());}
   var list=pickQs(n,chs,kind==='promo');
   ui.view='exam';
-  ui.ex={kind:kind,list:list,i:0,ans:{},order:{},start:Date.now(),limit:Math.round(list.length*144),done:false};
+  ui.ex={kind:kind,scope:scope,list:list,i:0,ans:{},order:{},start:Date.now(),limit:Math.round(list.length*144),done:false};
   list.forEach(function(id){ui.ex.order[id]=shuffle(QS[id].c.length);});
   render();
 }
-function examTitle(k){return k==='promo'?'昇格審査':k==='final'?'企業経営理論 本試験':'腕だめし(模擬試験)';}
+function examTitle(k){return k==='promo'?'昇格審査':k==='final'?'企業経営理論 本試験':ui.ex&&(ui.ex.scope==='unei'||isUnei(ui.ex.scope))?'腕だめし(運営管理)':'腕だめし(模擬試験)';}
 function renderExamSetup(){
-  var un=CHAPTERS.filter(function(c){return unlocked(c.id)&&!c.wip;});
+  var un=keieiChs().filter(function(c){return unlocked(c.id)&&!c.wip;}), uu=uneiChs().filter(function(c){return unlocked(c.id)&&!c.wip;});
   return topBar()+'<div class="result"><div class="qcard"><h3 style="color:var(--blue)">腕だめし(模擬試験)</h3><p class="small" style="margin:0">本試験と同じく、答え合わせは最後にまとめて。1問あたり2分24秒(25問で60分)の目安時間を表示します。間違えた問題は定期点検に回ります。</p>'+
   '<div class="small"><b>解放ずみの分野</b>:'+esc(un.map(function(c){return c.n;}).join('・'))+'</div>'+
   '<div class="tbtns"><button class="btn primary" data-act="exgo" data-v="10:open">10問(解放ずみの分野)</button><button class="btn" data-act="exgo" data-v="25:open">25問(解放ずみの分野)</button><button class="btn" data-act="exgo" data-v="25:all">25問(全範囲・本試験の予行)</button></div>'+
   '<div class="small"><b>分野をしぼって10問</b></div><div class="tabs">'+un.map(function(c){return '<button data-act="exgo" data-v="10:'+c.id+'">'+esc(c.n)+'</button>';}).join('')+'</div>'+
+  (uu.length?'<div class="small"><b>運営管理(現場めぐり)</b>:企業経営理論の試験とは別に、運営管理だけで腕だめし</div><div class="tbtns"><button class="btn" data-act="exgo" data-v="10:unei">10問(運営管理・解放ずみ)</button></div><div class="tabs">'+uu.map(function(c){return '<button data-act="exgo" data-v="10:'+c.id+'">'+esc(c.n)+'</button>';}).join('')+'</div>':'')+
   '<div class="tiny muted">経験値は1問4。全範囲は、まだ解放されていない分野の問題もふくみます。</div>'+
   '<div class="qfoot"><button class="btn" data-act="map">もどる</button></div></div></div>';
 }
@@ -2900,13 +2929,13 @@ function endingHtml(){
   '<div class="senmu" style="box-shadow:none">'+face('mikami',null,{happy:true})+'<div><div class="who">三上所長</div><p>合格おめでとうございます! 社長の話を聞き、整理し、打ち手を示す。もう立派な町の参謀ですね。これからも、下町の会社を一緒に支えていきましょう。</p></div></div>'+
   meFin()+
   '<div class="gain"><div>依頼<b>'+Object.keys(s.ms).length+'/'+MISSIONS.length+'件</b></div><div>集めた★<b>'+st3+'/'+MISSIONS.length*3+'</b></div><div>正答率<b>'+(n?Math.round(ok/n*100):0)+'%</b></div><div>かかった日数<b>'+s.day+'日</b></div></div>'+
-  '<p class="small" style="margin:0">財務・会計と運営管理は本編(継太の町工場)で、経済学・経済政策・経営法務・経営情報システムは外伝で学べます(経営ゲームのトップから)。ここからも定期点検・練習ラボ・腕だめしで続けられます。</p><div class="qfoot"><button class="btn primary" data-act="endok">町の地図へ</button></div></div></div>';
+  '<p class="small" style="margin:0">財務・会計は本編(継太の町工場)で、運営管理はこの物語の現場めぐりと本編で、経済学・経済政策・経営法務・経営情報システムは外伝で学べます(経営ゲームのトップから)。ここからも定期点検・練習ラボ・腕だめしで続けられます。</p><div class="qfoot"><button class="btn primary" data-act="endok">町の地図へ</button></div></div></div>';
 }
 
 /* --- 要点ノート・練習ラボ・備品・遊び方 --- */
 function renderNote(){
   var c=ui.noteCh||CHAPTERS[0].id, o=topBar(), wk=weakList();
-  var tabs='<div class="tabs" role="tablist"><button role="tab" aria-selected="'+(c==='weak')+'" class="'+(c==='weak'?'on':'')+'" data-act="notech" data-v="weak">よく間違える問題 '+wk.length+'</button>'+CHAPTERS.map(function(x){var ms=MISSIONS.filter(function(m){return m.ch===x.id;}),n=ms.filter(function(m){return s.ms[m.id];}).length;return '<button role="tab" aria-selected="'+(x.id===c)+'" class="'+(x.id===c?'on':'')+'" data-act="notech" data-v="'+x.id+'">'+esc(x.n)+' '+n+'/'+ms.length+'</button>';}).join('')+'</div>';
+  var tabs='<div class="tabs" role="tablist"><button role="tab" aria-selected="'+(c==='weak')+'" class="'+(c==='weak'?'on':'')+'" data-act="notech" data-v="weak">よく間違える問題 '+wk.length+'</button>'+CHAPTERS.map(function(x){var ms=MISSIONS.filter(function(m){return m.ch===x.id;}),n=ms.filter(function(m){return s.ms[m.id];}).length;return (x.id==='useisan'?'<span class="tsep">運営管理:</span>':'')+'<button role="tab" aria-selected="'+(x.id===c)+'" class="'+(x.id===c?'on':'')+'" data-act="notech" data-v="'+x.id+'">'+esc(x.n)+' '+n+'/'+ms.length+'</button>';}).join('')+'</div>';
   var head='<h2 style="color:var(--blue);font-size:20px">要点ノート</h2><p class="small muted" style="margin:0">依頼を終えると、その分野の要点カードがたまります。本試験の直前に見直す「まとめノート」として使えます。点線の言葉は、AIロボのストラが説明します。</p>'+tabs;
   if(c==='weak'){
     var rows=wk.slice(0,30).map(function(id){var q=QS[id],r=s.qs[id],m=MISSION[q.mid];
@@ -2921,7 +2950,7 @@ function renderLab(){
   var o=topBar()+'<div class="wide"><h2 style="color:var(--blue);font-size:20px">練習ラボ</h2><p class="small muted" style="margin:0">終えた依頼のゲームを、何度でも遊べます。ハイスコアをねらいましょう。★が前より増えると、ふえた★の分だけ経験値(1つ10)が入ります。</p>';
   CHAPTERS.forEach(function(c){
     var ms=MISSIONS.filter(function(m){return m.ch===c.id;});if(!unlocked(c.id)||!ms.length)return;
-    o+='<h3 style="font-size:15px;margin-top:6px">'+chTag(c.id)+esc(c.n)+'</h3><div class="labgrid">'+ms.map(function(m){var r=s.ms[m.id];
+    o+=(c.id==='useisan'?'<h2 style="color:var(--blue);font-size:17px;margin:14px 0 0">運営管理(現場めぐり)</h2>':'')+'<h3 style="font-size:15px;margin-top:6px">'+chTag(c.id)+esc(c.n)+'</h3><div class="labgrid">'+ms.map(function(m){var r=s.ms[m.id];
       return '<div class="labc'+(r?'':' lock')+'"><b>'+esc(m.t)+'</b><p>'+esc(GAMES[m.g].n)+' ・ '+esc(CAST[m.who].n)+'</p><p>'+(r?'最高 <span class="cleared">'+'★'.repeat(r.st)+'</span>'+(s.hi[m.id]?' ・ ハイスコア '+s.hi[m.id]:''):'まだ依頼を受けていません')+'</p><div class="gbtns">'+(r?'<button class="btn primary" data-act="labgo" data-v="'+m.id+'">練習する</button>':'')+'</div></div>';}).join('')+'</div>';
   });
   return o+'</div>';
@@ -2936,7 +2965,8 @@ function renderShop(){
 }
 function helpBody(){
   return '<div class="help">'+
-  '<h4>どんなゲーム?</h4><p>大手コンサルから独立した中小企業診断士・軍司策馬になって、「下町経営サポート」で町の社長たちの相談に乗ります。社長の話を整理して打ち手を考え、事業の組み合わせや業界の力関係を読み解きます。ゲームの中身は、中小企業診断士 一次試験「企業経営理論」の出題範囲そのものです。財務・会計と運営管理は、本編(継太の町工場)で専務や現場から学べます。</p>'+
+  '<h4>どんなゲーム?</h4><p>大手コンサルから独立した中小企業診断士・軍司策馬になって、「下町経営サポート」で町の社長たちの相談に乗ります。社長の話を整理して打ち手を考え、事業の組み合わせや業界の力関係を読み解きます。ゲームの中身は、中小企業診断士 一次試験「企業経営理論」の出題範囲そのものです。財務・会計は、本編(継太の町工場)で専務から学べます。</p>'+
+  '<p><b>運営管理も、軍司が学べます</b>(2026-12-09)。町田製作所の工場長、ハヤシマートの林店長、坂上不動産の坂上社長、下町運送の荷田社長などの現場の相談に乗りながら、生産のしくみ・立地と商圏・工程と日程・品ぞろえと値付け・作業の改善(IE)・在庫と物流・品質と設備保全・流通の情報と店づくりの8分野を学びます。講義は現場の人が教えます。運営管理の依頼は昇格審査の条件にはならず、企業経営理論の昇格審査・本試験にも出ません(腕だめしの「運営管理」で別に解けます)。定期点検には両方の問題がまざって出ます。新しいミニゲームは<b>ラインを区切る</b>(作業の並びに区切りを入れて、サイクルタイムの線の下に詰める)と、図を見て解く計算ドリル(PERTの網・ジョンソン法の表・JANコード)。要点カードの「💡 覚え方」は、語呂や対比で覚えるためのひとことです。</p>'+
   '<p><b>作りかけの版です。</b>いまは Lv1〜4 の8分野(経営計画とドメイン・成長と多角化・PPMと経験曲線・競争の戦略・経営資源と価値連鎖・イノベーション・組織のかたち・やる気とリーダー)を遊べます。Lv5 への昇格審査までは受けられ、その先の分野(人事・マーケティング・決戦)は、これから足していきます。</p>'+
   '<h4>メイン画面</h4><p>左は「下町の地図」と「下町経営サポート(オフィス)」をタブで切りかえます。オフィスは斜め上から見た絵で、三上所長を押すと講義、AIロボを押すと用語の説明。右上は三上所長のアドバイス(昇格審査・定期点検・模擬試験のボタンもここ)、その下が分野ごとの習熟度です。地図は、住居地域(黄緑)・商業地域(桃色)・準工業地域(薄紫)・工業地域(水色)に色分けしてあり、車や船、町の人が行き来します。あなたの職場は光っていて、押すとオフィスの中を見られます。<b>備品をそろえると、オフィスでイベントが起き、ふだんの依頼とは別の「★特別依頼」が来ます</b>(備品の画面に、そろえる物が出ます。特別依頼は確認問題で、6割の正解で報酬と経験値)。</p><h4>1日の流れ</h4><ul><li>メイン画面の下町の地図で、「!」の出ている人(依頼主)を押して依頼を受けます。先に、右の「分野ごとの習熟度」の「講義」で、三上所長に絵のスライドで教わることもできます(受けなくても依頼に進めます)。</li><li>依頼人の話と遊び方を読んで、ミニゲームに挑みます。うまくいくと★1〜3。★0は失敗(何度でもやり直せます)。</li><li>ゲームのあとは「本試験ではこう出る」確認問題(4択・2問)。答えると、選択肢ごとの解説と三上所長のひとことが出ます。</li><li>最後に要点カードが手に入り、経験値と報酬がもらえます。依頼1件で1日進みます。</li></ul>'+
   '<h4>ミニゲーム</h4><ul><li><b>社長の話を診断</b>:社長の話を1枚ずつ、強み・弱み・機会・脅威(または業界の5つの競争要因)に仕分け、そのあと打ち手を選ぶ。2次試験の与件文を読む練習にもなります。</li><li><b>マトリクスに置く</b>:打ち手や事業のカードを、アンゾフの成長ベクトルやPPMの2×2の表に置く。</li><li><b>計算ドリル</b>:市場シェア・相対市場シェア・市場成長率・経験曲線の計算(4択)。</li><li><b>仕分けラッシュ</b>:ドメインの定義、多角化の型、基本戦略、競争地位などの用語の仕分け。</li></ul>'+
@@ -3185,6 +3215,869 @@ document.addEventListener('keydown',function(e){if(hubKey(e))return;
 });
 
 /* テスト用の入口(自動テストから使う) */
+/* ============================================================
+   運営管理(2026-12-09 依頼主の方針):軍司が、町田製作所(工場)・ハヤシマート・坂上不動産・下町運送などの現場をまわり、
+   運営管理の単元を学ぶ。分野は CHAPTERS の sj:'unei'(企業経営理論の昇格審査・本試験には入れない。昇格の条件にもしない)。
+   lw=講義をする人(CAST の id)。要点カードの m=覚え方(語呂・対比・イメージ)
+   ============================================================ */
+Object.assign(CAST,{
+  kojo:{n:'工場長', r:'町田製作所の工場長(生産の現場の責任者)', o:{hair:'#9a9a9a',hs:'crew',suit:'#5a6a7a',work:true,cap:'#f8d030'}},
+  nita:{n:'荷田社長', r:'「下町運送」の社長(トラック12台と倉庫)', o:{hair:'#3a3a3a',hs:'spiky',suit:'#2A6A3A',work:true,cap:'#2A6A3A'}}
+});
+HOME.kojo='fac';HOME.nita='unso';
+
+/* ---- 仕分けラッシュのデッキ(運営管理) ---- */
+Object.assign(DECKS,{
+  mikomi:{bins:['見込生産','受注生産'],sub:['売れる量を予測して、先に作る','注文を受けてから作る'],cards:[
+    ['スーパーに並べる食パンを、毎朝決まった数だけ焼いておく',0,'売れる量を予測して先に作るので見込生産。'],
+    ['お客の図面を受け取ってから、1個だけの金型を作る',1,'注文を受けてから作るので受注生産。'],
+    ['売れ筋の文房具を、需要予測にもとづいて月ごとにまとめて作る',0,'予測にもとづく見込生産。'],
+    ['結婚式場から注文を受けて、引き出物の名入れの皿を焼く',1,'注文の内容が決まってから作るので受注生産。'],
+    ['在庫を持って、注文が来たらすぐ出荷できるようにしておく',0,'見込生産は製品在庫を持ち、すぐ届けられる。'],
+    ['売れ残り(在庫)のリスクを負う代わりに、お客を待たせない',0,'見込生産の長所と短所。'],
+    ['お客の仕様が一品ごとにちがい、納期(リードタイム)が長くなりやすい',1,'受注生産の特徴。'],
+    ['需要予測の精度が、利益を大きく左右する',0,'予測が外れると欠品や売れ残りになる。見込生産。'],
+    ['設計から始める個別の機械を、注文ごとに作る',1,'個別受注生産。'],
+    ['製品在庫は原則として持たず、受注残を管理する',1,'受注生産は製品在庫をほとんど持たない。']]},
+  layout:{bins:['製品別レイアウト','工程別レイアウト','グループ別(セル)レイアウト','固定式レイアウト'],sub:['少品種多量・ラインで流す','多品種少量・同じ機械を集める','中くらい・似た部品をまとめる','大きな物・人と機械が動く'],cards:[
+    ['毎日同じ部品を大量に作るので、加工の順番どおりに機械を一列に並べる',0,'少品種多量は製品別(ライン)レイアウト。'],
+    ['旋盤は旋盤の場所、フライス盤はフライス盤の場所に集めて置く',1,'同じ種類の機械を集めるのは工程別(機能別)レイアウト。'],
+    ['P-Q分析で、品種が多く1品あたりの量が少ないグループに向く',1,'多品種少量は工程別レイアウト。'],
+    ['P-Q分析で、品種が少なく1品あたりの量が多いグループに向く',0,'少品種多量は製品別レイアウト。'],
+    ['形や工程の似た部品をグループにまとめ、その加工に必要な機械をひとまとまりに置く',2,'グループ・テクノロジーを使うグループ別(セル)レイアウト。'],
+    ['P-Q分析で、品種も量も中くらいのグループに向く',2,'中品種中量はグループ別レイアウト。'],
+    ['船や大型の機械のように、製品を動かさず、人や設備のほうが集まって組み立てる',3,'製品を固定して周りが動くのは固定式レイアウト。'],
+    ['仕掛品の流れが入り組み、運搬が長くなりやすいが、品種の変化に強い',1,'工程別レイアウトの長所と短所。'],
+    ['ライン全体が止まると全部が止まり、品種の変化には弱いが、効率は高い',0,'製品別レイアウトの長所と短所。'],
+    ['橋げたや大型の工作機械を、その場所で組み立てる',3,'固定式レイアウト。']]},
+  cell:{bins:['ライン生産(流れ作業)','セル生産'],sub:['工程ごとに人を並べ、ベルトで流す','少人数のまとまりで仕上げまで作る'],cards:[
+    ['ベルトコンベヤの前に作業者がならび、1人が1つの作業だけを受け持つ',0,'分業の流れ作業はライン生産。'],
+    ['1人の作業者が、部品の取りつけから検査まで、屋台のような作業台で全部やる',1,'1人生産方式(屋台方式)のセル生産。'],
+    ['同じ物を大量に、効率よく作るのに向く',0,'少品種多量はライン生産。'],
+    ['多品種少量で、注文の変化に合わせて作るものを変えやすい',1,'セル生産は変化に強い。'],
+    ['いくつもの作業ができる「多能工」を育てることが前提になる',1,'セル生産では1人が多くの作業を受け持つので多能工が必要。'],
+    ['1人の作業者が、U字に並んだ機械を順に回りながら加工する',1,'巡回方式のセル生産。U字ラインが多い。'],
+    ['いちばん遅い工程に合わせて全体の速さが決まり、ほかの工程に手待ちが出やすい',0,'ライン生産の弱み(バランスロス)。'],
+    ['作業者が完成まで受け持つので、仕事のやりがい(達成感)を感じやすい',1,'セル生産のよい点。'],
+    ['ベルトコンベヤなどの大きな設備投資がいる',0,'ライン生産は設備が大がかり。'],
+    ['何人かで作業を分けて受け持ち、少人数のまとまりで完成させる',1,'分割方式のセル生産。']]},
+  machi3:{bins:['大規模小売店舗立地法','都市計画法(用途地域など)','中心市街地活性化法'],sub:['店のまわりの生活環境に配慮','どこに何を建てられるか','町のまん中を元気にする'],cards:[
+    ['店舗面積が1,000㎡をこえる大型店を新しく出すとき、都道府県に届け出る',0,'大規模小売店舗立地法(大店立地法)の対象は1,000㎡超。'],
+    ['大型店の出店で、駐車場の台数・騒音・ごみの出し方など、まわりの生活環境への配慮を求める',0,'大店立地法は生活環境への配慮が目的。'],
+    ['近くの商店を守るために、大型店の出店そのものを数で調整する(需給調整)ことはしない',0,'大店立地法は需給調整をしない(前の大店法との違い)。'],
+    ['床面積1万㎡をこえる大規模集客施設は、商業地域・近隣商業地域・準工業地域にしか建てられない',1,'2006年の改正都市計画法(まちづくり三法の見直し)。'],
+    ['住居系・工業系など、全部で13の用途地域を定め、建てられる建物を決める',1,'用途地域は都市計画法(建築基準法とセット)。'],
+    ['市町村が基本計画をつくり、内閣総理大臣の認定を受けると、重点的な支援が受けられる',2,'中心市街地活性化法の基本計画。'],
+    ['空き店舗が増えた駅前の商店街に、人が住み、集まる仕組みを取り戻す',2,'中心市街地の活性化がねらい。'],
+    ['町の中心部に、住まい・商業・公共施設をまとめる「コンパクトなまちづくり」を進める',2,'中心市街地活性化法(2006年改正)の考え方。'],
+    ['市街化区域と市街化調整区域に分け、むやみに市街地が広がらないようにする',1,'区域区分は都市計画法。'],
+    ['大型店の夜間の営業で、荷物の積みおろしの音が出ないよう配慮を求める',0,'騒音は大店立地法の配慮事項。']]},
+  shoten:{bins:['近隣型商店街','地域型商店街','広域型商店街','超広域型商店街'],sub:['最寄品・歩いて来る','最寄品と買回り品・やや広い','大型店あり・買回り品が多い','有名・高級専門店・遠くから'],cards:[
+    ['近所の人が、毎日の食料品や日用品を、歩きや自転車で買いに来る',0,'最寄品中心で地元客は近隣型。'],
+    ['八百屋・魚屋・豆腐屋など、毎日使う物の店が中心',0,'最寄品の店が中心なのは近隣型。'],
+    ['最寄品の店と、服や靴などの買回り品の店がまじり、バスで来る人もいる',1,'最寄品と買回り品が混在し、近隣型より広い範囲から来るのは地域型。'],
+    ['百貨店や量販店などの大型店があり、最寄品より買回り品の店が多い',2,'大型店があり買回り品が多いのは広域型。'],
+    ['有名専門店や高級専門店が中心で、遠くからも買い物客が来る',3,'超広域型。'],
+    ['ほかの県からも観光をかねて人が集まる、全国に知られた繁華街',3,'遠距離から来街するのは超広域型。'],
+    ['駅前の大型スーパーと専門店街がそろい、休日は車で家族連れが来る',2,'大型店と買回り品は広域型。'],
+    ['住宅街の中の小さな通りで、顔なじみのお客がほとんど',0,'近隣型。'],
+    ['近隣型より少し広い範囲のお客が、日用品とあわせて服や雑貨も見に来る',1,'地域型。'],
+    ['ブランドの路面店がならび、遠方からの来街者が多い',3,'超広域型。']]},
+  zone:{bins:['1万㎡超の大型店を建てられる','建てられない'],sub:['大規模集客施設OK','大規模集客施設NG'],cards:[
+    ['商業地域',0,'大規模集客施設を建てられる3つの用途地域の1つ。'],
+    ['近隣商業地域',0,'建てられる3つの用途地域の1つ。'],
+    ['準工業地域',0,'建てられる3つの用途地域の1つ(工業地域とまちがえやすい)。'],
+    ['工業地域',1,'2006年の改正で、工業地域には建てられなくなった。'],
+    ['工業専用地域',1,'工場のための地域。店も住宅も原則として建てられない。'],
+    ['第一種低層住居専用地域',1,'低い住宅の環境を守る地域。'],
+    ['第一種住居地域',1,'住居系の地域。大規模集客施設は建てられない。'],
+    ['第二種住居地域',1,'2006年の改正で、建てられなくなった。'],
+    ['準住居地域',1,'2006年の改正で、建てられなくなった。'],
+    ['田園住居地域',1,'農地と調和した低い住宅の地域。'],
+    ['用途地域の指定のない区域(白地地域)',1,'原則として建てられない(都市計画の手続きがいる)。']]},
+  tosei:{bins:['進度管理','現品管理','余力管理'],sub:['日程どおり進んでいるか','モノがどこに・いくつあるか','人と機械の手のあき'],cards:[
+    ['日程計画と実際の進み具合を比べ、遅れている仕事を取り戻す手を打つ',0,'進み具合(進捗)を管理するのは進度管理。'],
+    ['ガントチャートや流動数曲線で、予定と実績の差をつかむ',0,'進度管理の道具。'],
+    ['追番(製造番号の通し番号)で、何番まで作り終えたかを見る',0,'追番管理は進度管理の方法。'],
+    ['材料や仕掛品が、いまどの工程に、いくつあるのかをつかむ',1,'モノの所在と数量は現品管理。'],
+    ['倉庫の部品の置き場所を決め、帳簿の数と実物の数を合わせる',1,'現品管理。'],
+    ['運搬中や保管中の仕掛品がなくなったり、まざったりしないようにする',1,'現品管理。'],
+    ['工程ごとの能力(人・機械の時間)と、仕事の量(負荷)を比べる',2,'能力と負荷を比べて調整するのは余力管理(工数管理)。'],
+    ['手のあいている工程の作業者に、忙しい工程の仕事を手伝ってもらう',2,'仕事量の調整は余力管理。'],
+    ['負荷が能力をこえそうな週は、残業や外注で能力を増やす',2,'余力管理。'],
+    ['納期が近い注文の作業の順番を入れかえて、遅れを取り戻す',0,'遅れの回復は進度管理。']]},
+  ism:{bins:['スペース・マネジメント','価格主導型の販促','非価格主導型の販促'],sub:['売場と棚の配置','値段で買う気にさせる','値段以外で買う気にさせる'],cards:[
+    ['売場のどこにどの売り場を置くか、お客の通り道(動線)を考えて決める',0,'売場の配置(フロア・マネジメント)はスペース・マネジメント。'],
+    ['棚のどの段に、どの商品を、何列(フェイス)で並べるか決める',0,'棚割(シェルフ・マネジメント)もスペース・マネジメント。'],
+    ['よく売れる商品の棚の幅を広げ、売れない商品の棚を減らす',0,'スペースの割り当て。'],
+    ['今週だけ、食パンを2割引きにする特売',1,'値引きは価格主導型のインストア・プロモーション。'],
+    ['2個買うと1個あたりが安くなる「まとめ買い」の値付け',1,'バンドル販売も価格主導型。'],
+    ['次回使える割引クーポンを、レシートと一緒に渡す',1,'クーポンは価格主導型。'],
+    ['焼きたてのパンを、店頭で小さく切って試食してもらう',2,'試食(サンプリング)は値段に頼らない販促。'],
+    ['「店長おすすめ」の手書きPOPを、商品の横に貼る',2,'POP広告は非価格主導型。'],
+    ['パン職人が店内で生地を伸ばして見せる実演販売',2,'実演販売(デモンストレーション)は非価格主導型。'],
+    ['増量パック(同じ値段で量が2割多い)',1,'実質の値下げなので価格主導型。']]},
+  kigo:{bins:['○ 加工','⇨ 運搬','▽ 貯蔵','D 滞留','□ 数量検査','◇ 品質検査'],sub:['形や性質を変える','場所を移す','計画して置いておく','予定外に待たされる','数をかぞえる','よしあしを調べる'],cards:[
+    ['旋盤で丸い棒を削って、軸の形にする',0,'形を変えるのは加工(○)。'],
+    ['部品を熱処理して、かたくする',0,'性質を変えるのも加工(○)。'],
+    ['フォークリフトで、仕掛品を次の工程へ移す',1,'場所を移すのは運搬。'],
+    ['台車で材料を倉庫から機械の横まで持ってくる',1,'運搬。'],
+    ['完成品を、出荷の日まで計画どおり倉庫に保管する',2,'計画して置いておくのは貯蔵(▽)。'],
+    ['材料を、使う予定に合わせて材料置き場にためておく',2,'計画的な保管は貯蔵。'],
+    ['前の工程が遅れて、仕掛品が機械の前で順番待ちになっている',3,'予定外の待ちは滞留(D)。D は Delay の D。'],
+    ['検査員の手があかず、加工の終わった部品が台の上で止まっている',3,'計画にない待ちは滞留。'],
+    ['できあがった部品の個数を数えて、伝票と合っているか確かめる',4,'数量検査(□)。'],
+    ['ノギスで寸法をはかり、図面どおりかを調べる',5,'品質検査(◇)。'],
+    ['表面にきずがないかを目で見て調べる',5,'品質検査。'],
+    ['入荷した箱の数を数えて受け取る',4,'数量検査。']]},
+  dosa:{bins:['身体の使用に関する原則','作業場の配置に関する原則','工具・設備の設計に関する原則'],sub:['からだの動かし方','物の置き場所と環境','道具と機械のくふう'],cards:[
+    ['両手は同時に動き始め、同時に終わるようにする',0,'身体の使用に関する原則。'],
+    ['両腕は、反対の方向に、左右対称に動かす',0,'身体の使用に関する原則。'],
+    ['手の動きは、急に向きを変えず、なめらかな曲線にする',0,'身体の使用に関する原則。'],
+    ['できるだけ短い距離、少ない動作で作業する',0,'身体の使用に関する原則(動作の数・距離を減らす)。'],
+    ['工具や材料は、決まった場所に置いておく',1,'作業場の配置に関する原則(定位置)。'],
+    ['工具や材料は、手の届く範囲(作業域)の中に置く',1,'作業場の配置に関する原則。'],
+    ['重力を利用して、部品が手もとまで落ちてくる容器を使う',1,'作業場の配置に関する原則(重力送り)。'],
+    ['手もとを明るくし、作業台といすの高さを作業者に合わせる',1,'作業場の配置(作業環境)に関する原則。'],
+    ['治具や足踏みの装置で物を押さえ、手は作業に使えるようにする',2,'工具・設備の設計に関する原則。'],
+    ['2つ以上の工具は、できるだけ1つにまとめる',2,'工具・設備の設計に関する原則(工具の組み合わせ)。'],
+    ['レバーやハンドルは、からだの姿勢を変えずに楽に操作できる位置と形にする',2,'工具・設備の設計に関する原則。']]},
+  sokutei:{bins:['ストップウォッチ法','PTS法','ワークサンプリング法','標準時間資料法'],sub:['作業を見て、時間を直接はかる','動作ごとに決まった時間を当てはめる','瞬間を何度も見て、割合を推定','過去のデータを式・表にして使う'],cards:[
+    ['作業者の作業を何回か観測し、ストップウォッチで時間をはかる',0,'時間研究(ストップウォッチ法)。'],
+    ['観測した時間を、作業者の速さに合わせて補正する(レイティング)必要がある',0,'ストップウォッチ法ではレイティングが必要。'],
+    ['「手をのばす」「つかむ」など基本の動作ごとに、あらかじめ決められた時間値を当てはめる',1,'PTS法(MTM法・WF法など)。'],
+    ['まだ始まっていない作業でも、動作の手順がわかれば時間を決められる',1,'PTS法は作業の前でも設定できる。'],
+    ['決められた時間値を使うので、レイティングがいらない',1,'PTS法の特徴。'],
+    ['ランダムな時刻に作業者を見て、「作業中・手待ち・打ち合わせ」などの回数を数える',2,'瞬間観測のワークサンプリング法。'],
+    ['観測の回数を増やすと、統計的に割合の精度が上がる',2,'ワークサンプリング法は統計の考え方。'],
+    ['余裕率(作業以外の時間の割合)を決めるのに使われる',2,'ワークサンプリング法の使い道。'],
+    ['過去に測った作業時間のデータを集め、「長さ×何秒+段取り何秒」のような式にしておく',3,'標準時間資料法。'],
+    ['似た作業がくり返される職場で、そのつど測らずに標準時間を決められる',3,'標準時間資料法。']]},
+  hacchu:{bins:['定量発注方式','定期発注方式'],sub:['在庫が発注点まで減ったら、決まった量を注文','決まった間隔で、必要な量を計算して注文'],cards:[
+    ['在庫が決められた量(発注点)まで減ったら、いつも同じ量を注文する',0,'定量発注方式。'],
+    ['毎月1日に、次の期間に必要な量を計算して注文する',1,'定期発注方式。'],
+    ['単価が安く、使う量が安定しているネジや消耗品(C品目)に向く',0,'管理の手間が少ない定量発注はC品目向き。'],
+    ['単価が高く、売れ行きの変化が大きい重要な品目(A品目)に向く',1,'定期発注は1回ずつ量を見直すのでA品目向き。'],
+    ['箱を2つ用意し、1つ目が空になったら1箱分を注文する(ダブルビン方式)',0,'ダブルビン方式は定量発注方式の一種。'],
+    ['発注量=(発注間隔+調達期間)の需要の予測+安全在庫−在庫−発注残',1,'定期発注方式の発注量の式。'],
+    ['注文する時期は、在庫の減り方しだいで毎回変わる',0,'定量発注は量が一定で、時期が変わる。'],
+    ['注文する量は、そのたびの需要の予測で変わる',1,'定期発注は時期が一定で、量が変わる。'],
+    ['1回の注文量は、経済的発注量(EOQ)で決めることが多い',0,'定量発注方式の発注量はEOQが目安。'],
+    ['安全在庫を、発注間隔と調達期間の両方を合わせた期間の需要のぶれに備えて持つ',1,'定期発注方式は、見る期間が長いぶん安全在庫が多くなりやすい。']]},
+  center:{bins:['DC(在庫型センター)','TC(通過型センター)','PDC(流通加工型センター)'],sub:['在庫を持ち、注文に応じて出す','在庫を持たず、仕分けてすぐ出す','値札付け・カット・パック詰めも'],cards:[
+    ['メーカーから仕入れた商品を保管しておき、店の注文に応じてピッキングして届ける',0,'在庫を持つのはDC。'],
+    ['品切れを防ぎやすいが、センターに在庫と保管の費用がかかる',0,'DCの長所と短所。'],
+    ['入ってきた荷物を保管せず、その日のうちに店ごとに仕分けて出す',1,'TC(通過型)。'],
+    ['メーカーの荷物を店別に仕分け、すぐ別のトラックに積みかえる(クロスドッキング)',1,'クロスドッキングはTCで行う。'],
+    ['あらかじめ店ごとに仕分けられた荷物を、まとめて受け取り、店別に積みかえる',1,'仕分け済みの荷物を通過させるTC。'],
+    ['肉や魚をセンターで切り分け、トレーに詰めてラベルを貼ってから店へ送る',2,'流通加工をするのはPDC。'],
+    ['衣料品に値札をつけ、ハンガーにかけてから店へ届ける',2,'値札付けも流通加工(PDC)。'],
+    ['ギフトの詰め合わせや、のし紙かけをセンターでまとめて行う',2,'流通加工(PDC)。'],
+    ['売れ行きの予測にもとづいて、センターで在庫量を管理する',0,'DC。'],
+    ['センターでの在庫はほぼゼロで、仕分けのスピードが勝負',1,'TC。']]},
+  unpan:{bins:['共同配送','多頻度小口配送','モーダルシフト','ミルクラン(巡回集荷)'],sub:['いくつもの会社の荷を1台に','少しずつ、何度も届ける','トラックから鉄道・船へ','1台が仕入先を回って集める'],cards:[
+    ['商店街の5つの店の荷物を、1台のトラックにまとめて届ける',0,'共同配送。積載率が上がり、台数と排出ガスが減る。'],
+    ['同じ地域に届けるいくつかのメーカーが、物流会社を共同で使う',0,'共同配送。'],
+    ['コンビニに、1日に何回も、少しずつ商品を届ける',1,'多頻度小口配送。'],
+    ['店の在庫と売場の欠品は減るが、運ぶ回数が増えて物流の費用がかさむ',1,'多頻度小口配送の長所と短所。'],
+    ['長い距離の幹線輸送を、トラックから鉄道のコンテナや船に切りかえる',2,'モーダルシフト。'],
+    ['CO2の排出を減らし、トラックの運転手不足にも備えられる',2,'モーダルシフトの効果。'],
+    ['組立メーカーのトラック1台が、近くの部品メーカーを順に回って部品を集める',3,'ミルクラン(牛乳の集荷が語源)。'],
+    ['部品メーカーがばらばらに届けるより、トラックの台数と納入の回数をまとめられる',3,'ミルクランの効果。'],
+    ['ライバルどうしのメーカーでも、地方への配送だけは同じトラックに積む',0,'共同配送。'],
+    ['大阪までの輸送を、夜の貨物列車に乗せかえる',2,'モーダルシフト。']]},
+  qc7:{bins:['パレート図','特性要因図','ヒストグラム','散布図','管理図','チェックシート'],sub:['多い順の棒+累積の線','原因を魚の骨の形に','ばらつきの形を柱で','2つのデータの関係','異常がないかを時系列で','もれなく記録・点検'],cards:[
+    ['不良の種類ごとの件数を多い順に棒で並べ、累積の割合を折れ線で重ねる',0,'パレート図。手を打つ順番を決める。'],
+    ['「どの不良から手をつけるか」の重点を決めるのに使う',0,'パレート図(重点指向)。'],
+    ['不良という結果に対して、人・機械・材料・方法(4M)などの原因を魚の骨の形に整理する',1,'特性要因図。'],
+    ['部品の寸法のばらつきを、区間ごとの柱の高さで表し、分布の形を見る',2,'ヒストグラム。'],
+    ['規格の上限・下限と比べて、ばらつきが中に収まっているかを見る',2,'ヒストグラム(工程能力の確認)。'],
+    ['気温と不良の数のように、2つのデータの関係(相関)を点で表す',3,'散布図。'],
+    ['日ごとのデータを折れ線で並べ、上と下の線(管理限界)を外れていないか見る',4,'管理図。工程が安定しているかを見る。'],
+    ['点が管理限界の中でも、中心線の片側に続けて並ぶクセがあれば異常を疑う',4,'管理図の見方(連・傾向)。'],
+    ['点検する項目をあらかじめ表にしておき、チェックを入れるだけで記録できるようにする',5,'チェックシート。'],
+    ['不良が出た場所を、製品の図の上に印をつけて記録する',5,'チェックシート(位置を記録するタイプ)。'],
+    ['原因を「なぜ」と問いながら、大骨・中骨・小骨と細かくしていく',1,'特性要因図。']]},
+  nqc7:{bins:['親和図法','連関図法','系統図法','マトリックス図法','アロー・ダイアグラム法','PDPC法'],sub:['言葉を似たものどうしでまとめる','原因と結果のからみを矢印で','目的→手段を枝分かれで','行と列の交わりで関係を見る','日程の順番と最短の道すじ','先の展開を予測し、手を打つ'],cards:[
+    ['お客の声をカードに書き、似たものどうしを集めてグループに名前をつける',0,'親和図法(KJ法と同じ考え方)。'],
+    ['まだはっきりしない問題について、ばらばらな言葉の情報を整理する',0,'親和図法。'],
+    ['原因と結果が複雑にからみ合う問題を、矢印でつないで主な原因を見つける',1,'連関図法。'],
+    ['「不良を減らす」という目的から、手段を枝分かれさせて具体策まで落としていく',2,'系統図法。'],
+    ['製品の機能(行)とお客の要求(列)の交わる点に、関係の強さを◎○△で書く',3,'マトリックス図法。'],
+    ['新製品の立ち上げの作業を矢印でつなぎ、いちばん長い道すじ(クリティカルパス)を見つける',4,'アロー・ダイアグラム法(PERTと同じ)。'],
+    ['計画を進める途中で起こりそうなトラブルを予測し、前もって対策の道すじを考えておく',5,'PDPC法(過程決定計画図)。'],
+    ['新しい取引先との交渉で、相手の出方ごとに次の手を図にしておく',5,'PDPC法。'],
+    ['目的と手段を「なぜ・どうやって」で何段にも展開する',2,'系統図法。'],
+    ['日程の短縮を考えるため、作業の前後関係を図にして余裕のない作業を探す',4,'アロー・ダイアグラム法。']]},
+  hozen:{bins:['事後保全','時間基準保全(TBM)','状態基準保全(CBM)','改良保全','保全予防'],sub:['こわれてから直す','決まった期間ごとに点検・交換','状態を見て、悪くなる前に','こわれにくく作り変える','はじめから、こわれにくい設備を'],cards:[
+    ['こわれても影響の小さい照明や安い設備は、故障してから修理・交換する',0,'事後保全(BM)。経済的に有利な場合もある。'],
+    ['ベルトを、使った時間にかかわらず6か月ごとに交換する',1,'時間基準保全(定期保全)。'],
+    ['1,000時間動かしたら、油を替える',1,'時間基準保全。'],
+    ['軸受の振動や温度をセンサーで見張り、悪くなるきざしが出たら部品を替える',2,'状態基準保全(予知保全)。'],
+    ['油の汚れ具合を分析して、交換の時期を決める',2,'状態基準保全。'],
+    ['同じところが何度もこわれるので、部品の材料を変えて寿命を延ばす',3,'改良保全。設備そのものをよくする。'],
+    ['点検しやすいように、カバーをすぐ外せる形に作り変える',3,'改良保全(保全しやすくする)。'],
+    ['新しい設備を買うとき、これまでの故障の記録を設計に反映して、こわれにくく直しやすいものにする',4,'保全予防(MP)。'],
+    ['設備の計画・設計の段階から、保全がいらないような工夫をする',4,'保全予防。'],
+    ['こわれたら予備の機械に切りかえ、そのあとで修理する',0,'事後保全。']]},
+  code:{bins:['JANコード','ITFコード','GS1-128','RFID(電子タグ)'],sub:['商品1つずつの番号','段ボール(集合包装)の番号','期限やロットも入れられる','電波で、まとめて読める'],cards:[
+    ['お菓子1袋ごとに印刷されている、13けたの商品のバーコード',0,'JANコード(標準タイプ13けた)。'],
+    ['小さな商品に使う、8けたの短縮タイプのバーコード',0,'JANコードの短縮タイプ。'],
+    ['お菓子が24袋入った段ボール箱に印刷する、14けたの物流用のバーコード',1,'集合包装用のITFコード。'],
+    ['段ボールの印刷が少しにじんでも読み取りやすい、太いしま模様のバーコード',1,'ITFコードは段ボールへの印刷に向く。'],
+    ['商品の番号に加えて、賞味期限・ロット番号・重さなども表せるバーコード',2,'GS1-128は、アプリケーション識別子で付加情報を表せる。'],
+    ['食品のトレーサビリティのため、製造日とロット番号をバーコードで入れる',2,'GS1-128。'],
+    ['棚の箱を開けずに、中の商品の情報を、電波で何十個もまとめて読み取れる',3,'RFID(ICタグ・電子タグ)。'],
+    ['読み取り機を向けなくても、離れた場所から読める。情報を書きかえられるものもある',3,'RFID。'],
+    ['無人レジで、かごを置くだけで全部の商品の合計が出る',3,'RFID。'],
+    ['日本の事業者のコードは「45」か「49」で始まることが多い',0,'JANコードのGS1事業者コード。']]},
+  pos:{bins:['ハードメリット','ソフトメリット'],sub:['レジの作業が速く正確になる','データを分析して売り方をよくする'],cards:[
+    ['バーコードを読むだけなので、レジの打ちまちがいが減る',0,'ハードメリット(機械を入れただけで出る効果)。'],
+    ['レジ待ちの時間が短くなる',0,'ハードメリット。'],
+    ['値段を変えるとき、商品に1つずつ値札を貼りかえなくてよい',0,'ハードメリット(値付けの手間が減る)。'],
+    ['新しいパートさんでも、レジの操作をすぐ覚えられる',0,'ハードメリット(教育の期間が短くなる)。'],
+    ['売れ筋の商品と、ほとんど売れない死に筋の商品がわかる',1,'ソフトメリット(データの活用)。'],
+    ['時間帯ごとの売れ方を見て、総菜を作る時間と量を決める',1,'ソフトメリット。'],
+    ['特売のチラシの効果を、売上のデータで確かめる',1,'ソフトメリット。'],
+    ['売れ行きのデータをもとに、棚割を見直す',1,'ソフトメリット。'],
+    ['売れた数のデータから、発注の量を決める',1,'ソフトメリット(発注の精度が上がる)。'],
+    ['レジ締めの集計を、手で計算しなくてよくなる',0,'ハードメリット。']]},
+  chinretsu:{bins:['エンド陳列','島陳列','ジャンブル陳列','前進立体陳列'],sub:['ゴンドラの端で目立たせる','通路の中ほどの台に','かごに投げ込んで安さを出す','前に出して積み、量感を出す'],cards:[
+    ['棚の列(ゴンドラ)のいちばん端の面に、特売品や季節の商品を大きく並べる',0,'エンド陳列。通路を歩くお客の目に入りやすい。'],
+    ['新商品を、通路に面したゴンドラの端で、POPと一緒に紹介する',0,'エンド陳列。'],
+    ['通路の真ん中に平台やワゴンを置いて、商品を並べる',1,'島陳列(アイランド陳列)。'],
+    ['売場の中に「島」のような台を置き、回りから手に取れるようにする',1,'島陳列。'],
+    ['小物やお菓子を、大きなかごにばらばらに投げ込んで売る',2,'ジャンブル陳列(投げ込み陳列)。安さ感が出る。'],
+    ['並べる手間が少なく、お客が宝探しのように選べる',2,'ジャンブル陳列。'],
+    ['売れて奥にへこんだ商品を前に引き出し、立体的に積み上げる',3,'前進立体陳列(フェイスアップ)。'],
+    ['商品がたっぷりあるように見せ、手に取りやすくする',3,'前進立体陳列。'],
+    ['安売りのワゴンを、店の通路の中ほどに置く',1,'島陳列。'],
+    ['ゴンドラの端に、鍋の材料をまとめて並べた「今夜は鍋」の売場',0,'エンド陳列(関連陳列も兼ねる)。']]},
+  kigen:{bins:['消費期限','賞味期限'],sub:['安全に食べられる期限(傷みやすい食品)','おいしく食べられる期限(傷みにくい食品)'],cards:[
+    ['お店で作ったお弁当',0,'品質が急に悪くなる食品は消費期限。'],
+    ['サンドイッチ',0,'消費期限。'],
+    ['ケーキなどの洋生菓子',0,'消費期限。'],
+    ['お店で作った総菜',0,'消費期限。'],
+    ['缶詰',1,'長持ちする食品は賞味期限。'],
+    ['スナック菓子',1,'賞味期限。'],
+    ['カップめん',1,'賞味期限。'],
+    ['ペットボトルのお茶',1,'賞味期限。'],
+    ['レトルトカレー',1,'賞味期限。'],
+    ['期限を過ぎても、すぐに食べられなくなるわけではない',1,'賞味期限の意味(おいしさの目安)。'],
+    ['期限を過ぎたら、食べないほうがよい',0,'消費期限の意味(安全の目安)。']]}
+});
+
+/* ---- 計算ドリル(運営管理)。図を出す問題は fig(ilArt の svg)を持つ ---- */
+function cleanNum(v){return Math.abs(Math.round(v*10)-v*10)<1e-9;}
+function digitOpts(a,cands){var o=[a];cands.forEach(function(x){x=((x%10)+10)%10;if(o.length<4&&o.indexOf(x)<0)o.push(x);});while(o.length<4){var y=rnd(0,9);if(o.indexOf(y)<0)o.push(y);}return shuf(o);}
+/* PERT の網(①→②→④→⑤ など6つの作業)。作業の日数をランダムに決め、最早・最遅の日を計算する */
+var PERT_ACT=[['A',1,2],['B',1,3],['C',2,3],['D',2,4],['E',3,4],['F',4,5]];
+var PERT_POS={1:[36,100],2:[150,40],3:[150,160],4:[270,100],5:[372,100]};
+function pertMake(){
+  var d={};PERT_ACT.forEach(function(a){d[a[0]]=rnd(2,9);});
+  var E={1:0};E[2]=d.A;E[3]=Math.max(d.B,E[2]+d.C);E[4]=Math.max(E[2]+d.D,E[3]+d.E);E[5]=E[4]+d.F;
+  var L={5:E[5]};L[4]=L[5]-d.F;L[3]=L[4]-d.E;L[2]=Math.min(L[4]-d.D,L[3]-d.C);L[1]=Math.min(L[2]-d.A,L[3]-d.B);
+  var fl={};PERT_ACT.forEach(function(a){fl[a[0]]=L[a[2]]-E[a[1]]-d[a[0]];});
+  var cp=PERT_ACT.filter(function(a){return fl[a[0]]===0;}).map(function(a){return a[0];});
+  return {d:d,E:E,L:L,fl:fl,cp:cp,len:E[5]};
+}
+function pertFig(P){var ops=[];
+  PERT_ACT.forEach(function(a){var p=PERT_POS[a[1]],q=PERT_POS[a[2]],dx=q[0]-p[0],dy=q[1]-p[1],r=Math.sqrt(dx*dx+dy*dy),ux=dx/r,uy=dy/r;
+    ops.push(['A',p[0]+ux*17,p[1]+uy*17,q[0]-ux*17,q[1]-uy*17,'s',2.4]);
+    var mx=(p[0]+q[0])/2,my=(p[1]+q[1])/2,ox=a[0]==='C'?16:0,oy=a[0]==='C'?0:-11;
+    ops.push(['T',mx+ox,my+oy,a[0]+' '+P.d[a[0]]+'日',12,'b']);});
+  [1,2,3,4,5].forEach(function(n){var p=PERT_POS[n];ops.push(['C',p[0],p[1],15,'lb']);ops.push(['T',p[0],p[1],String(n),13,'n']);});
+  return ilArt(ops,'作業の網(アロー・ダイアグラム)');}
+/* ジョンソン法:2つの工程を同じ順番で流す4つの仕事 */
+function johnsonMake(){
+  var pool=shuf([1,2,3,4,5,6,7,8,9]).slice(0,8), J=['A','B','C','D'].map(function(n,i){return {n:n,a:pool[i*2],b:pool[i*2+1]};});
+  var rest=J.slice(),front=[],back=[];
+  while(rest.length){var mn=1e9,pk=null,onA=true;rest.forEach(function(j){if(j.a<mn){mn=j.a;pk=j;onA=true;}if(j.b<mn){mn=j.b;pk=j;onA=false;}});
+    if(onA)front.push(pk);else back.unshift(pk);rest.splice(rest.indexOf(pk),1);}
+  var ord=front.concat(back);
+  function span(o){var t1=0,t2=0;o.forEach(function(j){t1+=j.a;t2=Math.max(t2,t1)+j.b;});return t2;}
+  return {J:J,ord:ord,len:span(ord),abc:span(J),sumAll:J.reduce(function(s,j){return s+j.a+j.b;},0),span:span};
+}
+function johnsonFig(J){var ops=[['T',60,30,'仕事',12,'s'],['T',60,80,'工程1(削る)',12,'k'],['T',60,130,'工程2(みがく)',12,'k']];
+  J.forEach(function(j,i){var x=150+i*62;ops.push(['B',x-26,14,52,32,'lb',j.n,'b',15]);ops.push(['B',x-26,62,52,36,'w',j.a+'時間','k',13,null,'#C5CBD3']);ops.push(['B',x-26,112,52,36,'w',j.b+'時間','k',13,null,'#C5CBD3']);});
+  ops.push(['T',200,180,'どの仕事も、工程1 → 工程2 の順に流す',12,'s']);
+  return ilArt(ops,'4つの仕事の作業時間の表');}
+function janFig(dg){var ops=[];dg.forEach(function(d,i){var x=22+i*28;ops.push(['B',x-12,40,24,34,i<12?'lb':'lo',i<12?String(d):'?',i<12?'n':'o',16]);if(i<12)ops.push(['T',x,92,'×'+(i%2?3:1),11,i%2?'r':'s']);});
+  ops.push(['T',200,22,'左から 1けた目 … 12けた目(13けた目がチェックデジット)',11,'s']);
+  ops.push(['T',200,128,'奇数けた×1、偶数けた×3 を足す → 合計の1の位を10から引く',12,'k']);
+  ops.push(['T',200,152,'(1の位が0なら、チェックデジットは0)',11,'s']);
+  return ilArt(ops,'JANコードの数字とチェックデジット');}
+
+Object.assign(CALC_GEN,{
+  ct:function(){var T=pick([420,450,480]),Q=pick([30,60,75,90,120,150,180,240]);var a=T/Q;if(!cleanNum(a))return CALC_GEN.ct();
+    return {q:'1日の稼働時間は '+T+'分。この製品を1日に '+Q+'個つくりたい。サイクルタイム(1個を何分おきに送り出せばよいか)は何分?',a:Math.round(a*10)/10,unit:'分',
+      opts:optsAround(Math.round(a*10)/10,[Q/T*10,T/Q*2,T/(Q*2),a+1]),ex:'サイクルタイム=1日の稼働時間÷1日の生産量。'+T+'÷'+Q+'='+nf(a,1)+'分。'};},
+  ct2:function(){var T=pick([420,450,480]),c=pick([2,2.5,3,4,5,6,7.5]);var a=T/c;if(!cleanNum(a))return CALC_GEN.ct2();
+    return {q:'1日の稼働時間は '+T+'分。サイクルタイムを '+c+'分にすると、1日に何個つくれる?',a:a,unit:'個',
+      opts:optsAround(a,[T*c,a/2,a+T/10,(T-60)/c]),ex:'生産量=稼働時間÷サイクルタイム。'+T+'÷'+c+'='+nf(a,1)+'個。'};},
+  hensei:function(){var n=pick([3,4,5]),c=pick([5,6,8,10,12]),p=pick([75,80,85,90,95]);var sum=n*c*p/100;if(sum!==Math.round(sum)||sum<=(n-1)*c)return CALC_GEN.hensei();
+    return {q:'作業時間の合計が '+sum+'分の製品を、'+n+'つの工程に分けて流す。サイクルタイムは '+c+'分。ラインの編成効率は何%?',a:p,unit:'%',
+      opts:optsAround(p,[100-p,p+5,p-10,Math.round(sum/c*10)/10]),ex:'編成効率=作業時間の合計÷(工程の数×サイクルタイム)×100。'+sum+'÷('+n+'×'+c+')×100='+p+'%。残りの '+(100-p)+'% がバランスロス率。'};},
+  huff:function(){var S=[1000,2000,3000,4000,6000,8000,9000],D=[1,2,3];var sa=pick(S),sb=pick(S),da=pick(D),db=pick(D);if(sa===sb&&da===db)return CALC_GEN.huff();
+    var A=sa/(da*da),B=sb/(db*db),p=A/(A+B)*100;if(!cleanNum(p)||p<5||p>95)return CALC_GEN.huff();p=Math.round(p*10)/10;
+    var q1=Math.round(sa/(sa+sb)*1000)/10,q2=Math.round((sa/da)/((sa/da)+(sb/db))*1000)/10;
+    return {q:'お客の家から、スーパーA(売場 '+nf(sa)+'㎡)まで '+da+'km、スーパーB(売場 '+nf(sb)+'㎡)まで '+db+'km。ハフモデル(売場の広さに比例し、距離の2乗に反比例)で、このお客がAを選ぶ確率は何%?',a:p,unit:'%',
+      opts:optsAround(p,[q1,q2,100-p,p/2]),ex:'Aの吸引力='+nf(sa)+'÷'+da+'²='+nf(A,1)+'、Bの吸引力='+nf(sb)+'÷'+db+'²='+nf(B,1)+'。Aを選ぶ確率='+nf(A,1)+'÷('+nf(A,1)+'+'+nf(B,1)+')×100='+p+'%。'};},
+  reilly:function(){var Pa=pick([20,30,40,60,80,90]),Pb=pick([10,20,30,40]),Da=pick([10,20,30]),Db=pick([10,20,30,40]);if(Pa===Pb&&Da===Db)return CALC_GEN.reilly();
+    var a=(Pa/Pb)*Math.pow(Db/Da,2);if(!cleanNum(a)||a<0.2||a>20||a===1)return CALC_GEN.reilly();a=Math.round(a*10)/10;
+    return {q:'あいだにある町から、都市A(人口 '+Pa+'万人・'+Da+'km先)と都市B(人口 '+Pb+'万人・'+Db+'km先)へ買い物客が流れる。ライリーの法則では、Aへ流れる購買額はBの何倍?',a:a,unit:'倍',
+      opts:optsAround(a,[Pa/Pb*Db/Da,Pa/Pb,Math.pow(Db/Da,2),Pa/Pb*Math.pow(Da/Db,2)]),ex:'購買額の比=人口の比×(距離の逆数の比)²。('+Pa+'÷'+Pb+')×('+Db+'÷'+Da+')²='+nf(a,1)+'倍。'};},
+  converse:function(){var r=pick([4,9,16]),k=Math.sqrt(r)+1,m=pick([4,5,6,8,10,12]),Dab=k*m,a=m;
+    return {q:'大きな町A(人口は町Bの '+r+'倍)と小さな町B は '+Dab+'km はなれている。ライリー&コンバースの法則で、2つの町の商圏の境目(商圏分岐点)は、町Bから何kmのところ?',a:a,unit:'km',
+      opts:optsAround(a,[Dab-a,Dab/2,Dab/(1+r),Math.round(Dab/r*10)/10]),ex:'町Bからの距離=AとBの距離÷(1+√(Aの人口÷Bの人口))。'+Dab+'÷(1+√'+r+')='+Dab+'÷'+k+'='+a+'km。分岐点は小さい町の側に寄る。'};},
+  pert_len:function(){var P=pertMake();
+    var alt=PERT_ACT.reduce(function(s,a){return s+P.d[a[0]];},0),pA=P.d.A+P.d.D+P.d.F,pB=P.d.B+P.d.E+P.d.F,pC=P.d.A+P.d.C+P.d.E+P.d.F;
+    return {q:'図の作業の網で、①から⑤までの仕事を全部終えるのに、最短で何日かかる?(矢印の作業は、前の作業が全部終わってから始められる)',fig:pertFig(P),a:P.len,unit:'日',
+      opts:optsAround(P.len,[alt,Math.min(pA,pB,pC),[pA,pB,pC].filter(function(x){return x!==P.len;})[0]||P.len+2,P.len-1]),ex:'いちばん長い道すじ(クリティカルパス)が全体の日数を決める。A-D-F='+pA+'日、A-C-E-F='+pC+'日、B-E-F='+pB+'日 → 最長は '+P.len+'日(クリティカルパス:'+P.cp.join('・')+')。'};},
+  pert_slack:function(){var P=pertMake(),c=PERT_ACT.filter(function(a){return P.fl[a[0]]>0;});if(!c.length)return CALC_GEN.pert_slack();var x=pick(c)[0],a=P.fl[x];
+    var A=PERT_ACT.filter(function(t){return t[0]===x;})[0];
+    return {q:'図の作業の網で、作業'+x+'は、全体の日数('+P.len+'日)をのばさずに、最大で何日まで遅らせてよい?(全余裕)',fig:pertFig(P),a:a,unit:'日',
+      opts:optsAround(a,[a+1,a+2,P.d[x],P.len-P.d[x]]),ex:'作業'+x+'の全余裕=終わりの結合点の最遅の日('+P.L[A[2]]+')−始まりの結合点の最早の日('+P.E[A[1]]+')−作業日数('+P.d[x]+')='+a+'日。クリティカルパス('+P.cp.join('・')+')の作業は余裕0。'};},
+  johnson:function(){var R=johnsonMake();if(R.len===R.abc)return CALC_GEN.johnson();
+    var c1=R.J.reduce(function(s,j){return s+j.a;},0)+R.ord[R.ord.length-1].b;
+    return {q:'4つの仕事を、工程1 → 工程2 の順に、どちらの工程も同じ順番で流す。ジョンソン法で順番を決めると、全部が終わるまで最短で何時間?',fig:johnsonFig(R.J),a:R.len,unit:'時間',
+      opts:optsAround(R.len,[R.abc,R.sumAll,c1===R.len?R.len+3:c1,R.len-1]),ex:'いちばん短い時間を探し、工程1なら前へ、工程2なら後ろへ置く、をくり返す → 順番 '+R.ord.map(function(j){return j.n;}).join('→')+'。この順で流すと '+R.len+'時間(A→B→C→Dの順なら '+R.abc+'時間)。'};},
+  gmroi:function(){var S=pick([1200,1800,2400,3000,3600]),g=pick([20,25,30,40]),I=pick([200,300,400,600]);var gp=S*g/100,a=gp/I*100;if(!cleanNum(a)||a<50||a>500)return CALC_GEN.gmroi();
+    return {q:'ある売場の年間の売上高は '+nf(S)+'万円、粗利益率は '+g+'%、平均在庫高(原価)は '+I+'万円。GMROI は何%?',a:a,unit:'%',
+      opts:optsAround(a,[S/I*100,g,a*(100-g)/100,S/I*g]),ex:'GMROI=粗利益÷平均在庫高(原価)×100。粗利益='+nf(S)+'×'+g+'%='+nf(gp)+'万円。'+nf(gp)+'÷'+I+'×100='+nf(a,1)+'%。'};},
+  kousa:function(){var g=pick([15,20,25,30,40]),t=pick([6,8,10,12,15,20]);var a=g*t;
+    return {q:'ある商品の粗利益率は '+g+'%、商品回転率(売価で数えた年間の回転数)は '+t+'回。交差比率は何%?',a:a,unit:'%',
+      opts:optsAround(a,[g+t,a/2,g*t*(100-g)/100,t*100/g]),ex:'交差比率=粗利益率×商品回転率。'+g+'%×'+t+'回='+a+'%。粗利が薄くても、よく回る商品は交差比率が高い。'};},
+  neire:function(){var P=pick([100,120,150,200,250,300,400,500]),r=pick([20,25,30,40]);var c=P*(100-r)/100;if(!cleanNum(c))return CALC_GEN.neire();
+    var wrong=Math.round(c*(1+r/100)*10)/10;
+    return {q:'仕入れた値段(原価)は '+nf(c,1)+'円。売価値入率を '+r+'% にしたい。売価はいくら?',a:P,unit:'円',
+      opts:optsAround(P,[wrong,c+r,Math.round(c/(1-r/50)*10)/10,P+10]),ex:'売価=原価÷(1−売価値入率)。'+nf(c,1)+'÷(1−'+(r/100)+')='+P+'円。原価×(1+'+r+'%)='+nf(wrong,1)+'円は、原価値入率で計算したときの値段。'};},
+  neire2:function(){var P=pick([100,200,250,400,500,800,1000]),r=pick([20,25,30,40,50]);var c=P*(100-r)/100;if(!cleanNum(c))return CALC_GEN.neire2();
+    var gen=Math.round((P-c)/c*1000)/10;
+    return {q:'原価 '+nf(c,1)+'円の商品を、'+P+'円で売る。売価値入率は何%?',a:r,unit:'%',
+      opts:optsAround(r,[gen,100-r,r+5,Math.round(c/P*1000)/10===100-r?r-5:Math.round(c/P*1000)/10]),ex:'売価値入率=値入額÷売価×100=('+P+'−'+nf(c,1)+')÷'+P+'×100='+r+'%。原価で割ると原価値入率('+nf(gen,1)+'%)になる。'};},
+  pi:function(){var N=pick([800,1000,1250,1600,2000,2500]),q=pick([40,60,80,100,120,150,200]);var a=q/N*1000;if(!cleanNum(a))return CALC_GEN.pi();
+    return {q:'ある日のレジを通ったお客は '+nf(N)+'人、牛乳は '+q+'本売れた。牛乳の数量PI値は?',a:a,unit:'',
+      opts:optsAround(a,[q/N*100,N/q,q*1000/N/10,a*2]),ex:'PI値=販売数量÷レジを通ったお客の数×1,000(お客1,000人あたり)。'+q+'÷'+nf(N)+'×1,000='+nf(a,1)+'。'};},
+  tanka:function(){var n=pick([3,4,5,6,8]),u=pick([150,180,200,240,250,300]);var a=n*u;var C=pick([400,500,800,1000]);
+    return {q:'ハヤシマートの1日の客数は '+C+'人。1人あたりの買上点数は '+n+'点、1品あたりの平均単価は '+u+'円。客単価はいくら?',a:a,unit:'円',
+      opts:optsAround(a,[n+u,a*C/100,u,a/2]),ex:'客単価=買上点数×1品あたりの単価='+n+'×'+u+'='+nf(a)+'円。売上高=客数×客単価='+C+'×'+nf(a)+'='+nf(C*a)+'円。'};},
+  std_out:function(){var t=pick([4,5,6,8,10,12,20]),r=pick([10,15,20,25]);var a=t*(1+r/100);if(!cleanNum(a))return CALC_GEN.std_out();a=Math.round(a*10)/10;
+    var inn=Math.round(t/(1-r/100)*10)/10;
+    return {q:'正味時間は '+t+'分、余裕率は '+r+'%(外掛け法:正味時間に対する割合)。標準時間は何分?',a:a,unit:'分',
+      opts:optsAround(a,[inn===a?a+1:inn,t+r,t*r/100,t]),ex:'外掛け法:標準時間=正味時間×(1+余裕率)='+t+'×(1+'+(r/100)+')='+nf(a,1)+'分。'};},
+  std_in:function(){var S=pick([10,12,15,16,20,24,25,30,40]),r=pick([10,20,25]);var t=S*(1-r/100);if(!cleanNum(t))return CALC_GEN.std_in();t=Math.round(t*10)/10;
+    var out=Math.round(t*(1+r/100)*10)/10;
+    return {q:'正味時間は '+nf(t,1)+'分、余裕率は '+r+'%(内掛け法:標準時間に対する割合)。標準時間は何分?',a:S,unit:'分',
+      opts:optsAround(S,[out===S?S+1:out,t+r,t,S+2]),ex:'内掛け法:標準時間=正味時間÷(1−余裕率)='+nf(t,1)+'÷(1−'+(r/100)+')='+S+'分。'};},
+  rating:function(){var o=pick([10,12,15,20,24,30,40]),r=pick([80,90,110,120,125]);var a=o*r/100;if(!cleanNum(a))return CALC_GEN.rating();a=Math.round(a*10)/10;
+    return {q:'作業を観測した時間の平均は '+o+'秒。作業者の速さはふつうの '+r+'%(レイティング係数 '+r+')。正味時間は何秒?',a:a,unit:'秒',
+      opts:optsAround(a,[Math.round(o*100/r*10)/10,o,o+r/10,a+2]),ex:'正味時間=観測時間の平均×レイティング係数÷100='+o+'×'+r+'÷100='+nf(a,1)+'秒。速い人(係数100超)の観測値は長めに直す。'};},
+  hacchuten:function(){var u=pick([20,30,40,50,60]),L=pick([3,4,5,7,10]),ss=pick([30,50,60,80,100]);var a=u*L+ss;
+    return {q:'部品の1日の平均使用量は '+u+'個、注文してから届くまで(調達期間)は '+L+'日、安全在庫は '+ss+'個。定量発注方式の発注点は何個?',a:a,unit:'個',
+      opts:optsAround(a,[u*L,u*(L+1)+ss,u*L-ss,u+L+ss]),ex:'発注点=1日の平均使用量×調達期間+安全在庫='+u+'×'+L+'+'+ss+'='+a+'個。在庫がここまで減ったら注文する。'};},
+  eoq:function(){var Q=pick([100,200,300,400,500,600]),H=pick([2,4,5,10]),S=pick([50,100,200,250]);var D=Q*Q*H/(2*S);if(D!==Math.round(D)||D<200)return CALC_GEN.eoq();
+    return {q:'ある部品の年間の需要は '+nf(D)+'個、1回の発注にかかる費用は '+S+'円、1個を1年保管する費用は '+H+'円。経済的発注量(EOQ)は何個?',a:Q,unit:'個',
+      opts:optsAround(Q,[Math.round(Math.sqrt(D*S/H)*10)/10,Q*2,Q/2,Math.round(Math.sqrt(2*D*H/S)*10)/10]),ex:'EOQ=√(2×年間需要×1回の発注費÷1個あたりの年間保管費)=√(2×'+nf(D)+'×'+S+'÷'+H+')=√'+nf(Q*Q)+'='+Q+'個。発注費と保管費の合計がいちばん小さくなる量。'};},
+  teiki:function(){var u=pick([10,20,30,40]),T=pick([7,10,14]),L=pick([3,5,7]),ss=pick([40,60,80,100]),inv=pick([100,150,200]),zan=pick([0,50,100]);var a=(T+L)*u+ss-inv-zan;if(a<=0)return CALC_GEN.teiki();
+    return {q:'定期発注方式。発注の間隔は '+T+'日、調達期間は '+L+'日、1日の平均使用量は '+u+'個、安全在庫は '+ss+'個。いまの在庫は '+inv+'個、まだ届いていない注文(発注残)が '+zan+'個。今回の発注量は何個?',a:a,unit:'個',
+      opts:optsAround(a,[(T+L)*u+ss-inv,T*u+ss-inv-zan,(T+L)*u-inv-zan,a+ss]),ex:'発注量=(発注間隔+調達期間)×平均使用量+安全在庫−在庫−発注残=('+T+'+'+L+')×'+u+'+'+ss+'−'+inv+'−'+zan+'='+a+'個。'};},
+  anzen:function(){var s=pick([10,20,30,40]),L=pick([4,9,16]);var a=Math.round(1.65*s*Math.sqrt(L)*10)/10;
+    return {q:'1日の需要のばらつき(標準偏差)は '+s+'個、調達期間は '+L+'日。欠品の確率を約5%におさえる安全係数は1.65。安全在庫は何個?',a:a,unit:'個',
+      opts:optsAround(a,[Math.round(1.65*s*L*10)/10,Math.round(s*Math.sqrt(L)*10)/10,Math.round(1.65*s*10)/10,a+s]),ex:'安全在庫=安全係数×需要の標準偏差×√調達期間=1.65×'+s+'×√'+L+'=1.65×'+s+'×'+Math.sqrt(L)+'='+nf(a,1)+'個。'};},
+  oee:function(){var A=pick([80,85,90,95]),B=pick([80,90,95]),C=pick([90,95,98]);var a=A*B*C/10000;if(!cleanNum(a))return CALC_GEN.oee();a=Math.round(a*10)/10;
+    return {q:'ある機械の時間稼働率は '+A+'%、性能稼働率は '+B+'%、良品率は '+C+'%。設備総合効率は何%?',a:a,unit:'%',
+      opts:optsAround(a,[Math.round((A+B+C)/3*10)/10,Math.min(A,B,C),Math.round(A*B/100*10)/10,a+5]),ex:'設備総合効率=時間稼働率×性能稼働率×良品率='+A+'%×'+B+'%×'+C+'%='+nf(a,1)+'%。3つのロスが重なるので、どれよりも低くなる。'};},
+  jikan:function(){var F=pick([400,450,480,500]),st=pick([20,40,48,50,60,72,80,100]);var a=(F-st)/F*100;if(!cleanNum(a))return CALC_GEN.jikan();a=Math.round(a*10)/10;
+    return {q:'機械を動かす予定の時間(負荷時間)は1日 '+F+'分。故障と段取りで '+st+'分止まった。時間稼働率は何%?',a:a,unit:'%',
+      opts:optsAround(a,[Math.round(st/F*1000)/10,Math.round(F/(F+st)*1000)/10,Math.round((F-st)/480*1000)/10===a?a-2:Math.round((F-st)/480*1000)/10,a+3]),ex:'時間稼働率=(負荷時間−停止時間)÷負荷時間×100=('+F+'−'+st+')÷'+F+'×100='+nf(a,1)+'%。'};},
+  avail:function(){var m=pick([90,95,180,190,195,380,390,475]),r=pick([5,10,20,25]);var a=m/(m+r)*100;if(!cleanNum(a))return CALC_GEN.avail();a=Math.round(a*10)/10;
+    return {q:'ある機械の平均故障間隔(MTBF)は '+m+'時間、平均修理時間(MTTR)は '+r+'時間。アベイラビリティ(動ける時間の割合)は何%?',a:a,unit:'%',
+      opts:optsAround(a,[Math.round(r/(m+r)*1000)/10,Math.round((m-r)/m*1000)/10===a?a-1:Math.round((m-r)/m*1000)/10,Math.round(m/(m+2*r)*1000)/10,a-3]),ex:'アベイラビリティ=MTBF÷(MTBF+MTTR)×100='+m+'÷('+m+'+'+r+')×100='+nf(a,1)+'%。'};},
+  jancd:function(){var dg=[4,pick([5,9])];for(var i=0;i<10;i++)dg.push(rnd(0,9));
+    var odd=0,even=0;dg.forEach(function(d,i){if(i%2)even+=d;else odd+=d;});var sum=odd+even*3,a=(10-sum%10)%10;
+    var w=(10-(odd*3+even)%10)%10,u=(10-(odd+even)%10)%10;
+    return {q:'JANコードの最初の12けたは '+dg.join('')+'。最後の13けた目のチェックデジットはいくつ?(モジュラス10・ウェイト3-1)',fig:janFig(dg.concat(['?'])),a:a,unit:'',
+      opts:digitOpts(a,[sum%10,w,u,a+5]),ex:'奇数けたの合計 '+odd+'、偶数けたの合計 '+even+'×3='+(even*3)+'。合わせて '+sum+'。1の位 '+(sum%10)+' を10から引いて '+a+(sum%10===0?'(1の位が0なのでチェックデジットは0)':'')+'。'};}
+});
+
+/* ============================================================
+   ラインを区切る(ラインバランシング。2026-12-09)
+   作業は左から順番にしか進められない(先行関係=一列)。すき間を押して区切り、各工程の合計をサイクルタイム以下にして、工程の数をいちばん少なくする。
+   ============================================================ */
+function lineMake(r){
+  for(var tr=0;tr<200;tr++){var k=rnd(6,8),c=pick([8,9,10,12]),t=[];for(var i=0;i<k;i++)t.push(rnd(2,c-2));
+    var sol=[],acc=0,n=1;t.forEach(function(x,i){if(i&&acc+x>c){sol[i-1]=true;acc=x;n++;}else{if(i)sol[i-1]=false;acc+=x;}});
+    var sum=t.reduce(function(a,b){return a+b;},0);
+    if(n>=3&&n<=5&&sum>(n-1)*c+1){var Ts=[420,450,480,540].filter(function(x){return x%c===0;});return {t:t,c:c,n:n,sol:sol,sum:sum,T:r>0&&Ts.length?pick(Ts):0};}}
+  return {t:[3,4,2,5,3,4],c:8,n:3,sol:[false,true,false,true,false],sum:21,T:0};
+}
+function lineSt(p,cuts){var st=[[]];p.t.forEach(function(x,i){st[st.length-1].push(i);if(i<p.t.length-1&&cuts[i])st.push([]);});return st.map(function(L){return {i:L,s:L.reduce(function(a,j){return a+p.t[j];},0)};});}
+var LINE_COL=['#005EAD','#1F7A47','#C77400','#6A4AB0','#0F7C8C','#C8161D'];
+GAMES.line={
+  n:'ラインを区切る', d:'作業を順番どおりに工程へ分け、サイクルタイムに収めて、工程の数をいちばん少なくする(ラインバランシング)',
+  rules:function(lv){return ['作業(A・B・C…)は左から順番にしか進められません。作業と作業のすき間の「|」を押すと区切りが入り、そこで次の工程(作業者)に渡します。',
+    '1つの工程の作業時間の合計は、サイクルタイム(赤い線)以下にします。そのうえで、工程の数をいちばん少なくします。',
+    '区切ったら「これで決める」。まちがえるとライフが1つ減ります(正しい区切り方を見せて次の問題へ)。全部で '+lv.n+'問。ミスなし★3、1回★2、2回以上★1。',
+    '決めると、編成効率(=作業時間の合計÷(工程の数×サイクルタイム))も出ます。'];},
+  init:function(lv){var ps=[];for(var i=0;i<lv.n;i++)ps.push(lineMake(i));return {lv:lv,ps:ps,i:0,cuts:{},lives:3+extraLife(),max:3+extraLife(),miss:0,ok:0,score:0,fb:null,fb0:'すき間の「|」を押して区切り、工程ごとの棒が赤い線をこえないようにしましょう。'};},
+  view:function(st){var p=st.ps[st.i],S=lineSt(p,st.cuts),o='';
+    o+='<div class="factcard" aria-live="polite"><span class="fl">第'+(st.i+1)+'問</span>'+(p.T?'1日の稼働 '+p.T+'分で '+(p.T/p.c)+'個つくる → サイクルタイム '+p.T+'÷'+(p.T/p.c)+'=<b>'+p.c+'分</b>':'サイクルタイムは <b>'+p.c+'分</b>')+'。作業時間の合計は '+p.sum+'分。工程はいくつまで減らせる?</div>';
+    o+='<div class="lnrow" role="group" aria-label="作業の並び">';
+    p.t.forEach(function(x,i){var si=0;S.forEach(function(g,k){if(g.i.indexOf(i)>=0)si=k;});
+      o+='<span class="lntask" style="flex:'+x+' 1 0;background:'+LINE_COL[si%LINE_COL.length]+'"><b>'+'ABCDEFGH'.charAt(i)+'</b><i>'+x+'分</i></span>';
+      if(i<p.t.length-1)o+='<button class="lncut'+(st.cuts[i]?' on':'')+'" data-act="g" data-v="c'+i+'" aria-pressed="'+!!st.cuts[i]+'" aria-label="'+'ABCDEFGH'.charAt(i)+'と'+'ABCDEFGH'.charAt(i+1)+'のあいだで区切る">|</button>';});
+    o+='</div>';
+    var W=400,H=170,top=Math.max(p.c+3,S.reduce(function(a,g){return Math.max(a,g.s);},0)+1),bw=Math.min(60,(W-60)/S.length-10),sv='';
+    var yy=function(v){return H-24-(v/top)*(H-40);};
+    S.forEach(function(g,k){var x=46+k*(bw+10),acc=0;g.i.forEach(function(j){var h=(p.t[j]/top)*(H-40);sv+='<rect x="'+x+'" y="'+(yy(acc+p.t[j])).toFixed(1)+'" width="'+bw+'" height="'+h.toFixed(1)+'" fill="'+LINE_COL[k%LINE_COL.length]+'" stroke="#fff" stroke-width="1"/>';acc+=p.t[j];});
+      sv+='<text x="'+(x+bw/2)+'" y="'+(yy(g.s)-4).toFixed(1)+'" font-size="11" font-weight="800" text-anchor="middle" fill="'+(g.s>p.c?'#C8161D':'#2E3640')+'">'+g.s+'分</text><text x="'+(x+bw/2)+'" y="'+(H-8)+'" font-size="11" text-anchor="middle" fill="#69717F">工程'+(k+1)+'</text>';});
+    sv+='<line x1="40" x2="'+(W-6)+'" y1="'+yy(p.c).toFixed(1)+'" y2="'+yy(p.c).toFixed(1)+'" stroke="#C8161D" stroke-width="2" stroke-dasharray="6 4"/><text x="'+(W-6)+'" y="'+(yy(p.c)-5).toFixed(1)+'" font-size="11" font-weight="800" text-anchor="end" fill="#C8161D">サイクルタイム '+p.c+'分</text>';
+    o+='<svg class="il lnchart" viewBox="0 0 '+W+' '+H+'" role="img" aria-label="工程ごとの作業時間の棒グラフ">'+sv+'</svg>';
+    o+='<div class="gbtns"><span class="small">いまの工程の数:<b>'+S.length+'</b></span><span class="sp"></span><button class="btn primary" data-act="g" data-v="ok">これで決める</button></div>';
+    return o;},
+  chips:function(st){return chip('ライフ',hearts(st.lives,st.max))+chip('問題',(st.i+1)+'/'+st.ps.length)+chip('点',st.score);},
+  act:function(st,a,v){if(a!=='g')return;var p=st.ps[st.i];
+    if(/^c\d+$/.test(v)){var i=+v.slice(1);if(i>=0&&i<p.t.length-1){st.cuts[i]=!st.cuts[i];st.fb=null;}return;}
+    if(v!=='ok')return;
+    var S=lineSt(p,st.cuts),over=S.filter(function(g){return g.s>p.c;}),good=!over.length&&S.length===p.n;
+    var ans=lineSt(p,p.sol).map(function(g){return g.i.map(function(j){return 'ABCDEFGH'.charAt(j);}).join('+')+'('+g.s+'分)';}).join(' | ');
+    var eff=Math.round(p.sum/(p.n*p.c)*1000)/10;
+    if(good){st.ok++;st.score+=150;st.fb={ok:1,h:'<b class="ok">○ '+p.n+'工程でOK!</b> 編成効率='+p.sum+'÷('+p.n+'×'+p.c+')×100='+nf(eff,1)+'%(バランスロス率 '+nf(100-eff,1)+'%)。'};}
+    else{st.miss++;st.lives--;st.fb={ok:0,h:'<b class="ng">× '+(over.length?'サイクルタイムをこえる工程があります。':'工程の数を、あと '+(S.length-p.n)+'つ減らせます。')+'</b> 例:'+esc(ans)+'。'+p.n+'工程で、編成効率 '+nf(eff,1)+'%。'};}
+    st.i++;st.cuts={};
+    if(st.lives<=0||st.i>=st.ps.length){st.i=Math.min(st.i,st.ps.length-1);st.end={stars:lifeStars(st),score:st.score+Math.max(0,st.lives)*30,lines:['正しい区切り '+st.ok+'/'+st.ps.length+'問 ・ ミス '+st.miss+'回','ミスなし★3、1回★2、2回以上★1。ライフが0で失敗']};}},
+  key:function(st,k){if(k==='Enter'){this.act(st,'g','ok');return true;}}
+};
+
+/* ---- 運営管理のミッション(前半:生産のしくみ・立地と商圏・工程と日程・品ぞろえと値付け) ---- */
+addMissions('useisan',[
+{id:'ua1',who:'machida',t:'先に作るか、頼まれてから作るか',g:'sort',lv:{deck:'mikomi',n:10,sec:10},
+ story:['うちは注文をもらってから部品を作ってきた。ところが最近、大和電機さんから「よく使う部品は先に作って置いておいてくれ」と言われてね。','先に作るのと、頼まれてから作るのとで、何が変わるのか。軍司さん、整理してくれないか。'],
+ card:{t:'生産のかたち:見込生産と受注生産',b:['見込生産:需要を予測して先に作り、製品在庫から届ける。早く届けられるが、売れ残りと欠品のリスクがある','受注生産:注文を受けてから設計・製造する。在庫のリスクは小さいが、納期(リードタイム)が長くなりやすい','品種と量で分けると:多品種少量=個別生産・ロット生産、少品種多量=連続(ライン)生産','見込生産では需要予測と生産計画の精度、受注生産では納期の管理がかなめ'],m:'見込生産=パン屋の朝(先に焼いて待つ)、受注生産=仕立て屋(注文を聞いてから作る)'},
+ qs:[{q:'見込生産と受注生産に関する記述として、最も適切なものはどれか。',c:[['見込生産では、需要予測のはずれが、製品在庫の過剰や欠品につながりやすい','正しい。'],['受注生産では、製品在庫を多めに持って、注文にすぐ応じることが基本である','受注生産は注文を受けてから作るので、製品在庫はほとんど持たない。'],['見込生産は、お客ごとに仕様が大きく異なる製品に最も向いている','仕様が一品ごとに異なる製品は受注生産に向く。'],['受注生産では、注文から納品までのリードタイムを考えなくてよい','受注生産はリードタイムが長くなりやすく、納期の管理が大事。']],p:'見込生産は「予測」、受注生産は「納期」。何がかなめになるかで覚えると、選択肢を切りやすくなりますよ。'},
+  {q:'生産の形態に関する記述として、最も適切なものはどれか。',c:[['多品種少量生産では、個別生産やロット生産が採用されることが多い','正しい。'],['少品種多量生産には、品種ごとに機械を集めたロット生産が最も向く','少品種多量は、同じ物を流し続ける連続(ライン)生産が向く。'],['ロット生産では、品種を切りかえるときの段取り替えが発生しない','ロットの切りかえごとに段取り替えが発生する。'],['連続生産は、注文ごとに異なる一品物を作るのに向いている','一品物は個別生産。連続生産は同じ物を大量に作る形。']],p:'品種が多いほど「個別・ロット」、量が多いほど「連続」。量と種類のシーソーで考えましょう。'}]},
+{id:'ua2',who:'kojo',t:'機械の並べ方を考える',g:'sort',lv:{deck:'layout',n:10,sec:12},
+ story:['工場長です。新しく機械を3台入れるんですが、どこに置くかで現場がもめておりまして。今は同じ種類の機械をまとめて置いているんです。','「流れに沿って並べたほうがいい」という若手と、「今のままでいい」というベテラン。何で決めればいいんでしょう。'],
+ card:{t:'工場のレイアウトとP-Q分析・SLP',b:['製品別(ライン)レイアウト:加工の順に機械を並べる。少品種多量向き。効率は高いが品種の変化に弱い','工程別(機能別)レイアウト:同じ種類の機械を集める。多品種少量向き。融通はきくが運搬が長く入り組む','グループ別(セル)レイアウト:似た部品をまとめ、機械をひとかたまりに。中品種中量向き。固定式:船など製品を動かさない','P-Q分析:品種(P)ごとの生産量(Q)を多い順に並べ、量の多い品種は製品別、少ない品種は工程別と決める','SLP:P-Q分析→物の流れの分析→アクティビティ相互関係図表→配置案の作成と評価、の手順で決める'],m:'Q(量)が多い品種は「製品別」、P(品種)が多いグループは「工程別」、中くらいは「グループ別」'},
+ qs:[{q:'P-Q分析とレイアウトに関する記述として、最も適切なものはどれか。',c:[['生産量の多い少数の品種には、製品別レイアウトが適している','正しい。'],['生産量の少ない多数の品種には、製品別レイアウトが適している','量の少ない多品種には工程別レイアウトが適している。'],['P-Q分析では、品種を生産量の少ない順に並べてグラフにする','生産量の多い順に並べる(パレート図と同じ考え方)。'],['固定式レイアウトは、小さな部品を大量に流す工場に適している','固定式は、船や大型機械のように製品を動かせないものに使う。']],p:'P-Q分析は「量の多い順に並べる」パレート図の仲間。グラフの左は製品別、右の長いしっぽは工程別です。'},
+  {q:'SLP(システマティック・レイアウト・プランニング)に関する記述として、最も適切なものはどれか。',c:[['物の流れの分析とアクティビティ相互関係図表をもとに、配置の案をつくる','正しい。'],['P-Q分析は、配置の案をいくつか決めたあとで、最後の評価の段階で行う','P-Q分析は最初に行う。'],['アクティビティ相互関係図表は、機械の故障の記録を整理する表である','部門や設備どうしの近さの必要度(A・E・I・O・U・X)を整理する表。'],['SLPでは、物の流れは考えず、建物の形だけで配置を決める','物の流れの分析はSLPの中心。']],p:'SLPは「何を・どれだけ」→「どう流れる」→「何と何を近づけたいか」→「配置」。順番ごと覚えましょう。'}]},
+{id:'ua3',who:'machida',t:'セル生産に変えるべき?',g:'sort',lv:{deck:'cell',n:10,sec:10},
+ story:['大和電機さんの注文が、少しずつ、品種ばかり増えてきた。ベルトコンベヤのラインだと、品種を変えるたびに止めて組みかえなきゃならん。','テレビで見た「セル生産」というのが気になってね。うちに向くのかどうか、ラインとどう違うのか教えてほしい。'],
+ card:{t:'ライン生産とセル生産',b:['ライン生産:作業を細かく分け、作業者を工程ごとに並べて流す。少品種多量で効率が高い','セル生産:少人数のまとまり(セル)で、部品の取りつけから完成まで受け持つ。多品種少量・変化への対応に強い','セル生産の型:1人生産方式(屋台方式)・分割方式(何人かで分担)・巡回方式(1人がU字ラインの機械を回る)','セル生産には、いくつもの作業ができる多能工が必要。仕事の達成感が高まりやすい','ライン生産は、いちばん遅い工程(ボトルネック)が全体の速さを決め、手待ちのムダ(バランスロス)が出やすい'],m:'ライン=分けて流す、セル=まとめて任せる。セルの3つは「屋台(1人)・分割(数人)・巡回(回る)」'},
+ qs:[{q:'セル生産方式に関する記述として、最も適切なものはどれか。',c:[['作業者が複数の工程を受け持つため、多能工の育成が重要になる','正しい。'],['ベルトコンベヤで製品を流し、作業者は1つの作業だけをくり返す','これはライン生産の説明。'],['品種の切りかえに弱いため、少品種多量生産に最も適している','セル生産は多品種少量や変化に強い。'],['巡回方式とは、製品がセルの間を自動で巡回し、作業者は動かない方式である','巡回方式は、作業者がU字ラインなどの機械を順に回る方式。']],p:'セル生産は「人が主役」の作り方。だから多能工の育成とセットで出題されます。'},
+  {q:'ライン生産方式に関する記述として、最も不適切なものはどれか。',ng:1,c:[['品種がひんぱんに変わっても、ラインを止めずにそのまま対応しやすい','これが不適切。品種の切りかえにはラインの組みかえや段取りが必要で、変化には弱い。'],['作業を細かく分けるので、作業者が作業に習熟しやすい','適切。単純な作業のくり返しで習熟しやすい。'],['工程ごとの作業時間に差があると、手待ちのムダが生じる','適切。ラインバランスが悪いとバランスロスが出る。'],['少品種多量の製品を、効率よく作るのに向いている','適切。']],p:'「不適切を選べ」は、ライン生産の弱み(変化に弱い)を逆に書いた文を探します。'}]},
+{id:'ua4',who:'kojo',t:'1日に何個つくれる?',g:'calc',lv:{kinds:['ct','ct2','hensei'],n:6,sec:30},
+ story:['大和電機さんから「来月は1日240個ほしい」と言われました。うちのラインは1日8時間動かしていて、いま1個を3分おきに送り出しています。','間に合うのか、間に合わせるには何分おきにすればいいのか。現場の数字の出し方を、きちんと教えてください。'],
+ card:{t:'サイクルタイムと編成効率',b:['サイクルタイム(ピッチ)=1日の稼働時間÷1日の生産量。製品を何分おきに1個送り出すか','1日の生産量=稼働時間÷サイクルタイム。サイクルタイムより長い工程があると、その工程が全体を遅らせる(ボトルネック)','編成効率=作業時間の合計÷(工程の数×サイクルタイム)×100。バランスロス率=100−編成効率','各工程の作業時間をそろえ、手待ちを減らすことをラインバランシングという'],m:'CTは「時間÷個数」、生産量は「時間÷CT」。編成効率は「仕事の合計÷(人数×CT)」'},
+ qs:[{q:'1日の稼働時間が480分で、1日に240個を生産したい。このときのサイクルタイムとして、最も適切なものはどれか。',c:[['2分','正しい。480÷240=2分。'],['0.5分','240÷480 と逆に割っている。'],['4分','480÷120 の計算。生産量が半分のときの値。'],['3分','いまのサイクルタイム。3分では480÷3=160個しかできない。']],p:'サイクルタイムは「時間÷個数」。単位が「分/個」になることを確かめると、逆に割るミスを防げます。'},
+  {q:'ラインバランシングに関する記述として、最も適切なものはどれか。',c:[['編成効率は、作業時間の合計を、工程の数とサイクルタイムの積で割って求める','正しい。'],['ラインのサイクルタイムは、各工程のうち作業時間のいちばん短い工程に合わせて決まる','ラインの速さを決めるのは、いちばん長い工程(ボトルネック)。'],['工程の数を増やすほど、編成効率は必ず高くなる','工程を増やすと分母が大きくなり、手待ちが増えると効率は下がる。'],['バランスロス率は、編成効率に工程の数を掛けて求める','バランスロス率=1−編成効率。']],p:'編成効率の分母は「工程の数×サイクルタイム」。人がいる時間の合計と考えるとイメージしやすいですね。'}]}
+]);
+
+addMissions('uritchi',[
+{id:'ub1',who:'sakagami',t:'2号店はどこに出す?',g:'calc',lv:{kinds:['huff','reilly','converse'],n:6,sec:45},
+ story:['坂上不動産です。お客の店主さんから「2号店はどこに出すと、お客が来てくれるか」とよく聞かれるんだ。','店の広さと距離で、お客の流れを数字で読む方法があるらしいね。ひとつ、わしにも教えてくれんか。'],
+ card:{t:'商圏の数字:ハフモデルとライリーの法則',b:['商圏:店にお客が来てくれる範囲。距離や時間、競合の店で変わる','ハフモデル:お客がある店を選ぶ確率は、売場の広さに比例し、店までの距離(時間)の累乗(ふつう2乗)に反比例する','ライリーの法則(小売引力の法則):2つの都市が、あいだの町から買い物客を引きつける力は、都市の人口に比例し、距離の2乗に反比例する','ライリー&コンバースの法則:2つの都市の商圏の境目(商圏分岐点)を求める式。分岐点は小さい都市の側に寄る'],m:'どれも「重力の法則」と同じ形:大きいほど引きつけ、遠いほど(2乗で)弱まる'},
+ qs:[{q:'ハフモデルに関する記述として、最も適切なものはどれか。',c:[['消費者がある店舗を選ぶ確率は、売場面積に比例し、店舗までの距離の累乗に反比例する','正しい。'],['消費者が店舗を選ぶ確率は、店舗の売場面積だけで決まり、距離は関係しない','距離(時間)の抵抗も入る。'],['2つの都市の人口と距離から、商圏の境目を求めるモデルである','それはライリー&コンバースの法則。'],['距離の抵抗を表す累乗の値は、商品の種類にかかわらず、どの場合も必ず1に決まっている','商品によって変わり、ふつう2がよく使われる。']],p:'ハフは「店を選ぶ確率」、ライリーは「都市が客を引く力」。主語のちがいで見分けましょう。'},
+  {q:'ライリーの小売引力の法則に関する記述として、最も適切なものはどれか。',c:[['都市が中間の町から引きつける購買額は、人口に比例し、距離の2乗に反比例する','正しい。'],['都市が中間の町から引きつける購買額は、都市の人口に反比例し、距離に比例する','比例と反比例が逆。'],['商圏分岐点は、人口の多い大きな都市の側に寄る','分岐点は小さい都市の側に寄る(大きい都市の商圏のほうが広い)。'],['ライリーの法則では、店舗の売場面積の大きさで、都市の引力を表す','ライリーの法則は都市の人口で表す。売場面積を使うのはハフモデル。']],p:'大きい町の商圏は広い。だから境目は小さい町の近くまで押される、と絵で覚えましょう。'}]},
+{id:'ub2',who:'hayashi',t:'大きな店に建てかえたい',g:'sort',lv:{deck:'machi3',n:10,sec:12},
+ story:['ハヤシマートを、駐車場つきの大きな店に建てかえたいんです。売場は1,500㎡くらいを考えています。','「大きな店には法律がいろいろある」と聞いて心配で。どんな決まりがあって、何を準備すればいいのでしょう。'],
+ card:{t:'まちづくり三法',b:['大規模小売店舗立地法(大店立地法):店舗面積1,000㎡超の大型店が対象。駐車場・騒音・廃棄物など、まわりの生活環境への配慮を求める(都道府県などへ届出)','大店立地法は、地元の商店を守るための出店の数の調整(需給調整)はしない。前の大店法とのちがい','都市計画法:用途地域などで、どこに何を建てられるかを決める。2006年の改正で、床面積1万㎡超の大規模集客施設は、商業地域・近隣商業地域・準工業地域だけに','中心市街地活性化法:市町村が基本計画をつくり、内閣総理大臣の認定を受けて、町のまん中を元気にする(コンパクトなまちづくり)'],m:'「千(1,000㎡)で届出=大店立地法、万(1万㎡)で場所=都市計画法、まん中を元気に=中活法」'},
+ qs:[{q:'大規模小売店舗立地法に関する記述として、最も適切なものはどれか。',c:[['店舗面積が1,000㎡を超える大規模小売店舗が対象となる','正しい。'],['周辺の中小小売業を守るため、大型店の出店数を地域ごとに調整する','需給調整はしない。それは廃止された前の大店法の考え方。'],['店舗面積が1万㎡を超える店舗だけが、届出の対象となる','1万㎡は都市計画法の大規模集客施設の基準。大店立地法は1,000㎡超。'],['大型店の届出先は、出店する場所の商店街振興組合である','届出先は都道府県(政令指定都市では市)。']],p:'1,000と1万。数字の取りちがえがいちばんよく出るひっかけです。'},
+  {q:'まちづくり三法に関する記述として、最も適切なものはどれか。',c:[['改正都市計画法は、大規模集客施設が立地できる用途地域を3つに限った','正しい。商業地域・近隣商業地域・準工業地域。'],['中心市街地活性化法の基本計画は、都道府県知事が作成して国土交通大臣が認定する','市町村が作成し、内閣総理大臣が認定する。'],['大規模小売店舗立地法は、大型店の商品の価格を地域の商店と同じにするよう求める','価格などは対象外。生活環境(交通・騒音・廃棄物など)への配慮が目的。'],['まちづくり三法とは、大店立地法・都市計画法・建築基準法の3つをいう','3つ目は中心市街地活性化法。']],p:'三法は「店・場所・まん中」。それぞれ何を決める法律かを一言で言えれば十分です。'}]},
+{id:'ub3',who:'haruka',t:'うちの商店街は何型?',g:'sort',lv:{deck:'shoten',n:10,sec:10},
+ story:['ハルカ商店の遥です。商店街の会合で「うちの商店街は何型か」という話になって、みんなの意見が分かれちゃって。','お客さんがどこから、何を買いに来るかで分けるそうですね。いろんな商店街の例で、見分け方を教えてください。'],
+ card:{t:'商店街のタイプと商品の分け方',b:['近隣型:最寄品が中心。近所の人が歩きや自転車で毎日の買い物に来る','地域型:最寄品と買回り品がまじる。近隣型より少し広い範囲から、徒歩・自転車・バスで来る','広域型:百貨店や量販店などの大型店があり、最寄品より買回り品が多い','超広域型:大型店に加えて有名専門店・高級専門店が中心。遠くからも人が来る','最寄品=よく買い、近くですませる(食品・日用品)。買回り品=くらべて選ぶ(服・家具)。専門品=遠くても指名で買う(高級品)'],m:'近隣→地域→広域→超広域の順に、商圏が広がり、最寄品から買回り品・専門品へ'},
+ qs:[{q:'商店街の類型に関する記述として、最も適切なものはどれか。',c:[['近隣型商店街は、最寄品の店が中心で、地元の人が徒歩や自転車で日用品を買う','正しい。'],['広域型商店街は、大型店がなく、最寄品の店だけで構成される','広域型は大型店があり、買回り品が多い。'],['超広域型商店街は、近所の人だけを相手にする小さな商店街である','超広域型は遠くからも人が来る。'],['地域型商店街は、有名専門店や高級専門店が中心で、遠方からも多くの客が来る','それは超広域型の説明。']],p:'近い順に「近隣・地域・広域・超広域」。名前のとおり、だんだん遠くから人が来ます。'},
+  {q:'消費者の買い方による商品の分類に関する記述として、最も適切なものはどれか。',c:[['買回り品は、いくつかの店で品質や値段をくらべてから買うことが多い','正しい。'],['最寄品は、買う回数が少なく、遠くの店まで出かけて選ぶことが多い','最寄品はよく買い、近くですませる。'],['専門品は、どこでも手に入るので、ブランドにこだわらず近くで買われる','専門品は指名して、遠くても買いに行く。'],['日用品や食料品は、ふつう専門品に分類される','日用品や食料品は最寄品。']],p:'商品のタイプと商店街のタイプはつながっています。最寄品が多ければ近隣型、と結びつけて覚えましょう。'}]},
+{id:'ub4',who:'sakagami',t:'この土地に大型店は建つ?',g:'sort',lv:{deck:'zone',n:10,sec:8},
+ story:['町はずれの工場の跡地を、大きなショッピングセンターにしたいという話が来てね。延べ床面積は2万㎡だそうだ。','ところが、その土地は「工業地域」。建てられるのかどうか、地図の色(用途地域)ごとに整理してくれんか。'],
+ card:{t:'用途地域と大規模集客施設',b:['用途地域は、住居系・商業系・工業系あわせて13種類。地域ごとに建てられる建物が決まっている','床面積1万㎡を超える店舗・映画館など(大規模集客施設)は、商業地域・近隣商業地域・準工業地域の3つだけに建てられる(2006年の改正)','工業地域・第二種住居地域・準住居地域には、改正前は建てられたが、改正後は建てられない','用途地域の指定のない区域(白地地域)も、原則として建てられない','工業専用地域には、住宅も、店舗も原則として建てられない'],m:'1万㎡超の大型店は「商・近商・準工」の3つだけ。「準工はOK、工業はNG」がひっかけどころ'},
+ qs:[{q:'用途地域と大規模集客施設(床面積1万㎡超の店舗など)の立地に関する記述として、最も適切なものはどれか。',c:[['準工業地域には、大規模集客施設を建てることができる','正しい。商業地域・近隣商業地域とあわせた3つの地域。'],['工業地域には、大規模集客施設を建てることができる','2006年の改正で、工業地域には建てられなくなった。'],['第二種住居地域には、大規模集客施設を建てることができる','改正後は建てられない。'],['用途地域の指定のない区域では、大規模集客施設を自由に建てられる','原則として建てられない。']],p:'工業地域と準工業地域。名前は似ていても、結論は反対です。'},
+  {q:'用途地域に関する記述として、最も適切なものはどれか。',c:[['工業専用地域には、原則として住宅を建てることができない','正しい。'],['用途地域は、住居系の4種類だけで構成されている','住居系・商業系・工業系をあわせて13種類。'],['第一種低層住居専用地域には、床面積1万㎡を超える店舗を建てられる','低層の住宅の環境を守る地域で、大きな店は建てられない。'],['商業地域には、住宅を建てることができない','商業地域にも住宅は建てられる。']],p:'工業専用地域は「工場のための町」。住宅を建てられない、ただ一つの用途地域です。'}]}
+]);
+
+addMissions('ukoutei',[
+{id:'uc1',who:'machida',t:'納期に間に合う段取り',g:'calc',lv:{kinds:['pert_len','pert_slack'],n:5,sec:75},
+ story:['大和電機さんから、新しい試作の仕事が来た。設計・材料の手配・加工・組立と、いくつもの作業があって、順番もからみ合っている。','全部で何日かかるのか、どこが遅れたら納期に響くのか。図にして見せてもらえないか。'],
+ card:{t:'PERT(アロー・ダイアグラム)とクリティカルパス',b:['PERT:作業を矢印、作業のつなぎ目を結合点(○)にして、作業の順番と日数を網の図に表す','クリティカルパス:始めから終わりまでの道すじのうち、いちばん長いもの。全体の日数を決める','最早結合点時刻=いちばん早く始められる日。最遅結合点時刻=全体を遅らせない、いちばん遅い日','全余裕=後ろの結合点の最遅時刻−前の結合点の最早時刻−作業日数。クリティカルパス上の作業は余裕0','日程を縮めるには、クリティカルパス上の作業を短くする(人や機械を足す)'],m:'クリティカルパス=「いちばん長い道」=「余裕ゼロの道」。短くしたいなら、ここだけ縮める'},
+ qs:[{q:'PERTに関する記述として、最も適切なものはどれか。',c:[['クリティカルパス上の作業が1日遅れると、プロジェクト全体も1日遅れる','正しい。余裕がないため。'],['クリティカルパスは、始めから終わりまでの道すじのうち、最も短いものである','最も長い道すじ。'],['クリティカルパス上にない作業を短くすれば、全体の日数は必ず短くなる','クリティカルパスでない作業を縮めても、全体は縮まない。'],['クリティカルパス上の作業の全余裕は、ほかの作業より大きくなる','クリティカルパス上の作業の余裕は0。']],p:'「いちばん長い道」なのに「クリティカル(きわどい)」。余裕がゼロだから、と理由とセットで覚えましょう。'},
+  {q:'日程計画の手法に関する記述として、最も適切なものはどれか。',c:[['ガントチャートは、横軸に時間をとり、作業ごとの予定と実績を棒で示す','正しい。'],['ガントチャートは、作業どうしの前後関係をくわしく表すのに最も優れている','前後関係を表すのはPERT。ガントチャートは前後関係がわかりにくい。'],['PERTでは、作業を表の行に並べ、日付の列に印をつけて表す','それはガントチャートに近い説明。PERTは矢印と結合点の網の図。'],['PERTは、同じ物を大量に作るラインの編成のための手法である','PERTは一度きりのプロジェクトの日程管理に向く。']],p:'ガントは「いつ・どれだけ進んだか」、PERTは「何の後に何をするか」。得意なことがちがいます。'}]},
+{id:'uc2',who:'kojo',t:'計画どおりに進まない',g:'sort',lv:{deck:'tosei',n:10,sec:12},
+ story:['工場長です。日程計画は立てているんですが、現場が計画どおりに動かない。「あの部品はどこだ」「あの工程は手があいてる」と毎日ばたばたです。','計画を立てたあとの「管理」には、どんな種類があるのか。現場の困りごとで仕分けて教えてください。'],
+ card:{t:'生産統制:進度管理・現品管理・余力管理',b:['生産計画(何を・いつ・いくつ)を立てたあと、計画どおりに進めるのが生産統制','進度管理(進捗管理):予定と実績の差をつかみ、遅れを取り戻す。ガントチャート・流動数曲線・追番管理','現品管理:材料・仕掛品・製品が、どこに・いくつあるかをつかむ(運搬・保管の管理)','余力管理(工数管理):工程ごとの能力と負荷をくらべ、手あき・過負荷を調整する(応援・残業・外注)','日程計画には、大日程(数か月)・中日程(月・週)・小日程(日・時間)がある'],m:'進度=時間(遅れ)、現品=モノ(どこに何個)、余力=人と機械(手のあき)'},
+ qs:[{q:'生産統制に関する記述として、最も適切なものはどれか。',c:[['余力管理では、工程ごとの能力と負荷をくらべて、仕事量を調整する','正しい。'],['現品管理では、作業の予定と実績を比べて、遅れを取り戻す手を打つ','それは進度管理。'],['進度管理では、資材や仕掛品の置き場所と数量を管理する','それは現品管理。'],['余力管理は、製品の品質のばらつきを統計的に管理する活動である','品質のばらつきの管理は品質管理(管理図など)。']],p:'3つの管理の主語は「時間・モノ・能力」。説明文の主語を見つければ、すぐ仕分けられます。'},
+  {q:'進度管理に用いる手法に関する記述として、最も適切なものはどれか。',c:[['流動数曲線は、累積の受入数と払出数を時間ごとに描き、仕掛かりや遅れを見る','正しい。'],['追番管理は、品質検査で見つかった不良品の数を、通し番号で数える方法である','追番管理は、製造番号の通し番号で、何番まで作り終えたかを見る進度管理の方法。'],['流動数曲線では、2本の線の縦の差は、作業者の人数を表す','縦の差は、その時点で工程の中にある仕掛かりの量を表す。'],['進度管理は、計画を立てる前に行い、計画を立てたあとは行わない','進度管理は計画を立てたあと、実行の段階で行う統制の活動。']],p:'流動数曲線は「入った数」と「出た数」の2本の線。縦の差は仕掛かり、横の差は滞留の時間です。'}]},
+{id:'uc3',who:'kojo',t:'2つの工程の順番',g:'calc',lv:{kinds:['johnson'],n:4,sec:120},
+ story:['工場長です。「削る」工程と「みがく」工程を順に通す仕事が、毎週4つ5つたまるんです。どの順番で流すかで、終わる時間がずいぶん変わる。','順番の決め方に、うまい手はありますか。ベテランの勘に頼らずに決めたいんです。'],
+ card:{t:'ジョンソン法(2つの工程の順序づけ)',b:['2つの工程を、どの仕事も同じ順(工程1→工程2)で通すとき、全部が終わるまでの時間(総所要時間)を最短にする順番の決め方','手順:全部の作業時間からいちばん短いものを探す → それが工程1なら、その仕事をいちばん前へ。工程2なら、いちばん後ろへ','決まった仕事を外して、残りで同じことをくり返す','ねらい:工程1の短い仕事から始めて工程2の待ちを減らし、工程2の短い仕事を最後に回す','順序づけには、ほかに先着順・納期の早い順・作業時間の短い順(SPT)などの決まりもある'],m:'「いちばん短い時間を探せ。前の工程なら前へ、後ろの工程なら後ろへ」'},
+ qs:[{q:'ジョンソン法に関する記述として、最も適切なものはどれか。',c:[['最も短い作業時間が工程1にあれば、その仕事を順番の前のほうに置く','正しい。'],['最も短い作業時間が工程2にあれば、その仕事を順番の最初に置く','工程2なら後ろのほうに置く。'],['ジョンソン法は、工程の数がいくつあっても、常に最適な順番を求められる','2つの工程(2台の機械)のときの方法。'],['ジョンソン法では、作業時間の最も長い仕事から順に並べる','最も短い時間を探して、前か後ろに置いていく。']],p:'前の工程が短い仕事を先にすると、後ろの工程が早く仕事を始められる。理由がわかれば手順は忘れません。'},
+  {q:'作業の順序づけ(ディスパッチング・ルール)に関する記述として、最も適切なものはどれか。',c:[['作業時間の短い順(SPT)に並べると、平均の滞留時間を小さくしやすい','正しい。'],['納期の早い順に並べると、必ず総所要時間が最短になる','納期順は納期遅れを減らすためのルールで、総所要時間の最短は保証しない。'],['先着順に並べると、作業時間の長い仕事ほど早く終わる','先着順は来た順で、作業時間とは関係しない。'],['作業時間の長い順に並べると、すべての仕事の平均の待ち時間は最も小さくなる','長い順にすると、あとの仕事の待ちが長くなる。']],p:'短い仕事を先に片づけると、待っている仕事の数が早く減る。スーパーのレジでも同じですね。'}]},
+{id:'uc4',who:'machida',t:'ラインの持ち場を決める',g:'line',lv:{n:4},
+ story:['新しい部品の組立ラインをつくることになった。作業はいくつもあって、順番は決まっている。','作業者を何人置けばいいのか。少なすぎるとサイクルタイムに間に合わんし、多すぎると手待ちが出る。持ち場の分け方を、実際にやって見せてくれ。'],
+ card:{t:'ラインバランシング(持ち場の分け方)',b:['作業の順番(先行関係)を守りながら、各工程(持ち場)の作業時間の合計をサイクルタイム以下にまとめる','必要な工程の数の目安=作業時間の合計÷サイクルタイム(端数は切り上げ)。これより少なくはできない','編成効率=作業時間の合計÷(工程の数×サイクルタイム)×100。高いほど手待ちが少ない','いちばん作業時間の長い工程がサイクルタイムを決める。そこを分けたり、改善したりして全体をそろえる','ピッチダイアグラム:工程ごとの作業時間を棒グラフにし、サイクルタイムの線と比べる図'],m:'棒グラフの棒(工程)を、赤い線(サイクルタイム)の下に、できるだけぎゅっと詰める'},
+ qs:[{q:'作業時間の合計が46分、サイクルタイムが10分のライン。必要な工程の数の最小の目安として、最も適切なものはどれか。',c:[['5工程','正しい。46÷10=4.6 → 切り上げて5工程。'],['4工程','切り捨てると、サイクルタイムに収まらない工程が出る。'],['46工程','作業の時間をそのまま数にしている。'],['10工程','サイクルタイムの数字をそのまま使っている。']],p:'工程の数は「切り上げ」。4.6人は雇えませんし、4人では間に合いません。'},
+  {q:'ピッチダイアグラムとラインバランシングに関する記述として、最も適切なものはどれか。',c:[['ピッチダイアグラムでは、工程ごとの作業時間を、サイクルタイムの線と比べて見る','正しい。'],['ピッチダイアグラムで最も低い棒の工程が、ライン全体の速さを決める','速さを決めるのは最も高い棒(作業時間の長い工程)。'],['ラインバランシングでは、作業の順番(先行関係)を、どの作業でも自由に入れかえてよい','先行関係は守る必要がある。'],['編成効率が100%を超えるように工程を分けるのが望ましい','編成効率は100%が上限。100%に近づけるのがねらい。']],p:'棒グラフのでこぼこが小さいほど、手待ちのムダが小さい。見た目で判断できるのが図のいいところです。'}]}
+]);
+
+addMissions('umd',[
+{id:'ud1',who:'hayashi',t:'どの売場が稼いでる?',g:'calc',lv:{kinds:['gmroi','kousa'],n:6,sec:45},
+ story:['林です。売上は総菜売場がいちばんなんですけど、在庫も多い。お菓子は売上が小さいのに、在庫はすぐなくなる。','どの売場が本当にお金を生んでいるのか、在庫の目で見る物差しを教えてください。'],
+ card:{t:'GMROIと交差比率(在庫のかせぐ力)',b:['GMROI=粗利益÷平均在庫高(原価)×100。在庫に寝かせたお金1円が、1年でどれだけ粗利を生んだか','GMROI=売上高総利益率(粗利益率)×商品投下資本回転率(売上高÷平均在庫高(原価))','交差比率=粗利益率×商品回転率(売価で数えた回転率)。粗利益÷平均在庫高(売価)と同じ','粗利の薄い商品でも、よく回れば(回転率が高ければ)、在庫の稼ぐ力は高くなる','在庫を減らすと回転率が上がるが、欠品すれば売上と粗利を逃す。バランスが大事'],m:'GMROIの在庫は「原価」、交差比率の在庫は「売価」。どちらも「もうけの率×回る速さ」'},
+ qs:[{q:'GMROIに関する記述として、最も適切なものはどれか。',c:[['GMROIは、粗利益を平均在庫高(原価)で割って求める','正しい。'],['GMROIは、売上高を平均在庫高(売価)で割って求める','それは商品回転率(売価)。'],['GMROIは、粗利益率に関係なく、在庫の量だけで決まる','粗利益率×商品投下資本回転率で決まる。'],['GMROIが高いほど、在庫に寝かせたお金の効率は低い','高いほど、在庫に投じたお金が粗利を多く生んでいる。']],p:'GMROIは「在庫への投資のもうけ率」。ROIのIがInvestment(投資)だと思い出せば、分母が在庫(原価)だとわかります。'},
+  {q:'年間売上高2,000万円、粗利益率30%、平均在庫高(原価)400万円の売場のGMROIとして、最も適切なものはどれか。',c:[['150%','正しい。粗利益600万円÷400万円×100=150%。'],['500%','売上高÷在庫高で、商品投下資本回転率の値。'],['30%','粗利益率そのまま。'],['67%','400÷600 と逆に割っている。']],p:'まず粗利益を出す。2,000万円×30%=600万円。そのあと在庫で割る。2段階で計算しましょう。'}]},
+{id:'ud2',who:'hayashi',t:'値札をいくらにする?',g:'calc',lv:{kinds:['neire','neire2'],n:6,sec:45},
+ story:['新人に値札の付け方を教えているんですが、「原価に3割のせればいいんでしょ」と言われて、うまく説明できなくて。','売価で割るのか、原価で割るのか。値入れの計算を、はっきりさせておきたいんです。'],
+ card:{t:'値入れの計算(売価値入率と原価値入率)',b:['値入額=売価−原価。仕入れたときに見込むもうけ','売価値入率=値入額÷売価×100。小売業ではふつうこちらを使う','原価値入率=値入額÷原価×100。同じ値入額でも、売価値入率より大きな数字になる','売価=原価÷(1−売価値入率)。原価70円・売価値入率30%なら、70÷0.7=100円','値下げ・廃棄・万引きなどのロスがあると、実際の粗利益率は値入率より低くなる'],m:'「売価値入率は売価で割る」。売価を出すときは、原価を(1−値入率)で割る'},
+ qs:[{q:'原価840円の商品を、売価値入率30%で販売したい。売価として、最も適切なものはどれか。',c:[['1,200円','正しい。840÷(1−0.3)=1,200円。'],['1,092円','840×1.3。原価値入率30%で計算した値。'],['1,140円','840に300円をのせただけ。'],['588円','840×0.7。売価が原価より安くなってしまう。']],p:'売価値入率は「売価に対する割合」。だから原価に掛けるのではなく、(1−値入率)で割ります。'},
+  {q:'値入れと粗利益に関する記述として、最も適切なものはどれか。',c:[['同じ値入額なら、原価値入率は売価値入率より大きな値になる','正しい。原価は売価より小さいため。'],['売価値入率は、値入額を原価で割って求める','売価で割る。原価で割るのは原価値入率。'],['値下げや廃棄が多いと、実際の粗利益率は値入率より高くなる','ロスがあると粗利益率は値入率より低くなる。'],['売価値入率が30%なら、原価値入率も必ず30%になる','原価値入率は約42.9%(0.3÷0.7)になる。']],p:'同じ値入額でも、割る数が小さい原価のほうが、%は大きく出ます。'}]},
+{id:'ud3',who:'sakura',t:'新作パンを手に取ってほしい',g:'sort',lv:{deck:'ism',n:10,sec:10},
+ story:['さくらベーカリーの佐倉です。新作のパンを作ったのに、お客さんがなかなか手に取ってくれないの。','値下げはしたくないけど、何か手はあるかしら。お店の中でできる工夫を、種類ごとに教えてほしいの。'],
+ card:{t:'インストア・マーチャンダイジング(ISM)',b:['ISM:店の中で、商品の見せ方・置き方・売り方をくふうして売上を伸ばす','スペース・マネジメント:売場の配置(フロア・マネジメント)と棚割(シェルフ・マネジメント)','価格主導型のインストア・プロモーション:特売・値引き・まとめ買い(バンドル)・クーポン・増量パックなど','非価格主導型のインストア・プロモーション:試食・実演販売・POP広告・サンプリングなど。値段を下げずに買う気を高める','売上高=客数×客単価。客単価を上げるには、動線を長くして立ち寄りと買上点数を増やす'],m:'お金で釣る=価格主導型、見せて惹く=非価格主導型、床と棚=スペース・マネジメント'},
+ qs:[{q:'インストア・プロモーションに関する記述として、最も適切なものはどれか。',c:[['試食や実演販売は、非価格主導型のインストア・プロモーションである','正しい。'],['クーポンの配布は、非価格主導型のインストア・プロモーションである','クーポンは値段を下げる価格主導型。'],['POP広告は、価格主導型のインストア・プロモーションである','POP広告は値段に頼らない非価格主導型。'],['棚割の見直しは、インストア・プロモーションの中心となる手法である','棚割はスペース・マネジメント。']],p:'見分けのコツは「値段が動くかどうか」。動けば価格主導型、動かなければ非価格主導型です。'},
+  {q:'スペース・マネジメントに関する記述として、最も適切なものはどれか。',c:[['棚割では、商品ごとに陳列する位置とフェイス数を決める','正しい。'],['フロア・マネジメントとは、商品の値引きの時期を決めることである','売場の配置(どこにどの売場を置くか)を決めること。'],['売れ行きに関係なく、すべての商品に同じフェイス数を割り当てる','売れ行きや利益に応じてフェイス数を変える。'],['スペース・マネジメントは、店の外のチラシや広告の計画を指す','店の中の売場と棚の管理。']],p:'フェイスは「棚に見えている顔の数」。よく売れる商品ほど顔を増やして、欠品を防ぎます。'}]},
+{id:'ud4',who:'hayashi',t:'お客1,000人あたりで比べる',g:'calc',lv:{kinds:['pi','tanka'],n:6,sec:35},
+ story:['うちの本店と駅前店で、同じ牛乳の売れ方をくらべたいんです。でも、駅前店はお客の数が倍くらいちがって……。','お客の数がちがう店どうしを、公平にくらべる物差しはありますか。客単価の上げ方もあわせて教えてください。'],
+ card:{t:'PI値と客単価',b:['PI値=販売数量(または金額)÷レジ通過客数×1,000。お客1,000人あたり、いくつ(いくら)売れたか','お客の数がちがう店や日どうしでも、売れ方を公平にくらべられる','売上高=客数×客単価。客単価=買上点数×1品あたりの平均単価','店の中で売上を増やす式:客数×動線の長さ×立寄率×視認率×買上率×買上個数×商品単価','動線を長くし、立ち寄り・目につく・手に取る、を増やすのが売場づくり'],m:'PIは「Purchase Index=お客1,000人あたり」。客単価は「点数×単価」'},
+ qs:[{q:'PI値に関する記述として、最も適切なものはどれか。',c:[['レジ通過客数1,000人あたりの販売数量や販売金額を表す','正しい。'],['商品1,000個あたりの粗利益額を表す','PI値はお客の数を基準にする。'],['客数の多い店ほど、同じ売れ方をしていてもPI値は必ず大きくなる','客数で割るので、客数のちがいをならしてくらべられる。'],['PI値は、売場面積1㎡あたりの売上高を表す','それは売場効率(面積あたりの売上)。']],p:'PI値は「千人あたり」。客数でならすから、規模のちがう店でもくらべられます。'},
+  {q:'客単価に関する記述として、最も適切なものはどれか。',c:[['客単価は、買上点数と1品あたりの平均単価の積で表せる','正しい。'],['客単価は、売上高に客数を掛けて求める','売上高÷客数。'],['関連陳列で「ついで買い」を増やしても、客単価は変わらない','買上点数が増えれば客単価は上がる。'],['売上高は、客単価を客数で割って求める','売上高=客数×客単価。']],p:'鍋の材料をまとめて並べると、ついでにもう1品。買上点数が増えて客単価が上がります。'}]}
+]);
+
+/* ---- 運営管理のミッション(後半:作業の改善・在庫と物流・品質と設備・流通の情報と店づくり) ---- */
+addMissions('uie',[
+{id:'ue1',who:'kojo',t:'工程を記号で書き出す',g:'sort',lv:{deck:'kigo',n:10,sec:12},
+ story:['工場長です。シャフトの加工で、材料が入ってから出荷までに3日もかかっている。実際に削っている時間は1時間もないのに。','どこで時間を食っているのか、工程を記号で書き出す方法があると聞きました。記号の使い分けを教えてください。'],
+ card:{t:'工程分析と工程図記号',b:['工程分析:物(製品)や人の流れを、加工・運搬・停滞・検査の記号で書き出し、ムダを見つける','工程図記号:加工○、運搬⇨(または小さな○)、貯蔵▽(計画して置く)、滞留D(予定外に待つ)、数量検査□、品質検査◇','製品工程分析=物の流れを見る。作業者工程分析=人の動きを見る','付加価値を生むのは「加工」だけ。運搬・停滞・検査を減らすのが改善の方向','改善の考え方ECRS:排除→結合→交換(入れかえ)→簡素化の順に考える'],m:'○は変える、⇨は動かす、▽は貯める、Dは待つ(Delay)、□は数える、◇は質を見る'},
+ qs:[{q:'JISの工程図記号に関する記述として、最も適切なものはどれか。',c:[['原料や製品を、計画にしたがって保管している状態は「貯蔵」の記号で表す','正しい。'],['計画に反して、仕掛品が工程と工程の間で待たされている状態は「貯蔵」で表す','計画外の待ちは「滞留(D)」。'],['品物の寸法が規格どおりか調べることは「数量検査」の記号で表す','寸法や外観などのよしあしを調べるのは「品質検査」。'],['品物をある場所から別の場所へ移すことは「加工」の記号で表す','場所を移すのは「運搬」。']],p:'貯蔵と滞留のちがいは「計画どおりかどうか」。予定外に待たされたら、Dの記号です。'},
+  {q:'工程分析と改善に関する記述として、最も適切なものはどれか。',c:[['ECRSでは、まず作業そのものをなくせないか(排除)を考える','正しい。'],['製品工程分析は、作業者の手足の動きを細かく分析する手法である','それは動作研究。製品工程分析は物の流れを見る。'],['運搬や停滞は、製品の付加価値を高めるので増やすほうがよい','付加価値を生むのは加工。運搬・停滞は減らす。'],['ECRSは、簡素化を最初に考え、排除を最後に考える','排除→結合→交換→簡素化の順。']],p:'ECRSは「やめる・まとめる・入れかえる・やさしくする」。やめられたら、いちばん効きます。'}]},
+{id:'ue2',who:'machida',t:'ムダな動きを減らしたい',g:'sort',lv:{deck:'dosa',n:10,sec:12},
+ story:['組立の現場を見ていると、部品を取りに行ったり、工具を探したり、手がしょっちゅう止まっている。','人の動きのムダを減らす決まりごとがあるそうだな。からだの使い方、物の置き方、道具のくふう。どれに当たるか教えてくれ。'],
+ card:{t:'動作経済の原則と動作研究',b:['動作経済の原則:疲れを少なく、ムダなく作業するための決まり。3つの柱がある','身体の使用:両手を同時に・対称に動かす、動作の数と距離を減らす、なめらかな動きにする','作業場の配置:工具や材料は定位置に・手の届く範囲に置く、重力を使って手もとへ送る、明るさや作業台の高さを合わせる','工具・設備の設計:治具で物を押さえて両手を使えるように、工具はまとめる、レバーは楽な位置に','動作研究:サーブリッグ記号(つかむ・運ぶ・探すなど)で人の動きを分け、ムダな動作を見つける'],m:'動作経済の原則は「からだ・置き場・道具」の3本柱'},
+ qs:[{q:'動作経済の原則に関する記述として、最も適切なものはどれか。',c:[['両手は同時に動作を始め、同時に終わるようにする','正しい(身体の使用に関する原則)。'],['工具や材料は、探しやすいよう、置き場所を作業ごとに変える','決まった位置(定位置)に置く。'],['作業者の手で品物を押さえ、片手だけで作業するようにする','治具などで押さえて、両手を作業に使えるようにする。'],['作業域はできるだけ広くし、手の届かない位置にも材料を置く','材料は手の届く範囲(正常作業域)に置く。']],p:'動作経済の原則は、現場で「疲れない・探さない・持たない」を実現する知恵です。'},
+  {q:'作業研究(方法研究と作業測定)に関する記述として、最も適切なものはどれか。',c:[['動作研究では、サーブリッグ記号などで作業者の動作を細かく分析する','正しい。'],['方法研究は、作業の時間を測って、標準時間を決めることを目的とする','それは作業測定。方法研究は作業の方法を改善する。'],['作業測定には、工程分析や動作研究がふくまれる','工程分析・動作研究は方法研究。作業測定は時間研究・PTS法・ワークサンプリングなど。'],['サーブリッグ記号は、物の流れを工程ごとに表す記号である','サーブリッグは人の基本動作の記号。物の流れは工程図記号。']],p:'方法研究は「やり方」、作業測定は「時間」。IEの2本柱として図で整理しておきましょう。'}]},
+{id:'ue3',who:'kojo',t:'公平な標準時間を決める',g:'calc',lv:{kinds:['std_out','std_in','rating'],n:6,sec:45},
+ story:['工場長です。新しい部品の値段を決めるのに、1個にかかる「標準時間」を出してくれと言われました。','ベテランが削ると速いし、新人だと遅い。トイレや段取りの時間もある。どう計算すれば公平な時間になりますか。'],
+ card:{t:'標準時間とレイティング・余裕率',b:['標準時間:決められた方法と条件で、ふつうの熟練度の作業者が、ふつうのペースで作業するのにかかる時間','標準時間=正味時間+余裕時間。余裕には作業余裕・職場余裕・用達余裕・疲労余裕がある','正味時間=観測時間の平均×レイティング係数÷100。速い人の観測値は長めに、遅い人は短めに直す','外掛け法:標準時間=正味時間×(1+余裕率)。余裕率=余裕時間÷正味時間','内掛け法:標準時間=正味時間÷(1−余裕率)。余裕率=余裕時間÷標準時間'],m:'「外掛けは掛ける(1+率)、内掛けは割る(1−率)」。レイティングは「ふつうの人なら」に直す'},
+ qs:[{q:'正味時間が12分、余裕率が20%(内掛け法)のとき、標準時間として最も適切なものはどれか。',c:[['15分','正しい。12÷(1−0.2)=15分。'],['14.4分','12×1.2。外掛け法の計算。'],['9.6分','12×0.8。余裕を引いてしまっている。'],['32分','12に20を足している。']],p:'内掛けの余裕率は「標準時間に対する割合」。だから割り算になります。'},
+  {q:'標準時間とレイティングに関する記述として、最も適切なものはどれか。',c:[['レイティングは、観測した作業者のペースを、基準のペースに合わせて補正することである','正しい。'],['標準時間は、職場で最も速い作業者の作業時間をそのまま使う','ふつうの熟練度・ふつうのペースが基準。'],['余裕時間には、トイレや水を飲むなどの用達余裕はふくまれない','用達余裕は余裕時間の一つ。'],['PTS法で標準時間を決めるときも、ストップウォッチ法と同じように必ずレイティングを行う','PTS法は決められた時間値を使うので、レイティングはいらない。']],p:'レイティングは、測った人の速さを「ふつうの人」に直す物差し。速い人なら係数は100より大きくなります。'}]},
+{id:'ue4',who:'machida',t:'仕事の時間をどう測る?',g:'sort',lv:{deck:'sokutei',n:10,sec:12},
+ story:['作業の時間を測ろうとしたら、ストップウォッチを持った人が横に立つと、みんな緊張して速くなるんだよ。','ほかにも時間の決め方があると聞いた。どの方法が、どんな場面に向くのか教えてくれ。'],
+ card:{t:'作業測定の4つの方法',b:['ストップウォッチ法(時間研究):作業を直接観測して測る。レイティングが必要','PTS法(MTM法・WF法など):基本動作ごとに決められた時間値を当てはめる。作業前でも設定でき、レイティングがいらない','ワークサンプリング法:ランダムな瞬間に何度も観測し、作業・手待ちなどの割合を統計的に推定する。余裕率の算定にも使う','標準時間資料法:過去のデータから作業時間を式や表にまとめ、似た作業に使う','連続観測(ストップウォッチ)と瞬間観測(ワークサンプリング)のちがいに注意'],m:'ストップウォッチ=測る、PTS=当てはめる、ワークサンプリング=瞬間を数える、資料法=過去を使う'},
+ qs:[{q:'ワークサンプリング法に関する記述として、最も適切なものはどれか。',c:[['ランダムな時刻に観測し、各状態の発生の割合を統計的に推定する','正しい。'],['作業者に付きっきりで、作業の始めから終わりまでを連続して観測する','それは連続観測(ストップウォッチ法)。'],['基本動作ごとに決められた時間値を当てはめて、作業時間を求める','それはPTS法。'],['観測の回数を減らすほど、推定の精度は高くなる','観測回数を増やすほど精度は上がる。']],p:'ワークサンプリングは「写真をたくさん撮って割合を数える」イメージ。動画で全部見るのがストップウォッチ法です。'},
+  {q:'PTS法に関する記述として、最も適切なものはどれか。',c:[['作業を基本動作に分け、あらかじめ決められた時間値を当てはめる','正しい。'],['作業者の実際の作業をストップウォッチで測り、平均を求める','それはストップウォッチ法。'],['まだ行われていない作業には、時間を設定することができない','動作の手順がわかれば、作業の前でも設定できるのが長所。'],['観測した時間を、作業者の速さに合わせてレイティングで補正する','PTS法ではレイティングがいらない。']],p:'PTS法は「動作の辞書」を引くようなもの。作業者を観測しないので、レイティングもいりません。'}]}
+]);
+
+addMissions('ubutsu',[
+{id:'uf1',who:'machida',t:'いつ、いくつ注文する?',g:'calc',lv:{kinds:['hacchuten','eoq','teiki','anzen'],n:6,sec:60},
+ story:['材料の注文が担当者の勘まかせで、ある月は在庫の山、ある月は欠品で機械が止まる。','いつ、いくつ注文するのか。計算で決める方法を、在庫の絵とあわせて教えてくれないか。'],
+ card:{t:'発注点・安全在庫・経済的発注量',b:['発注点=調達期間中の平均需要(1日の平均使用量×調達期間)+安全在庫','安全在庫=安全係数×需要の標準偏差×√調達期間。安全係数1.65で、欠品の確率はおよそ5%','経済的発注量(EOQ)=√(2×年間需要×1回の発注費÷1個あたりの年間保管費)。発注費と保管費の合計が最小になる量','定期発注方式の発注量=(発注間隔+調達期間)の需要+安全在庫−在庫−発注残','発注費は回数が多いほど増え、保管費は1回の量が多いほど増える。2つが等しくなるところがEOQ'],m:'発注点は「届くまでに使う分+お守り(安全在庫)」。EOQは「2・需要・発注費」を保管費で割ってルート'},
+ qs:[{q:'1日の平均使用量が40個、調達期間が5日、安全在庫が60個のとき、定量発注方式の発注点として最も適切なものはどれか。',c:[['260個','正しい。40×5+60=260個。'],['200個','安全在庫を足し忘れている。'],['140個','安全在庫を引いてしまっている。'],['300個','調達期間を6日で計算している。']],p:'発注点は「届くまでに使う量」に「お守り」を足す。絵を描くと、足し忘れがなくなりますよ。'},
+  {q:'経済的発注量(EOQ)に関する記述として、最も適切なものはどれか。',c:[['1回の発注量を増やすと、発注費は下がるが、保管費は上がる','正しい。発注の回数が減り、在庫が増えるため。'],['年間の需要が4倍になると、経済的発注量も4倍になる','平方根なので2倍になる。'],['1個あたりの年間の保管費が上がると、経済的発注量は大きくなる','保管費は分母にあるので、上がるとEOQは小さくなる。'],['経済的発注量では、発注費と保管費の合計が最大になる','合計が最小になる量。']],p:'EOQはルートの中の掛け算と割り算。需要が4倍でも、ルートを通るので2倍です。'}]},
+{id:'uf2',who:'kojo',t:'安いネジも高いモーターも同じ発注?',g:'sort',lv:{deck:'hacchu',n:10,sec:12},
+ story:['工場長です。ネジのような安い部品も、高いモーターも、同じやり方で発注しています。','品物によって、注文の仕方を変えたほうがいいんでしょうか。2つのやり方のちがいを教えてください。'],
+ card:{t:'定量発注方式と定期発注方式・ABC分析',b:['定量発注方式:在庫が発注点まで減ったら、決まった量(EOQなど)を注文する。注文の時期が変わり、量が一定','定期発注方式:決まった間隔で、そのたび必要な量を計算して注文する。時期が一定で、量が変わる','ABC分析:品目を金額の大きい順に並べ、A(少数で金額の大部分)・B・C(多数で金額は少し)に分ける','A品目は定期発注できめ細かく、C品目は定量発注やダブルビン方式で手間をかけずに管理する','ダブルビン方式:箱を2つ置き、1つが空になったら1箱分を注文する。定量発注方式の一種'],m:'「定量=量が決まり、時期が動く」「定期=時期が決まり、量が動く」。高いA品は定期、安いC品は定量'},
+ qs:[{q:'発注方式に関する記述として、最も適切なものはどれか。',c:[['定期発注方式は、単価が高く重要度の高い品目に適している','正しい。'],['定量発注方式では、毎回の発注量を需要の予測で計算し直す','それは定期発注方式。定量発注は毎回同じ量。'],['ダブルビン方式は、定期発注方式の一種である','ダブルビン方式は定量発注方式の一種。'],['定量発注方式では、発注する間隔が常に一定になる','定量発注は、在庫の減り方で発注の時期が変わる。']],p:'名前の「量」と「期」が、何が一定かを教えてくれます。'},
+  {q:'ABC分析に関する記述として、最も適切なものはどれか。',c:[['品目を金額の大きい順に並べ、重点的に管理する品目を決める','正しい。'],['A品目は、品目の数が多く、金額の割合は小さい','A品目は品目数が少なく、金額の割合が大きい。'],['C品目は、すべて定期発注方式できめ細かく管理するのがよい','C品目は手間をかけない管理(定量発注・ダブルビン)が向く。'],['ABC分析は、品目を仕入先の名前の順に並べて分類する方法である','金額の大きい順に並べる(パレート図の考え方)。']],p:'ABC分析はパレート図の在庫版。「少数の重要なもの」に手間をかけるのが、管理のコツです。'}]},
+{id:'uf3',who:'nita',t:'置くか、通すか',g:'sort',lv:{deck:'center',n:10,sec:10},
+ story:['下町運送の荷田です。ハヤシマートさんの物流センターを引き受けることになったんだが、「在庫を置くか、置かずに通すか」で議論になってね。','物流センターにもいろいろあるらしい。どれがどんな役目か、仕分けてみてくれ。'],
+ card:{t:'物流センターの種類(DC・TC・PDC)',b:['DC(ディストリビューション・センター):在庫を持ち、店の注文に応じてピッキングして届ける在庫型','TC(トランスファー・センター):在庫を持たず、入ってきた荷物を仕分けてすぐ出す通過型','クロスドッキング:入荷した荷物を保管せずに、店別に仕分けて出荷のトラックへ積みかえること(TCで行う)','PDC(プロセス・ディストリビューション・センター):カット・パック詰め・値札付けなどの流通加工もする','一括物流:いくつもの取引先の商品をセンターでまとめ、店へまとめて届ける。店の荷受けの手間が減る'],m:'DC=Distribution(在庫を配る)、TC=Transfer(通すだけ)、PDC=Process(加工もする)'},
+ qs:[{q:'物流センターに関する記述として、最も適切なものはどれか。',c:[['TCは、原則として在庫を持たず、入荷した商品を店舗別に仕分けて出荷する','正しい。'],['DCは、在庫を持たず、入荷した商品をすぐに出荷する通過型のセンターである','DCは在庫型。説明はTCのもの。'],['PDCは、流通加工の機能を持たないセンターのことである','PDCは流通加工の機能を持つ。'],['クロスドッキングは、DCで長い期間保管した商品を出荷する方法である','クロスドッキングは保管せずに積みかえる方法(TC)。']],p:'TのTransferは「乗りかえ」。駅の乗りかえのように、荷物は止まらず通り過ぎます。'},
+  {q:'流通加工に関する記述として、最も適切なものはどれか。',c:[['物流センターで、値札付けや小分け・パック詰めを行うことは流通加工にあたる','正しい。'],['流通加工は、メーカーの工場の生産ラインの中でしか行うことができない作業である','物流センターや倉庫でも行う。'],['流通加工を物流センターで行うと、店舗の作業は必ず増える','店の作業を減らせるのがねらい。'],['流通加工は、商品を保管せずに積みかえることだけを指す','それはクロスドッキング。']],p:'流通加工は、店でやっていた作業をセンターに集めること。店の人手不足の対策にもなります。'}]},
+{id:'uf4',who:'nita',t:'トラックが足りない',g:'sort',lv:{deck:'unpan',n:10,sec:10},
+ story:['うちも運転手が足りなくてね。それなのに、店からは「毎日、何回も少しずつ届けてくれ」と言われる。','運び方をくふうして、トラックの台数を減らす方法はないもんかね。いろんなやり方を整理してくれ。'],
+ card:{t:'運び方のくふう(共同配送・ミルクランなど)',b:['共同配送:いくつもの会社の荷物を1台にまとめて運ぶ。積載率が上がり、台数・費用・排出ガスが減る','多頻度小口配送:少しずつ何度も届ける。店の在庫や欠品は減るが、物流の費用はかさむ','モーダルシフト:長い距離の輸送を、トラックから鉄道や船に切りかえる。CO2削減や運転手不足の対策','ミルクラン(巡回集荷):1台のトラックが、いくつもの仕入先を回って部品を集める','物流ABC(活動基準原価計算):ピッキング・検品などの活動ごとに物流の費用を計算し、ムダを見つける'],m:'共同=まとめて積む、ミルクラン=回って集める、モーダルシフト=乗りものを変える'},
+ qs:[{q:'物流の効率化に関する記述として、最も適切なものはどれか。',c:[['共同配送により、トラックの積載率を高め、配送の台数を減らすことができる','正しい。'],['多頻度小口配送は、配送の回数が減るので、物流の費用を大きく下げる方法である','回数が増えるので、物流の費用は上がりやすい。'],['モーダルシフトとは、鉄道や船での輸送をトラックに切りかえることである','逆。トラックから鉄道・船へ。'],['ミルクランは、仕入先がそれぞれ別々に納品先へ届ける方式である','納品を受ける側のトラックが仕入先を回って集める方式。']],p:'多頻度小口配送は「店にはうれしく、運ぶ側には重い」。立場で長所と短所が入れかわります。'},
+  {q:'物流ABC(活動基準原価計算)に関する記述として、最も適切なものはどれか。',c:[['ピッキングや検品などの活動ごとに費用を集計し、物流コストを細かくつかむ','正しい。'],['物流費を、商品の売上高の割合で一律に各商品へ配分する方法である','売上の割合で一律に配るのは従来の方法。ABCは活動ごとに配る。'],['物流ABCは、品目を金額の大きい順にA・B・Cに分ける在庫管理の方法である','それはABC分析。名前は似ているが別物。'],['物流ABCでは、活動の回数や時間は考えない','活動の回数・時間(コストドライバー)で費用を配る。']],p:'「ABC」は2つあります。ABC分析(在庫の重点管理)と、物流ABC(活動ごとの原価)。取りちがえに注意。'}]}
+]);
+
+addMissions('uqc',[
+{id:'ug1',who:'kojo',t:'不良を図で見る',g:'sort',lv:{deck:'qc7',n:10,sec:12},
+ story:['工場長です。今月、シャフトの不良がいつもの3倍出てしまいました。原因の候補がありすぎて、どこから手をつけていいのか……。','数字を図にする「QC7つ道具」を使えと言われました。どの場面でどの道具を使うのか、仕分けて覚えたいんです。'],
+ card:{t:'QC7つ道具',b:['パレート図:項目別の件数を多い順に棒で並べ、累積比率の線を重ねる。重点を決める','特性要因図:結果(特性)と原因(4M:人・機械・材料・方法など)を魚の骨の形で整理する','ヒストグラム:データのばらつき(分布の形)を柱で見る。規格と比べて工程能力を見る','散布図:2つのデータの関係(相関)を見る。管理図:時系列で工程の異常を見つける','チェックシート:記録や点検をもれなく簡単に。層別:データを機械別・人別などに分けて比べる'],m:'「チェ・パ・ト・ヒ・サン・カン・ソウ」(チェックシート・パレート図・特性要因図・ヒストグラム・散布図・管理図・層別)'},
+ qs:[{q:'QC7つ道具に関する記述として、最も適切なものはどれか。',c:[['パレート図は、件数の多い項目から重点的に対策するために使う','正しい。'],['散布図は、1つのデータのばらつきの形を、柱の高さで表す','それはヒストグラム。散布図は2つのデータの関係。'],['特性要因図は、時間の順にデータを並べ、異常を見つけるための図である','それは管理図。'],['ヒストグラムは、原因と結果の関係を、魚の骨の形で整理した図である','それは特性要因図。']],p:'道具の名前と「何を見る図か」を1対1で結べれば、この手の問題は確実に取れます。'},
+  {q:'管理図に関する記述として、最も適切なものはどれか。',c:[['点が管理限界の内側でも、中心線の片側に続けて並ぶときは異常を疑う','正しい(連・傾向などのクセ)。'],['管理限界は、製品の規格(図面の公差)と同じ値で決める','管理限界は工程のデータから統計的に決め、規格とは別物。'],['点が管理限界の外に出ても、規格の内側なら工程は安定しているとみなす','管理限界の外は工程の異常のサイン。'],['管理図は、2つの特性の相関の強さを調べるための図である','それは散布図。']],p:'規格は「お客との約束」、管理限界は「工程のいつもの姿」。この2つを混ぜないことです。'}]},
+{id:'ug2',who:'machida',t:'言葉の意見を整理したい',g:'sort',lv:{deck:'nqc7',n:10,sec:12},
+ story:['取引先のアンケートに「対応がおそい」「説明がわかりにくい」と、言葉の意見がたくさん来た。数字じゃないから、グラフにもできん。','言葉のデータを整理する道具もあるそうだね。どれをどんなときに使うのか、教えてくれ。'],
+ card:{t:'新QC7つ道具(言葉のデータを整理する)',b:['QC7つ道具=数字のデータを見る道具。新QC7つ道具=言葉のデータを整理し、計画を立てる道具','親和図法(似た言葉をまとめる)・連関図法(原因と結果のからみを矢印で)・系統図法(目的→手段を枝分かれで)','マトリックス図法(行と列の交わりで関係を見る)・アロー・ダイアグラム法(日程の網の図、PERTと同じ)','PDPC法(過程決定計画図):先に起こりうることを予測し、望ましい結果へ導く道すじを決める','7つ目のマトリックス・データ解析法だけは、数字のデータを扱う(主成分分析)'],m:'QC7つ道具は「数字」、新QC7つ道具は「言葉」。新しいほうは「親・連・系・マト・アロー・PDPC・マトデ」'},
+ qs:[{q:'新QC7つ道具に関する記述として、最も適切なものはどれか。',c:[['親和図法は、言葉のデータを、意味の近いものどうしでまとめて整理する','正しい。'],['連関図法は、目的を達成するための手段を、枝分かれで具体化する','それは系統図法。連関図法は原因と結果のからみを矢印で表す。'],['PDPC法は、2つの要素の関係を、行と列の交わる点で示す','それはマトリックス図法。'],['新QC7つ道具は、7つすべてが数値データを統計的に分析する手法である','主に言葉のデータを扱う(数値はマトリックス・データ解析法だけ)。']],p:'名前の漢字が手がかりです。親和=親しい者どうし、連関=つながり、系統=枝分かれ。'},
+  {q:'QC7つ道具と新QC7つ道具に関する記述として、最も適切なものはどれか。',c:[['不良の件数など数値のデータには、QC7つ道具を使うことが多い','正しい。言葉のデータには新QC7つ道具。'],['お客の声のような言葉のデータは、ヒストグラムで分布を見るのが基本である','言葉のデータには親和図法などを使う。'],['アロー・ダイアグラム法は、QC7つ道具の一つである','新QC7つ道具の一つ。'],['特性要因図は、新QC7つ道具の一つである','特性要因図はQC7つ道具。']],p:'数字なら7つ道具、言葉なら新7つ道具。まずデータの種類を見るのが出発点です。'}]},
+{id:'ug3',who:'kojo',t:'機械をどう守る?',g:'sort',lv:{deck:'hozen',n:10,sec:12},
+ story:['工場長です。先月、主力の旋盤が突然止まって、納期を2日遅らせてしまいました。','壊れてから直すのか、その前に手を打つのか。設備の守り方にも種類があるそうですね。うちの機械に当てはめて整理したいんです。'],
+ card:{t:'設備保全の種類とTPM',b:['事後保全(BM):故障してから直す。故障しても影響の小さい設備では、経済的なこともある','予防保全(PM):故障の前に手を打つ。時間基準保全(TBM:決まった期間ごと)と状態基準保全(CBM:状態を見て。予知保全)','改良保全(CM):こわれにくく・直しやすく設備を改良する。保全予防(MP):新しい設備の設計の段階から、保全のいらない設備にする','TPM(全員参加の生産保全):オペレーター自身が日常の点検・清掃をする「自主保全」が柱','設備の6大ロス:故障・段取り調整・チョコ停(空転)・速度低下・不良(手直し)・立ち上がりのロス'],m:'壊れてから=事後、時間で=TBM、様子で=CBM、作り変える=改良、はじめから壊れにくく=保全予防'},
+ qs:[{q:'設備保全に関する記述として、最も適切なものはどれか。',c:[['状態基準保全は、設備の劣化の状態を監視し、その結果にもとづいて保全を行う','正しい(予知保全ともいう)。'],['時間基準保全は、故障が起きてから修理を行う保全である','それは事後保全。時間基準保全は決まった期間ごとに行う。'],['保全予防は、使っている設備の弱いところを改良して、故障を減らす活動である','それは改良保全。保全予防は、新しい設備の設計段階での取り組み。'],['事後保全は、どんな設備についても不経済なので、行うべきではない','故障しても影響の小さい設備では、事後保全のほうが経済的なこともある。']],p:'改良保全は「今ある設備を直す」、保全予防は「これから作る設備に生かす」。時点のちがいがポイントです。'},
+  {q:'TPM(全員参加の生産保全)に関する記述として、最も適切なものはどれか。',c:[['自主保全では、設備を使うオペレーターが、日常の清掃・給油・点検を行う','正しい。'],['TPMでは、保全は保全部門の専門家だけが行い、オペレーターは関わらない','オペレーターも参加する(自主保全)のがTPMの特徴。'],['チョコ停は、設備が長い時間止まる大きな故障のことである','チョコ停は、短い時間の停止や空転をくり返す小さなロス。'],['TPMの目的は、工場の設備の台数をできるだけ増やすことである','設備の効率を最大にし、ロスをなくすこと。']],p:'「自分の機械は自分で守る」が自主保全。現場の人がいちばん早く異常に気づけるからです。'}]},
+{id:'ug4',who:'machida',t:'機械の効率を数字で',g:'calc',lv:{kinds:['oee','jikan','avail'],n:6,sec:45},
+ story:['新しい機械を入れたのに、生産量があまり増えない。止まっている時間なのか、遅いのか、不良なのか、原因がわからん。','機械の「効率」を、ロスごとに数字で分けて見る方法を教えてくれないか。'],
+ card:{t:'設備総合効率とアベイラビリティ',b:['設備総合効率=時間稼働率×性能稼働率×良品率','時間稼働率=(負荷時間−停止時間)÷負荷時間。故障や段取りで止まった時間のロスを見る','性能稼働率=速度稼働率×正味稼働率。遅く動いた・チョコ停のロスを見る。良品率=良品の数÷加工した数','MTBF(平均故障間隔)=動いていた時間の合計÷故障の回数。長いほど故障しにくい(信頼性)','MTTR(平均修理時間)=修理時間の合計÷故障の回数。短いほど直しやすい(保全性)。アベイラビリティ=MTBF÷(MTBF+MTTR)'],m:'設備総合効率は「時間×性能×良品」の3つの掛け算。MTBFは長く、MTTRは短く'},
+ qs:[{q:'時間稼働率90%、性能稼働率80%、良品率95%の設備の設備総合効率として、最も適切なものはどれか。',c:[['68.4%','正しい。0.9×0.8×0.95=0.684。'],['88.3%','3つの平均を出している。'],['80.0%','いちばん低い値をそのまま選んでいる。'],['72.0%','良品率を掛け忘れている。']],p:'掛け算なので、どの率よりも小さくなります。答えが一番低い率より大きかったら、計算ちがいです。'},
+  {q:'MTBFとMTTRに関する記述として、最も適切なものはどれか。',c:[['MTBFが長く、MTTRが短いほど、設備のアベイラビリティは高くなる','正しい。'],['MTBFは、故障1回あたりの平均の修理時間を表す','それはMTTR。MTBFは平均故障間隔。'],['MTTRが長いほど、設備は保全しやすいと評価される','MTTRは短いほど保全しやすい。'],['設備のアベイラビリティ(可用性)は、MTTR÷(MTBF+MTTR)で求める','MTBF÷(MTBF+MTTR)。']],p:'MTBFのBはBetween(故障と故障のあいだ)、MTTRのRはRepair(修理)。英語の頭文字で意味を思い出しましょう。'}]}
+]);
+
+addMissions('ujoho',[
+{id:'uh1',who:'hayashi',t:'バーコードの最後の1けた',g:'calc',lv:{kinds:['jancd'],n:4,sec:120},
+ story:['うちのPOSレジ、たまにバーコードを読みまちがえないかって、パートさんに聞かれまして。','最後の1けたが「チェックデジット」で、読みまちがいを見つけるんだとか。計算のしかたを、実際にやってみたいんです。'],
+ card:{t:'JANコードとチェックデジット',b:['JANコード:商品を識別するバーコード。標準タイプ13けた・短縮タイプ8けた(国際的にはGTIN・EANコードと同じ)','並び:GS1事業者コード(日本は45か49で始まる)+商品アイテムコード+チェックデジット(最後の1けた)','チェックデジット(モジュラス10・ウェイト3-1):左から奇数けたは×1、偶数けたは×3で足し、合計の1の位を10から引く','JANコードは商品そのものを表す番号で、値段は入っていない。値段はPOSのマスターで結びつける','インストアコード:店の中で付ける番号(肉・魚・総菜など)。20〜29(または02)で始まる'],m:'「13けた・最後はチェック・日本は45か49」。チェックデジットは「奇数×1、偶数×3」'},
+ qs:[{q:'JANコードに関する記述として、最も適切なものはどれか。',c:[['JANコードには、標準タイプ(13けた)と短縮タイプ(8けた)がある','正しい。'],['JANコードの中には、商品の値段を表す数字がふくまれている','値段は入っていない。POSのマスターで値段と結びつける。'],['JANコードは、小売店がそれぞれ自由に付ける番号で、メーカーは関わらない','ふつうはメーカー(ブランドの持ち主)が登録した事業者コードで付ける。'],['JANコードの最初の1けたが、チェックデジットである','チェックデジットは最後の1けた。']],p:'値段が入っていないから、値段を変えてもバーコードはそのまま。POSのハードメリットにつながる話です。'},
+  {q:'商品へのコードの表示に関する記述として、最も適切なものはどれか。',c:[['インストアマーキングは、店の中で商品にコードを付けることで、生鮮食品などで使われる','正しい。'],['ソースマーキングは、小売店がレジで商品にコードを貼ることをいう','ソースマーキングは、メーカーなどが製造・出荷の段階で印刷すること。'],['チェックデジットは、商品の売れた個数を数えるための数字である','読み取りまちがいを見つけるための数字。'],['JANコードを付けた商品は、レジのPOSシステムのスキャナーでは読み取ることができない','JANコードはPOSで読み取るための標準のコード。']],p:'ソースは「源」。作るところ(源)で付けるのがソースマーキング、店で付けるのがインストアマーキングです。'}]},
+{id:'uh2',who:'hayashi',t:'段ボールにも番号がある',g:'sort',lv:{deck:'code',n:10,sec:10},
+ story:['物流センターから届く段ボールにも、お菓子の袋とはちがうバーコードが付いているんです。','最近は電波で読むタグもあるとか。商品・箱・付加情報、どのコードが何に使われるのか、整理して教えてください。'],
+ card:{t:'物流のコードと電子タグ・EDI',b:['ITFコード:段ボールなど集合包装用の14けたのコード(GTIN-14)。印刷のにじみに強い太いしま模様','GS1-128:商品コードに加え、賞味期限・ロット番号・重さなどをアプリケーション識別子(AI)で表せる','RFID(電子タグ):電波で、離れた所から、箱の中でも、いくつもまとめて読める。書きかえられるものもある','EDI(電子データ交換):会社どうしで、受発注・出荷・請求のデータを決まった形式でやりとりする。EOSは電子発注','流通BMS:インターネットを使う、流通業のEDIの標準'],m:'JAN=1個、ITF=1箱、GS1-128=日付やロットまで、RFID=電波でまとめて'},
+ qs:[{q:'流通で使われるコードに関する記述として、最も適切なものはどれか。',c:[['ITFコードは、段ボールなどの集合包装に表示する物流用のコードである','正しい。'],['GS1-128は、賞味期限やロット番号などの情報を表すことができない','アプリケーション識別子で表すことができる。'],['RFIDは、バーコードと同じく、1つずつ読み取り機を向けて読む必要がある','電波で離れた所から、まとめて読める。'],['ITFコードは、お菓子1袋ずつに印刷する13けたの商品コードである','それはJANコード。ITFは集合包装用の14けた。']],p:'1個はJAN、1箱はITF。「中身が増えると、けたが1つ増える」と覚えましょう。'},
+  {q:'EDIに関する記述として、最も適切なものはどれか。',c:[['会社どうしが、受発注などの取引データを、決められた形式で電子的にやりとりする','正しい。'],['EDIは、店のレジで売れた商品のデータを、その場で記録して集計する仕組みである','それはPOSシステム。'],['EDIを導入すると、取引先とデータの形式を決める必要がなくなる','データの形式(標準)を決めることが前提。'],['EDIは、電話とファクスだけで発注する方法を指す','電子的なデータ交換のこと。']],p:'POSは店の中の記録、EDIは会社と会社のやりとり。どこからどこへのデータかを見ましょう。'}]},
+{id:'uh3',who:'haruka',t:'目に止まる並べ方',g:'sort',lv:{deck:'chinretsu',n:10,sec:10},
+ story:['ハルカ商店の遥です。新しく仕入れた雑貨、棚に並べただけじゃ全然売れなくて。','スーパーの林さんに聞いたら、並べ方にもいろいろ名前があるって。どんな場面で、どの並べ方をするのか教えてください。'],
+ card:{t:'陳列の方法',b:['エンド陳列:ゴンドラ(棚の列)の端で、特売品・新商品・季節品を目立たせる','島陳列(アイランド陳列):通路の中ほどに平台やワゴンを置く','ジャンブル陳列(投げ込み陳列):かごにばらばらに入れる。安さ感が出て、並べる手間も少ない','前進立体陳列(フェイスアップ):商品を前に出して積み、量感と取りやすさを出す','ゴールデンゾーン:目線から腰くらいの、見やすく取りやすい棚。関連陳列:一緒に使う物をまとめて並べる'],m:'エンド=端、島=まん中、ジャンブル=ごちゃっと、前進立体=前へ・上へ'},
+ qs:[{q:'陳列の方法に関する記述として、最も適切なものはどれか。',c:[['ジャンブル陳列は、商品をかごに投げ込むように並べ、安さ感を出す方法である','正しい。'],['エンド陳列は、売場の奥の目立たない場所に、在庫の多い品をしまう方法である','ゴンドラの端の、通路から目立つ場所に並べる。'],['島陳列は、壁ぎわの高い棚に商品を並べる方法である','通路の中ほどに台を置いて並べる方法。'],['前進立体陳列は、商品を棚の奥に寄せて、売場をすっきり見せる方法である','商品を前に出して積み、量感を出す方法。']],p:'名前がそのまま場所を表しています。エンド(端)、アイランド(島)。絵を思い浮かべてみましょう。'},
+  {q:'売場づくりに関する記述として、最も適切なものはどれか。',c:[['ゴールデンゾーンには、売りたい商品や利益の高い商品を置くとよい','正しい。'],['ゴールデンゾーンとは、床に近い最下段の棚のことである','目線から腰くらいの、見やすく取りやすい高さ。'],['関連陳列では、一緒に使う商品を、売場のはなれた場所に分けて置く','一緒に使う商品をまとめて並べ、ついで買いを促す。'],['前進立体陳列をすると、商品が少なく見えて、手に取られにくくなる','量感が出て、手に取りやすくなる。']],p:'人は目の高さのものから見ます。いちばん良い場所には、いちばん売りたいものを。'}]},
+{id:'uh4',who:'sakura',t:'パンの期限と表示',g:'sort',lv:{deck:'kigen',n:10,sec:8},
+ story:['さくらベーカリーで、サンドイッチとクッキーの詰め合わせを始めたの。ラベルに「消費期限」と「賞味期限」、どっちを書けばいいのか迷っちゃって。','アレルギーの表示や、衛生の管理の決まりも、ちゃんと知っておきたいの。'],
+ card:{t:'食品の表示と衛生(期限表示・アレルゲン・HACCP)',b:['消費期限:品質が急に悪くなる食品(弁当・サンドイッチ・洋生菓子など)の、安全に食べられる期限','賞味期限:品質が長く保たれる食品(缶詰・スナック菓子など)の、おいしく食べられる期限。過ぎてもすぐ食べられなくなるわけではない','食品表示法(2015年施行):食品衛生法・JAS法・健康増進法の表示のルールを1つにまとめた','アレルゲンの表示義務(特定原材料)は8品目:えび・かに・くるみ・小麦・そば・卵・乳・落花生','HACCP:原料から出荷までの危害を分析し、重要管理点を決めて監視する衛生管理。2021年6月から原則すべての食品等事業者に「HACCPに沿った衛生管理」が義務'],m:'消費=傷みやすい(安全の期限)、賞味=長もち(おいしさの期限)。アレルゲン8品目は「えび・かに・くるみ+小麦・そば・卵・乳・落花生」'},
+ qs:[{q:'食品の期限表示に関する記述として、最も適切なものはどれか。',c:[['消費期限は、品質が急速に悪くなる食品に表示され、安全に食べられる期限を示す','正しい。'],['賞味期限を過ぎた食品は、すぐに食べられなくなるので必ず捨てなければならない','賞味期限はおいしさの目安。過ぎてもすぐ食べられなくなるわけではない。'],['缶詰やスナック菓子には、ふつう消費期限が表示される','長もちする食品は賞味期限。'],['消費期限と賞味期限は同じ意味で、どちらを表示してもよい','意味がちがい、食品の性質で使い分ける。']],p:'消費期限は「安全」の期限、賞味期限は「おいしさ」の期限。言葉の重みがちがいます。'},
+  {q:'食品表示と衛生管理に関する記述として、最も適切なものはどれか。',c:[['HACCPは、危害の要因を分析し、重要管理点を決めて継続的に監視する手法である','正しい。'],['食品表示法は、JAS法だけを改正して作られた法律である','食品衛生法・JAS法・健康増進法の表示のルールを一元化した。'],['アレルゲンの表示義務がある特定原材料には、大豆とりんごがふくまれる','大豆・りんごは表示が推奨される品目。義務は8品目。'],['HACCPは、出来上がった製品を出荷の前に最後に抜き取って検査するだけの手法である','工程の途中の重要管理点を監視するのが特徴。']],p:'HACCPは「最後に検査」ではなく「途中で見張る」。ここがいちばん出やすいポイントです。'}]},
+{id:'uh5',who:'hayashi',t:'POSのデータを生かしたい',g:'sort',lv:{deck:'pos',n:10,sec:8},
+ story:['POSレジを入れて3年。レジは速くなったけど、データはほとんど見ていないんです。','POSを入れると、どんないいことがあるのか。レジの作業が楽になること以外にも、教えてください。'],
+ card:{t:'POSシステムのハードメリットとソフトメリット',b:['POS(販売時点情報管理):レジで商品を読んだ瞬間に、何が・いつ・いくつ・いくらで売れたかを記録する','ハードメリット:入れただけで出る効果。レジの速さと正確さ、値札の付けかえ不要、レジ係の教育が短い、集計の手間が減る','ソフトメリット:データを分析して生かす効果。売れ筋・死に筋の把握、発注の精度、棚割の見直し、販促の効果の確認','ソフトメリットを得るには、データを見て行動する人と仕組みがいる','ID-POS:会員カードなどで「だれが」買ったかまでわかるPOSデータ'],m:'ハード=レジが楽になる(機械の効果)、ソフト=データで賢くなる(人の効果)'},
+ qs:[{q:'POSシステムに関する記述として、最も適切なものはどれか。',c:[['売れ筋・死に筋の把握は、POSシステムのソフトメリットである','正しい。'],['レジの打ちまちがいが減ることは、POSシステムのソフトメリットである','導入しただけで得られるハードメリット。'],['POSシステムを導入すれば、データを分析しなくてもソフトメリットが得られる','ソフトメリットは、データを分析して生かしてはじめて得られる。'],['POSシステムでは、商品が売れた時刻を記録することはできない','いつ売れたかも記録できる。']],p:'ハードは「機械がしてくれること」、ソフトは「人がデータで考えること」。'},
+  {q:'ID-POSデータに関する記述として、最も適切なものはどれか。',c:[['会員カードなどと結びつけ、だれが何を買ったかを分析できる','正しい。'],['商品の番号だけを記録し、お客の情報は一切結びつけないデータである','それは通常のPOSデータ。ID-POSはお客のIDと結びつく。'],['ID-POSデータは、物流センターの在庫の数を記録するデータである','お客の購買の記録。'],['ID-POSデータを使うと、お客ごとの購買の履歴はわからなくなる','お客ごとの購買の履歴がわかるのが特徴。']],p:'POSに「だれが」が加わるとID-POS。リピートしてくれるお客が見えるようになります。'}]}
+]);
+
+/* ---- 運営管理:軍司のせりふ(主人公で始めた記録のときだけ出る) ---- */
+Object.assign(ME,{
+ ua1:'デマンド・フォーキャスト……いえ、需要の見込みが当たるかどうかで決まる話です。先に作るか、頼まれてから作るか、特徴を並べましょう。',
+ ua2:'結論から言いましょう。並べ方は、品種の数と量で決まります。現場の勘ではなく、数字で決めましょう。',
+ ua3:'フレキシビリティ……いえ、変化への強さの話ですね。ラインとセル、それぞれの得意を仕分けてみます。',
+ ua4:'結論から言いましょう。まず「何分おきに1個出せばいいか」を出します。数字にすれば、間に合うかどうかは一目でわかります。',
+ ub1:'ジオ・マーケティング……いえ、地図と数字でお客の流れを読む話です。広さと距離、2つで考えましょう。',
+ ub2:'結論から言いましょう。関わる法律は3つ。店の大きさ、建てる場所、町のまん中。それぞれの担当を仕分けます。',
+ ub3:'セグメンテーション……いえ、お客の来かたで分けるのですね。どこから、何を買いに来るか。それだけで見分けられます。',
+ ub4:'結論から言いましょう。地図の色、つまり用途地域を確かめるのが先です。大きな店を建てられる色は、多くありません。',
+ uc1:'クリティカル……いえ、いちばん長い道すじを探す話です。矢印の図にすれば、遅れてはいけない作業が浮かび上がります。',
+ uc2:'結論から言いましょう。困りごとは「遅れ・モノ・手のあき」の3種類に分けられます。分ければ、打つ手も分かれます。',
+ uc3:'シーケンシング……いえ、順番の決め方ですね。決まった手順があります。勘より速く、正確です。',
+ uc4:'結論から言いましょう。棒グラフにして、サイクルタイムの線の下に詰めていきます。やってみましょう。',
+ ud1:'ROI……いえ、投資に対するもうけの物差しです。在庫も、お店が投じたお金。その目で売場を見直しましょう。',
+ ud2:'結論から言いましょう。「何で割るか」がすべてです。新人さんにも、その一点だけ伝えればいい。',
+ ud3:'プロモーション……いえ、お店の中の売り方のくふうですね。値段を動かすか、動かさないか。まずそこで分けましょう。',
+ ud4:'結論から言いましょう。お客の数をそろえて比べれば、店の大きさに関係なく比べられます。',
+ ue1:'バリューストリーム……いえ、物の流れを全部書き出す話です。削っている時間以外は、どこかで止まっているはずです。',
+ ue2:'結論から言いましょう。動きのムダは「からだ・置き場・道具」の3つで見ると、見落としがなくなります。',
+ ue3:'フェア……いえ、公平な時間の決め方ですね。速い人も遅い人も「ふつうの人」に直してから、余裕を足します。',
+ ue4:'結論から言いましょう。時間の決め方は1つではありません。場面で方法を選べばいいのです。',
+ uf1:'サプライ……いえ、材料の補充の話ですね。届くまでに使う量と、お守りの量。絵にすれば計算は簡単です。',
+ uf2:'結論から言いましょう。高い物と安い物を、同じ手間で管理するのはもったいない。まず金額で並べましょう。',
+ uf3:'ロジスティクス……いえ、物流の拠点の役割分担ですね。置くのか、通すのか、加工するのか。3つで整理します。',
+ uf4:'結論から言いましょう。トラックの台数を減らす手は、いくつもあります。荷物の流れを変えるのです。',
+ ug1:'データ・ドリブン……いえ、数字で考える話ですね。図にすれば、どこから手をつけるかが見えてきます。',
+ ug2:'結論から言いましょう。言葉のデータにも、整理の道具があります。ばらばらの声を、まとめて、つなげて、枝分かれさせましょう。',
+ ug3:'メンテナンス……いえ、設備の守り方ですね。いつ手を打つか、で種類が分かれます。',
+ ug4:'結論から言いましょう。効率はいくつかの率の掛け算に分けられます。どこで落ちているかがわかれば、打つ手もわかります。',
+ uh1:'アルゴリズム……いえ、計算の手順は単純です。12けたの数字に重みをつけて足すだけ。やってみましょう。',
+ uh2:'結論から言いましょう。コードは、何を読みたいかで使い分けます。1個か、1箱か、それ以上の情報か。',
+ uh3:'ビジュアル・マーチャンダイジング……いえ、見せ方のくふうですね。場所の名前で覚えれば、すぐ使えます。',
+ uh4:'結論から言いましょう。期限の種類は、食品の傷みやすさで決まります。お店の品を1つずつ見ていきましょう。',
+ uh5:'ビッグデータ……いえ、お店のレジのデータの話ですね。宝の山を、まだ掘っていないだけです。'
+});
+
+/* ---- 運営管理の用語(AIロボのストラが説明する) ---- */
+[
+['見込生産','みこみせいさん','需要を予測して先に作り、在庫から売る生産のかたち。','パン屋が朝に焼いておくパン。'],
+['受注生産','じゅちゅうせいさん','注文を受けてから作る生産のかたち。','お客の図面で作る金型。'],
+['ロット生産','ロットせいさん','同じ品物を、ある量(ロット)ずつまとめて作り、品種を切りかえていく生産。',''],
+['段取り替え','だんどりがえ','作る品物を切りかえるときの、型や刃物の交換・調整の作業。',''],
+['P-Q分析','ピーキューぶんせき','品種(P)ごとの生産量(Q)を多い順に並べ、レイアウトや生産方式を決める分析。','',['PQ分析']],
+['SLP','エスエルピー','システマティック・レイアウト・プランニング。物の流れと、近くに置きたい度合いから、工場の配置を決める手順。',''],
+['セル生産','セルせいさん','少人数のまとまり(セル)で、部品の取りつけから完成まで受け持つ生産方式。','1人で全部作る屋台方式など。'],
+['多能工','たのうこう','いくつもの工程・作業ができる作業者。',''],
+['サイクルタイム','サイクルタイム','ラインから製品を1個送り出す時間の間隔。1日の稼働時間÷1日の生産量。','480分÷240個=2分。'],
+['ラインバランシング','ラインバランシング','ラインの各工程の作業時間をそろえ、手待ちのムダを減らすこと。',''],
+['編成効率','へんせいこうりつ','作業時間の合計÷(工程の数×サイクルタイム)。ラインのムダの少なさを表す。',''],
+['ハフモデル','ハフモデル','お客がある店を選ぶ確率を、売場の広さと距離で表す式。',''],
+['ライリーの法則','ライリーのほうそく','2つの都市が買い物客を引きつける力は、人口に比例し、距離の2乗に反比例するという法則。','',['小売引力の法則']],
+['商圏','しょうけん','店にお客が来てくれる範囲。',''],
+['大規模小売店舗立地法','だいきぼこうりてんぽりっちほう','店舗面積1,000㎡超の大型店に、駐車場・騒音・ごみなど周辺の生活環境への配慮を求める法律。','',['大店立地法']],
+['中心市街地活性化法','ちゅうしんしがいちかっせいかほう','市町村の基本計画を国が認定し、町の中心部を元気にする法律。',''],
+['まちづくり三法','まちづくりさんぽう','大店立地法・都市計画法・中心市街地活性化法の3つ。',''],
+['用途地域','ようとちいき','都市計画法で、建てられる建物の種類を決めた13の地域。','住居系・商業系・工業系。'],
+['大規模集客施設','だいきぼしゅうきゃくしせつ','床面積1万㎡を超える店舗・映画館など。商業・近隣商業・準工業地域にだけ建てられる。',''],
+['最寄品','もよりひん','よく買い、近くの店ですませる品物。','食料品・日用品。'],
+['買回り品','かいまわりひん','いくつかの店でくらべてから買う品物。','服・家具。'],
+['PERT','パート','作業を矢印でつないだ網の図で、日程とクリティカルパスを求める手法。','',['アロー・ダイアグラム']],
+['クリティカルパス','クリティカルパス','始めから終わりまでの道すじのうち、いちばん長いもの。余裕が0の作業の列。',''],
+['ガントチャート','ガントチャート','横軸に時間をとり、作業ごとの予定と実績を棒で表す図。',''],
+['生産統制','せいさんとうせい','生産計画どおりに進むよう、進度・現品・余力を管理すること。',''],
+['進度管理','しんどかんり','予定と実績をくらべ、遅れを取り戻す管理。','',['進捗管理']],
+['現品管理','げんぴんかんり','材料や仕掛品が、どこに・いくつあるかをつかむ管理。',''],
+['余力管理','よりょくかんり','工程の能力と負荷をくらべ、仕事量を調整する管理。','',['工数管理']],
+['流動数曲線','りゅうどうすうきょくせん','累積の受入数と払出数を時間ごとに描いたグラフ。縦の差が仕掛かり、横の差が滞留時間。',''],
+['ジョンソン法','ジョンソンほう','2つの工程を同じ順で通す仕事の順番を、全部終わるまでの時間が最短になるように決める方法。',''],
+['GMROI','ジーエムロイ','粗利益÷平均在庫高(原価)。在庫への投資が生む粗利の率。',''],
+['交差比率','こうさひりつ','粗利益率×商品回転率(売価)。在庫の稼ぐ力を表す。',''],
+['売価値入率','ばいかねいれりつ','値入額(売価−原価)÷売価。',''],
+['インストア・マーチャンダイジング','インストアマーチャンダイジング','店の中で、商品の見せ方・置き方・売り方をくふうして売上を伸ばすこと。','',['ISM']],
+['棚割','たなわり','棚のどこに、どの商品を、いくつの顔(フェイス)で並べるかの計画。','',['プラノグラム']],
+['PI値','ピーアイち','レジを通ったお客1,000人あたりの販売数量(金額)。',''],
+['客単価','きゃくたんか','お客1人あたりの買上金額。買上点数×1品あたりの単価。',''],
+['工程分析','こうていぶんせき','物や人の流れを、加工・運搬・停滞・検査の記号で書き出してムダを見つける分析。',''],
+['ECRS','イーシーアールエス','改善の4つの原則。排除・結合・交換(入れかえ)・簡素化の順に考える。',''],
+['動作経済の原則','どうさけいざいのげんそく','疲れを少なく、ムダなく作業するための決まり。身体の使用・作業場の配置・工具と設備の設計の3つ。',''],
+['サーブリッグ','サーブリッグ','人の基本動作(つかむ・運ぶ・探すなど)を記号で表したもの。動作研究に使う。',''],
+['標準時間','ひょうじゅんじかん','ふつうの熟練度の作業者が、ふつうのペースで作業するのにかかる時間。正味時間+余裕時間。',''],
+['レイティング','レイティング','観測した作業のペースを、基準のペースに合わせて補正すること。',''],
+['PTS法','ピーティーエスほう','基本動作ごとに決められた時間値を当てはめて、作業時間を決める方法。',''],
+['ワークサンプリング','ワークサンプリング','ランダムな瞬間に観測し、作業や手待ちの割合を統計的に推定する方法。',''],
+['発注点','はっちゅうてん','在庫がこの量まで減ったら注文する、という目安の量。',''],
+['安全在庫','あんぜんざいこ','需要のぶれや納期の遅れに備えて持つ、お守りの在庫。',''],
+['経済的発注量','けいざいてきはっちゅうりょう','発注費と保管費の合計が最小になる1回の発注量。','',['EOQ']],
+['定量発注方式','ていりょうはっちゅうほうしき','在庫が発注点まで減ったら、決まった量を注文する方式。',''],
+['定期発注方式','ていきはっちゅうほうしき','決まった間隔で、必要な量を計算して注文する方式。',''],
+['ダブルビン方式','ダブルビンほうしき','箱を2つ置き、1つが空になったら1箱分を注文する方式。定量発注方式の一種。',''],
+['ABC分析','エービーシーぶんせき','品目を金額の大きい順に並べ、A・B・Cに分けて管理の重点を決める分析。',''],
+['クロスドッキング','クロスドッキング','入荷した荷物を保管せず、店別に仕分けてすぐ出荷のトラックへ積みかえること。',''],
+['共同配送','きょうどうはいそう','いくつもの会社の荷物を1台にまとめて運ぶこと。',''],
+['モーダルシフト','モーダルシフト','長い距離の輸送を、トラックから鉄道や船に切りかえること。',''],
+['ミルクラン','ミルクラン','1台のトラックが、いくつもの仕入先を回って荷物を集める方式。',''],
+['パレート図','パレートず','項目を件数の多い順に棒で並べ、累積の割合の線を重ねた図。',''],
+['特性要因図','とくせいよういんず','結果と原因の関係を魚の骨の形で整理した図。',''],
+['管理図','かんりず','データを時間順に並べ、管理限界を外れていないかで工程の異常を見つける図。',''],
+['親和図法','しんわずほう','言葉のデータを、意味の近いものどうしでまとめる方法。',''],
+['PDPC法','ピーディーピーシーほう','先に起こりうることを予測し、望ましい結果へ導く道すじを決める方法。',''],
+['予防保全','よぼうほぜん','故障の前に、点検や部品の交換で手を打つ保全。時間基準と状態基準がある。',''],
+['事後保全','じごほぜん','故障してから直す保全。',''],
+['改良保全','かいりょうほぜん','故障しにくく、直しやすいように設備を改良する保全。',''],
+['保全予防','ほぜんよぼう','新しい設備の設計の段階から、保全のいらない設備にすること。',''],
+['TPM','ティーピーエム','全員参加の生産保全。オペレーターの自主保全が柱。',''],
+['設備総合効率','せつびそうごうこうりつ','時間稼働率×性能稼働率×良品率。設備がどれだけ価値を生んでいるかの割合。',''],
+['MTBF','エムティービーエフ','平均故障間隔。故障から次の故障までの、動いていた時間の平均。',''],
+['MTTR','エムティーティーアール','平均修理時間。故障1回あたりの修理にかかる時間の平均。',''],
+['JANコード','ジャンコード','商品を識別する13けた(短縮8けた)のバーコード。',''],
+['チェックデジット','チェックデジット','読み取りのまちがいを見つけるために付ける、最後の1けたの数字。',''],
+['ITFコード','アイティーエフコード','段ボールなど集合包装用の14けたの物流用バーコード。',''],
+['GS1-128','ジーエスワンいちにはち','商品コードに加え、期限やロットなどの情報も表せるバーコード。',''],
+['RFID','アールエフアイディー','電波で、離れた所から複数のタグをまとめて読み取る仕組み。','',['電子タグ']],
+['POSシステム','ポスシステム','レジで販売した時点の情報(何が・いつ・いくつ)を記録する仕組み。',''],
+['EDI','イーディーアイ','会社どうしで、取引のデータを決まった形式で電子的にやりとりすること。',''],
+['エンド陳列','エンドちんれつ','ゴンドラの端で、特売品や新商品を目立たせる陳列。',''],
+['ジャンブル陳列','ジャンブルちんれつ','かごに商品を投げ込むように並べ、安さ感を出す陳列。',''],
+['ゴールデンゾーン','ゴールデンゾーン','目線から腰くらいの、見やすく取りやすい棚の高さ。',''],
+['消費期限','しょうひきげん','傷みやすい食品の、安全に食べられる期限。',''],
+['賞味期限','しょうみきげん','長もちする食品の、おいしく食べられる期限。',''],
+['HACCP','ハサップ','危害を分析し、重要管理点を決めて監視する衛生管理の手法。','']
+].forEach(function(g){GLOSS.push(g);});
+
+/* ---- 運営管理の講義(lw の人が教える。1枚=見出し t・絵 a・ひとこと s) ---- */
+Object.assign(LECT,{
+useisan:[
+ {t:'P-Q分析:量の多い順に並べる',a:[['X',30,14,350,150,'品種(P) 量の多い順 →','量(Q)'],
+   ['R',44,34,22,130,'b'],['R',70,64,22,100,'b'],['R',100,104,22,60,'g'],['R',126,118,22,46,'g'],['R',152,128,22,36,'g'],['R',182,140,22,24,'o'],['R',208,146,22,18,'o'],['R',234,150,22,14,'o'],['R',260,152,22,12,'o'],['R',286,154,22,10,'o'],['R',312,156,22,8,'o'],['R',338,157,22,7,'o'],
+   ['K',70,22,'製品別',11,'b'],['K',152,92,'グループ別',11,'g'],['K',290,130,'工程別',11,'o']],
+  s:'品種を量の多い順に並べると、左に背の高い棒、右に長いしっぽ。左は製品別、まん中はグループ別、しっぽは工程別のレイアウトに向きます。'},
+ {t:'レイアウトの3つの型',a:[['B',8,20,124,160,'lb'],['T',70,38,'製品別(ライン)',12,'b'],['R',20,90,20,20,'b'],['R',50,90,20,20,'b'],['R',80,90,20,20,'b'],['R',108,90,16,20,'b'],['A',22,130,122,130,'b',2],['T',70,155,'加工の順に一列',11,'k'],
+   ['B',138,20,124,160,'lo'],['T',200,38,'工程別(機能別)',12,'o'],['R',152,62,18,18,'o'],['R',174,62,18,18,'o'],['R',212,100,18,18,'g'],['R',234,100,18,18,'g'],['R',160,130,18,18,'r'],['R',182,130,18,18,'r'],['A',170,82,222,100,'s',1.6],['A',230,118,186,130,'s',1.6],['T',200,165,'同じ機械を集める',11,'k'],
+   ['B',268,20,124,160,'lg'],['T',330,38,'グループ別(セル)',12,'g'],['C',330,100,30,'w'],['R',304,80,16,16,'g'],['R',340,74,16,16,'o'],['R',344,108,16,16,'b'],['R',306,110,16,16,'r'],['T',330,155,'似た部品の機械を一組に',11,'k']],
+  s:'製品別は加工の順に一列、工程別は同じ種類の機械を集める、グループ別は似た部品のための機械をひとかたまりに。品種と量で選びます。'},
+ {t:'サイクルタイム:何分おきに1個?',a:[['T',200,30,'1日の稼働 480分 ÷ 1日の生産量 240個 = 2分',13,'n'],['L','30,110 370,110','s',3],
+   ['I','box',60,100,26],['I','box',120,100,26],['I','box',180,100,26],['I','box',240,100,26],['I','box',300,100,26],
+   ['A2',62,140,118,140,'r',2],['T',90,156,'2分',12,'r'],['A2',122,140,178,140,'r',2],['T',150,156,'2分',12,'r'],['I','factory',360,78,30]],
+  s:'1日480分で240個なら、2分おきに1個送り出せばいい。これがサイクルタイム。いちばん遅い工程がこれより長いと、間に合いません。'}
+],
+uritchi:[
+ {t:'ハフモデル:広くて近い店ほど選ばれる',a:[['T',200,22,'選ばれやすさ = 売場の広さ ÷ 距離²',13,'n'],['I','person',200,120,34,'お客'],
+   ['I','shop',60,110,64,'A 4,000㎡'],['I','shop',340,110,36,'B 1,000㎡'],['A2',90,120,180,120,'s',2],['T',135,108,'2km',12,'s'],['A2',220,120,320,120,'s',2],['T',270,108,'1km',12,'s'],
+   ['T',200,178,'A:4000÷2²=1000  B:1000÷1²=1000 → 五分五分',12,'b']],
+  s:'売場が広いほど引きつけ、遠いほど距離の2乗で弱まる。この例では、遠くても広いAと、近くて小さいBが五分五分です。'},
+ {t:'まちづくり三法の役割分担',a:[['B',10,30,120,140,'lr'],['I','shop',70,70,34],['T',70,110,'大店立地法',13,'r'],['T',70,135,'1,000㎡超で届出',11,'k'],['T',70,152,'生活環境に配慮',11,'k'],
+   ['B',140,30,120,140,'lp'],['I','building',200,70,34],['T',200,110,'都市計画法',13,'p'],['T',200,135,'1万㎡超は',11,'k'],['T',200,152,'建てる場所を限る',11,'k'],
+   ['B',270,30,120,140,'lg'],['I','house',330,70,34],['T',330,110,'中心市街地',13,'g'],['T',330,126,'活性化法',13,'g'],['T',330,152,'町のまん中を元気に',11,'k']],
+  s:'店の大きさで届け出るのが大店立地法、建てる場所を決めるのが都市計画法、町のまん中を元気にするのが中心市街地活性化法です。'},
+ {t:'1万㎡超の大型店を建てられる地域',a:[['B',14,30,116,60,'#F9D9E2','商業地域 ○','k',13],['B',142,30,116,60,'#F9D9E2','近隣商業地域 ○','k',13],['B',270,30,116,60,'#E6DDF4','準工業地域 ○','k',13],
+   ['B',14,110,116,60,'#D6EEF6','工業地域 ×','k',13],['B',142,110,116,60,'#E2F2D6','住居系の地域 ×','k',13],['B',270,110,116,60,'ls','白地地域 ×','k',13],['T',200,188,'「準工はOK、工業はNG」',12,'r']],
+  s:'地図の色で言えば、桃色の商業系2つと、薄紫の準工業だけ。水色の工業地域や、住宅の地域には建てられません。'}
+],
+ukoutei:[
+ {t:'PERT:いちばん長い道が全体を決める',a:[['A',53,90,133,50,'r',3],['A',53,110,133,150,'s',2],['A',150,57,150,143,'s',2],['A',167,50,253,90,'s',2],['A',167,150,253,110,'r',3],['A',287,100,355,100,'r',3],
+   ['T',90,58,'A 3日',12,'r'],['T',90,146,'B 4日',12,'s'],['T',168,100,'C 2日',12,'s'],['T',212,58,'D 3日',12,'s'],['T',212,146,'E 5日',12,'r'],['T',320,88,'F 2日',12,'r'],
+   ['C',36,100,15,'lb',1,'n'],['C',150,40,15,'lb',2,'n'],['C',150,160,15,'lb',3,'n'],['C',270,100,15,'lb',4,'n'],['C',372,100,15,'lb',5,'n'],['T',200,190,'赤:A→C→E→F = 12日(クリティカルパス)',12,'r']],
+  s:'矢印が作業、丸がつなぎ目。いちばん長い道すじ(赤)がクリティカルパス。ここが1日遅れると、全体も1日遅れます。'},
+ {t:'生産統制の3つ',a:[['B',10,30,120,140,'lb'],['I','clock',70,72,40],['T',70,118,'進度管理',14,'b'],['T',70,145,'遅れていない?',12,'k'],
+   ['B',140,30,120,140,'lo'],['I','box',200,72,40],['T',200,118,'現品管理',14,'o'],['T',200,145,'どこに・いくつ?',12,'k'],
+   ['B',270,30,120,140,'lg'],['I','people',330,72,40],['T',330,118,'余力管理',14,'g'],['T',330,145,'手があいている?',12,'k']],
+  s:'計画を立てたら、時間・モノ・能力の3つを見張ります。遅れは進度、モノの行方は現品、人と機械の手のあきは余力。'},
+ {t:'ジョンソン法の手順',a:[['B',120,10,160,40,'lb','いちばん短い時間を探す','n',12],['A',170,52,90,88,'s',2],['A',230,52,310,88,'s',2],
+   ['B',10,92,160,44,'lg','工程1の時間なら\n順番の前へ','g',12],['B',230,92,160,44,'lo','工程2の時間なら\n順番の後ろへ','o',12],
+   ['A',90,140,170,170,'s',2],['A',310,140,230,170,'s',2],['B',130,160,140,34,'ls','外してくり返す','k',12]],
+  s:'いちばん短い時間を探し、前の工程の時間なら順番の前に、後ろの工程の時間なら後ろに置く。これをくり返すだけです。'}
+],
+umd:[
+ {t:'GMROI=もうけの率×回る速さ',a:[['B',10,40,110,60,'lg','粗利益率\n粗利益÷売上高','g',12],['T',133,70,'×',22,'k'],['B',146,40,120,60,'lb','回転率\n売上高÷在庫(原価)','b',12],['T',280,70,'=',22,'k'],['B',294,40,96,60,'lo','GMROI','o',16],
+   ['T',200,140,'交差比率 = 粗利益率 × 商品回転率(売価)',13,'n'],['I','yen',40,160,26],['I','box',360,160,26]],
+  s:'在庫に寝かせたお金が、どれだけ粗利を生むか。もうけの率と、在庫が回る速さの掛け算です。'},
+ {t:'値入率は「売価」で割る',a:[['B',30,50,240,50,'ls','原価 70円','k',14],['B',270,50,100,50,'lg','値入 30円','g',14],['A2',30,120,370,120,'n',2],['T',200,136,'売価 100円',13,'n'],
+   ['T',200,166,'売価値入率 = 30÷100 = 30%   原価値入率 = 30÷70 ≒ 43%',12,'r']],
+  s:'売価100円のうち、原価70円、値入額30円。売価で割って30%。原価で割ると約43%。小売業ではふつう売価で割ります。'},
+ {t:'お店の中の売り方の3つ',a:[['B',10,30,120,140,'lb'],['I','shop',70,70,36],['T',70,110,'スペース',13,'b'],['T',70,128,'マネジメント',13,'b'],['T',70,152,'棚割・売場の配置',11,'k'],
+   ['B',140,30,120,140,'lr'],['I','yen',200,70,36],['T',200,110,'価格主導型',13,'r'],['T',200,152,'特売・クーポン',11,'k'],
+   ['B',270,30,120,140,'lg'],['I','star',330,70,36],['T',330,110,'非価格主導型',13,'g'],['T',330,152,'試食・POP・実演',11,'k']],
+  s:'棚と床を整える、値段で背中を押す、値段以外で興味を引く。3つを組み合わせて、店の中の売上を伸ばします。'}
+],
+uie:[
+ {t:'工程図記号',a:[['C',40,70,20,'b'],['T',40,110,'加工',12,'k'],['A',80,70,130,70,'b',4],['T',105,110,'運搬',12,'k'],['G','150,52 190,52 170,88','o'],['T',170,110,'貯蔵',12,'k'],
+   ['T',230,72,'D',34,'r'],['T',230,110,'滞留',12,'k'],['F',272,52,36,36],['T',290,110,'数量検査',12,'k'],['G','355,48 375,70 355,92 335,70','p'],['T',355,110,'品質検査',12,'k'],
+   ['T',200,150,'付加価値を生むのは ○(加工)だけ',13,'n'],['T',200,174,'Dは Delay(予定外の待ち)、▽は計画どおりの保管',12,'s']],
+  s:'変える○、動かす⇨、貯める▽、待つD、数える□、質を見る◇。付加価値を生むのは○の加工だけです。'},
+ {t:'IEの2本柱',a:[['B',140,10,120,36,'n','作業研究(IE)','w',13],['A',180,48,90,74,'s',2],['A',220,48,310,74,'s',2],
+   ['B',10,78,170,40,'lb','方法研究(やり方をよくする)','b',12],['B',220,78,170,40,'lo','作業測定(時間を測る)','o',12],
+   ['T',95,140,'工程分析',12,'k'],['T',95,162,'動作研究(サーブリッグ)',12,'k'],['T',305,136,'ストップウォッチ法',12,'k'],['T',305,156,'PTS法',12,'k'],['T',305,176,'ワークサンプリング',12,'k']],
+  s:'やり方を良くする方法研究と、時間を測る作業測定。IEはこの2本柱です。'},
+ {t:'標準時間の中身',a:[['B',30,40,240,50,'lb','正味時間','b',14],['B',270,40,100,50,'lo','余裕','o',14],['A2',30,108,370,108,'n',2],['T',200,124,'標準時間',13,'n'],
+   ['T',200,156,'外掛け:正味 ×(1+余裕率)',13,'k'],['T',200,180,'内掛け:正味 ÷(1−余裕率)',13,'k']],
+  s:'正味時間に余裕を足したものが標準時間。外掛けは正味時間に対する割合、内掛けは標準時間に対する割合です。'}
+],
+ubutsu:[
+ {t:'在庫ののこぎりと発注点',a:[['X',30,20,350,150,'時間 →','在庫'],['L','40,50 150,150 150,50 260,150 260,50 370,150','b',3],
+   ['L','32,110 380,110','o',2,1],['T',380,102,'発注点',11,'o','e'],['L','32,150 380,150','r',2,1],['T',380,164,'安全在庫',11,'r','e'],['A2',106,124,150,124,'g',2],['T',128,138,'調達期間',10,'g']],
+  s:'在庫は使うと減り、届くと増えるのこぎりの形。発注点まで減ったら注文し、届くまでの間は安全在庫がお守りになります。'},
+ {t:'定量発注と定期発注',a:[['B',20,30,170,130,'lb'],['T',105,52,'定量発注方式',14,'b'],['T',105,86,'量:いつも同じ',13,'k'],['T',105,110,'時期:変わる',13,'k'],['T',105,142,'安いC品目向き',12,'s'],
+   ['B',210,30,170,130,'lo'],['T',295,52,'定期発注方式',14,'o'],['T',295,86,'時期:決まっている',13,'k'],['T',295,110,'量:毎回計算',13,'k'],['T',295,142,'高いA品目向き',12,'s']],
+  s:'名前の「量」と「期」が、何が決まっているかを表しています。高くて大事な品は、毎回見直す定期発注で。'},
+ {t:'DC・TC・PDC',a:[['B',10,30,120,140,'lb'],['I','building',70,70,40],['T',70,115,'DC',16,'b'],['T',70,142,'在庫を置いて配る',11,'k'],
+   ['B',140,30,120,140,'lg'],['I','truck',200,70,40],['T',200,115,'TC',16,'g'],['T',200,142,'通すだけ(仕分け)',11,'k'],
+   ['B',270,30,120,140,'lo'],['I','tool',330,70,40],['T',330,115,'PDC',16,'o'],['T',330,142,'流通加工もする',11,'k']],
+  s:'置いて配るDC、通すだけのTC、加工もするPDC。店の仕事をどこまで引き受けるかのちがいです。'}
+],
+uqc:[
+ {t:'QC7つ道具の形',a:[['B',6,14,124,84,'ls'],['R',16,40,16,50,'b'],['R',36,56,16,34,'b'],['R',56,70,16,20,'b'],['R',76,78,16,12,'b'],['L','24,40 44,28 64,22 84,20','r',2],['T',68,108,'パレート図',11,'k'],
+   ['B',138,14,124,84,'ls'],['R',150,74,14,16,'o'],['R',166,54,14,36,'o'],['R',182,36,14,54,'o'],['R',198,52,14,38,'o'],['R',214,72,14,18,'o'],['T',200,108,'ヒストグラム',11,'k'],
+   ['B',270,14,124,84,'ls'],['C',290,78,3,'g'],['C',304,70,3,'g'],['C',318,62,3,'g'],['C',330,52,3,'g'],['C',346,46,3,'g'],['C',362,34,3,'g'],['C',338,60,3,'g'],['T',332,108,'散布図',11,'k'],
+   ['B',6,118,188,72,'ls'],['L','16,134 184,134','r',1.5,1],['L','16,174 184,174','r',1.5,1],['L','16,154 40,150 64,160 88,146 112,158 136,150 160,164 184,152','b',2],['T',100,184,'管理図',11,'k'],
+   ['B',206,118,188,72,'ls'],['L','220,154 376,154','k',2.4],['L','250,130 270,154','k',1.6],['L','300,130 320,154','k',1.6],['L','250,178 270,154','k',1.6],['L','300,178 320,154','k',1.6],['B',346,142,40,24,'lr','不良','r',11],['T',290,186,'特性要因図',11,'k']],
+  s:'多い順のパレート図、ばらつきのヒストグラム、関係の散布図、異常を見る管理図、原因を整理する特性要因図。形で覚えましょう。'},
+ {t:'保全の種類',a:[['B',150,8,100,32,'n','保全','w',13],['A',180,42,100,62,'s',2],['A',220,42,300,62,'s',2],
+   ['B',30,64,140,30,'lb','維持する','b',12],['B',230,64,140,30,'lg','良くする(改善)','g',12],
+   ['B',6,112,90,40,'w','事後保全\n壊れてから','k',11,null,'#C5CBD3'],['B',104,112,90,40,'w','予防保全\nTBM・CBM','k',11,null,'#C5CBD3'],
+   ['B',206,112,90,40,'w','改良保全\n今の設備を','k',11,null,'#C5CBD3'],['B',304,112,90,40,'w','保全予防\n設計の段階で','k',11,null,'#C5CBD3'],
+   ['T',200,180,'TBM=時間で交換、CBM=状態を見て交換(予知保全)',12,'s']],
+  s:'今の状態を保つ「維持」と、良くする「改善」。予防保全は、時間で見るか、状態で見るかの2つです。'},
+ {t:'設備総合効率=3つの掛け算',a:[['B',20,20,360,28,'ls','負荷時間','k',12],['B',20,56,300,28,'lb','稼働時間(止まったロスを引く)','b',12],['B',20,92,240,28,'lo','正味稼働時間(遅い・チョコ停を引く)','o',11],['B',20,128,210,28,'lg','価値稼働時間(不良を引く)','g',12],
+   ['T',330,72,'×時間稼働率',11,'b','s'],['T',270,108,'×性能稼働率',11,'o','s'],['T',240,144,'×良品率',11,'g','s'],['T',200,182,'止まる・遅い・不良。3つのロスを引いた残りが本当の効率',12,'n']],
+  s:'止まる、遅い、不良。3つのロスを順に引いて残ったのが、本当に価値を生んだ時間です。'}
+],
+ujoho:[
+ {t:'JANコードの中身',a:[['B',20,50,80,50,'lb','45 / 49','n',14],['B',100,50,200,50,'lg','事業者コード+商品アイテムコード','g',12],['B',300,50,80,50,'lo','CD','o',16],
+   ['T',60,118,'日本の国の番号',11,'s'],['T',200,118,'会社と商品の番号',11,'s'],['T',340,118,'チェックデジット',11,'s'],['T',200,156,'13けた(短縮タイプは8けた)。値段は入っていない',13,'k'],['T',200,182,'奇数けた×1+偶数けた×3 → 10から1の位を引く',12,'r']],
+  s:'日本は45か49で始まる番号、その会社が付ける商品の番号、最後に読みまちがいを見つけるチェックデジット。値段は入っていません。'},
+ {t:'1個・1箱・付加情報・電波',a:[['B',6,30,90,130,'lb'],['I','bag',51,70,34],['T',51,112,'JAN',14,'b'],['T',51,138,'商品1個',11,'k'],
+   ['B',104,30,90,130,'lo'],['I','box',149,70,34],['T',149,112,'ITF',14,'o'],['T',149,138,'段ボール1箱',11,'k'],
+   ['B',202,30,90,130,'lg'],['I','memo',247,70,34],['T',247,112,'GS1-128',13,'g'],['T',247,138,'期限・ロットも',11,'k'],
+   ['B',300,30,94,130,'lp'],['I','wifi',347,70,34],['T',347,112,'RFID',14,'p'],['T',347,138,'電波でまとめて',11,'k']],
+  s:'1個の商品はJAN、段ボールはITF、期限やロットまで入れるならGS1-128、電波でまとめて読むならRFID。'},
+ {t:'POSのハードとソフト',a:[['B',20,30,170,140,'lb'],['I','pc',105,66,36],['T',105,104,'ハードメリット',14,'b'],['T',105,130,'レジが速く正確',12,'k'],['T',105,150,'値札の付けかえ不要',12,'k'],
+   ['B',210,30,170,140,'lg'],['I','db',295,66,36],['T',295,104,'ソフトメリット',14,'g'],['T',295,130,'売れ筋・死に筋',12,'k'],['T',295,150,'発注・棚割の見直し',12,'k']],
+  s:'入れただけで出るのがハードメリット、データを見て動いてはじめて出るのがソフトメリットです。'}
+]
+});
+
+/* ここまで運営管理 */
+
 window.__keiei={
   helpBody:function(){return helpBody();},
   get s(){return s;}, ui:function(){return ui;}, LECT:LECT, IC:IC, EVENTS:EVENTS, officeIso:function(){return officeIso();}, GAMES:GAMES, MISSIONS:MISSIONS, MISSION:MISSION, QS:QS, QLIST:QLIST, PASTQ:PASTQ, CHAPTERS:CHAPTERS, RANKS:RANKS, CAST:CAST, DECKS:DECKS, GLOSS:GLOSS, GMAP:GMAP,

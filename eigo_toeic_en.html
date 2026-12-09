@@ -448,6 +448,7 @@ details.hmore[open]>summary{margin-bottom:8px}
 .wkt{display:inline-block;margin-left:6px;font-size:10px;font-weight:800;color:#9E1E3D;background:#FADDE3;border-radius:999px;padding:0 6px;vertical-align:2px}
 .wkhook{display:block;color:#7A3346;margin-top:2px}
 .robskip{display:flex;gap:10px;align-items:center;background:#EAF6F2;border:1px solid #9FD3C2;border-radius:8px;padding:8px 10px;margin:8px 0}.robskip>svg{width:30px;height:40px;flex:0 0 auto}.robskip>div{flex:1;font-size:13px}
+.robauto{background:#FFF4E0;border-color:#E8B86A}
 .robskipset{display:flex;gap:8px;align-items:flex-start;background:#EAF6F2;border-radius:6px;padding:6px 8px;margin:6px 0}
 .qdr{margin:8px 0 2px;padding:8px 10px;border:1px solid var(--line2);border-radius:8px;background:#F7FAFD}.qdr .gbtns{margin-top:4px;flex-wrap:wrap}
 @media (max-width:900px){.sview>.hlv{display:none}.hlv.mob{display:flex;position:static;align-self:flex-start;margin:6px 8px 0;box-shadow:none}.hlv.mob .hpop{bottom:auto;top:calc(100% + 8px)}}   /* 2026-12-08 スマホでは舞台の下に出す(ロボと重なっていた) */
@@ -4338,7 +4339,7 @@ function renderMission(){
     var best=s.ms[m.id];
     return o+'<div class="casewrap">'+clientPanel(m)+'<div class="qcard"><h3 style="color:var(--blue)">Case File No. '+(MISSIONS.indexOf(m)+1)+': '+esc(GAMES[m.g].n)+'</h3><p class="small muted" style="margin:0">'+esc(GAMES[m.g].d)+(best?' · Your best: '+stars(best.st).replace('class="stars"','class="stars" style="font-size:16px"'):'')+'</p>'+rulesHtml(m.g,m.lv)+
       '<label class="small" style="display:flex;gap:8px;align-items:center"><input type="checkbox" data-f="slow"'+(s.slow?' checked':'')+(reduced()?' disabled checked':'')+'> Relaxed mode (no time limit)</label>'+
-      (best?robSkipBar():'')+'<div class="qfoot"><button class="btn" data-act="map">Later</button><span class="sp"></span><button class="btn primary" data-act="mstart">Start</button></div></div></div>';
+      (best?robSkipBar():'')+'<div class="qfoot"><button class="btn" data-act="map">Later</button>'+(s.autoDone?'<button class="btn" data-act="mauto" title="Test play: mark this case as solved (★3, all review questions correct)">Skip</button>':'')+'<span class="sp"></span><button class="btn primary" data-act="mstart">Start</button></div></div></div>';
   }
   if(ms.ph==='game')return o+gameScreen(ms.g,m,'m');
   if(ms.ph==='quiz'){
@@ -4385,7 +4386,7 @@ function missionResult(){
   return '<div class="result"><div class="qcard"><div class="exhead"><h3 style="color:var(--blue)">Case solved: '+esc(m.t)+'</h3>'+stars(r.gst)+'</div>'+
     '<div class="senmu" style="box-shadow:none">'+face(m.who,null,{happy:true})+'<div><div class="who">'+esc(CAST[m.who].n)+'</div><p>'+esc(thanksMsg(m,good))+'</p></div></div>'+meEnd(m.id,good)+
     '<div class="gain"><div>Game ★<b>'+r.gst+'</b></div>'+(m.qs.length?'<div>Review questions<b>'+ok+'/'+m.qs.length+'</b></div>':'')+'<div>EXP<b>+'+r.exp+'</b></div><div>Fee<b>+$'+r.fee+'</b></div></div>'+
-    (r.rep?'<p class="small muted" style="margin:0">You\'ve done this case before, so you only earn EXP and fees for the extra stars.</p>':'')+
+    (r.auto?'<p class="small muted" style="margin:0">Skipped: marked as solved (test play).</p>':'')+(r.rep?'<p class="small muted" style="margin:0">You\'ve done this case before, so you only earn EXP and fees for the extra stars.</p>':'')+
     cardHtml(m,false)+
     '<div class="qfoot"><button class="btn" data-act="note">See your Notes</button><span class="sp"></span><button class="btn primary" data-act="'+(ui.rankup?'rankshow':'map')+'">'+(ui.rankup?'Continue':uIco()+'Back to the map')+'</button></div></div></div>';
 }
@@ -4394,6 +4395,8 @@ function cardHtml(m,lock){
   var best=s.ms[m.id];
   return '<div class="kcard"><h4>'+chTag(m.ch)+esc(m.card.t)+(best?' <span class="cleared">'+'★'.repeat(best.st)+'</span>':'')+'</h4><ul>'+m.card.b.map(function(x){return '<li>'+markTerms(esc(x))+'</li>';}).join('')+'</ul><div class="src">Case: "'+esc(m.t)+'" ('+esc(CAST[m.who].n)+') · '+esc(GAMES[m.g].n)+'</div></div>';
 }
+/* 2026-12-09 テストプレイ:依頼の画面の Skip ボタン(レキシーの欄の設定 s.autoDone がオンのときだけ出る)で、依頼を★3・確認問題ぜんぶ正解として完了させる(後半を試すため) */
+function autoMission(id){var m=MISSION[id];if(!m)return null;ui.view='mission';ui.ms={id:id,ph:'result',g:null,qi:-1,st:null,res:m.qs.map(function(){return true;}),gst:3,free:0,auto:1};finishMission();return ui.ms.result;}
 function finishMission(){
   var ms=ui.ms, m=MISSION[ms.id], prev=s.ms[m.id], gst=ms.gst, ok=ms.res.filter(Boolean).length, exp, fee, rep=!!prev;
   var qexp=ms.res.reduce(function(a,x,i){return a+(x?(ms.hinted&&ms.hinted[i]?5:10):3);},0);
@@ -4401,9 +4404,9 @@ function finishMission(){
   else{var gain=Math.max(0,gst-prev.st);exp=gain*10+Math.round(qexp/2);fee=CH[m.ch].fee*gain;}
   exp=Math.round(exp*perkExp());fee=Math.round(fee*perkFee());
   s.exp+=exp;s.fee+=fee;s.feeTotal+=fee;s.day++;if(s.promoWait>0)s.promoWait--;
-  s.ms[m.id]={st:Math.max(gst,prev?prev.st:0),n:(prev?prev.n:0)+1};
-  s.log.push({d:s.day,id:m.id,st:gst,ok:ok});
-  ms.result={gst:gst,exp:exp,fee:fee,rep:rep};ms.ph='result';
+  s.ms[m.id]={st:Math.max(gst,prev?prev.st:0),n:(prev?prev.n:0)+1};if(ms.auto)s.ms[m.id].auto=1;
+  s.log.push(ms.auto?{d:s.day,id:m.id,st:gst,ok:ok,auto:1}:{d:s.day,id:m.id,st:gst,ok:ok});
+  ms.result={gst:gst,exp:exp,fee:fee,rep:rep,auto:!!ms.auto};ms.ph='result';
   save();
 }
 
@@ -4683,6 +4686,7 @@ function robPanel(ctx){
   if(ctx.length)o+='<div class="small"><b>この画面に出てくる単語</b></div><div class="tlist" lang="en">'+termChips(ctx.slice(0,40))+'</div>';
   o+='<label class="small" for="rob-q"><b>単語をさがす</b>(全'+GLOSS.length+'語。英語でも日本語でも)</label><input id="rob-q" class="robq" placeholder="例:invoice、延期" autocomplete="off" value="'+esc(ui.robQ||'')+'"><div class="tlist" id="rob-list" lang="en">'+termChips(termSearch(ui.robQ))+'</div>';
   if(s)o+='<label class="small robskipset"><input type="checkbox" data-f="skipseen"'+(s.skipSeen?' checked':'')+'> <span>ピポッ。<b>解決ずみの町の人の依頼は、話をとばして</b>すぐゲームから始めます(何度も遊ぶとき用)</span></label>';
+  if(s)o+='<label class="small robskipset robauto"><input type="checkbox" data-f="autodone"'+(s.autoDone?' checked':'')+'> <span><b>テストプレイ</b>:依頼の画面の「Later」の横に<b>「Skip」ボタン</b>を出します。押すと、その依頼を解決したことにします(★3・確認問題ぜんぶ正解あつかい。後半を試すとき用)</span></label>';
   o+='<div class="tiny muted">レキシーの説明は、AI(Claude)が前もって書いてゲームに入れたものです(ネットにはつながりません)。</div></aside>';
   return o;
 }
@@ -4872,6 +4876,7 @@ document.addEventListener('click',function(e){
     case 'term':case 'robterm':{var g=gKey(v);ui.rob=true;ui.robTerm=g?g[0]:v;render();var pnl=document.querySelector('.robpanel');if(pnl)pnl.scrollTop=0;break;}
     case 'notech':ui.noteCh=v;render();break;
     case 'mis':{var m0=MISSION[v];if(!m0)return;if(!leave()||!dropPaused())return;startMission(v);window.scrollTo(0,0);break;}
+    case 'mauto':{var msA=ui.ms;if(!msA||!s.autoDone)return;autoMission(msA.id);render();window.scrollTo(0,0);break;}
     case 'mskip':{var ms0=ui.ms;if(!ms0)return;ms0.skip=1;ms0.ph='game';ui.rules=false;ms0.g=newGameState(MISSION[ms0.id]);render();window.scrollTo(0,0);break;}
     case 'mstart':{var ms=ui.ms;ms.ph='game';ui.rules=false;ms.g=newGameState(MISSION[ms.id]);render();window.scrollTo(0,0);break;}
     case 'mretry':{var ms2=ui.ms;ms2.ph='game';ms2.g=newGameState(MISSION[ms2.id]);render();window.scrollTo(0,0);break;}
@@ -4907,6 +4912,7 @@ document.addEventListener('click',function(e){
 document.addEventListener('change',function(e){
   var el=e.target;if(!el||!el.getAttribute)return;var f=el.getAttribute('data-f');if(!f)return;
   if(f==='slow'){if(!s)return;s.slow=!!el.checked;save();render();return;}
+  if(f==='autodone'){if(!s)return;s.autoDone=!!el.checked;save();toast(s.autoDone?'Test play: Lexie can now finish cases for you.':'Test play is off.');render();return;}
   if(f==='skipseen'){if(!s)return;s.skipSeen=!!el.checked;save();toast(s.skipSeen?'Lexie will skip stories of solved cases.':'Lexie will show the stories again.');render();return;}
   if(f==='terms'){if(!s)return;s.terms=!!el.checked;save();render();return;}
   if(f==='nbja'){var e1=(s.nb||[]).filter(function(x){return x.id===el.getAttribute('data-v');})[0];if(e1){e1.ja=el.value.trim();if(e1.sent)e1.sent=false;save();}return;}
