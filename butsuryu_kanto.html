@@ -173,6 +173,24 @@ header.top{display:flex;align-items:center;gap:14px;min-height:58px;padding:8px 
 .bossban.ok{background:var(--green)}.bossban.ng{background:var(--red)}.bossban.ok b,.bossban.ng b{color:#fff}
 .abtn.boss{background:#3A3A48;color:#fff;border-color:#3A3A48}
 .bosshint{font-size:12px;color:var(--sub);border:1px dashed var(--line2);border-radius:6px;padding:6px 10px;background:#fff}
+/* ストーリーの場面(紙芝居。2026-12-10。英語探偵と同じ形で、色は物流のオレンジ) */
+.styov{background:rgba(10,14,24,.72)}
+.stwin{background:#fff;border-radius:12px;box-shadow:0 12px 32px rgba(0,0,0,.35);max-width:760px;width:100%;max-height:94vh;overflow:auto;display:flex;flex-direction:column}
+.sthd{display:flex;align-items:baseline;gap:10px;padding:12px 16px 8px;flex-wrap:wrap}.sthd .lb{font-size:12px;font-weight:800;color:#fff;background:#3A3A48;border-radius:10px;padding:2px 9px}.sthd h2{margin:0;font-size:19px;color:var(--org2)}
+.stbg{position:relative;height:230px;overflow:hidden;background:#cfd8e3}
+.stbg>svg.bgart{position:absolute;inset:0;width:100%;height:100%}
+.stplace{position:absolute;left:10px;top:10px;background:rgba(20,24,32,.7);color:#fff;font-size:12px;border-radius:4px;padding:3px 8px}
+.stcast{position:absolute;left:0;right:0;bottom:0;padding-top:30px;background:linear-gradient(rgba(0,0,0,0),rgba(0,0,0,.28));display:flex;justify-content:center;align-items:flex-end;gap:6px}
+.stc{display:flex;flex-direction:column;align-items:center;transition:opacity .25s,transform .25s;opacity:.5;filter:saturate(.5)}
+.stc.on{opacity:1;filter:none;transform:translateY(-6px)}
+.stwin .stc .portrait{width:112px;height:112px;border:0;background:transparent;border-radius:0}
+@media (max-width:560px){.stbg{height:180px}.stwin .stc .portrait{width:78px;height:78px}}
+.stc i{font-style:normal;font-size:11px;background:rgba(255,255,255,.85);border-radius:8px;padding:0 6px;margin-top:-6px;white-space:nowrap}
+.stbox{margin:0;padding:14px 18px;min-height:110px;border-top:4px solid var(--org);background:#FBFAF6}
+.stbox .who{font-weight:800;color:var(--org2);margin-bottom:4px}.stbox p{margin:0;font-size:16px;line-height:1.85}.stbox.nar p{color:#3a3f48;font-style:italic}
+.stctl{display:flex;align-items:center;gap:8px;padding:10px 16px 14px;flex-wrap:wrap}.stctl .sp{flex:1}
+.stdots{display:flex;gap:4px}.stdots i{width:8px;height:8px;border-radius:50%;background:#D5D9E0}.stdots i.on{background:var(--org)}
+@media (prefers-reduced-motion:reduce){.stc{transition:none}}
 </style>
 </head>
 <body>
@@ -265,7 +283,7 @@ function robotSvg(cls){return '<svg class="robo-px'+(cls?' '+cls:'')+'" viewBox=
 var MISSIONS=[],MISSION={},QS={},QLIST=[];
 function addMissions(ch,list){list.forEach(function(m){m.ch=ch;MISSIONS.push(m);MISSION[m.id]=m;m.qids=m.qs.map(function(q,i){var id=m.id+'-'+(i+1);q.id=id;q.m=m.id;QS[id]=q;QLIST.push(id);return id;});});}
 var s=null, ui={view:'setup'};
-function defState(){return {v:1,rank:0,exp:0,day:1,ms:{},qs:{},exams:[],promoWait:0,cleared:false,clearDay:null,log:[],lect:{},boss:{}};}
+function defState(){return {v:1,rank:0,exp:0,day:1,ms:{},qs:{},exams:[],promoWait:0,cleared:false,clearDay:null,log:[],lect:{},boss:{},seen:{}};}
 function save(){try{localStorage.setItem(SKEY,JSON.stringify(s));}catch(e){}}
 function loadSave(){try{var j=localStorage.getItem(SKEY);return j?JSON.parse(j):null;}catch(e){return null;}}
 function migrate(o){var d=defState();Object.keys(d).forEach(function(k){if(o[k]==null)o[k]=d[k];});return o;}
@@ -1318,6 +1336,118 @@ addBoss([
 ]);
 
 /* ============================================================
+   6d. ストーリーの場面(紙芝居)(2026-12-10 依頼主の依頼)。英語探偵の STORY と同じしくみ。
+   話の筋:「平和島の朝の、荷待ちのトラックの列をなくす」という倉持センター長の宿題。
+   出る時:op=はじめから、B1〜B5=大事な依頼に初めて合格した結果のあと、fin=総合試験に合格してエンディングの前。
+   見た場面は s.seen。地図の画面の「ストーリー」タブから見返せる(storyAvail)。せりふの人は CAST のキー/me=主人公/nar=ナレーション
+   ============================================================ */
+var ST_BG={
+ dawn:function(line){var o='<defs><linearGradient id="sgd" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#3B4A7A"/><stop offset=".55" stop-color="#E89A6A"/><stop offset="1" stop-color="#F6D3A0"/></linearGradient></defs><rect width="400" height="150" fill="url(#sgd)"/><circle cx="330" cy="92" r="14" fill="#FFE2A0" opacity=".9"/><rect y="88" width="400" height="16" fill="#7A95B8"/>';
+   o+='<rect x="20" y="52" width="200" height="66" fill="#D7DCE3"/><rect x="20" y="48" width="200" height="6" fill="#8A929A"/>'+[0,1,2,3,4].map(function(i){return '<rect x="'+(32+i*38)+'" y="78" width="28" height="40" fill="#5A6472"/>';}).join('')+'<text x="120" y="68" font-size="9" text-anchor="middle" fill="#3A3A48" font-weight="700">坂東ロジスティクス 平和島センター</text>';
+   o+='<rect y="118" width="400" height="32" fill="#4A4F58"/><path d="M0,134 h400" stroke="#C8C8C8" stroke-width="1.5" stroke-dasharray="12 10"/>';
+   if(line)for(var i=0;i<6;i++){var x=230+i*30;o+='<rect x="'+x+'" y="104" width="22" height="14" fill="#F2F2F2" stroke="#8A929A"/><rect x="'+(x+22)+'" y="108" width="7" height="10" fill="#C77400"/><circle cx="'+(x+5)+'" cy="119" r="2.5" fill="#222"/><circle cx="'+(x+24)+'" cy="119" r="2.5" fill="#222"/>';}
+   else o+='<rect x="100" y="104" width="22" height="14" fill="#F2F2F2" stroke="#8A929A"/><rect x="122" y="108" width="7" height="10" fill="#C77400"/>';
+   return o;},
+ center:function(){var o='<rect width="400" height="150" fill="#E9E4D8"/><rect y="120" width="400" height="30" fill="#B8B2A4"/>';for(var r=0;r<4;r++){var x=20+r*100;o+='<rect x="'+x+'" y="20" width="6" height="100" fill="#5A6A7A"/><rect x="'+(x+64)+'" y="20" width="6" height="100" fill="#5A6A7A"/>';for(var k=0;k<3;k++){o+='<rect x="'+x+'" y="'+(40+k*30)+'" width="70" height="4" fill="#E07020"/>';for(var b=0;b<3;b++)o+='<rect x="'+(x+8+b*20)+'" y="'+(24+k*30)+'" width="17" height="16" fill="#C8A060" stroke="#8A6A30"/>';}}o+='<rect x="0" y="0" width="400" height="8" fill="#C8C8C8"/>';[60,200,340].forEach(function(x){o+='<path d="M'+(x-30)+',8 L'+(x+30)+',8 L'+(x+60)+',120 L'+(x-60)+',120z" fill="#FFF8D0" opacity=".18"/>';});return o;},
+ office:function(){return '<rect width="400" height="150" fill="#E8E6E0"/><rect x="230" y="16" width="150" height="80" fill="#BFDDF2" stroke="#8A929A" stroke-width="4"/>'+[0,1,2,3].map(function(i){return '<rect x="'+(240+i*34)+'" y="'+(50-i*6)+'" width="24" height="'+(46+i*6)+'" fill="#9AAFC2"/>';}).join('')+'<rect x="30" y="20" width="150" height="70" fill="#fff" stroke="#8A929A"/><polyline points="40,78 70,64 100,70 130,46 170,34" fill="none" stroke="#C77400" stroke-width="3"/><rect y="112" width="400" height="38" fill="#9A8A70"/><rect x="40" y="104" width="320" height="10" rx="3" fill="#6A5A40"/>';},
+ night:function(){var o='<rect width="400" height="150" fill="#141B2E"/>';for(var i=0;i<40;i++){var x=(i*37)%400,y=(i*53)%110;o+='<line x1="'+x+'" y1="'+y+'" x2="'+(x-6)+'" y2="'+(y+14)+'" stroke="#7A90B0" stroke-width="1" opacity=".55"/>';}o+='<path d="M0,112 L400,96 L400,118 L0,140z" fill="#2E3644"/><path d="M0,126 L400,107" stroke="#C8C8C8" stroke-dasharray="10 8"/><rect x="250" y="80" width="60" height="22" fill="#E8E8E8"/><rect x="310" y="86" width="18" height="16" fill="#1F7A47"/><circle cx="330" cy="96" r="3" fill="#FFF3A0"/><path d="M332,94 L400,86 L400,104z" fill="#FFF3A0" opacity=".25"/>';[60,150].forEach(function(x){o+='<rect x="'+x+'" y="62" width="4" height="50" fill="#5A6472"/><circle cx="'+(x+2)+'" cy="62" r="4" fill="#FFD87A"/>';});return o;},
+ port:function(){var o='<rect width="400" height="150" fill="#BFDDF2"/><rect y="104" width="400" height="46" fill="#3E77A8"/><rect y="98" width="260" height="8" fill="#7A6A58"/>';[30,140].forEach(function(x){o+='<rect x="'+x+'" y="20" width="6" height="78" fill="#C8161D"/><rect x="'+(x+50)+'" y="20" width="6" height="78" fill="#C8161D"/><rect x="'+(x-20)+'" y="20" width="110" height="8" fill="#C8161D"/>';});var C=['#C8161D','#005EAD','#E0A800','#1F7A47','#6A4AB0'];for(var r=0;r<2;r++)for(var c=0;c<6;c++)o+='<rect x="'+(20+c*38)+'" y="'+(70+r*14)+'" width="36" height="13" fill="'+C[(r+c)%5]+'"/>';o+='<path d="M270,104 h120 l-14,22 h-94z" fill="#3A3A48"/>'+[0,1,2].map(function(i){return '<rect x="'+(290+i*28)+'" y="88" width="26" height="16" fill="'+C[i]+'"/>';}).join('');return o;}
+};
+var STORY=[
+{id:'op',lb:'プロローグ',t:'平和島の朝',place:'平和島センター・朝5時',bg:'dawn',line:true,lines:[
+ ['nar','4月。朝5時の平和島。東京湾の向こうが、うっすら明るくなってきた。'],
+ ['me','(きょうから、坂東ロジスティクスの新人だ。……あれ、こんな時間から、トラックがあんなに並んでる?)'],
+ ['kuramochi','関口くんだな。センター長の倉持だ。あの列が見えるか。荷物を降ろす順番を待っているトラックだ。'],
+ ['kuramochi','ひどい日は3時間待つ。そのあいだ、ドライバーは休むこともできない。それも拘束時間だ。'],
+ ['todoroki','おう、新人か。轟だ。待つのも仕事のうち……って言いたいとこだがな。2024年からは、そうも言ってられねえ。'],
+ ['kuramochi','物流は、荷物を運ぶだけの仕事じゃない。荷物が流れる「仕組み」をつくる仕事だ。'],
+ ['kuramochi','いつか、この列をなくしてみなさい。それが、きみの宿題だ。まずは入荷から覚えていこう。'],
+ ['me','はい!……(あの列を、なくす。)']]},
+{id:'B1',lb:'幕間1',t:'段取り八分',place:'平和島センター・年末の夜',bg:'center',lines:[
+ ['nar','年末の大量入荷は、予定より早く片づいた。前の日にバースの時間割を組んでおいたおかげで、トラックの列も短かった。'],
+ ['todoroki','見たか、きょうの列。いつもの半分だったぜ。'],
+ ['me','前の日に、着く時間をずらしてもらっただけです。'],
+ ['kuramochi','それが「仕組み」だ。人が急ぐんじゃない。流れを変えるんだ。'],
+ ['kuramochi','作業リーダーのベストだ。来年は、厚木の通販センターも手伝ってもらう。はなおか化粧品の大セールがある。'],
+ ['me','(あの列は、段取りで短くなる。……もっと短くできるはずだ。)']]},
+{id:'B2',lb:'幕間2',t:'安さか、仕組みか',place:'厚木センター・夕方',bg:'center',lines:[
+ ['nar','15時のトラックは、全部の荷物をのせて出ていった。'],
+ ['hanaoka','関口さん、ありがとう。……実は、言いにくい話があるんです。'],
+ ['hanaoka','うちの社長が、もっと安い物流会社に乗りかえようかと言い出していて。'],
+ ['me','安い会社……。'],
+ ['kuramochi','(電話で)あわてるな。安さで勝負すれば、最後はドライバーと現場にしわよせが行く。うちは仕組みで勝負する。'],
+ ['kuramochi','主任として、費用の中身を数字で示せるようになりなさい。それが、いちばんの営業だ。']]},
+{id:'B3',lb:'幕間3',t:'台風の夜',place:'台風の夜・平和島へもどる道',bg:'night',lines:[
+ ['nar','台風の前の日。最後の配送を終えた轟さんの10t車が、雨の中を平和島へもどってきた。'],
+ ['todoroki','間に合ったな。……関口、ちょっと聞いてくれるか。'],
+ ['todoroki','おれの親父も、トラック乗りだった。眠らずに走るのが自慢でな。ある晩、帰ってこなかった。'],
+ ['me','……。'],
+ ['todoroki','時間のルールは、おれたちの命綱だ。荷主にも、それをわかってもらいてえ。'],
+ ['kuramochi','(電話で)よく帰ってきた。次は荷主との話し合いだ。花岡さんの会社が、物流費を見直したいと言ってきた。副センター長として、きみが出なさい。'],
+ ['me','(運賃を下げるんじゃない。待つ時間を、減らすんだ。)']]},
+{id:'B4',lb:'幕間4',t:'数字で話す',place:'はなおか化粧品の会議室',bg:'office',lines:[
+ ['hanaoka','社長が納得しました。運賃は下げずに、バース予約と共同配送を始めます。'],
+ ['hanaoka','それに……2026年の4月から、うちくらいの大きさの会社は「物流統括管理者」、CLO を決めないといけないんです。'],
+ ['me','荷主の会社にも、物流の責任者が必要になるんですね。'],
+ ['hanaoka','ええ。そのとき、いちばんに相談できる相手がほしい。関口さんみたいな。'],
+ ['kuramochi','センター長の辞令だ。おめでとう。……次は、海の向こうから大きな話が来ているぞ。']]},
+{id:'B5',lb:'幕間5',t:'倉持の決意',place:'横浜港・本牧ふ頭',bg:'port',lines:[
+ ['nar','海外の工具メーカーとの契約が決まった。毎月20本のコンテナが、横浜港から坂東ロジスティクスの倉庫へ流れはじめる。'],
+ ['hatano','手続きも、契約の読み方も、完璧でした。'],
+ ['mori','狭山日高のロボットも、計画どおりに動いています。人は、人にしかできない仕事に回せました。'],
+ ['kuramochi','関口くん。わたしは今年で、現場を引退する。'],
+ ['me','えっ……。'],
+ ['kuramochi','部長として、最後の宿題を片づけなさい。平和島の朝の、あの列だ。荷主どうしをつなげば、きっとなくせる。']]},
+{id:'fin',lb:'エピローグ',t:'列のない朝',place:'平和島センター・朝5時',bg:'dawn',line:false,lines:[
+ ['nar','次の春。朝5時の平和島。'],
+ ['nar','バースの前に、トラックの列はなかった。予約の時刻に着いた車から、パレットのまま降ろされていく。'],
+ ['todoroki','待ち時間ゼロだ。……親父に見せてやりたかったぜ。'],
+ ['hanaoka','うちの CLO が最初に相談する相手は、これからも関口さんです。'],
+ ['kuramochi','宿題は、終わったな。'],
+ ['me','いいえ。物流は、荷物が流れる仕組みをつくる仕事です。仕組みは、毎日つくり直すものですから。'],
+ ['kuramochi','(笑って)もう、わたしが教えることはない。最後の書類を渡そう。']]}
+];
+var STORY_MAP={};STORY.forEach(function(x){STORY_MAP[x.id]=x;});
+function storySeen(id){return !!(s&&s.seen&&s.seen[id]);}
+function storyAvail(id){if(!s)return false;if(id==='op')return true;if(id==='fin')return !!s.cleared;return !!(s.boss&&s.boss[id]);}
+function storyPend(){return !!(ui.storyQ&&ui.storyQ.length);}
+/* 場面を開く。then=閉じたあと('map'・'result'・'ending'・'stay')。見たことがある場面は force のときだけ */
+function storyOpen(id,then,force){if(!STORY_MAP[id]||(!force&&storySeen(id)))return false;ui.story={id:id,i:0,then:then||'map'};ui.overlay='story';ui.focus='.stwin [data-act="stnext"]';render();return true;}
+function storyClose(){var st=ui.story;ui.story=null;ui.overlay=null;if(st){s.seen=s.seen||{};s.seen[st.id]=1;save();}
+  if(storyPend()){var nx=ui.storyQ.shift();if(storyOpen(nx,st?st.then:'map'))return;}
+  var th=st?st.then:'map';
+  if(th==='result'&&ui.rankup){ui.rankup=false;ui.overlay='rankup';ui.focus='.owin .btn.primary';render();return;}
+  if(th==='ending'){ui.overlay='ending';render();return;}
+  if(th==='stay'){render();return;}
+  ui.ms=null;ui.view='map';ui.tab='map';render();window.scrollTo(0,0);}
+function stName(w){return w==='me'?HERO.full:CAST[w]?CAST[w].n:'';}
+function stFig(w,on){var f=w==='me'?meFace():face(w);return '<span class="stc'+(on?' on':'')+'">'+f+'<i>'+esc(stName(w))+'</i></span>';}
+function storyHtml(){var st=ui.story,sc=st&&STORY_MAP[st.id];if(!sc)return '';var ln=sc.lines[st.i],last=st.i>=sc.lines.length-1;
+  var who=[];sc.lines.forEach(function(l){if(l[0]!=='nar'&&who.indexOf(l[0])<0)who.push(l[0]);});
+  var cast=who.map(function(w){return stFig(w,w===ln[0]);}).join('');
+  var box='<div class="stbox'+(ln[0]==='nar'?' nar':'')+'">'+(ln[0]!=='nar'?'<div class="who">'+esc(stName(ln[0]))+'</div>':'')+'<p>'+esc(ln[1])+'</p></div>';
+  var dots='<span class="stdots" aria-hidden="true">'+sc.lines.map(function(x,i){return '<i'+(i===st.i?' class="on"':'')+'></i>';}).join('')+'</span>';
+  return '<div class="overlay styov" role="dialog" aria-modal="true" aria-labelledby="st-h"><div class="stwin"><div class="sthd"><span class="lb">'+esc(sc.lb)+'</span><h2 id="st-h">'+esc(sc.t)+'</h2></div>'+
+    '<div class="stbg"><svg class="bgart" viewBox="0 0 400 150" preserveAspectRatio="xMidYMid slice" aria-hidden="true">'+ST_BG[sc.bg](sc.line)+'</svg><span class="stplace">'+esc(sc.place)+'</span><div class="stcast">'+cast+'</div></div>'+
+    '<div aria-live="polite">'+box+'</div>'+
+    '<div class="stctl">'+(st.i>0?'<button class="btn" data-act="stback">◀ もどる</button>':'')+dots+'<span class="small muted">'+(st.i+1)+' / '+sc.lines.length+'</span><span class="sp"></span><button class="btn" data-act="stskip">スキップ</button><button class="btn primary" data-act="stnext" title="Enter・スペース・→ で次へ">'+(last?'とじる ▶':'次へ ▶')+'</button></div></div></div>';}
+function storyAct(a,v){
+  if(a==='storynext'){if(storyPend()){var id=ui.storyQ.shift();if(storyOpen(id,'result'))return true;}if(ui.rankup){ui.rankup=false;ui.overlay='rankup';ui.focus='.owin .btn.primary';render();}else act('map');return true;}
+  if(a==='storyplay'){storyOpen(v,'stay',true);return true;}
+  if(!ui.story||ui.overlay!=='story')return false;
+  if(a==='stnext'){var sc=STORY_MAP[ui.story.id];if(ui.story.i<sc.lines.length-1){ui.story.i++;ui.focus='.stwin [data-act="stnext"]';render();}else storyClose();return true;}
+  if(a==='stback'){if(ui.story.i>0)ui.story.i--;ui.focus='.stwin [data-act="'+(ui.story.i>0?'stback':'stnext')+'"]';render();return true;}
+  if(a==='stskip'){storyClose();return true;}
+  return false;}
+function storyKey(e){if(ui.overlay!=='story'||!ui.story)return false;var k=e.key,t=e.target;if(e.ctrlKey||e.metaKey||e.altKey)return false;
+  if((k==='Enter'||k===' ')&&t&&t.tagName==='BUTTON')return false;
+  if(k==='Enter'||k===' '||k==='ArrowRight'){e.preventDefault();storyAct('stnext');return true;}
+  if(k==='ArrowLeft'){e.preventDefault();storyAct('stback');return true;}
+  if(k==='Escape'){e.preventDefault();storyAct('stskip');return true;}
+  return false;}
+function renderStoryList(){return '<div class="page"><h2>ストーリー</h2><p class="small muted">これまでの物語を、もう一度見られます。大事な依頼に合格するたびに、新しい場面が増えます。</p><div class="lgrid">'+STORY.map(function(x){var ok=storyAvail(x.id);var w=x.lines.filter(function(l){return l[0]!=='nar';})[0][0];return '<button class="lcard'+(storySeen(x.id)?' done':'')+'" data-act="storyplay" data-v="'+x.id+'"'+(ok?'':' disabled')+'>'+(w==='me'?meFace():face(w))+'<span class="mc"><span class="chtag" style="background:#3A3A48">'+esc(x.lb)+'</span><b>'+(ok?esc(x.t):'???')+'</b><i>'+(ok?esc(x.place):'まだ見られません')+'</i></span></button>';}).join('')+'</div></div>';}
+
+/* ============================================================
    7. 画面
    ============================================================ */
 var app=document.getElementById('app');
@@ -1346,9 +1476,9 @@ function advice(){var due=dueList().length;
   var op=openMissions(),bl=bb&&!s.boss[bb.id]?bossLeft().length:0;if(op.length)return '地図の「!」に依頼がある。'+(bl?'今の分野の依頼をあと'+bl+'件片づけると、大事な依頼が来る。':s.rank===5?'改善と共同化の依頼を片づけたら、総合試験だ。':'')+'まずは「'+op[0].t+'」('+CAST[op[0].who].n+')からどうだ。'+(lectDone(op[0].ch)?'':'その前に、上の「講義」タブで「'+CH[op[0].ch].n+'」の講義を見ておくとよい。');
   return '今の分野の依頼は全部片づけた。依頼のやり直しで★を集めるか、定期点検で経験値をためなさい。';}
 function missionCard(m){var r=s.ms[m.id],tried=false;if(m.boss&&r&&!s.boss[m.id]){tried=true;r=null;}return '<button class="mcard'+(r?' done':'')+(m.boss?' boss':'')+'" data-act="mis" data-v="'+m.id+'">'+face(m.who)+'<span class="mc">'+chTag(m.ch)+'<b>'+(m.boss?'⚔ ':'')+esc(m.t)+'</b><i>'+esc(CAST[m.who].n)+' ・ '+esc(PLACES[mPlace(m)].s)+' ・ '+esc(GAMES[m.g].n)+'</i></span>'+(r?stars(r.st):'<span class="new">'+(tried?'再挑戦':m.boss?'大事':'NEW')+'</span>')+'</button>';}
-function tabs(){var T=[['map','関東の地図'],['lect','講義'],['note','要点ノート'],['stat','成績'],['words','用語']];return '<nav class="tabs" role="tablist">'+T.map(function(t){return '<button role="tab" aria-selected="'+(ui.tab===t[0])+'" class="'+(ui.tab===t[0]?'on':'')+'" data-act="tab" data-v="'+t[0]+'">'+t[1]+'</button>';}).join('')+'</nav>';}
+function tabs(){var T=[['map','関東の地図'],['lect','講義'],['story','ストーリー'],['note','要点ノート'],['stat','成績'],['words','用語']];return '<nav class="tabs" role="tablist">'+T.map(function(t){return '<button role="tab" aria-selected="'+(ui.tab===t[0])+'" class="'+(ui.tab===t[0]?'on':'')+'" data-act="tab" data-v="'+t[0]+'">'+t[1]+'</button>';}).join('')+'</nav>';}
 function renderMap(){ui.tab=ui.tab||'map';var o=tabs();
-  if(ui.tab==='lect')return o+renderLectList();if(ui.tab==='note')return o+renderNote();if(ui.tab==='stat')return o+renderStat();if(ui.tab==='words')return o+renderWords();
+  if(ui.tab==='story')return o+renderStoryList();if(ui.tab==='lect')return o+renderLectList();if(ui.tab==='note')return o+renderNote();if(ui.tab==='stat')return o+renderStat();if(ui.tab==='words')return o+renderWords();
   var op=openMissions(),mk={};op.forEach(function(m){var h=HOME[m.who];(mk[h]=mk[h]||[]).push({col:CH[m.ch].col});});
   var hl={};if(ui.place)hl[ui.place]='on';
   var bs=bossReady()?curBoss():null;if(bs){var bp=mPlace(bs);(mk[bp]=mk[bp]||[]).unshift({col:'#C8161D',lbl:'⚔'});}
@@ -1392,14 +1522,14 @@ function renderMission(){var ms=ui.ms,m=MISSION[ms.id],c=CAST[m.who],o='';
   if(ms.ph==='result'){var R=ms.result;o+='<div class="mwrap"><div class="mhead">'+chTag(m.ch)+'<h2>'+(R.boss&&!R.boss.pass?'もう一歩:':'依頼完了:')+esc(m.t)+'</h2>'+stars(R.gst)+'</div>'+(R.boss?'<div class="bossban '+(R.boss.pass?'ok':'ng')+'"><b>'+(R.boss.pass?'⚔ 合格!':'⚔ まだ合格ではありません')+'</b> '+(R.boss.pass?(R.boss.up?'「'+esc(RANKS[s.rank].n)+'」に上がりました。':'(合格ずみの依頼のやり直し)'):'ゲーム★2以上、かつ確認問題'+BOSS_PASS_Q+'問以上で合格。依頼か定期点検を1回こなしてから、もう一度挑めます。')+'</div>':'')+'<div class="say">'+face(m.who)+'<div><b>'+esc(c.n)+'</b><p>'+esc(R.boss?(R.boss.pass?m.win:'まだ合格とは言えない。どの幕と、どの問題でつまずいたかを見直して、もう一度来てくれ。要点ノートと講義が役に立つはずだ。'):R.good?thanks(m.who):'ありがとう。次はもっとうまくいくはずだ。要点カードを見直してくれ。')+'</p></div></div>'+
     '<div class="gain"><div>ゲーム<b>'+stars(R.gst)+'</b></div><div>確認問題<b>'+R.ok+' / '+m.qs.length+'</b></div><div>経験値<b>+'+R.exp+'</b></div></div>'+(R.lines&&R.lines.length?'<ul class="small rlines">'+R.lines.map(function(x){return '<li>'+esc(x)+'</li>';}).join('')+'</ul>':'')+(R.rep?'<p class="tiny muted">2回目からの経験値は、★がふえた分だけです。</p>':'')+
     '<div class="ncard big"><b>要点カード:'+esc(m.card.t)+'</b><ul>'+m.card.b.map(function(x){return '<li>'+esc(x)+'</li>';}).join('')+'</ul></div>'+
-    '<div class="gfoot"><button class="btn primary" data-act="'+(ui.rankup?'rankshow':'map')+'">'+(ui.rankup?'つづける ▶':'地図へ ▶')+'</button></div></div>';return o;}
+    '<div class="gfoot"><button class="btn primary" data-act="'+(storyPend()?'storynext':ui.rankup?'rankshow':'map')+'">'+(storyPend()||ui.rankup?'つづける ▶':'地図へ ▶')+'</button></div></div>';return o;}
   return o;}
 function thanks(w){return {kuramochi:'よし。現場は数字でしゃべる。いまのきみの数字は、悪くない。',todoroki:'助かったぜ。これで今日も、ちゃんと家に帰れる。',hanaoka:'ありがとうございます! 社内の会議で、そのまま使わせてもらいます。',shiomi:'正確です。数字が合うと、気持ちがいいですね。',tamura:'さすがっす! 現場のみんなにも教えときます!',oono:'ありがとう。冷凍庫の外で計算できて、助かりました。',mori:'ありがとうございます。導入の説明資料に入れます。',hatano:'完璧です。通関士の試験も受けてみたら?',naruse:'ありがとうございます。今日の便に間に合います。',kashiwagi:'ありがとうございます。配車がぐっと楽になります。'}[w]||'ありがとう!';}
 function afterGame(){var ms=ui.ms,m=MISSION[ms.id],gs=ms.gs;ms.gst=gs.end.stars;ms.lines=gs.end.lines;ms.ph='quiz';ms.qi=0;ms.ok=0;ms.st=newQ(m.qids[0]);ui.focus='.chs .ch';render();window.scrollTo(0,0);}
 function recordQ(id,ok){var r=s.qs[id]||{box:0,due:s.day,n:0,ok:0};r.n++;if(ok){r.ok++;r.box=Math.min(SRS.length-1,(r.box||0)+1);}else r.box=0;r.due=s.day+SRS[r.box];s.qs[id]=r;}
 function finishMission(){var ms=ui.ms,m=MISSION[ms.id],prev=s.ms[m.id],gst=ms.gst,ok=ms.ok,exp;
   if(!prev)exp=m.boss?gst*30+ok*20:gst*20+ok*15;else exp=Math.max(0,gst-prev.st)*20;
-  var bres=null;if(m.boss){var pass=gst>=2&&ok>=BOSS_PASS_Q,first=pass&&!s.boss[m.id];bres={pass:pass,up:false};if(pass){s.boss[m.id]=1;if(first&&s.rank===m.rank&&s.rank<5){s.rank++;ui.rankup=true;bres.up=true;}}}
+  var bres=null;if(m.boss){var pass=gst>=2&&ok>=BOSS_PASS_Q,first=pass&&!s.boss[m.id];bres={pass:pass,up:false};if(pass){if(first&&STORY_MAP[m.id])ui.storyQ=(ui.storyQ||[]).concat([m.id]);s.boss[m.id]=1;if(first&&s.rank===m.rank&&s.rank<5){s.rank++;ui.rankup=true;bres.up=true;}}}
   s.ms[m.id]={st:Math.max(gst,prev?prev.st:0),n:(prev?prev.n:0)+1};s.exp+=exp;s.day++;if(s.promoWait>0)s.promoWait--;if(bres&&!bres.pass)s.promoWait=1;
   s.log.push({d:s.day,m:m.id,st:gst,ok:ok});if(s.log.length>200)s.log.shift();save();
   ms.result={gst:gst,ok:ok,exp:exp,rep:!!prev,good:gst>=2&&ok>=2,lines:ms.lines,boss:bres};ms.ph='result';ui.focus='.gfoot .btn.primary';render();window.scrollTo(0,0);}
@@ -1429,6 +1559,7 @@ function helpHtml(){return '<div class="overlay" role="dialog" aria-modal="true"
   '<li><b>舞台</b>:3PL(荷主の物流を請け負う会社)「坂東ロジスティクス」の新人・関口ミナトになって、関東じゅうのセンター・港・空港の依頼を解きます。「下町の5人」「診断士の7科目」とは別の、物流の仕事の世界です。</li>'+
   '<li><b>依頼</b>:地図の「!」の場所に依頼があります。依頼を受けるとミニゲーム(仕分け・並べかえ・計算・ピッキング・積み付け・配送ルート・勤務表のチェック・地図クイズ)のあと、確認問題が3問(ヒントなし)。</li>'+
   '<li><b>大事な依頼とランク</b>:今のランクで開いた分野の依頼を全部片づけると、地図に「⚔ 大事な依頼」が出ます。3幕のゲーム(これまでのミニゲームを続けて解く)と確認問題5問で、ゲーム★2以上・確認問題4問以上なら合格。ランクが上がって新しい分野の依頼が来ます。新人 → 作業リーダー → 主任 → 副センター長 → センター長 → 物流部長。最後に総合試験(20問・15問以上)で物流統括管理者(CLO)。</li>'+
+  '<li><b>ストーリー</b>:はじめから・大事な依頼に合格したあと・最後に、物語の場面が出ます(Enter・スペース・→で次へ、Escでスキップ)。地図の画面の「ストーリー」タブで見返せます。</li>'+
   '<li><b>講義</b>:地図の画面の「講義」タブ(または依頼のはじめの画面)で、分野ごとに現場の先輩が図で教えます(3〜4枚。はじめて受けると経験値 +10)。</li>'+
   '<li><b>定期点検</b>:解いた確認問題が、忘れかけたころにもう一度出ます(正解するたびに間が長くなる)。</li>'+
   '<li><b>要点ノート・用語ロボ</b>:解決した依頼の要点カードと、物流の言葉の説明(右上のロボ)。</li>'+
@@ -1441,7 +1572,7 @@ function helpHtml(){return '<div class="overlay" role="dialog" aria-modal="true"
 function render(){var v=ui.view,h='';
   if(!s&&v!=='setup')v=ui.view='setup';
   if(v==='setup')h=renderSetup();else if(v==='map')h=renderMap();else if(v==='mission')h=renderMission();else if(v==='review')h=renderReview();else if(v==='exam')h=renderExam();else if(v==='lect'&&ui.lect)h=renderLect();
-  var ov='';if(ui.overlay==='rankup')ov=rankupHtml();else if(ui.overlay==='ending')ov=endingHtml();if(ui.help)ov+=helpHtml();
+  var ov='';if(ui.overlay==='rankup')ov=rankupHtml();else if(ui.overlay==='ending')ov=endingHtml();else if(ui.overlay==='story')ov=storyHtml();if(ui.help)ov+=helpHtml();
   app.innerHTML=header()+'<main class="main v-'+v+'">'+h+'</main>'+ov+(ui.toast?'<div class="toast" role="status">'+esc(ui.toast)+'</div>':'');
   if(ui.toast){var t=ui.toast;setTimeout(function(){if(ui.toast===t){ui.toast='';var e=document.querySelector('.toast');if(e)e.remove();}},2400);}
   var f=ui.focus&&document.querySelector(ui.focus);if(f){f.focus({preventScroll:true});}ui.focus=null;
@@ -1449,11 +1580,11 @@ function render(){var v=ui.view,h='';
 function toast(t){ui.toast=t;render();}
 function go(v){ui.view=v;render();window.scrollTo(0,0);}
 function leave(){if(ui.view==='mission'&&ui.ms&&ui.ms.ph!=='intro'&&ui.ms.ph!=='result')return window.confirm('依頼のとちゅうです。地図にもどると、この依頼はやり直しになります。もどりますか?');if(ui.view==='exam'&&ui.ex&&!ui.ex.done)return window.confirm('試験のとちゅうです。やめると、答えは残りません。やめますか?');return true;}
-function act(a,v){var gs=curGame();
+function act(a,v){if(storyAct(a,v))return;var gs=curGame();
   if(gs&&/^g/.test(a)){if(gs.end)return;GAMES[MISSION[ui.ms.id].g].act(gs,a,v);if(gs.end)afterGame();else render();return;}
   switch(a){
     case 'title':if(s&&!leave())return;goTop();return;
-    case 'start':if(loadSave()&&!window.confirm('前の記録が残っています。はじめから遊ぶと、前の記録は消えます。よろしいですか?'))return;newGame();ui={view:'map',tab:'map'};ui.toast='平和島センターに配属されました!';render();return;
+    case 'start':if(loadSave()&&!window.confirm('前の記録が残っています。はじめから遊ぶと、前の記録は消えます。よろしいですか?'))return;newGame();ui={view:'map',tab:'map'};ui.toast='平和島センターに配属されました!';if(!storyOpen('op','map'))render();return;
     case 'cont':s=migrate(loadSave()||defState());ui={view:'map',tab:'map'};render();return;
     case 'map':if(!leave())return;ui.ms=null;ui.rv=null;ui.lect=null;ui.tab='map';if(ui.ex&&ui.ex.done)ui.ex=null;ui.view='map';render();window.scrollTo(0,0);return;
     case 'lect':{var pv=String(v||'').split(':');if(!LECT[pv[0]]||!chOpen(pv[0]))return;startLect(pv[0],pv[1]||null);return;}
@@ -1476,7 +1607,7 @@ function act(a,v){var gs=curGame();
     case 'xend':{var un=ui.ex.list.filter(function(id){return ui.ex.ans[id]==null;}).length;if(un&&!window.confirm('まだ答えていない問題が'+un+'問あります。提出しますか?'))return;endExam();return;}
     case 'rankshow':ui.rankup=false;ui.overlay='rankup';ui.focus='.owin .btn.primary';render();return;
     case 'rankok':ui.overlay=null;ui.ex=null;ui.ms=null;ui.view='map';ui.toast='Lv'+(s.rank+1)+' '+RANKS[s.rank].n+' になった!';render();return;
-    case 'endshow':ui.ending=false;ui.overlay='ending';render();return;
+    case 'endshow':ui.ending=false;if(storyOpen('fin','ending'))return;ui.overlay='ending';render();return;
     case 'endok':ui.overlay=null;ui.ex=null;ui.view='map';render();return;
     case 'help':ui.help=true;render();return;
     case 'helpx':ui.help=false;render();return;
@@ -1485,7 +1616,7 @@ function act(a,v){var gs=curGame();
   }}
 document.addEventListener('click',function(e){var b=e.target.closest&&e.target.closest('[data-act]');if(!b||b.disabled)return;if(b.classList.contains('overlay')&&e.target!==b)return;act(b.getAttribute('data-act'),b.getAttribute('data-v'));});
 document.addEventListener('input',function(e){if(e.target.id==='wq'){ui.wq=e.target.value;var p=e.target.selectionStart;render();var w=document.getElementById('wq');if(w){w.focus();try{w.setSelectionRange(p,p);}catch(x){}}}});
-document.addEventListener('keydown',function(e){var k=e.key,t=e.target;
+document.addEventListener('keydown',function(e){var k=e.key,t=e.target;if(storyKey(e))return;
   if(k==='Escape'){if(ui.help){ui.help=false;render();}return;}
   if((k==='Enter'||k===' ')&&t&&t.getAttribute&&t.getAttribute('role')==='button'&&t.tagName!=='BUTTON'){e.preventDefault();act(t.getAttribute('data-act'),t.getAttribute('data-v'));return;}
   if(t&&t.id==='calcin'&&k==='Enter'){e.preventDefault();act('gc');return;}
@@ -1497,7 +1628,7 @@ document.addEventListener('keydown',function(e){var k=e.key,t=e.target;
   if(ui.view==='exam'&&ui.ex&&!ui.ex.done&&/^[1-4]$/.test(k)){act('xpick',String(+k-1));return;}});
 
 /* テスト用 */
-window.__logi={get s(){return s;},BOSSES:BOSSES,bossReady:bossReady,curBoss:curBoss,bossLeft:bossLeft,LECT:LECT,LECT_WHO:LECT_WHO,startLect:startLect,lectDone:lectDone,ui:function(){return ui;},MISSIONS:MISSIONS,MISSION:MISSION,QS:QS,GAMES:GAMES,PLACES:PLACES,CHAPTERS:CHAPTERS,RANKS:RANKS,CALC_GEN:CALC_GEN,GLOSS:GLOSS,
+window.__logi={get s(){return s;},STORY:STORY,storyOpen:storyOpen,storySeen:storySeen,BOSSES:BOSSES,bossReady:bossReady,curBoss:curBoss,bossLeft:bossLeft,LECT:LECT,LECT_WHO:LECT_WHO,startLect:startLect,lectDone:lectDone,ui:function(){return ui;},MISSIONS:MISSIONS,MISSION:MISSION,QS:QS,GAMES:GAMES,PLACES:PLACES,CHAPTERS:CHAPTERS,RANKS:RANKS,CALC_GEN:CALC_GEN,GLOSS:GLOSS,
   newGame:function(){newGame();ui={view:'map',tab:'map'};render();},render:render,act:act,curGame:curGame,openMissions:openMissions,dueList:dueList,promoReady:promoReady,finalReady:finalReady,
   mapSvg:function(){return kantoMap({label:'関東の物流の地図(模式図)'});},topInfo:function(){return {ranks:RANKS.map(function(r){return r.n;}),chapters:CHAPTERS.map(function(c){return {id:c.id,n:c.n,col:c.col,d:c.d,rank:c.rank};}),missions:MISSIONS.length};},travelMin:travelMin,rtBest:rtBest,rtSim:rtSim,pkOpt:pkOpt,pkPt:pkPt,pkLen:pkLen,ldOpt:ldOpt,HOME:HOME,CH:CH,
   answerRight:function(){var st=ui.view==='review'?ui.rv.st:ui.ms.st;st.pick=st.order.indexOf(0);render();},
