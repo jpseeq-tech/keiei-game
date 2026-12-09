@@ -1,0 +1,1279 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>関東の物流 ～はこぶ仕事を、数字と地図で学ぶ～</title>
+<!--
+  経営ゲーム「関東の物流」(2026-12-09 依頼主の依頼:下町の5人・診断士の7科目とは別の世界として、関東での物流の仕事を学ぶ)
+  ・3PL「坂東ロジスティクス」(架空)の新人・関口ミナトが、関東の模式図の上のセンター・港・空港の依頼を解く
+  ・依頼=ミニゲーム(仕分け/並べかえ/計算/ピッキング/積み付け/配送ルート/勤務表/地図クイズ)+確認問題3問(ヒントなし)
+  ・経験値 → 昇格審査(10問・7問以上)でランクと分野が開く。最後に総合試験(20問・15問以上)で物流統括管理者(CLO)
+  ・1ファイル完結。記録は localStorage の machikoba_butsuryu_save。トップ(index.html)の「関東の物流」から ?go=new / ?go=cont で開く
+  ・テストは node tests/butsuryu_check.js。詳しくは docs/関東の物流_設計メモ.md
+-->
+<style>
+:root{--ink:#0A0A0A;--sub:#69717F;--line:#E2E5EA;--line2:#C5CBD3;--blue:#005EAD;--navy:#003864;--org:#C77400;--org2:#8A5200;--orgbg:#FFF6E8;--green:#1F7A47;--greenbg:#E6F4EC;--red:#C8161D;--redbg:#FDECEC;--page:#F7F6F2}
+*{box-sizing:border-box}
+html,body{margin:0;background:var(--page);color:var(--ink);font-family:"Hiragino Sans","Hiragino Kaku Gothic ProN","Noto Sans JP","Yu Gothic UI","Yu Gothic",Meiryo,sans-serif;font-size:15px;line-height:1.6}
+button,input{font:inherit}
+.muted{color:var(--sub)}.small{font-size:13px}.tiny{font-size:11.5px}
+.okc{color:var(--green)}.ngc{color:var(--red)}
+/* 上のバー(白地・下にオレンジの3pxの線。下町の青と分けて「別の世界」とわかるように) */
+header.top{display:flex;align-items:center;gap:14px;min-height:58px;padding:8px 20px;background:#fff;border-bottom:3px solid var(--org);position:sticky;top:0;z-index:10}
+.brand{display:flex;align-items:center;gap:10px;min-width:0}
+.logo{width:34px;height:34px;border-radius:6px;background:var(--org);display:grid;place-items:center;flex:none}.logo svg{width:24px;height:24px}
+.brand h1{margin:0;font-size:18px;line-height:1.2}.brand .sub{font-size:11.5px;color:var(--sub);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.hstat{display:flex;gap:6px;flex-wrap:wrap;margin-left:auto}
+.hchip{font-size:12px;font-weight:700;border:1px solid var(--line2);border-radius:12px;padding:2px 10px;background:#fff;white-space:nowrap}
+.hchip.hexp{color:var(--org2);border-color:#E8C890;background:var(--orgbg)}
+.hbtns{display:flex;gap:6px}
+.hdbtn{display:inline-flex;align-items:center;justify-content:center;width:36px;height:32px;border-radius:4px;border:1px solid var(--org);background:var(--org);color:#fff;cursor:pointer;font-weight:800;padding:0}
+.hdbtn.sub{background:#fff;color:var(--org2)}
+.hdbtn svg{width:20px;height:20px}.hdbtn .robo-px{width:18px;height:26px}
+@media (max-width:760px){header.top{flex-wrap:wrap;padding:6px 10px;gap:6px}.hstat{order:3;width:100%;margin-left:0}.brand .sub{max-width:160px}.hbtns{margin-left:auto}}
+.main{max-width:1240px;margin:0 auto;padding:14px 16px 40px}
+.btn{border:1px solid var(--line2);background:#fff;border-radius:6px;padding:8px 16px;cursor:pointer;font-weight:700;color:var(--ink)}
+.btn:hover{border-color:var(--org)}.btn.primary{background:var(--org);border-color:var(--org);color:#fff}.btn.primary:hover{background:var(--org2)}
+.btn[disabled]{opacity:.45;cursor:default}.btn.big{font-size:17px;padding:12px 26px}
+.lnk{border:0;background:none;color:var(--blue);text-decoration:underline;cursor:pointer;font-size:12px;padding:0}
+:focus-visible{outline:3px solid #5AA0E0;outline-offset:2px}
+.chtag{display:inline-block;color:#fff;font-size:11px;font-weight:700;border-radius:3px;padding:1px 7px;white-space:nowrap}
+.stars .st{color:#D5D9E0;font-size:15px}.stars .st.on{color:#E0A800}
+.portrait{width:52px;height:52px;flex:none;background:#fff;border:1px solid var(--line2);border-radius:6px}
+/* はじめの画面 */
+.center{display:flex;justify-content:center}.tbox{max-width:760px;width:100%;background:#fff;border:1px solid var(--line);border-radius:10px;padding:20px 24px;display:flex;flex-direction:column;gap:12px}
+.kick{font-size:11px;font-weight:700;letter-spacing:.2em;color:var(--org2)}
+.ttl{margin:0;font-size:26px}.ttl small{display:block;font-size:14px;color:var(--sub);font-weight:500}
+.mapthumb .kmap{max-height:300px}
+.say{display:flex;gap:12px;align-items:flex-start;background:#fff;border:1px solid var(--line);border-radius:8px;padding:10px 12px}
+.say p{margin:4px 0 0}.say.big .portrait{width:72px;height:72px}
+.herocard{display:flex;gap:12px;background:var(--orgbg);border:1px solid #EED6AC;border-radius:8px;padding:10px 12px}.herocard p{margin:4px 0 0}.role{color:var(--org2);font-weight:700}
+.tbtns{display:flex;gap:10px;flex-wrap:wrap}
+/* 地図 */
+.kmap{width:100%;height:auto;display:block;background:#EEF1E8;border-radius:8px}
+.km-pref{font-size:34px;font-weight:800;fill:#D7DCCF;text-anchor:middle}
+.km-sea{font-size:18px;fill:#7FAFD0;text-anchor:middle;font-weight:700}
+.km-road{fill:none;stroke-width:4;stroke-linecap:round;stroke-linejoin:round;opacity:.75}
+.km-ring{fill:none;stroke:#C77400;stroke-width:7;stroke-linejoin:round;opacity:.55}
+.km-ring2{fill:none;stroke:#C77400;stroke-width:4;stroke-dasharray:10 6;opacity:.55}
+.km-c1{fill:none;stroke:#7A8696;stroke-width:4}
+.km-rn{font-size:15px;fill:#4A5563;font-weight:700;paint-order:stroke;stroke:#EEF1E8;stroke-width:4px}
+.km-rl,.km-rl2{font-size:17px;fill:#8A5200;font-weight:800;paint-order:stroke;stroke:#EEF1E8;stroke-width:4px}
+.km-route{fill:none;stroke:#C8161D;stroke-width:4;stroke-dasharray:2 7;stroke-linecap:round}
+.km-step{font-size:13px;fill:#fff;font-weight:800;text-anchor:middle}
+.km-pin .km-bg{fill:#fff;stroke:#5A6472;stroke-width:2}
+.km-ic{fill:#5A6472}
+.km-pin.k-center .km-ic{fill:#C77400}.km-pin.k-port .km-ic{fill:#2F6FB0}.km-pin.k-air .km-ic{fill:#6A4AB0}.km-pin.k-city .km-ic{fill:#3A3A48}
+.km-lab{font-size:18px;font-weight:800;fill:#1F2630;paint-order:stroke;stroke:#fff;stroke-width:5px}
+.km-mt{font-size:15px;font-weight:800;fill:#fff;text-anchor:middle}
+.km-pin.act{cursor:pointer}.km-pin.act:hover .km-bg,.km-pin.act:focus .km-bg{stroke:#C8161D;stroke-width:4}
+.km-pin.h-on .km-bg{stroke:#C77400;stroke-width:5}.km-pin.h-ok .km-bg{fill:#DFF3E6;stroke:#1F7A47;stroke-width:5}.km-pin.h-ng .km-bg{fill:#FDECEC;stroke:#C8161D;stroke-width:5}
+@media (prefers-reduced-motion:no-preference){.km-mark{animation:kmb 1.6s ease-in-out infinite}@keyframes kmb{0%,100%{transform:translate(0,-26px)}50%{transform:translate(0,-31px)}}}
+/* メイン(地図と依頼) */
+.tabs{display:flex;gap:4px;border-bottom:2px solid var(--line2);margin-bottom:12px;overflow-x:auto}
+.tabs button{border:1px solid var(--line2);border-bottom:0;background:#F2F1EC;border-radius:6px 6px 0 0;padding:7px 16px;cursor:pointer;font-weight:700;white-space:nowrap}
+.tabs button.on{background:#fff;color:var(--org2);border-color:var(--org);box-shadow:inset 0 3px 0 var(--org)}
+.hub{display:grid;grid-template-columns:minmax(0,1.55fr) minmax(300px,1fr);gap:14px;align-items:start}
+@media (max-width:900px){.hub{grid-template-columns:1fr}}
+.mapbox{background:#fff;border:1px solid var(--line);border-radius:10px;padding:8px;position:relative}
+.maphint{font-size:11.5px;color:var(--sub);text-align:center;margin-top:4px}
+.side{display:flex;flex-direction:column;gap:8px}
+.sh{margin:6px 0 0;font-size:15px}
+.abtns{display:flex;flex-direction:column;gap:6px}
+.abtn{border:1px solid var(--line2);background:#fff;border-radius:6px;padding:8px 12px;text-align:left;cursor:pointer;font-weight:700}
+.abtn.red{background:var(--red);color:#fff;border-color:var(--red)}.abtn[disabled]{opacity:.6;cursor:default}
+.mcard{display:flex;gap:10px;align-items:center;width:100%;text-align:left;border:1px solid var(--line);border-left:4px solid var(--org);background:#fff;border-radius:6px;padding:8px 10px;cursor:pointer}
+.mcard:hover{border-color:var(--org)}.mcard.done{border-left-color:#B0B7C2}
+.mcard .portrait{width:44px;height:44px}
+.mc{flex:1;display:flex;flex-direction:column;gap:2px;min-width:0}.mc b{font-size:14.5px}.mc i{font-style:normal;font-size:11.5px;color:var(--sub)}
+.new{font-size:10px;font-weight:800;color:#fff;background:var(--red);border-radius:3px;padding:1px 5px}
+.donebox summary{cursor:pointer;font-size:13px;color:var(--sub);margin:6px 0}.donebox .mcard{margin-bottom:6px}
+/* ページ(ノート・成績・用語) */
+.page{background:#fff;border:1px solid var(--line);border-radius:10px;padding:14px 18px}
+.page h2{margin:0 0 6px;font-size:20px}
+.notech h3{font-size:15px;border-left:5px solid;padding-left:8px;margin:14px 0 8px}
+.cards{display:grid;grid-template-columns:repeat(auto-fill,minmax(260px,1fr));gap:8px}
+.ncard{border:1px solid var(--line);border-radius:6px;padding:8px 10px;background:#FCFBF7;font-size:13px}.ncard ul{margin:4px 0 0;padding-left:18px}.ncard.lock{color:var(--sub);background:#F2F2F2}
+.ncard.big{font-size:14px;background:var(--orgbg);border-color:#EED6AC}
+.gain{display:flex;gap:8px;flex-wrap:wrap;margin:8px 0}.gain>div{flex:1;min-width:110px;border:1px solid var(--line);border-radius:6px;padding:6px 10px;font-size:12px;color:var(--sub);background:#fff}.gain b{display:block;font-size:18px;color:var(--ink)}
+.stt{border-collapse:collapse;width:100%;font-size:13px}.stt th,.stt td{border-bottom:1px solid var(--line);padding:5px 6px;text-align:left}
+.robohead{display:flex;gap:10px;align-items:center}.robo-px.big{width:34px;height:52px}
+.wq{width:100%;max-width:420px;padding:8px 10px;border:1px solid var(--line2);border-radius:6px;margin:6px 0 10px}
+.gl{display:grid;grid-template-columns:max-content 1fr;gap:4px 14px;font-size:13.5px}.gl dt{font-weight:800;color:var(--org2)}.gl dd{margin:0}
+@media (max-width:560px){.gl{grid-template-columns:1fr}.gl dd{margin-bottom:6px}}
+/* 依頼 */
+.mwrap{max-width:820px;margin:0 auto;display:flex;flex-direction:column;gap:10px}.mwrap.wide{max-width:1180px}
+.mhead{display:flex;align-items:center;gap:10px;flex-wrap:wrap}.mhead h2{margin:0;font-size:20px}
+.gintro{background:#fff;border:1px dashed var(--line2);border-radius:8px;padding:8px 12px}.gintro ul{margin:4px 0;padding-left:18px}
+.gfoot{display:flex;gap:8px;justify-content:flex-end;flex-wrap:wrap;margin-top:6px}
+.rules summary{cursor:pointer;font-size:13px;color:var(--sub)}.rules ul{margin:4px 0;padding-left:18px}
+.game{background:#fff;border:1px solid var(--line);border-radius:10px;padding:12px 14px}
+.gbar{display:flex;gap:6px;flex-wrap:wrap;margin-bottom:8px}.chip{font-size:12px;font-weight:700;background:#F2F1EC;border-radius:10px;padding:2px 10px}
+.fb{border-radius:6px;padding:8px 12px;margin:8px 0;font-weight:700}.fb.ok{background:var(--greenbg);color:#14532d}.fb.ng{background:var(--redbg);color:#7f1d1d}.fb .small{font-weight:500}
+.sortcard{font-size:18px;font-weight:700;border:2px solid var(--org);border-radius:10px;padding:16px;background:var(--orgbg);text-align:center;margin:8px 0}
+.buckets{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:8px}
+.bucket{border:1px solid var(--line2);background:#fff;border-radius:8px;padding:12px 10px;cursor:pointer;font-weight:700;text-align:left;display:flex;gap:8px;align-items:flex-start}
+.bucket:hover{border-color:var(--org);background:var(--orgbg)}.bucket .k{flex:none;width:22px;height:22px;border-radius:50%;background:var(--org);color:#fff;display:grid;place-items:center;font-size:12px}
+.seq{margin:0 0 10px;padding-left:24px}.seq li{border:1px dashed var(--line2);border-radius:6px;padding:6px 10px;margin-bottom:4px;background:#FAFAFA}.seq li.done{border-style:solid;border-color:var(--green);background:var(--greenbg)}
+.pool{display:flex;flex-direction:column;gap:6px}.pc{border:1px solid var(--line2);background:#fff;border-radius:6px;padding:8px 12px;text-align:left;cursor:pointer}.pc:hover{border-color:var(--org)}
+@media (prefers-reduced-motion:no-preference){.pc.shake{animation:sh .35s}@keyframes sh{25%{transform:translateX(-5px)}75%{transform:translateX(5px)}}}
+.calcq{font-size:16.5px;font-weight:700;background:#FCFBF7;border:1px solid var(--line);border-radius:8px;padding:12px}
+.calcin{display:flex;gap:8px;align-items:center;margin-top:10px}.calcin input{width:160px;font-size:18px;padding:8px 10px;border:2px solid var(--org);border-radius:6px}
+.pkwrap{display:grid;grid-template-columns:minmax(0,1fr) 240px;gap:12px;align-items:start}@media (max-width:700px){.pkwrap{grid-template-columns:1fr}}
+.pksvg{width:100%;max-height:62vh}
+.pkc rect{fill:#D9CDB4;stroke:#A8977A}.pkc text{font-size:10px;text-anchor:middle;fill:#6A5A40}
+.pkc.tg rect{fill:#FFE47A;stroke:#C77400;stroke-width:2}.pkc.tg{cursor:pointer}.pkc.tg:hover rect{fill:#FFD23F}.pkc.got rect{fill:#9AD7AE;stroke:#1F7A47}
+.pkc.tg text{font-weight:800;fill:#3a2a00}
+.pkaisle{stroke:#E8E2D4;stroke-width:14;stroke-linecap:round}
+.pkpath{fill:none;stroke:#C8161D;stroke-width:3;stroke-linejoin:round;stroke-dasharray:6 4}
+.pkdep{font-size:12px;fill:#fff;text-anchor:middle;font-weight:800}
+.pklist{background:#FCFBF7;border:1px solid var(--line);border-radius:8px;padding:8px;font-size:12.5px}
+.pkord{margin-top:6px}.pkord i{display:block;font-style:normal;font-weight:800;color:var(--org2)}.pkord span{display:block}.pkord span.got{text-decoration:line-through;color:var(--sub)}
+.ldbar{display:grid;grid-template-columns:64px 1fr auto;gap:8px;align-items:center;font-size:13px;margin:4px 0}.ldbar .bb{height:14px;background:#EEE;border-radius:7px;overflow:hidden}.ldbar .bb i{display:block;height:100%}
+.ldgrid{display:grid;grid-template-columns:repeat(auto-fill,minmax(150px,1fr));gap:6px;margin-top:8px}
+.lditem{border:1px solid var(--line2);background:#fff;border-radius:6px;padding:6px 8px;text-align:left;cursor:pointer;display:flex;flex-direction:column;font-size:12.5px;position:relative}
+.lditem.on{background:#E3F1FB;border-color:var(--blue);box-shadow:inset 0 0 0 1px var(--blue)}.lditem.must{border-style:dashed}.lditem i{font-style:normal;font-size:10.5px;color:var(--red);font-weight:800}
+.rtgrid{display:grid;grid-template-columns:minmax(0,1.3fr) minmax(0,1fr);gap:12px;align-items:start}@media (max-width:860px){.rtgrid{grid-template-columns:1fr}}
+.rtt{border-collapse:collapse;width:100%;font-size:12.5px}.rtt th,.rtt td{border-bottom:1px solid var(--line);padding:4px 5px;text-align:left}.rtt tr.late td{background:var(--redbg)}.rtt tr.rest td{color:var(--sub)}
+.kth{margin:8px 0 4px}.kt{border-collapse:collapse;width:100%;max-width:820px;table-layout:fixed;font-size:13px}.kt td:first-child{width:120px}.kt td:last-child{width:40%}.kt td{border-bottom:1px solid var(--line);padding:4px 6px;vertical-align:top}
+.kt tr.k-drive td:nth-child(2){font-weight:700;color:#1F4F8A}.kt tr.k-break td:nth-child(2){color:var(--green)}.kt tr.k-wait td:nth-child(2){color:var(--org2)}
+.kt tr.hit td{background:var(--greenbg)}.kt tr.miss td{background:var(--redbg)}
+.kbtn{border:1px solid var(--line2);background:#fff;border-radius:4px;padding:2px 10px;cursor:pointer;font-size:12px}.kbtn.on{background:var(--red);color:#fff;border-color:var(--red)}
+.mqq{font-size:16.5px;font-weight:700;margin-bottom:6px}.mqmap .kmap{max-height:64vh}
+.qcard{background:#fff;border:1px solid var(--line);border-radius:10px;padding:12px 14px}
+.qhead{font-size:12px;color:var(--sub);margin-bottom:4px}.qtext{font-size:16px;font-weight:700;margin-bottom:8px}
+.chs{display:flex;flex-direction:column;gap:6px}
+.ch{display:flex;gap:10px;align-items:flex-start;text-align:left;border:1px solid var(--line2);background:#fff;border-radius:6px;padding:9px 12px;cursor:pointer}
+.ch .lb{flex:none;width:22px;height:22px;border-radius:50%;background:#EEF0F3;display:grid;place-items:center;font-size:12px;font-weight:800}
+.ch.sel{border-color:var(--org);background:var(--orgbg)}.ch.right{border-color:var(--green);background:var(--greenbg)}.ch.wrong{border-color:var(--red);background:var(--redbg)}.ch[disabled]{cursor:default;color:inherit}
+.rlines{margin:0;padding-left:18px;color:var(--sub)}
+/* 別ウィンドウ */
+.overlay{position:fixed;inset:0;background:rgba(16,24,40,.45);display:flex;align-items:center;justify-content:center;padding:16px;z-index:20}
+.owin{background:#fff;border-radius:10px;box-shadow:0 8px 24px rgba(0,0,0,.25);max-width:640px;width:100%;max-height:92vh;overflow:auto;padding:18px 22px;display:flex;flex-direction:column;gap:10px}
+.owin h2{margin:0;color:var(--org2)}.bigt{font-size:22px;font-weight:800}
+.cert{border:3px double var(--org);border-radius:8px;padding:14px;text-align:center;background:var(--orgbg)}.cert h2{color:var(--org2)}.cert p{margin:4px 0}
+.toast{position:fixed;left:50%;bottom:24px;transform:translateX(-50%);background:#1F2630;color:#fff;border-radius:8px;padding:9px 16px;z-index:30;font-size:14px}
+</style>
+</head>
+<body>
+<div id="app"></div>
+<script>
+(function(){
+'use strict';
+/* --- 共通の部品(英語探偵 eigo_toeic.html から写した:ドット絵の人物 bust・ロボ robotSvg) --- */
+function esc(t){return String(t).replace(/[&<>"']/g,function(c){return {'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c];});}
+function R(x,y,w,h,c,extra){return '<rect x="'+x+'" y="'+y+'" width="'+w+'" height="'+h+'" fill="'+c+'"'+(extra||'')+'/>';}
+function shade(hex,f){var n=parseInt(hex.slice(1),16);function c(v){return Math.max(0,Math.min(255,Math.round(v*f)));}return '#'+((1<<24)+(c(n>>16)<<16)+(c(n>>8&255)<<8)+c(n&255)).toString(16).slice(1);}
+function gshadow(cx,cy,rx){return '<ellipse cx="'+cx+'" cy="'+cy+'" rx="'+rx+'" ry="1.2" fill="#000000" opacity=".22"/>';}
+var NES_OL='#181820', NES_SK='#f8c098';
+function nesHeadG(P,o){
+  var OL=NES_OL, sk=NES_SK, hr=o.hair||'#282828', hrD=shade(hr,.62), hs=o.bald?'bald':(o.hs||''), g='';
+  if(hs==='long'||o.long)g+=P(1,0,4,15,OL)+P(13,0,4,15,OL)+P(2,1,2,13,hr)+P(14,1,2,13,hr);
+  if(hs==='pony')g+=P(14,-1,5,11,OL)+P(15,0,3,9,hr);
+  g+=P(2,-1,14,14,OL)+P(1,4,16,4,OL)+P(3,0,12,12,sk)+P(2,5,1,2,sk)+P(15,5,1,2,sk);
+  if(hs==='bald')g+=P(3,2,1,3,hr)+P(14,2,1,3,hr);
+  else{
+    g+=P(2,-3,14,4,OL)+P(3,-2,12,3,hr)+P(3,1,2,3,hr)+P(13,1,2,3,hr);
+    if(hs==='part')g+=P(7,-2,1,3,hrD)+P(8,1,5,1,hr);
+    else if(hs==='spiky')[4,8,12].forEach(function(sx){g+=P(sx-1,-5,4,3,OL)+P(sx,-4,2,3,hr);});
+    else if(hs==='bob')g+=P(3,1,12,1,hr)+P(3,1,2,8,hr)+P(13,1,2,8,hr)+P(11,-2,2,1,'#f8d030');
+    else if(hs==='bun')g+=P(6,-7,6,5,OL)+P(7,-6,4,4,hr)+P(11,-7,4,1,'#e8c030')+P(5,1,3,1,hr);
+    else if(hs==='pony')g+=P(4,1,5,1,hr)+P(13,-3,3,2,o.ribbon||'#e83838');
+    else if(hs==='messy'){[3,9].forEach(function(sx){g+=P(sx-1,-5,4,3,OL)+P(sx,-4,2,3,hr);});g+=P(4,1,3,2,hr)+P(10,1,3,1,hr);}
+    else if(hs==='thin')g+=P(6,-2,6,2,sk);
+    else if(hs==='long')g+=P(3,1,7,1,hr)+P(3,2,3,1,hr)+P(12,-2,2,1,'#e8c030');
+    else if(hs!=='slick'&&hs!=='crew')g+=P(5,1,4,1,hr);
+  }
+  if(o.cap)g+=P(2,-4,14,5,OL)+P(3,-3,12,3,o.cap)+P(12,-1,7,3,OL)+P(13,0,5,1,shade(o.cap,.8))+P(8,-3,2,2,'#e83838');
+  if(o.band)g+=P(3,0,12,2,'#ffffff')+P(15,0,2,3,'#ffffff');
+  if(o.glass){var gc=o.glassC||'#505060';g+=P(5,4,3,1,gc)+P(10,4,3,1,gc)+P(4,5,1,2,gc)+P(13,5,1,2,gc)+P(8,5,2,1,gc)+P(5,5,3,2,'#d8e8f8')+P(10,5,3,2,'#d8e8f8');}
+  if(o.sleep)g+=P(5,6,3,1,OL)+P(10,6,3,1,OL);
+  else if(o.drowsy)g+=P(5,6,3,1,OL)+P(6,7,1,1,OL)+P(10,6,3,1,OL)+P(11,7,1,1,OL);   // 2026-12-06 いつも寝ているような目(まぶたが下りた、たれ目ぎみ)
+  else if(o.happy)g+=P(5,6,1,1,OL)+P(6,5,1,1,OL)+P(7,6,1,1,OL)+P(10,6,1,1,OL)+P(11,5,1,1,OL)+P(12,6,1,1,OL);
+  else if(o.sad)g+=P(5,6,2,1,OL)+P(11,6,2,1,OL);
+  else g+=P(6,5,1,2,OL)+P(11,5,1,2,OL);
+  if(o.fem&&!o.glass&&!o.sleep&&!o.happy&&!o.drowsy&&!o.guru)g+=P(5,4,1,1,OL)+P(12,4,1,1,OL);
+  if(o.angry)g+=P(5,3,1,1,OL)+P(6,4,1,1,OL)+P(12,3,1,1,OL)+P(11,4,1,1,OL);
+  if(o.sad)g+=P(5,4,1,1,OL)+P(6,3,1,1,OL)+P(12,4,1,1,OL)+P(11,3,1,1,OL);
+  if(o.guru){[3,10].forEach(function(x){g+=P(x,3,5,5,'#3a3a48')+P(x+1,4,3,3,'#ffffff')+P(x+2,5,1,1,'#3a3a48')+P(x+3,6,1,1,'#3a3a48');});g+=P(8,5,2,1,'#3a3a48');}   // 2026-12-06 ぐるぐるメガネ
+  if(o.phones){var pc=o.phonesC||'#3D7FD0',pl=shade(pc,1.25);g+=P(3,-5,12,2,OL)+P(4,-4,10,1,pc)+P(1,-4,3,8,OL)+P(14,-4,3,8,OL)+P(2,-3,1,6,pc)+P(15,-3,1,6,pc)+P(-1,2,4,7,OL)+P(0,3,2,5,pc)+P(0,3,1,2,pl)+P(15,2,4,7,OL)+P(16,3,2,5,pc)+P(16,3,1,2,pl);}   // 2026-12-06 ヘッドフォン(耳のまわりをヘッドフォンにして、長い髪のふちどりの黒い線を見せない)
+  var my=o.stache?10:9, mc=o.fem?'#e04870':'#c04838';
+  if(o.stache)g+=P(7,8,4,1,o.stache);
+  g+=o.happy?P(7,my,4,1,mc):o.sad?P(7,my+1,1,1,mc)+P(8,my,2,1,mc)+P(10,my+1,1,1,mc):P(8,my,2,1,o.angry?'#801818':mc);
+  if(o.happy||o.cheek||o.fem)g+=P(4,8,1,1,o.fem?'#f8a0a0':'#f87878')+P(13,8,1,1,o.fem?'#f8a0a0':'#f87878');
+  if(o.earring)g+=P(2,8,1,1,o.earring)+P(15,8,1,1,o.earring);
+  return g;
+}
+function nesBodyG(P,o){
+  var OL=NES_OL, sk=NES_SK, su=o.suit||'#384058', sh=o.shirt||'#f8f8f8', lg=o.leg||'#282830', g='';
+  if(o.up2)o=Object.assign({},o,{up:true});
+  g+=P(2,11,14,18,OL)+(o.up?P(0,-4,4,18,OL):P(0,12,4,15,OL))+(o.hold?P(14,13,12,5,OL):o.up2?P(14,-4,4,18,OL):P(14,12,4,15,OL));
+  if(o.sit&&!o.stool)g+=P(-1,29,20,2,'#6a4220')+P(-1,29,20,.8,'#b8844c')+P(0,31,2,12,'#6a4220')+P(16,31,2,12,'#4a2c14');
+  g+=o.sit?P(1,27,16,4,OL)+P(3,30,6,13,OL)+P(9,30,6,13,OL):P(4,27,10,17,OL);
+  g+=P(3,12,12,16,su)+P(3,26,12,1,shade(su,.62));
+  if(o.up)g+=P(1,-1,2,13,su)+P(1,-3,2,2,sk); else g+=P(1,13,2,11,su)+P(1,24,2,2,sk);
+  if(o.hold)g+=P(15,14,8,3,su)+P(23,14,2,3,sk); else if(o.up2)g+=P(15,-1,2,13,su)+P(15,-3,2,2,sk); else g+=P(15,13,2,11,su)+P(15,24,2,2,sk);
+  if(o.sit)g+=P(2,28,14,2,lg)+P(4,30,4,11,lg)+P(10,30,4,11,lg)+P(3,41,5,2,'#303040')+P(10,41,5,2,'#303040');
+  else g+=P(5,28,3,13,lg)+P(10,28,3,13,lg)+P(5,41,3,2,'#303040')+P(10,41,3,2,'#303040');
+  if(o.obi)g+=P(7,12,4,5,'#f4f0e8')+P(3,19,12,3,'#e8c030')+P(8,19,2,3,'#e83838');
+  else if(o.work)g+=P(9,12,1,14,shade(su,.62))+P(4,15,3,2,'#f8f8f8')+P(4,15,3,1,'#e83838');
+  else{g+=P(7,12,4,3,sh)+P(8,15,2,1,sh);if(o.tie)g+=P(8,13,2,7,o.tie);}
+  if(o.badge)g+=P(4,14,2,2,'#e8c030');
+  if(o.cardigan)g+=P(8,18,1,1,'#ffffff')+P(8,21,1,1,'#ffffff');
+  if(o.pearl)g+=P(7,14,4,1,'#ffffff');
+  return g;
+}
+function nesQ(x,y,u){return function(px,py,w,h,c){return R(x+px*u,y+py*u,w*u,h*u,c);};}
+function bust(o,label,cls){var P=nesQ(0,0,1),q=Object.assign({},o,{up:false,hold:false,sit:false});return '<svg class="portrait'+(cls?' '+cls:'')+'" role="img" aria-label="'+esc(label)+'" viewBox="-1 -5 20 20" shape-rendering="crispEdges">'+nesBodyG(P,q)+nesHeadG(P,q)+'</svg>';}
+function roboG(){
+  function r(x,y,w,h,c,cl){return '<rect x="'+x+'" y="'+y+'" width="'+w+'" height="'+h+'" fill="'+c+'"'+(cl?' class="'+cl+'"':'')+'/>';}
+  var o='';
+  o+=r(8,0,1,4,'#9aa1ae')+r(7,-2,3,2,'#ff4d6d');                          // アンテナ(まっすぐ)
+  o+=r(3,4,9,8,'#c4cad6')+r(3,4,9,1,'#ffffff');                            // 頭
+  o+=r(5,7,2,2,'#57c9ff')+r(8,7,2,2,'#57c9ff')+r(6,10,3,1,'#30333b');     // 目と口
+  o+=r(2,13,11,11,'#2f6fc4')+r(2,13,11,1,'#7fb2f0');                       // 胴
+  o+=r(7,16,3,3,'#ff9f43')+r(7,16,3,3,'#ffe14d','rb-led');                 // 胸のランプ(点滅)
+  o+=r(0,14,2,7,'#9aa1ae')+r(13,14,2,7,'#9aa1ae');                         // 腕
+  return o;
+}
+/* 絵の幅いっぱいにロボを入れる(左右の空きをなくす) */
+function robotSvg(cls){return '<svg class="robo-px'+(cls?' '+cls:'')+'" viewBox="-1 -2.5 17 27" aria-hidden="true" shape-rendering="crispEdges">'+roboG()+'</svg>';}
+/* ============================================================
+   6. 状態・依頼の登録・保存
+   s=ゲームの状態(localStorage の SKEY に保存)、ui=画面の状態(保存しない)
+   ============================================================ */
+var MISSIONS=[],MISSION={},QS={},QLIST=[];
+function addMissions(ch,list){list.forEach(function(m){m.ch=ch;MISSIONS.push(m);MISSION[m.id]=m;m.qids=m.qs.map(function(q,i){var id=m.id+'-'+(i+1);q.id=id;q.m=m.id;QS[id]=q;QLIST.push(id);return id;});});}
+var s=null, ui={view:'setup'};
+function defState(){return {v:1,rank:0,exp:0,day:1,ms:{},qs:{},exams:[],promoWait:0,cleared:false,clearDay:null,log:[]};}
+function save(){try{localStorage.setItem(SKEY,JSON.stringify(s));}catch(e){}}
+function loadSave(){try{var j=localStorage.getItem(SKEY);return j?JSON.parse(j):null;}catch(e){return null;}}
+function migrate(o){var d=defState();Object.keys(d).forEach(function(k){if(o[k]==null)o[k]=d[k];});return o;}
+function newGame(){s=defState();save();}
+function goTop(){try{location.href='index.html?zone=logi';}catch(e){}}
+
+/* 依頼の状態 */
+function chOpen(ch){return s&&CH[ch].rank<=s.rank;}
+function openMissions(){return MISSIONS.filter(function(m){return chOpen(m.ch)&&!s.ms[m.id];});}
+function doneMissions(){return MISSIONS.filter(function(m){return s.ms[m.id];});}
+function dueList(){return Object.keys(s.qs).filter(function(id){return s.qs[id].due<=s.day;});}
+function nextRank(){return RANKS[s.rank+1];}
+function promoReady(){return s.rank<5&&s.exp>=nextRank().exp&&s.promoWait<=0;}
+function finalReady(){return s.rank===5&&!s.cleared&&s.exp>=RANKS[6].exp&&s.promoWait<=0;}
+function starsTotal(){return MISSIONS.reduce(function(a,m){return a+(s.ms[m.id]?s.ms[m.id].st:0);},0);}
+function accuracy(){var n=0,ok=0;Object.keys(s.qs).forEach(function(k){n+=s.qs[k].n;ok+=s.qs[k].ok;});return n?Math.round(ok/n*100):0;}
+function stars(n){var o='';for(var i=0;i<3;i++)o+='<span class="'+(i<n?'st on':'st')+'">★</span>';return '<span class="stars" aria-label="★'+n+'">'+o+'</span>';}
+function face(who,cls){var c=CAST[who];return bust(c.o,c.n+'の顔',cls);}
+function meFace(cls){return bust(HERO.o,HERO.full+'の顔',cls);}
+function chTag(ch){var c=CH[ch];return '<span class="chtag" style="background:'+c.col+'">'+esc(c.n)+'</span>';}
+
+
+/* ============================================================
+   1. 物語の設定・人物・地図の場所・分野・ランク
+   ============================================================ */
+var GAME_T='関東の物流', CO='坂東ロジスティクス';
+var HERO={sur:'関口',full:'関口 ミナト',yomi:'せきぐち みなと',role:'坂東ロジスティクスの新人(平和島センター配属)',
+  bg:'坂東ロジスティクス(架空の3PL=荷主から物流をまるごと請け負う会社)に入ったばかりの新人。大学では地理が好きで、高速道路の地図をながめるのが趣味。センター長の倉持のもとで、関東じゅうのセンターと港・空港を回りながら、物流の仕事を一つずつ覚えていく。',
+  say:'荷物は、数字と地図で動いてる。……よし、まずは現場を見に行こう。',
+  o:{hs:'messy',hair:'#3a2a1a',suit:'#C77400',shirt:'#f8f8f8',badge:true}};
+var CAST={
+  kuramochi:{n:'倉持センター長',r:'平和島センターのセンター長。物流ひとすじ30年。口ぐせは「現場は数字でしゃべる」',o:{hs:'thin',hair:'#8a8a8a',suit:'#2A4A6A',shirt:'#f8f8f8',tie:'#C77400',glass:true}},
+  todoroki:{n:'轟さん',r:'大型トラックのベテランドライバー。関東一円を走る',o:{hs:'crew',hair:'#2a2a2a',suit:'#1F7A47',work:true,cap:'#1F7A47',stache:'#2a2a2a'}},
+  hanaoka:{n:'花岡さん',r:'荷主「はなおか化粧品」の物流担当。厚木の通販センターをまかせてくれている',o:{fem:true,hs:'long',hair:'#5a3a20',suit:'#B0306A',shirt:'#f8f8f8',earring:'#e8c030'}},
+  shiomi:{n:'塩見主任',r:'市川塩浜センターの在庫管理の主任。数字に厳しい',o:{fem:true,hs:'bob',hair:'#1a1a1a',suit:'#0F7C8C',shirt:'#f8f8f8',glass:true}},
+  tamura:{n:'田村リーダー',r:'久喜センターの現場リーダー。ピッキングの達人',o:{hs:'spiky',hair:'#3a2a1a',suit:'#E0A800',work:true}},
+  oono:{n:'大野課長',r:'冷凍食品メーカーの物流課長。川崎・東扇島の冷凍倉庫に在庫を置いている',o:{hs:'part',hair:'#5a5a5a',suit:'#3A6A9A',shirt:'#f8f8f8',tie:'#005EAD'}},
+  mori:{n:'森さん',r:'狭山日高センターの DX 担当。搬送ロボットの導入を進めている',o:{hs:'messy',hair:'#1a1a1a',suit:'#3a3a48',shirt:'#f8f8f8'}},
+  hatano:{n:'波多野さん',r:'横浜港の通関士。輸入の手続きのプロ',o:{fem:true,hs:'bun',hair:'#3a2a1a',suit:'#2A3A5A',shirt:'#f8f8f8',pearl:true}},
+  naruse:{n:'成瀬さん',r:'成田空港の航空貨物の担当',o:{hs:'slick',hair:'#2a2a2a',suit:'#5A6A7A',shirt:'#f8f8f8',tie:'#C8161D'}},
+  kashiwagi:{n:'柏木さん',r:'柏センターの配車と共同配送の担当',o:{fem:true,hs:'pony',hair:'#7a4a2a',suit:'#2A8C7A',shirt:'#f8f8f8',cheek:true}}
+};
+/* 地図の場所(関東の模式図。x,y は 1000×680 の中。位置は大まか) k:center=センター port=港 air=空港 city=配送先 */
+var PLACES={
+  marunouchi:{n:'都心(丸の内)',s:'丸の内',x:500,y:330,k:'city',lp:'l'},
+  heiwajima:{n:'平和島センター(本社)',s:'平和島',x:478,y:398,k:'center',lp:'l'},
+  tokyoport:{n:'東京港(大井ふ頭)',s:'東京港',x:545,y:388,k:'port',lp:'r'},
+  haneda:{n:'羽田空港',s:'羽田',x:520,y:452,k:'air',lp:'l'},
+  higashiogi:{n:'東扇島 冷凍倉庫(川崎)',s:'東扇島',x:566,y:500,k:'center',lp:'r'},
+  yokohama:{n:'横浜港(本牧ふ頭)',s:'横浜港',x:470,y:560,k:'port',lp:'l'},
+  ichikawa:{n:'市川塩浜センター',s:'市川塩浜',x:640,y:372,k:'center',lp:'r'},
+  kashiwa:{n:'柏センター',s:'柏',x:650,y:250,k:'center',lp:'r'},
+  kuki:{n:'久喜センター',s:'久喜',x:520,y:145,k:'center',lp:'r'},
+  sayama:{n:'狭山日高センター',s:'狭山日高',x:300,y:230,k:'center',lp:'l'},
+  atsugi:{n:'厚木センター',s:'厚木',x:275,y:470,k:'center',lp:'l'},
+  narita:{n:'成田空港',s:'成田',x:840,y:310,k:'air',lp:'r'}
+};
+var HOME={kuramochi:'heiwajima',todoroki:'heiwajima',hanaoka:'atsugi',shiomi:'ichikawa',tamura:'kuki',oono:'higashiogi',mori:'sayama',hatano:'yokohama',naruse:'narita',kashiwagi:'kashiwa'};
+var CHAPTERS=[
+  {id:'nyuka', n:'入荷と検品',        rank:0, col:'#005EAD', d:'ASN・バース・入荷検品・荷姿(ケースとパレット)'},
+  {id:'hokan', n:'保管とロケーション', rank:0, col:'#1F7A47', d:'固定とフリーのロケーション・ABC分析・先入れ先出し'},
+  {id:'kanto', n:'関東の物流地図',     rank:0, col:'#C77400', d:'放射と環状の高速道路・湾岸と圏央道ぞい・港と空港'},
+  {id:'pick',  n:'ピッキング',         rank:1, col:'#6A4AB0', d:'道順・摘み取り方式と種まき方式・まとめて取る'},
+  {id:'shuka', n:'出荷と梱包',         rank:1, col:'#0F7C8C', d:'出荷の流れ・宅配のサイズ・容積重量'},
+  {id:'yuso',  n:'輸配送と積載',       rank:2, col:'#C8161D', d:'積み付けと積載率・配送ルート・貸切/路線/宅配'},
+  {id:'zaiko', n:'在庫管理',           rank:2, col:'#B0306A', d:'発注点と安全在庫・定量発注と定期発注・在庫回転'},
+  {id:'cost',  n:'物流コストと KPI',   rank:3, col:'#5A6A7A', d:'物流ABC・品質と生産性の KPI・売上高物流コスト比率'},
+  {id:'law',   n:'2024年問題と法令',   rank:3, col:'#8A2BE2', d:'改善基準告示・時間外労働の上限・改正物流効率化法'},
+  {id:'intl',  n:'港と空港(国際物流)', rank:4, col:'#2F4F8F', d:'輸入の流れ・保税・インコタームズ・航空と海上'},
+  {id:'dx',    n:'物流DX と自動化',     rank:4, col:'#2A8C7A', d:'WMS・TMS・AGV/AMR・RFID・自動化の前の標準化'},
+  {id:'kaizen',n:'改善と共同化',       rank:5, col:'#3A3A48', d:'共同配送・ECRS・DC/TC/PC・3PL'}
+];
+var CH={};CHAPTERS.forEach(function(c,i){c.i=i;CH[c.id]=c;});
+/* ランク(exp=昇格審査を受けられる経験値) */
+var RANKS=[
+  {n:'新人',          exp:0,    say:'まずは入荷と保管、そして関東の地図だ。荷物がどこから来て、どこで眠り、どこへ行くのか。それがわかれば、物流の半分はわかる。'},
+  {n:'作業リーダー',  exp:450,  say:'次はピッキングと出荷。倉庫の時間のほとんどは「歩く」と「探す」だ。道順と置き場所で、時間は半分になる。'},
+  {n:'主任',          exp:1000, say:'トラックと在庫をまかせる。積載率と発注点。空気を運ばず、欠品も出さない。数字で決めなさい。'},
+  {n:'副センター長',  exp:1550, say:'費用とルール。物流ABC で費用を見える化し、2024年問題のルールを守る。荷主にも、数字で話せるようにな。'},
+  {n:'センター長',    exp:2100, say:'港と空港、そして機械。海外から来る荷の手続きと、ロボットの入れ方。自動化の前に、まず整えることを忘れるな。'},
+  {n:'物流部長',      exp:2650, say:'最後は改善と共同化。1社では運べない時代だ。荷主どうしをつなぎ、仕組みで解決する。それが部長の仕事だ。'},
+  {n:'物流統括管理者(CLO)', exp:3200, say:'おめでとう。きみはもう、関東の物流を数字と地図で語れる。荷主の経営に、物流の言葉で意見を言いなさい。'}
+];
+var PROMO_N=10, PROMO_PASS=7;   // 昇格審査:10問で7問以上
+var FINAL_N=20, FINAL_PASS=15;  // 総合試験(物流部長 → CLO):20問で15問以上
+var SKEY='machikoba_butsuryu_save';
+var SRS=[1,2,4,8,16,32];        // 定期点検までの日数(箱の番号ごと)
+
+/* ============================================================
+   2. 依頼(ミッション)。addMissions(分野, [...])
+   g=ミニゲーム(sort 仕分け/order 並べかえ/calc 計算/pick ピッキング/load 積み付け/route 配送ルート/kintai 勤務表/mapq 地図クイズ)
+   qs=確認問題(c[0]が正解。画面では毎回並べかえる。ヒントはない)
+   ============================================================ */
+addMissions('nyuka',[
+{id:'n1',who:'kuramochi',t:'入荷の流れを並べる',g:'order',
+ lv:{items:['ASN(入荷予定のデータ)を受け取る','バース(荷降ろし場)を割り当てる','トラックから荷降ろしする','入荷検品(品番・数量・破損・期限)','格納(決めたロケーションに置く)','在庫データに計上する'],
+  why:'ASN で準備 → バースに車をつける → 降ろす → 検品 → 格納 → 在庫に計上。格納してロケーションを登録して、はじめて出荷に使える在庫になる。'},
+ story:['ようこそ、平和島センターへ。わたしがセンター長の倉持だ。物流の現場は、まず「入荷」から始まる。','トラックが着いてから在庫になるまでの流れを、順番に並べてみなさい。順番がわかれば、どこで時間がかかっているかも見えてくる。'],
+ card:{t:'入荷の流れ',b:['ASN=事前出荷通知。入荷の前に「何が・いくつ・いつ」届くかのデータ。検品と人の手配の準備に使う','バースは荷降ろし・積み込みの場所。予約で割り当てると、トラックの荷待ちが減る','入荷検品:品番・数量・外装の破損・賞味期限やロットを、ASN や発注データと照らす','格納してロケーションを登録したら、はじめて引き当てられる在庫になる']},
+ qs:[
+  {q:'ASN(事前出荷通知)の説明として正しいものはどれか。',c:['出荷元から入荷の前に送られる、品目・数量・到着予定などのデータ','入荷したあとに倉庫が作る、検品の結果の報告','トラックの運転手が持つ、運転時間の記録','倉庫の中の棚の番地の一覧'],ex:'ASN(Advanced Shipping Notice)は「これから送ります」という事前のデータ。届く前に検品・格納・人の手配を準備できる。'},
+  {q:'入荷検品で確かめることとして、ふつう含まれないものはどれか。',c:['届け先の店の売上','品番が合っているか','数量が合っているか','外装の破損や賞味期限'],ex:'入荷検品は「届いた物が予定どおりか」を確かめる作業。品番・数量・状態(破損・期限・ロット)を見る。店の売上は関係ない。'},
+  {q:'トラックの「荷待ち」を減らす方法として、最も適切なものはどれか。',c:['バースの予約で、到着の時刻を分散させる','トラックに早めに来てもらい、並んで待ってもらう','入荷検品をやめる','すべての入荷を朝8時に集める'],ex:'到着が集中すると荷待ちが長くなる。バース予約システムなどで到着時刻をならすのが基本。'}]},
+{id:'n2',who:'kuramochi',t:'受け入れるか、保留か',g:'sort',
+ lv:{buckets:['受け入れて格納する','保留して荷主に連絡する'],cards:[
+  ['品番・数量が ASN と一致。外装もきれい',0,'予定どおりなので受け入れる。'],
+  ['ケースがつぶれ、中から液がもれている',1,'破損品。写真を残して保留し、荷主に連絡する。'],
+  ['ASN では20ケースだが、届いたのは18ケース',1,'数量の差異(2ケース不足)。届いた数を記録し、荷主・運送会社に連絡する。'],
+  ['賞味期限が、荷主の決めた納品期限より短い',1,'期限の基準を満たさない。保留して指示を待つ。'],
+  ['ロット番号と数量が発注データと一致',0,'問題なし。ロットを記録して格納する。'],
+  ['注文していない品番のケースが1つまじっている',1,'品番ちがい(誤配送)。保留して連絡する。'],
+  ['パレットのラップが少し破れているが、中のケースは無傷で数も合う',0,'中身に問題がなければ受け入れる。気づいた点は記録に残す。']]},
+ story:['今朝の入荷で、気になる荷がいくつかある。全部そのまま受け取るわけにはいかない。','受け入れてよいものと、いったん保留して荷主に連絡するものに分けてくれ。'],
+ card:{t:'入荷検品の判断',b:['予定(ASN・発注)と、品番・数量・状態・期限を照らす','差異(数量ちがい・品番ちがい・破損・期限)は、写真と記録を残して保留し、荷主に連絡する','受け入れた物だけを格納して在庫にする。あいまいなまま在庫にすると、あとで帳簿と実物が合わなくなる']},
+ qs:[
+  {q:'入荷検品で数量が不足していたときの対応として、最も適切なものはどれか。',c:['届いた数を記録して差異とし、荷主に連絡する','ASN の数のまま在庫に計上する','あとで足りなくなったら考える','不足分を別の荷主の在庫から補う'],ex:'帳簿と実物がずれる原因になるので、事実(届いた数)で記録し、差異を連絡する。'},
+  {q:'食品の「3分の1ルール」の説明として正しいものはどれか。',c:['製造日から賞味期限までの期間の、最初の3分の1までに小売店へ納品するという商慣習','賞味期限の3分の1の日に値下げする法律','倉庫の3分の1を食品用にする決まり','トラックの3台に1台を冷凍車にする決まり'],ex:'食品業界の商慣習で、納品期限が「賞味期間の3分の1」。食品ロスの原因になるとして、2分の1に緩める見直しが進んでいる。'},
+  {q:'入荷のときに破損品を見つけた。最初にすべきこととして最も適切なものはどれか。',c:['写真と記録を残し、受け入れを保留する','すぐに捨てる','ふつうの在庫と一緒に格納する','運転手にだまって持ち帰ってもらう'],ex:'証拠(写真・記録)を残して保留し、荷主・運送会社と対応を決める。勝手に処分しない。'}]},
+{id:'n3',who:'oono',t:'冷凍ギョーザの荷姿',g:'calc',
+ lv:{gens:['irisu','cases','bara','pallets']},
+ story:['冷凍食品メーカーの大野です。東扇島の冷凍倉庫に、うちの冷凍ギョーザが入ります。','1ケース何個、1パレット何ケース……。荷姿の計算をお願いしたい。冷凍庫の中で数えまちがえると、寒い中でやり直しですからね。'],
+ card:{t:'荷姿の数え方',b:['ピース(バラ)→ケース→パレットの順に大きくなる。1ケースに何個入るかが「入数(いりすう)」','1パレットのケース数=1段のケース数×段数','必要なパレット枚数は、割り算の答えを切り上げる(端数にも1枚使う)','日本の標準のパレットは T11型(1100mm×1100mm)']},
+ qs:[
+  {q:'日本で一貫輸送用の標準とされているパレット(T11型)の大きさはどれか。',c:['1100mm×1100mm','1200mm×1000mm','1000mm×1000mm','800mm×600mm'],ex:'T11型は 1100×1100mm。JIS で一貫輸送用の標準パレットとされている。'},
+  {q:'1ケース24個入りの商品を500個出荷する。ケースで出せる数と、バラの数の組み合わせはどれか。',c:['20ケースとバラ20個','21ケースちょうど','20ケースとバラ4個','19ケースとバラ44個'],ex:'500÷24=20 あまり 20。20ケース(480個)とバラ20個。'},
+  {q:'冷凍食品を保管する温度として、ふつう目安とされるものはどれか。',c:['おおむね −18℃以下','0〜10℃','10〜20℃','温度を管理しない(常温)'],ex:'冷凍はおおむね −18℃以下、冷蔵はおおむね 0〜10℃。温度帯がちがう荷は、同じ部屋や荷台に混ぜられない。'}]}
+]);
+addMissions('hokan',[
+{id:'h1',who:'shiomi',t:'固定かフリーか',g:'sort',
+ lv:{buckets:['固定ロケーション','フリーロケーション'],cards:[
+  ['品目ごとに置き場所が決まっている',0,''],
+  ['空いている場所に、どの品目でも置ける',1,''],
+  ['置き場所を覚えやすく、慣れた人なら探しやすい',0,''],
+  ['棚のすき間が少なく、保管効率が高い',1,''],
+  ['在庫が少ない時期も、その品目の場所が空いたまま残る',0,''],
+  ['どこに何があるかを、システム(WMS)で管理することが欠かせない',1,''],
+  ['同じ品目が、あちこちの棚に分かれて置かれることがある',1,'']]},
+ story:['市川塩浜センターの塩見です。うちは日用品の在庫を預かっています。','棚の使い方には「固定ロケーション」と「フリーロケーション」があります。それぞれの特徴を仕分けてください。'],
+ card:{t:'固定ロケーションとフリーロケーション',b:['固定:品目ごとに場所を決める。覚えやすいが、空きが出て保管効率が下がりやすい','フリー:空いた場所に置く。保管効率は高いが、WMS などで場所を管理しないと探せない','組み合わせ(よく出る品は固定、ほかはフリー)もよく使われる']},
+ qs:[
+  {q:'フリーロケーションの長所として正しいものはどれか。',c:['棚の空きを有効に使え、保管効率が高い','システムがなくても、だれでも場所がわかる','品目の場所が毎回同じなので、覚えやすい','在庫が少ないときも、品目ごとの場所が確保される'],ex:'フリーは空きを有効に使える。そのかわり、場所の管理(WMS・ロケーションのバーコード)が欠かせない。'},
+  {q:'固定ロケーションの短所として正しいものはどれか。',c:['在庫の少ない品目の場所が空いたままになり、保管効率が下がる','どこに何があるかわからなくなりやすい','新人が場所を覚えにくい','WMS がないと運用できない'],ex:'固定は「その品目の指定席」。在庫が減っても席は空いたまま。'},
+  {q:'ロケーション番号(例:B-03-2)の役割として、最も適切なものはどれか。',c:['棚の場所を番地のように表し、格納とピッキングの場所を指示できるようにする','商品の値段を表す','出荷先の住所を表す','ドライバーの番号を表す'],ex:'ロケーションは倉庫の中の住所。列-連-段などで表し、WMS が「どこに置く/どこから取る」を指示する。'}]},
+{id:'h2',who:'shiomi',t:'ABCで置き場所を決める',g:'sort',
+ lv:{buckets:['A品:出荷口の近く・腰から肩の高さ','B品:中ほど','C品:奥・上段や下段'],cards:[
+  ['台所用洗剤 詰め替え(出荷数1位・累計32%)',0,'累計でおよそ70%までの上位品目がA。'],
+  ['ティッシュ 5箱パック(2位・累計51%)',0,''],
+  ['トイレットペーパー 12ロール(3位・累計66%)',0,''],
+  ['歯ブラシ 3本組(4位・累計74%)',1,'累計でおよそ70〜90%がB。'],
+  ['ハンドソープ 本体(6位・累計84%)',1,''],
+  ['食器用スポンジ(8位・累計90%)',1,''],
+  ['衣類用 しみ抜き(15位・累計96%)',2,'残りのあまり出ない品目がC。'],
+  ['季節の虫よけ(22位・累計99%)',2,'']]},
+ story:['出荷のデータを、品目ごとに集計しました。よく出る品も、ほとんど出ない品も、同じように並んでいます。','出荷の多い順に A・B・C に分けて、置き場所を決め直しましょう。'],
+ card:{t:'ABC分析で置き場所を決める',b:['出荷の多い順に並べ、累計の割合で A(〜70%ほど)・B(〜90%ほど)・C(残り)に分ける','A品は出荷口の近く、取りやすい高さ(腰から肩=ゴールデンゾーン)に置くと、歩く距離と時間が減る','出荷の傾向は季節で変わるので、定期的に見直す']},
+ qs:[
+  {q:'ABC分析にもとづく保管の考え方として、最も適切なものはどれか。',c:['出荷の多いA品を、出荷口に近く取りやすい場所に置く','A品を倉庫のいちばん奥に置く','すべての品目を、品番の順に並べる','C品を出荷口のいちばん近くに置く'],ex:'よく動く物ほど近く・取りやすく。ピッキングの歩く距離が減る。'},
+  {q:'棚の「ゴールデンゾーン」とは、ふつうどの高さか。',c:['腰から肩くらいの高さ','床に近い最下段','手をのばしても届きにくい最上段','天井の近く'],ex:'かがんだり背のびしたりせずに取れる高さ。A品を置く。'},
+  {q:'ABC分析(パレート分析)でよく見られる傾向として正しいものはどれか。',c:['少数の品目が、出荷全体の大部分をしめる','すべての品目が、ほぼ同じだけ出荷される','品目が多いほど、1品目あたりの出荷がふえる','C品が出荷全体の大部分をしめる'],ex:'いわゆる「2割の品目で8割の出荷」。少数の重要な品目を重点的に管理する。'}]},
+{id:'h3',who:'oono',t:'期限の早い順に出す',g:'order',
+ lv:{items:['ロット3005:賞味期限 2027年1月12日(入荷 11月20日)','ロット2981:賞味期限 2027年1月25日(入荷 11月2日)','ロット3012:賞味期限 2027年2月8日(入荷 12月1日)','ロット3020:賞味期限 2027年2月19日(入荷 11月28日)','ロット3031:賞味期限 2027年3月3日(入荷 12月5日)'],
+  why:'賞味期限の早い順(FEFO)。ロット2981 は先に入荷しているが、期限はロット3005 より遅い。入荷の順(FIFO)で出すと、期限の早い 3005 が残ってしまう。'},
+ story:['冷凍ギョーザのロットが、同じ品番でいくつも入っています。入った日もばらばらです。','出荷は、賞味期限の早い順に。出す順番に並べてください。'],
+ card:{t:'先入れ先出し(FIFO)と期限順(FEFO)',b:['FIFO:先に入った物から先に出す。古い在庫が残らない','FEFO:賞味期限(使用期限)の早い物から先に出す。食品・医薬品で使う','入荷の順と期限の順がちがうことがある。期限で管理するなら、ロットと期限を WMS に登録する']},
+ qs:[
+  {q:'FEFO(First Expired, First Out)の説明として正しいものはどれか。',c:['期限の早い物から先に出荷する','先に入荷した物から先に出荷する','最後に入荷した物から先に出荷する','値段の高い物から先に出荷する'],ex:'Expired=期限。入荷の順ではなく、期限の順。'},
+  {q:'食品の在庫で、入荷の順(FIFO)で出すと困ることがあるのはどんなときか。',c:['あとから入ったロットのほうが、賞味期限が早いとき','すべてのロットの期限が同じとき','在庫が1ロットしかないとき','期限のない商品のとき'],ex:'入荷順と期限順が逆になっていると、FIFO では期限の早いロットが残り、期限切れの原因になる。'},
+  {q:'ロット管理の目的として、最も適切なものはどれか。',c:['製造の単位ごとに追跡でき、品質の問題のときに回収の範囲をしぼれる','倉庫の床をきれいにする','トラックの燃料を減らす','出荷の伝票を減らす'],ex:'ロット(製造の単位)で記録しておけば、問題のあったロットだけを特定して回収できる(トレーサビリティ)。'}]}
+]);
+addMissions('kanto',[
+{id:'k1',who:'kuramochi',t:'センターと高速道路',g:'mapq',
+ lv:{qs:[['東北道(東北自動車道)ぞいにあるセンターはどこ?','kuki','久喜は東北道と圏央道が交わるあたり。北関東・東北への出発点。'],
+  ['東名高速で名古屋・大阪へ向かいやすい、圏央道ぞいのセンターはどこ?','atsugi','厚木は東名と圏央道の両方に近い。西へ運ぶ荷の拠点。'],
+  ['常磐道ぞいで、茨城方面へ向かいやすいセンターはどこ?','kashiwa','柏は常磐道ぞい。'],
+  ['関越道・中央道にも出やすい、埼玉の西の圏央道ぞいのセンターはどこ?','sayama','狭山日高は圏央道ぞい。'],
+  ['湾岸線ぞいで、千葉県にあるセンターはどこ?','ichikawa','市川塩浜は湾岸ぞい。都心・港・千葉の両方に近い。'],
+  ['都心に近い東京湾岸の、本社のセンターはどこ?','heiwajima','平和島は大田区の湾岸。都心へも、羽田・東京港へも近い。']]},
+ story:['関東の物流は、道路の形で決まる。都心から放射状にのびる高速道路と、それをつなぐ環状道路だ。','地図の上で、センターとそれぞれの道路の関係を確かめてみなさい。'],
+ card:{t:'関東の道路の形',b:['都心から放射状に:東名・中央道・関越道・東北道・常磐道・東関東道','環状道路:内側から首都高の環状線、外環道、いちばん外が圏央道','圏央道ぞいは土地が広く、どの放射道路にも乗りやすいので、大型の物流施設が多い']},
+ qs:[
+  {q:'首都圏の環状道路を、内側から外側の順に並べたものとして正しいものはどれか。',c:['首都高の環状線 → 外環道 → 圏央道','圏央道 → 外環道 → 首都高の環状線','外環道 → 首都高の環状線 → 圏央道','首都高の環状線 → 圏央道 → 外環道'],ex:'内側から首都高(都心環状線・中央環状線)、外環道(東京外かく環状道路)、圏央道(首都圏中央連絡自動車道)。'},
+  {q:'圏央道ぞいに大型の物流施設が集まる理由として、最も適切なものはどれか。',c:['広い土地を得やすく、放射状の高速道路のどれにも乗りやすい','都心の中心にあり、地価が最も高い','高速道路から遠く、トラックが少ない','港の中にあり、船からすぐ荷を降ろせる'],ex:'環状道路は放射道路をつなぐので、関東一円・全国へ出やすい。郊外なので広い土地も得やすい。'},
+  {q:'都心から北へのび、東北地方へ向かう高速道路はどれか。',c:['東北道','東名高速','中央道','東関東道'],ex:'東北道は埼玉(久喜など)を通って北へ。東名は西(名古屋)、中央道は西(山梨)、東関東道は東(千葉・成田)。'}]},
+{id:'k2',who:'hanaoka',t:'湾岸か、圏央道ぞいか',g:'sort',
+ lv:{buckets:['湾岸部(大田・川崎・市川など)','圏央道ぞい(厚木・狭山日高・久喜など)'],cards:[
+  ['都心のお店へ、その日のうちに何度も届けたい',0,'都心に近い湾岸が有利。'],
+  ['広い土地に、大きな通販センターを建てたい',1,'郊外の圏央道ぞいは、広い土地を得やすい。'],
+  ['港に着いた輸入コンテナを、すぐに受け取りたい',0,'東京港・横浜港・川崎港に近い湾岸。'],
+  ['関東一円と、東名・東北道の両方へ出荷したい',1,'環状道路は放射道路につながる。'],
+  ['土地や賃料の高さが、いちばんの悩みになりやすい',0,'都心に近い湾岸は、地価・賃料が高い。'],
+  ['輸入した冷凍食品を、港の近くで保管したい',0,'川崎の東扇島などの湾岸には、冷凍・冷蔵倉庫が集まる。'],
+  ['羽田空港の航空貨物を、近くで扱いたい',0,'羽田に近い大田区の湾岸。']]},
+ story:['はなおか化粧品の花岡です。通販の出荷センターを、もう1つ関東に作ろうと考えています。','湾岸部と圏央道ぞい、それぞれの向き不向きを整理してもらえますか。'],
+ card:{t:'湾岸と圏央道ぞい',b:['湾岸部:都心・港・羽田に近い。都心への配送や輸入品の保管に強いが、地価・賃料が高い','圏央道ぞい:広い土地で大型施設を建てやすく、関東一円・全国へ出やすい','拠点の場所は「だれに・どれだけ速く・どれだけの量を」届けるかで決まる']},
+ qs:[
+  {q:'都心のコンビニへ1日に何回も配送する拠点を置くなら、どこが最も適切か。',c:['都心に近い湾岸部','圏央道のいちばん外側','群馬県の山あい','成田空港の中'],ex:'配送の回数が多いほど、届け先に近いことが大事。'},
+  {q:'物流拠点の場所を決めるときに考えることとして、あまり関係がないものはどれか。',c:['社長の自宅からの近さ','届け先までの時間','土地・建物の費用','働く人の集めやすさ'],ex:'場所は、届け先との距離・時間、費用、道路・港へのつながり、人手で決める。'},
+  {q:'川崎港の東扇島に多い倉庫として、最も適切なものはどれか。',c:['輸入品などを保管する冷凍・冷蔵倉庫','米を育てる農業用の倉庫','雪を保管する雪室','飛行機の格納庫'],ex:'東扇島には冷凍・冷蔵倉庫が集まり、輸入の肉・魚・冷凍食品などを保管している。'}]},
+{id:'k3',who:'hatano',t:'港と空港の場所',g:'mapq',
+ lv:{qs:[['日本でコンテナの取扱量がいちばん多い港はどこ?','tokyoport','東京港(大井ふ頭など)。'],
+  ['本牧ふ頭などの大きなコンテナふ頭がある、神奈川県の港はどこ?','yokohama','横浜港。'],
+  ['貿易額が日本でいちばん大きい「港」として知られる空港はどこ?','narita','成田空港。半導体・医薬品など、軽くて高価な物が多い。'],
+  ['国内線が多く、都心にいちばん近い空港はどこ?','haneda','羽田空港。'],
+  ['冷凍・冷蔵倉庫が集まる、川崎港の埋め立て地はどこ?','higashiogi','東扇島。']]},
+ story:['横浜港の通関士、波多野です。関東の物流は、海と空ともつながっています。','港と空港の場所を、地図で確かめておきましょう。'],
+ card:{t:'関東の港と空港',b:['東京港:コンテナの取扱量が日本一。横浜港・川崎港・千葉港も東京湾にある','成田空港:貿易額が日本一の「港」。軽くて高価な物(半導体・医薬品など)を空で運ぶ','羽田空港:国内線が中心で都心に近い。国際線の貨物もある']},
+ qs:[
+  {q:'成田空港で多く扱われる貨物の特徴として、最も適切なものはどれか。',c:['軽くて高価、または急ぐ物(半導体・医薬品など)','重くて安い物(砂・石炭など)','大きな建設機械','原油'],ex:'航空は運賃が高いので、重さあたりの価値が高い物や急ぐ物が中心。'},
+  {q:'TEU の説明として正しいものはどれか。',c:['20フィートコンテナ1本を1とする、コンテナの数え方','トラック1台を1とする数え方','1トンを1とする重さの単位','飛行機1機を1とする数え方'],ex:'Twenty-foot Equivalent Unit。40フィートコンテナは 2TEU。'},
+  {q:'海上コンテナを港から倉庫までトラックで運ぶことを何というか。',c:['ドレージ','ミルクラン','クロスドック','ピッキング'],ex:'ドレージ(コンテナの陸送)。港の混雑による待ち時間が課題。'}]}
+]);
+addMissions('pick',[
+{id:'p1',who:'tamura',t:'ピッキングの道順',g:'pick',
+ lv:{mode:'single',rounds:[['A-2','B-6','D-3','E-7','F-1'],['A-7','C-2','C-8','F-4','B-4','E-5']]},
+ story:['久喜センターの田村っす! ピッキングは、歩く距離との勝負なんすよ。','注文書の商品を、なるべく短い道順で取ってきてください。最後は出荷場にもどります。'],
+ card:{t:'ピッキングの道順',b:['ピッキングは倉庫の作業時間の大きな部分をしめ、その多くは「歩く時間」','通路を行ったり来たりせず、一筆書きで回る(同じ通路の物はまとめて取る)','よく出る物を出荷場の近くに置くと、道のりそのものが短くなる(ABC分析)']},
+ qs:[
+  {q:'ピッキングの時間を短くする方法として、最も効果が小さいものはどれか。',c:['商品を品番の順に並べ直すだけで、出荷の多さは考えない','よく出る商品を出荷場の近くに置く','同じ通路の商品をまとめて取る道順にする','ピッキングのリストを、棚を回る順に並べる'],ex:'品番の順は探しやすいが、歩く距離は減らない。出荷の多さ(ABC)と道順が効く。'},
+  {q:'倉庫の作業の中で、一般に時間の割合が大きいといわれるものはどれか。',c:['ピッキング','入荷のときのあいさつ','事務所の掃除','トラックの洗車'],ex:'ピッキングは倉庫の作業時間の中でも大きく、さらにその中で「歩く」時間が大きい。'},
+  {q:'デジタルピッキング(DPS)の説明として正しいものはどれか。',c:['棚のランプが点灯して、取る場所と数を表示する仕組み','トラックの運転を自動にする仕組み','商品をデジカメで撮る仕組み','伝票を手書きする仕組み'],ex:'Digital Picking System。表示にしたがって取るので、探す時間とまちがいが減る。'}]},
+{id:'p2',who:'tamura',t:'摘み取りか、種まきか',g:'sort',
+ lv:{buckets:['摘み取り方式(シングルピッキング)','種まき方式(トータルピッキング)'],cards:[
+  ['注文(届け先)ごとに、倉庫を回って商品を集める',0,''],
+  ['いくつもの注文の分をまとめて取り、あとで届け先ごとに分ける',1,''],
+  ['注文の数が少なく、1つの注文の品目が多いときに向く',0,''],
+  ['注文の数が多く、同じ商品が多くの注文に入っているときに向く',1,''],
+  ['取ったあとに仕分ける作業がいらない',0,''],
+  ['仕分けのための場所と作業がいる(DAS などを使う)',1,'DAS(デジタル・アソート・システム)は、種まき用の仕分けの表示。'],
+  ['コンビニの店ごとに、同じ商品を少しずつ配る',1,'']]},
+ story:['ピッキングには「摘み取り方式」と「種まき方式」があるっす。','どっちがどんなときに向いているか、仕分けてみてください。'],
+ card:{t:'摘み取り方式と種まき方式',b:['摘み取り(シングル):注文ごとに回る。仕分けはいらない。注文の数が少ないときに向く','種まき(トータル):まとめて取って、届け先ごとに分ける。注文が多く、商品が重なるときに歩く距離が減る','表示の仕組み:DPS は摘み取り用、DAS は種まき(仕分け)用']},
+ qs:[
+  {q:'種まき方式(トータルピッキング)が向いているのはどんなときか。',c:['多くの店へ、同じ商品を少しずつ届けるとき','注文が1日に1件だけのとき','注文ごとに商品がすべてちがうとき','仕分けの場所がまったくないとき'],ex:'まとめて取れば歩く回数が減る。そのかわり、届け先ごとの仕分けがいる。'},
+  {q:'摘み取り方式の長所として正しいものはどれか。',c:['取ったあとに届け先ごとに仕分ける作業がいらない','注文の数が多いほど歩く距離が減る','仕分け用の広い場所がいる','同じ商品を何度も取りに行かなくてよい'],ex:'注文ごとに集めるので、集め終わればそのまま検品・梱包できる。'},
+  {q:'誤出荷率の計算として正しいものはどれか。',c:['誤出荷の件数 ÷ 出荷の件数','出荷の件数 ÷ 誤出荷の件数','誤出荷の件数 × 出荷の件数','出荷の件数 − 誤出荷の件数'],ex:'例:10,000件のうち2件なら 0.02%。品質の大事な KPI。'}]},
+{id:'p3',who:'hanaoka',t:'3件まとめて取る',g:'pick',
+ lv:{mode:'total',rounds:[[['A-3','C-5','E-2'],['A-3','D-6','F-3'],['C-5','B-7','E-2']],[['B-2','D-4','F-6'],['B-2','C-7'],['D-4','E-8','F-6','A-5']]]},
+ story:['通販の注文が一気に3件入りました。1件ずつ回ると、同じ通路を何度も歩くことになります。','3件分をまとめて1回で取ってください(種まき方式)。1件ずつ回った場合と、どれだけちがうか見てみましょう。'],
+ card:{t:'まとめて取ると歩く距離が減る',b:['同じ商品が複数の注文に入っていれば、1回で取れる','1回のルートで、たくさんの注文を集められる(バッチピッキング)','そのかわり、あとで注文ごとに仕分ける(種まき)作業と場所がいる']},
+ qs:[
+  {q:'いくつもの注文をまとめてピッキングする方法を何というか。',c:['バッチピッキング(トータルピッキング)','シングルピッキング','クロスドッキング','ミルクラン'],ex:'バッチ=まとめ。まとめて取り、あとで仕分ける。'},
+  {q:'まとめてピッキングするときに、新たに必要になる作業はどれか。',c:['注文ごとに仕分ける作業','入荷の検品','トラックの点検','棚卸'],ex:'取った物を届け先(注文)ごとに分ける「種まき」がいる。'},
+  {q:'通販の出荷センターで、注文の締め時刻を決める理由として、最も適切なものはどれか。',c:['ピッキング・梱包・積み込みを、トラックの出発に間に合わせるため','注文を受けないようにするため','倉庫の電気代を上げるため','トラックを空で走らせるため'],ex:'「何時までの注文は当日出荷」と決め、そこから逆算して作業を組む。'}]}
+]);
+addMissions('shuka',[
+{id:'s1',who:'hanaoka',t:'宅配のサイズ',g:'calc',
+ lv:{gens:['size','size','size','sizeSum']},
+ story:['化粧品の箱は小さいけど、詰め合わせになると箱が大きくなります。宅配の運賃はサイズで変わるんです。','箱の3辺を測って、何サイズになるか計算してください。'],
+ card:{t:'宅配のサイズ',b:['宅配便のサイズは「縦+横+高さ」の3辺の合計(cm)で決まる(60・80・100・120・140・160 など)','重さの上限もサイズごとにあるので、大きさと重さの両方を見る','箱が大きすぎると「空気を運ぶ」ことになり、運賃も積載の効率も悪くなる。中身に合った箱を選ぶ']},
+ qs:[
+  {q:'縦30cm・横25cm・高さ20cm の箱は、3辺の合計で何cmか。',c:['75cm','60cm','150cm','15,000cm'],ex:'30+25+20=75cm。80サイズ(80cm以内)に入る。'},
+  {q:'通販の梱包で、箱を中身に合わせて小さくすることの効果として、最も適切なものはどれか。',c:['運賃が下がり、トラックにも多く積める','運賃が上がる','中身がこわれやすくなるだけで、よいことはない','ピッキングの距離が長くなる'],ex:'小さい箱はサイズの区分が下がり、積める数もふえる。緩衝材は中身を守るのに必要なだけ。'},
+  {q:'宅配便の運賃を決めるものとして、ふつう使われるものはどれか。',c:['荷物の大きさ(3辺の合計)と重さ、届け先の地域','荷物の色','送り主の年齢','配達する人の身長'],ex:'サイズ(大きさと重さ)と、出す地域・届く地域で決まる。'}]},
+{id:'s2',who:'hanaoka',t:'出荷の流れを並べる',g:'order',
+ lv:{items:['注文データを受け取る(出荷指示)','ピッキング','出荷検品(バーコードで照合)','梱包','送り状(伝票)を貼る','方面別に仕分けて、トラックに積み込む'],
+  why:'出荷指示 → ピッキング → 出荷検品 → 梱包 → 送り状 → 方面別の仕分け・積み込み。検品は梱包の前(箱を閉じたら中身を確かめられない)。'},
+ story:['お客さまの注文から、トラックが出るまで。どこかの順番がくずれると、まちがいや遅れのもとになります。','出荷の流れを並べてください。'],
+ card:{t:'出荷の流れ',b:['出荷指示 → ピッキング → 出荷検品 → 梱包 → 送り状 → 方面別の仕分け・積み込み','出荷検品はバーコードとハンディターミナルで品番と数を照合し、誤出荷を防ぐ','締め時刻とトラックの出発時刻から逆算して、作業の人数を決める']},
+ qs:[
+  {q:'出荷検品の目的として、最も適切なものはどれか。',c:['ピッキングした商品と数が注文どおりかを確かめ、誤出荷を防ぐ','入荷した商品の破損を確かめる','トラックの運転時間を確かめる','棚の掃除をする'],ex:'出荷の前の最後の確認。バーコードで照合すると、まちがいが大きく減る。'},
+  {q:'ハンディターミナルの説明として正しいものはどれか。',c:['バーコードを読み取り、作業の指示や結果をシステムとやりとりする手持ちの端末','トラックのハンドル','荷物を持ち上げる機械','手書きの伝票'],ex:'作業者が持つ端末。読み取った結果がその場で WMS に記録される。'},
+  {q:'方面別に仕分けてから積み込む理由として、最も適切なものはどれか。',c:['配送のルートごとに、届ける順番を考えて積めるようにするため','荷物を重くするため','倉庫の温度を下げるため','伝票を減らすため'],ex:'行き先(方面・ルート)ごとにまとめ、最後に降ろす荷を奥に、最初に降ろす荷を手前に積む。'}]},
+{id:'s3',who:'naruse',t:'かさばる荷物の運賃',g:'calc',
+ lv:{gens:['airvol','airCharge','truckvol','airCharge']},
+ story:['成田空港の航空貨物を担当する成瀬です。飛行機は「重さ」だけでなく「かさ」でも運賃が決まります。','軽くて大きい荷物は、容積を重さに換算した重さで運賃がかかります。計算してみましょう。'],
+ card:{t:'容積重量(容積換算)',b:['軽くてかさばる荷物は、容積を重さに換算した「容積重量」で運賃を計算する','航空:縦×横×高さ(cm)÷6,000=kg。トラックの路線便では 1㎥=280kg で換算することが多い','運賃に使う重さは、実際の重さと容積重量の「大きいほう」']},
+ qs:[
+  {q:'実際の重さが10kg、容積重量が25kg の荷物。運賃の計算に使う重さはどれか。',c:['25kg','10kg','35kg','15kg'],ex:'大きいほう(25kg)。軽くてかさばる荷物は、容積重量で決まる。'},
+  {q:'航空貨物の容積重量の計算として正しいものはどれか(縦・横・高さは cm)。',c:['縦×横×高さ÷6,000','縦+横+高さ','縦×横×高さ×280','縦×横×高さ÷100'],ex:'国際航空貨物では 6,000cm³=1kg として換算する。'},
+  {q:'「容積勝ち」の荷物の説明として正しいものはどれか。',c:['重さの上限より先に、荷台のスペースがいっぱいになる荷物','スペースより先に、重さの上限に達する荷物','冷凍が必要な荷物','危険物'],ex:'紙おむつ・ティッシュなど、軽くてかさばる物。反対に、飲料・米など重い物は「重量勝ち」。'}]}
+]);
+
+addMissions('yuso',[
+{id:'y1',who:'todoroki',t:'トラックの積み付け',g:'load',
+ lv:{rounds:[
+  {truck:'4t車',cap:4000,slots:8,items:[['飲料(2Lペットボトル)',900,1],['米(30kg袋)',960],['ティッシュ',150],['紙おむつ',120],['缶詰',850],['化粧品',300,1],['洗剤',700],['トイレットペーパー',100],['しょうゆ',780],['日用品の雑貨',250]]},
+  {truck:'10t車',cap:10000,slots:16,items:[['飲料(2L)',900,1],['飲料(2L)',900],['米(30kg袋)',960],['缶詰',850],['しょうゆ',780],['洗剤',700],['化粧品',300,1],['ティッシュ',150],['ティッシュ',150],['紙おむつ',120],['紙おむつ',120],['トイレットペーパー',100],['日用品の雑貨',250],['ペットフード',600],['ビール',820],['ミネラルウォーター',950],['文具',500],['衣類',400]]}]},
+ story:['ドライバーの轟だ。今日は2本、積み付けを頼む。トラックには重さの上限と、パレットを置ける枚数の上限がある。','空気を運ぶのは、もったいねえ。重い荷と軽い荷をうまく組み合わせて、積載率を上げてくれ。「必ず積む」の荷は、今日のうちに届ける約束だ。'],
+ card:{t:'積載率と積み付け',b:['積載率(重量)=積んだ重さ÷最大積載量。荷台のスペース(パレットの枚数・容積)でも見る','重い荷だけだと重さが先に上限に(重量勝ち)、軽い荷だけだとスペースが先にいっぱいに(容積勝ち)','重い荷と軽い荷を組み合わせると、両方の上限に近づけて効率が上がる。上限をこえる積み込み(過積載)は法律違反']},
+ qs:[
+  {q:'最大積載量4,000kg のトラックに3,000kg 積んだ。重量ベースの積載率はどれか。',c:['75%','25%','133%','3,000%'],ex:'3,000÷4,000=0.75 → 75%。'},
+  {q:'過積載(最大積載量をこえて積むこと)について正しいものはどれか。',c:['法律違反で、ブレーキがききにくくなるなど事故の危険が高まる','積載率が上がるので、すすめられている','荷主の指示があれば問題ない','高速道路なら問題ない'],ex:'道路交通法などの違反。荷主が過積載になるような運送を求めることも問題になる。'},
+  {q:'軽くてかさばる荷物ばかりを積んだときに起きやすいことはどれか。',c:['重さには余裕があるのに、荷台がいっぱいになる','重さの上限をすぐにこえる','トラックが速く走れなくなる','冷凍が必要になる'],ex:'容積勝ち。重い荷と組み合わせるか、容積で効率を見る。'}]},
+{id:'y2',who:'todoroki',t:'配送ルートを組む',g:'route',
+ lv:{rounds:[
+  {start:'heiwajima',t0:360,stops:[{p:'marunouchi',to:480,svc:20},{p:'kashiwa',svc:30},{p:'kuki',to:720,svc:40},{p:'sayama',svc:30},{p:'atsugi',from:780,to:900,svc:45}]},
+  {start:'heiwajima',t0:420,stops:[{p:'narita',to:630,svc:40},{p:'ichikawa',svc:30},{p:'tokyoport',svc:60},{p:'haneda',from:840,to:960,svc:30},{p:'yokohama',svc:30}]}]},
+ story:['今日の配送は5か所。時間指定のある届け先もある。出発は平和島センターだ。','回る順番を決めてくれ。時間指定を守って、早く帰れる順番がいちばんだ。1日の拘束時間は、原則13時間以内だぞ。'],
+ card:{t:'配送ルートの組み方',b:['時間指定のある届け先を先に決め、その前後に近い届け先をつなぐ','早く着きすぎると、指定の時間まで「待ち」が出る。待ち時間も拘束時間に入る','1日の拘束時間は原則13時間以内(改善基準告示)。ルートは時間の上限から逆算して組む']},
+ qs:[
+  {q:'配送先で、指定の時間より早く着いて待っている時間について正しいものはどれか。',c:['ドライバーの拘束時間に含まれる','休憩時間なので、拘束時間には入らない','運転時間に含まれる','記録しなくてよい'],ex:'荷待ちも仕事のための時間なので拘束時間。荷待ちが長いと、ほかの仕事ができなくなる。'},
+  {q:'いくつもの届け先を1台で順に回る配送を、ふつう何というか。',c:['ルート配送(巡回配送)','チャーター便の往復輸送','モーダルシフト','ドレージ'],ex:'決まった地域を順に回る配送。回る順番で、走る距離と時間が大きく変わる。'},
+  {q:'TMS(輸配送管理システム)でできることとして、最も適切なものはどれか。',c:['配車やルートの作成、運行の記録の管理','倉庫の棚の場所の管理','商品の製造','社員の給与計算'],ex:'Transport Management System。倉庫の中の管理は WMS。'}]},
+{id:'y3',who:'kashiwagi',t:'貸切・路線・宅配',g:'sort',
+ lv:{buckets:['貸切便(チャーター)','路線便(特別積合せ)','宅配便'],cards:[
+  ['10t車がいっぱいになる量を、1か所へまとめて運ぶ',0,''],
+  ['パレット2枚分を、全国の取引先の倉庫へ送る',1,'企業間の少量の荷を、ほかの荷主の荷と一緒に運ぶ。'],
+  ['通販で、1箱ずつ個人の家へ届ける',2,''],
+  ['トラック1台を、その荷主だけのために借り切る',0,''],
+  ['ターミナルで荷物を積みかえながら運ぶ。企業間の小口の荷物向け',1,''],
+  ['不在のときは再配達がある',2,''],
+  ['出発の時刻やルートを、荷主の都合で決めやすい',0,'']]},
+ story:['柏センターの柏木です。荷物の量と行き先で、運び方を選ぶのがわたしの仕事です。','貸切便・路線便・宅配便、それぞれに向く荷物を仕分けてください。'],
+ card:{t:'貸切・路線・宅配',b:['貸切(チャーター):1台を借り切る。量が多いとき、時間やルートを決めたいとき','路線便(特別積合せ):いくつもの荷主の小口の荷を、ターミナルで積みかえて運ぶ。企業間の少量の荷','宅配便:小さな荷を個人や会社へ1個ずつ届ける。サイズと重さで運賃が決まる']},
+ qs:[
+  {q:'いくつもの荷主の小口の荷物を、ターミナルで積みかえながら運ぶ方式はどれか。',c:['路線便(特別積合せ)','貸切便','航空チャーター','パイプライン'],ex:'特別積合せ貨物運送。全国のネットワークで、企業間の少量の荷を運ぶ。'},
+  {q:'貸切便が向いているのはどんなときか。',c:['トラック1台分の荷を、1か所へまとめて運ぶとき','封筒を1通だけ送るとき','個人の家へ1箱届けるとき','荷物がまったくないとき'],ex:'量がまとまっていれば、貸切の1台がいちばん効率がよい。'},
+  {q:'宅配便の再配達が社会の課題とされる理由として、最も適切なものはどれか。',c:['ドライバーの時間と燃料をむだにし、人手不足を深めるから','荷物が軽くなるから','運賃が下がりすぎるから','倉庫が広くなるから'],ex:'置き配・宅配ボックス・受け取り日時の指定などで、再配達を減らす取り組みが進んでいる。'}]}
+]);
+addMissions('zaiko',[
+{id:'z1',who:'shiomi',t:'発注点を計算する',g:'calc',
+ lv:{gens:['hatchu','hatchu','anzen','hatchu']},
+ story:['在庫は、多すぎても少なすぎてもいけません。洗剤の詰め替えが、先月2回も欠品しました。','いつ注文すればいいか。発注点を計算してください。'],
+ card:{t:'発注点と安全在庫',b:['発注点=1日の平均出荷量×調達リードタイム(日)+安全在庫','在庫が発注点を下回ったら、決まった量を発注する(定量発注方式)','安全在庫=安全係数×需要のばらつき(標準偏差)×√リードタイム。欠品をどれだけ許すかで安全係数を決める(欠品5%なら約1.65)']},
+ qs:[
+  {q:'1日の平均出荷量50個、調達リードタイム4日、安全在庫60個のとき、発注点はどれか。',c:['260個','200個','110個','264個'],ex:'50×4+60=260個。'},
+  {q:'安全在庫を多くすると、どうなるか。',c:['欠品は起きにくくなるが、在庫の費用がふえる','欠品が起きやすくなる','在庫の費用が減る','リードタイムが短くなる'],ex:'安全在庫は欠品への備え。多すぎれば保管費と資金がかかる。'},
+  {q:'調達リードタイムの説明として正しいものはどれか。',c:['発注してから、商品が届いて使えるようになるまでの時間','商品を売ってから代金が入るまでの時間','トラックが走っている時間','倉庫の営業時間'],ex:'リードタイムが長いほど、その間の需要に備えて発注点を高くする必要がある。'}]},
+{id:'z2',who:'shiomi',t:'定量発注か、定期発注か',g:'sort',
+ lv:{buckets:['定量発注方式(発注点方式)','定期発注方式'],cards:[
+  ['在庫が発注点を下回ったら、決まった量を発注する',0,''],
+  ['毎週月曜など決まった日に、その都度必要な量を計算して発注する',1,''],
+  ['単価が安く、需要が安定している品目に向く',0,''],
+  ['単価が高い、または需要の変動が大きい重要な品目に向く',1,'A品は定期発注で、こまめに量を調整する。'],
+  ['発注の手間が少なく、管理がかんたん',0,''],
+  ['発注量=(発注の間隔+リードタイム)の予想需要−今の在庫−発注残+安全在庫',1,''],
+  ['2つの箱のうち1つが空になったら、1箱分を発注する(ダブルビン方式)',0,'ダブルビンは定量発注の一種。']]},
+ story:['発注のやり方は、品目によって変えるのがコツです。','定量発注と定期発注、それぞれの特徴を仕分けてください。'],
+ card:{t:'定量発注と定期発注',b:['定量発注:発注点を下回ったら決まった量。手間が少なく、安くて需要の安定した品目(C品)に向く','定期発注:決まった間隔で、必要な量を計算して発注。高価・需要の変動が大きい品目(A品)に向く','ダブルビン:2つの箱の1つが空になったら発注する、かんたんな定量発注']},
+ qs:[
+  {q:'定期発注方式が向いている品目として、最も適切なものはどれか。',c:['単価が高く、需要の変動が大きい品目','単価が安く、需要が安定した品目','ネジなど、ほとんど使わない品目','在庫を持たない品目'],ex:'重要な品目は、決まった間隔で需要を見直して量を決める。'},
+  {q:'ダブルビン方式の説明として正しいものはどれか。',c:['2つの箱のうち1つが空になったら、1箱分を発注する','2人で同じ商品を発注する','2つの倉庫で同じ在庫を持つ','2日に1回、棚卸をする'],ex:'発注点を「箱1つ分」で表した、かんたんな定量発注。'},
+  {q:'在庫が多すぎることの問題として、適切でないものはどれか。',c:['欠品が起きやすくなる','保管の場所と費用がかかる','売れ残り・期限切れの危険がふえる','お金(資金)が在庫に寝てしまう'],ex:'欠品は在庫が少なすぎるときの問題。多すぎれば、費用・資金・期限切れの問題。'}]},
+{id:'z3',who:'oono',t:'在庫は何日分?',g:'calc',
+ lv:{gens:['kaiten','kdays','seido','kaiten']},
+ story:['冷凍倉庫は電気代が高いんです。在庫が長く眠るほど、お金がかかります。','在庫回転率と、在庫の精度を計算してみてください。'],
+ card:{t:'在庫回転率と在庫精度',b:['在庫回転率=一定期間の出荷額(原価)÷平均在庫額。高いほど在庫がよく動いている','在庫回転日数=平均在庫÷1日の出荷量。在庫が何日分あるか','在庫精度=帳簿と実物が一致した割合。棚卸や循環棚卸で確かめる']},
+ qs:[
+  {q:'年間の出荷額(原価)1,200万円、平均在庫額200万円。在庫回転率はどれか。',c:['6回','0.17回','1,000回','2,400回'],ex:'1,200÷200=6回。'},
+  {q:'在庫回転日数が長くなったときに考えられることとして、最も適切なものはどれか。',c:['在庫が動かず、ためこまれている','在庫がよく売れている','欠品がふえている','倉庫がせまくなった'],ex:'回転日数=在庫が何日分あるか。長いほど在庫が眠っている。'},
+  {q:'循環棚卸の説明として正しいものはどれか。',c:['倉庫を区画に分け、毎日少しずつ順番に棚卸する','年に1回、倉庫を止めて全部を数える','在庫を回転させるために、商品を回す','トラックを循環させて運ぶ'],ex:'作業を止めずに在庫精度を保てる。年1回の一斉棚卸と組み合わせることもある。'}]}
+]);
+addMissions('cost',[
+{id:'c1',who:'kuramochi',t:'1件あたりの物流費',g:'calc',
+ lv:{gens:['abc','abc2','abc','abc2']},
+ story:['荷主の花岡さんから「出荷1件あたりの物流費を知りたい」と言われた。','活動ごとに、かかった時間と1分あたりの費用から計算する。物流ABC(活動基準原価計算)だ。'],
+ card:{t:'物流ABC(活動基準原価計算)',b:['物流の費用を、入荷・格納・ピッキング・検品・梱包などの「活動」ごとに計算する','活動の費用=時間(分)×1分あたりの費用(人件費など)。それを件数で割ると「1件あたり」','どの活動に費用がかかっているかが見え、改善の的をしぼれる。荷主への料金の根拠にもなる']},
+ qs:[
+  {q:'物流ABC の説明として最も適切なものはどれか。',c:['活動ごとに費用を計算し、1件あたりなどの原価をつかむ方法','A・B・C の3つの倉庫を比べる方法','在庫をA・B・Cに分ける方法','アルファベット順に並べる方法'],ex:'Activity-Based Costing。在庫を分ける ABC分析とは別物。'},
+  {q:'ピッキング1行に0.5分、1分あたりの人件費が30円。1行あたりの費用はどれか。',c:['15円','60円','30.5円','150円'],ex:'0.5×30=15円。'},
+  {q:'物流ABC で費用を見える化する目的として、最も適切なものはどれか。',c:['費用の大きい活動を見つけ、改善や料金の見直しに使う','費用を見えなくする','トラックの台数をふやす','在庫を多くする'],ex:'どの活動に、どの荷主に、費用がかかっているかがわかる。'}]},
+{id:'c2',who:'kuramochi',t:'KPI を仕分ける',g:'sort',
+ lv:{buckets:['品質','生産性・効率','コスト'],cards:[
+  ['誤出荷率',0,''],['在庫精度(帳簿と実物の一致率)',0,''],['破損・汚損の件数',0,''],
+  ['1人1時間あたりの出荷行数',1,''],['積載率',1,''],['荷待ち時間',1,'トラックとドライバーの時間の効率。'],
+  ['出荷1件あたりの物流費',2,''],['売上高物流コスト比率',2,'']]},
+ story:['センターの成績表を作る。何を測るかで、現場の動きは変わる。','品質・生産性・コスト。指標(KPI)を3つに仕分けなさい。'],
+ card:{t:'物流の KPI',b:['品質:誤出荷率・在庫精度・破損率・納期を守った割合','生産性・効率:1人1時間あたりの処理量・積載率・荷待ち時間・実車率','コスト:1件あたり・1ケースあたりの物流費、売上高物流コスト比率。KPI は目標と比べて続けて見る']},
+ qs:[
+  {q:'KPI の説明として最も適切なものはどれか。',c:['目標の達成に向けた進み具合を測る、大事な指標','会社の名前','倉庫の番地','トラックの型式'],ex:'Key Performance Indicator(重要業績評価指標)。'},
+  {q:'1人1時間あたりの出荷行数は、主に何を測る KPI か。',c:['生産性','品質','安全','在庫の量'],ex:'人時生産性。作業の改善の効果を測るのに使う。'},
+  {q:'実車率の説明として正しいものはどれか。',c:['走った距離のうち、荷物を積んで走った距離の割合','荷台の重さの割合','トラックの台数のうち、新車の割合','ドライバーのうち、ベテランの割合'],ex:'帰りが空車だと実車率が下がる。帰り荷を確保して上げる。'}]},
+{id:'c3',who:'hanaoka',t:'物流費は高い?',g:'calc',
+ lv:{gens:['ratio','share','ratio','share']},
+ story:['うちの会社の売上高と物流コストのデータです。社長に「うちの物流費は高いのか」と聞かれました。','売上高物流コスト比率と、輸送費の割合を計算してください。'],
+ card:{t:'売上高物流コスト比率',b:['売上高物流コスト比率=物流コスト÷売上高。日本の全業種の平均はおよそ5%前後(日本ロジスティクスシステム協会の調査)','物流コストの内訳は、輸送費が半分以上をしめることが多い(ほかに保管費・荷役費・包装費・管理費)','業種によって大きくちがうので、同じ業種や自社の過去と比べる']},
+ qs:[
+  {q:'売上高10億円、物流コスト5,000万円の会社の売上高物流コスト比率はどれか。',c:['5%','20%','0.5%','50%'],ex:'5,000万÷10億=0.05 → 5%。'},
+  {q:'物流コストの中で、一般に最も大きな割合をしめるものはどれか。',c:['輸送費','包装費','管理費','保管費'],ex:'調査では輸送費が半分以上をしめることが多い。'},
+  {q:'売上高物流コスト比率を見るときの注意として、最も適切なものはどれか。',c:['業種によって大きくちがうので、同じ業種や自社の過去と比べる','どの業種でも同じ数字になる','低ければ低いほど、必ずサービスもよい','売上がふえれば必ず上がる'],ex:'重くて安い物を運ぶ業種は高く出やすい。比べる相手を選ぶ。'}]}
+]);
+addMissions('law',[
+{id:'l1',who:'todoroki',t:'勤務表のチェック',g:'kintai',
+ lv:{days:[
+  {t:'1日目',rows:[['04:00','04:30','始業点検・点呼','other'],['04:30','09:00','運転(平和島 → 久喜 → 柏)','drive','連続運転が4時間30分。4時間以内に合計30分以上の中断(休憩)が必要。'],['09:00','09:30','荷降ろし','work'],['09:30','10:00','休憩','break'],['10:00','12:00','運転','drive'],['12:00','13:00','荷待ち','wait'],['13:00','13:30','荷積み','work'],['13:30','14:00','休憩','break'],['14:00','15:30','運転','drive'],['15:30','17:30','荷待ち(2時間)','wait'],['17:30','18:00','荷降ろし','work'],['18:00','18:30','休憩','break'],['18:30','19:30','運転(帰庫)','drive'],['19:30','20:00','終業点呼','other','この日の拘束時間は 4:00〜20:00 の16時間。1日の拘束は最大でも15時間まで。']]},
+  {t:'2日目',rows:[['04:00','04:30','始業点検・点呼','other','前の日の終業は20:00。休息期間が8時間しかない(9時間を下回ってはならない)。'],['04:30','07:30','運転','drive'],['07:30','08:00','休憩','break'],['08:00','08:30','荷降ろし','work'],['08:30','11:00','運転','drive'],['11:00','12:00','休憩','break'],['12:00','14:00','運転','drive'],['14:00','14:30','終業点呼','other']]}],
+  note:'1日目の「荷待ち(2時間)」は、ドライバーのルール違反ではない。ただし、荷主と一緒に減らすべき時間(荷待ち・荷役は1回の運行で計2時間以内が目標)。'},
+ story:['2024年の4月から、おれたちドライバーの時間のルールが厳しくなった。','先週のおれの勤務表だ。ルールに合っていない行に、印をつけてほしい。'],
+ card:{t:'ドライバーの時間のルール(改善基準告示・2024年4月から)',b:['1日の拘束時間は原則13時間以内、のばしても15時間まで(14時間をこえるのは週2回までが目安)','休息期間(仕事の終わりから次の始まりまで)は継続11時間を基本とし、9時間を下回らない','連続運転は4時間まで。4時間以内に合計30分以上の中断(1回おおむね10分以上。原則は休憩)。時間外労働の年間上限は960時間']},
+ qs:[
+  {q:'2024年4月から、トラックドライバーの時間外労働の年間の上限は何時間になったか。',c:['960時間','360時間','1,200時間','上限はない'],ex:'働き方改革関連法の猶予が終わり、年960時間の上限が適用された(物流の2024年問題)。'},
+  {q:'改善基準告示で、連続運転時間の上限はどれか。',c:['4時間','2時間','6時間','8時間'],ex:'運転を始めてから4時間以内に、合計30分以上の中断(原則は休憩)が必要。'},
+  {q:'休息期間について正しいものはどれか。',c:['継続11時間以上を基本とし、9時間を下回ってはならない','継続3時間あればよい','休息期間の決まりはない','週に1回とればよい'],ex:'仕事が終わってから次の仕事を始めるまでの時間。睡眠と生活の時間を守るためのルール。'}]},
+{id:'l2',who:'todoroki',t:'ルールの数字',g:'sort',
+ lv:{buckets:['13時間','11時間','9時間','4時間','960時間'],cards:[
+  ['1日の拘束時間の、原則の上限',0,'のばしても15時間まで。'],
+  ['休息期間の「基本」の長さ(継続)',1,''],
+  ['休息期間の下限(これを下回ってはならない)',2,''],
+  ['連続運転時間の上限',3,''],
+  ['時間外労働の年間の上限(2024年4月から)',4,''],
+  ['2日を平均した、1日の運転時間の上限',2,'運転時間は2日平均で1日9時間以内。']]},
+ story:['ルールの数字は、まぎらわしい。13、11、9、4、960……。','それぞれの数字が何のルールか、仕分けてくれ。'],
+ card:{t:'ルールの数字',b:['13時間:1日の拘束の原則(最大15時間)。11時間:休息期間の基本(下限は9時間)','9時間:2日平均の1日の運転時間の上限。4時間:連続運転の上限(合計30分以上の中断)','960時間:時間外労働の年間上限。拘束時間は1年3,300時間・1か月284時間が原則']},
+ qs:[
+  {q:'改善基準告示で、1年の拘束時間の原則の上限はどれか。',c:['3,300時間','2,000時間','5,000時間','960時間'],ex:'1年3,300時間・1か月284時間が原則(労使協定で1年3,400時間・1か月310時間まで)。960時間は時間外労働の上限で、別の数字。'},
+  {q:'2日を平均した1日あたりの運転時間の上限はどれか。',c:['9時間','4時間','13時間','11時間'],ex:'運転時間は2日平均で1日9時間、2週平均で1週44時間が上限。'},
+  {q:'「物流の2024年問題」の説明として最も適切なものはどれか。',c:['ドライバーの時間外労働の上限などで、何もしなければ運べる量が不足するおそれがある問題','2024年にトラックが発明された問題','2024年に高速道路が無料になった問題','2024年に倉庫がなくなった問題'],ex:'政府の試算では、対策をしなければ2024年度に約14%、2030年度に約34%の輸送力が不足するおそれがあるとされた。'}]},
+{id:'l3',who:'kuramochi',t:'国と荷主の動き',g:'order',
+ lv:{items:['2023年6月 国が「物流革新に向けた政策パッケージ」を決める(荷待ち・荷役は2時間以内に)','2024年4月 ドライバーの時間外労働に年960時間の上限。改善基準告示も改正','2024年5月 改正物流効率化法が公布される','2025年4月 すべての荷主・物流事業者に、効率化の努力義務','2026年4月 一定規模以上の荷主に、物流統括管理者(CLO)の選任などの義務'],
+  why:'2023年に国が方針を決め、2024年に時間の上限と法改正。2025年から努力義務、2026年から大きな荷主の義務(中長期計画・定期報告・CLO)。'},
+ story:['物流の2024年問題は、ドライバーだけの問題じゃない。荷主も国も動いている。','ここ数年の動きを、起きた順に並べてみなさい。'],
+ card:{t:'2024年問題への国の動き',b:['2023年:政策パッケージと物流ガイドライン(荷待ち・荷役の時間を計2時間以内に)','2024年:時間外労働の上限960時間・改善基準告示の改正・改正物流効率化法の公布','2025年4月:荷主・物流事業者に努力義務。2026年4月:大きな荷主に中長期計画・定期報告、物流統括管理者(CLO)の選任の義務']},
+ qs:[
+  {q:'改正物流効率化法で、一定規模以上の荷主(特定荷主)に選任が義務づけられた役職はどれか。',c:['物流統括管理者(CLO)','安全運転管理者','衛生管理者','宅地建物取引士'],ex:'Chief Logistics Officer。役員などから選び、物流の効率化の計画を進める。'},
+  {q:'国のガイドラインで示された、1回の運行あたりの荷待ち・荷役の時間の目標はどれか。',c:['計2時間以内','計30分以内','計5時間以内','目標はない'],ex:'荷待ちと荷役(荷の積み降ろし)を合わせて2時間以内。'},
+  {q:'荷主ができる2024年問題への取り組みとして、適切でないものはどれか。',c:['発注を直前に出し、毎回の量を大きくばらつかせる','バース予約で荷待ちを減らす','パレットを使い、手で積み降ろす荷役を減らす','納品の時間指定をゆるめる'],ex:'直前の発注や量のばらつきは、車の手配と作業の負担をふやす。リードタイムに余裕をもたせ、量をならすのがよい。'}]}
+]);
+addMissions('intl',[
+{id:'i1',who:'hatano',t:'輸入の流れ',g:'order',
+ lv:{items:['コンテナ船が港に着く','コンテナをコンテナヤード(保税地域)に降ろす','通関業者が税関へ輸入申告をする','税関の審査(必要なら検査)','関税・消費税を納める','輸入許可が出る','ドレージでコンテナを倉庫へ運ぶ'],
+  why:'港に着いた貨物は、許可が出るまで保税地域に置かれた「外国貨物」。申告 → 審査・検査 → 納税 → 許可 → 引き取り(ドレージで倉庫へ)。'},
+ story:['輸入品は、港に着いてもすぐには使えません。税関の手続きが終わるまで、外国の貨物のままなんです。','船が着いてから倉庫に届くまでを、順番に並べてください。'],
+ card:{t:'輸入の流れ',b:['港に着いた貨物は、税関の許可が出るまで保税地域(外国貨物を置ける場所)に置かれる','輸入申告 → 審査・検査 → 関税・消費税の納付 → 輸入許可 → 引き取り','海上は B/L(船荷証券)、航空は AWB(航空運送状)が運送の書類']},
+ qs:[
+  {q:'保税地域の説明として正しいものはどれか。',c:['輸入の許可が出る前の外国貨物を、関税を納めずに置いておける場所','税金がかからない商店街','国内の貨物だけを置く倉庫','空港の駐車場'],ex:'保税蔵置場など。輸入許可が出て、はじめて国内の貨物になる。'},
+  {q:'輸入の手続きで、関税・消費税を納めるのはいつか。',c:['輸入申告のあと、輸入許可の前','船に積む前','倉庫に届いたあと','商品が売れたあと'],ex:'原則として、納税してから輸入許可となる。'},
+  {q:'海上輸送で使われ、貨物を受け取る権利を表す書類はどれか。',c:['B/L(船荷証券)','AWB(航空運送状)','ASN','宅配の送り状'],ex:'Bill of Lading。航空の AWB は、受け取る権利を表す有価証券ではない点がちがう。'}]},
+{id:'i2',who:'hatano',t:'貿易の条件(インコタームズ)',g:'sort',
+ lv:{buckets:['EXW(工場渡し)','FOB(本船渡し)','CIF(運賃保険料込み)','DDP(関税込み持込渡し)'],cards:[
+  ['売り手は自分の工場・倉庫で引き渡すだけ。輸出の手続きも買い手が行う',0,''],
+  ['売り手が輸出港で本船に積み込むまでを負担する。海上の運賃は買い手',1,''],
+  ['売り手が輸入港までの海上運賃と保険料を払う。危険は船に積んだときに買い手へ移る',2,''],
+  ['売り手が買い手の指定の場所まで運び、輸入の通関と関税も負担する',3,''],
+  ['売り手の負担が最も少ない',0,''],
+  ['売り手の負担が最も大きい',3,'']]},
+ story:['海外の取引先との契約書に「FOB」や「CIF」と書いてあります。これで、運賃と危険の分かれ目が決まるんです。','それぞれの条件の説明を仕分けてください。'],
+ card:{t:'インコタームズ(貿易の条件)',b:['インコタームズは、売り手と買い手の費用と危険(リスク)の分かれ目を決める国際的な規則(いまの版は 2020)','EXW(工場渡し)は売り手の負担が最小、DDP(関税込み持込渡し)は最大','FOB と CIF は海上輸送用。どちらも危険は「本船に積んだとき」に移る。CIF は売り手が運賃と保険料も払う']},
+ qs:[
+  {q:'CIF の条件で、海上輸送中の危険(リスク)を負うのはだれか。',c:['買い手(船に積んだときに危険が移る)','売り手(輸入港に着くまで)','船会社だけ','税関'],ex:'CIF は売り手が運賃・保険料を払うが、危険は船積みのときに買い手へ移る。まちがえやすい点。'},
+  {q:'インコタームズの説明として正しいものはどれか。',c:['貿易での費用と危険の分担を定めた、国際商業会議所の規則','国ごとの関税率の表','船の大きさの規格','通関業者の資格'],ex:'ICC(国際商業会議所)が定める。現在は Incoterms 2020。'},
+  {q:'売り手が輸入国での通関と関税まで負担する条件はどれか。',c:['DDP','EXW','FOB','CIF'],ex:'Delivered Duty Paid(関税込み持込渡し)。'}]},
+{id:'i3',who:'naruse',t:'空か、海か',g:'sort',
+ lv:{buckets:['航空輸送','海上コンテナ輸送'],cards:[
+  ['半導体・電子部品など、軽くて高価な物',0,''],
+  ['自動車部品をまとめて大量に、安く運ぶ',1,''],
+  ['急ぎの医薬品',0,''],
+  ['到着まで数週間かかるが、重さあたりの運賃が安い',1,''],
+  ['運賃の計算で、6,000cm³=1kg の容積換算を使う',0,''],
+  ['20フィート・40フィートの箱(TEU で数える)に詰める',1,''],
+  ['生の魚や花など、鮮度が大事な物',0,'']]},
+ story:['成田から運ぶか、港から船で運ぶか。荷物の性格で決まります。','航空と海上、それぞれに向く荷物と特徴を仕分けてください。'],
+ card:{t:'航空と海上',b:['航空:速い(数日)が運賃が高い。軽くて高価な物・急ぐ物・鮮度が大事な物','海上:遅い(数週間)が大量に安く運べる。重い物・かさばる物・急がない物','モーダルシフト(トラックから鉄道・船へ)は、国内の長距離での CO2 と人手の削減に使われる']},
+ qs:[
+  {q:'国内の長距離輸送を、トラックから鉄道や船に切りかえることを何というか。',c:['モーダルシフト','ドレージ','クロスドック','ピッキング'],ex:'CO2 の削減と、ドライバー不足への対策になる。JR の12フィートコンテナは5トン積み。'},
+  {q:'航空輸送が向いている貨物として、最も適切なものはどれか。',c:['急ぎの医薬品','大量の石炭','砂利','大型の建設機械'],ex:'運賃が高いので、急ぎ・高価・軽い物。'},
+  {q:'海上コンテナ輸送の特徴として正しいものはどれか。',c:['大量の荷物を安く運べるが、時間がかかる','航空より速い','重い物は運べない','運賃が最も高い'],ex:'重さあたりの運賃は、航空よりずっと安い。'}]}
+]);
+addMissions('dx',[
+{id:'d1',who:'mori',t:'システムとロボット',g:'sort',
+ lv:{buckets:['WMS(倉庫管理システム)','TMS(輸配送管理システム)','AGV・AMR(搬送ロボット)','RFID'],cards:[
+  ['どの棚に何がいくつあるかを管理し、ピッキングの指示を出す',0,''],
+  ['配車を組み、ルートと運行の記録を管理する',1,''],
+  ['棚や台車を、作業者のところまで自動で運ぶ',2,''],
+  ['電波で、箱の中のタグを離れた所からまとめて読み取る',3,''],
+  ['入荷・格納・出荷の実績を記録し、在庫を引き当てる',0,''],
+  ['トラックの位置と到着予定を、荷主に知らせる',1,''],
+  ['決められた経路を走るものと、自分で経路を考えて走るものがある',2,'決められた経路=AGV、自分で判断=AMR。'],
+  ['バーコードとちがい、1つずつ向きをそろえて読まなくてよい',3,'']]},
+ story:['狭山日高センターの森です。物流DX には、いろいろな道具があります。','それぞれの道具が何をするものか、仕分けてください。'],
+ card:{t:'物流の仕組み(DX)',b:['WMS:倉庫の在庫・ロケーション・入出荷の指示と記録。TMS:配車・ルート・運行の管理','AGV(無人搬送車)は決められた経路、AMR(自律走行搬送ロボット)は自分で経路を判断して走る','RFID は電波で離れたタグをまとめて読める。バーコードは1つずつ見える位置で読む']},
+ qs:[
+  {q:'AMR の説明として正しいものはどれか。',c:['周りを認識して、自分で経路を判断しながら走る搬送ロボット','床のテープにそって決められた経路だけを走る搬送車','トラックの運転を記録する装置','バーコードの一種'],ex:'Autonomous Mobile Robot。レイアウトを変えやすい。'},
+  {q:'RFID の特徴として正しいものはどれか。',c:['離れた所から、複数のタグをまとめて読み取れる','1つずつ、ラベルが見える向きにしないと読めない','電気がなくても文字が光る','紙に印刷した線を読む'],ex:'段ボールの中のタグも読める。タグの費用が課題。'},
+  {q:'WMS の役割として、最も適切なものはどれか。',c:['在庫とロケーションを管理し、入荷・格納・ピッキング・出荷を指示する','トラックの配車とルートを決める','社員の勤怠を管理する','工場の生産計画を立てる'],ex:'Warehouse Management System。配車・ルートは TMS。'}]},
+{id:'d2',who:'mori',t:'自動化の前に',g:'order',
+ lv:{items:['現状を見える化する(作業の時間と量のデータを集める)','課題と目標(KPI)を決める','作業のやり方をそろえる(標準化・5S)','一部の工程で小さく試す','本格的に導入し、効果を測って直す'],
+  why:'データで現状をつかみ → 目標を決め → やり方をそろえてから → 小さく試し → 広げる。ばらばらのやり方のまま機械にすると、むだまで自動化してしまう。'},
+ story:['「自動倉庫を入れれば全部解決」と言う人がいますが、順番をまちがえると失敗します。','物流DX を進める順番を、並べてください。'],
+ card:{t:'自動化の前に整える',b:['まずデータで現状をつかむ(どこに時間がかかっているか)','目標(KPI)を決め、作業を標準化してから自動化する。ばらばらの作業をそのまま機械にすると失敗しやすい','小さく試して(試験導入)、効果を測りながら広げる']},
+ qs:[
+  {q:'作業を標準化してから自動化する理由として、最も適切なものはどれか。',c:['人によってちがう、むだの多いやり方のまま機械にすると、効果が出にくいから','標準化すると機械が安くなる法律があるから','自動化すると標準化ができなくなるから','標準化は自動化のあとでしかできないから'],ex:'「むだを自動化しない」。先にやり方をそろえ、むだを取る。'},
+  {q:'5S の5つにふくまれないものはどれか。',c:['節約','整理','整頓','しつけ'],ex:'整理・整頓・清掃・清潔・しつけ。'},
+  {q:'バース予約システムの効果として、最も適切なものはどれか。',c:['トラックの到着を分散させ、荷待ち時間を減らす','倉庫の棚をふやす','商品の値段を決める','輸入の関税を減らす'],ex:'到着の時間を予約して、待ちと混雑を減らす。荷待ちの記録も取れる。'}]},
+{id:'d3',who:'mori',t:'荷待ちはどれだけ減った?',g:'calc',
+ lv:{gens:['berth','berthRate','berth','berthRate']},
+ story:['バース予約を入れる前と後で、トラックの荷待ちを測りました。','どれだけ時間が減ったかを計算して、荷主さんに報告したいんです。'],
+ card:{t:'荷待ちを減らす効果',b:['減った時間=台数×(前の荷待ち−後の荷待ち)','ドライバーの拘束時間が減り、1日に回れる件数がふえる','荷待ちの記録は、改正物流効率化法の取り組みの報告にも使える']},
+ qs:[
+  {q:'1日40台のトラックの荷待ちが、平均90分から30分に減った。1日で減った荷待ちは合計何時間か。',c:['40時間','60時間','2,400時間','20時間'],ex:'40台×60分=2,400分=40時間。'},
+  {q:'荷待ちが減ることで、ドライバーにとってよいこととして最も適切なものはどれか。',c:['拘束時間が減り、休息や運転に時間を使える','運賃が必ず上がる','運転免許がいらなくなる','トラックが軽くなる'],ex:'荷待ちも拘束時間。減らせば時間のルールを守りやすくなる。'},
+  {q:'荷待ちが起きる原因として、最も適切でないものはどれか。',c:['トラックの色','トラックの到着が同じ時間に集中する','倉庫の作業の人手が足りない','荷物がパレットに載っておらず、手で積み降ろしする'],ex:'到着の集中・人手不足・手で積み降ろす荷役が主な原因。'}]}
+]);
+addMissions('kaizen',[
+{id:'x1',who:'kashiwagi',t:'共同配送の効果',g:'calc',
+ lv:{gens:['kyodo','kyodoCut','kyodo','kyodoCut']},
+ story:['柏の近くで、3つの会社がそれぞれ4t車で同じスーパーへ届けています。どの車もすいています。','1台にまとめたら、積載率はどうなるでしょう。共同配送の効果を計算してください。'],
+ card:{t:'共同配送',b:['いくつもの荷主の荷を1台にまとめて運ぶ。積載率が上がり、台数・CO2・ドライバーの時間が減る','届け先(スーパーなど)の荷受けの回数も減る','荷主どうしで、時間・荷姿(パレット)・情報(伝票やデータ)をそろえることが成功のカギ']},
+ qs:[
+  {q:'4t車(最大4,000kg)3台が、それぞれ1,200kg・1,000kg・800kg を同じ届け先へ運んでいる。1台にまとめたときの積載率はどれか。',c:['75%','30%','100%','25%'],ex:'合計3,000kg÷4,000kg=75%。台数は3台から1台に。'},
+  {q:'共同配送を進めるうえで大事なこととして、最も適切なものはどれか。',c:['荷主どうしで納品の時間・パレット・データの形をそろえる','荷主ごとに別の伝票の形を使い続ける','それぞれの荷主が別のトラックで運ぶ','積載率を下げる'],ex:'「標準化」が共同化の前提。'},
+  {q:'中継輸送の説明として正しいものはどれか。',c:['長距離の運行を途中で乗りかえ・トレーラーの交換をして、ドライバーが日帰りできるようにする','荷物を倉庫で中継せずに直接運ぶ','船の途中で荷物を降ろす','宅配便を途中で配達する'],ex:'例:東京と大阪の中間あたりで乗りかえ、それぞれ出発地へもどる。'}]},
+{id:'x2',who:'kuramochi',t:'ECRS で改善する',g:'sort',
+ lv:{buckets:['E 排除(やめる)','C 結合(まとめる)','R 交換(入れかえる)','S 簡素化(かんたんにする)'],cards:[
+  ['だれも読んでいない日報の印刷をやめる',0,''],
+  ['入荷検品と格納を、同じ人が続けて行う',1,''],
+  ['ピッキングのリストを、棚を回る順番に入れかえる',2,''],
+  ['手書きの伝票を、バーコードの読み取りに変える',3,''],
+  ['二重にしていた目視の確認をやめ、バーコード検品の1回にする',0,'ダブルチェックの片方をやめる=排除。'],
+  ['A品の置き場所を、出荷口の近くと入れかえる',2,''],
+  ['2回に分けていた同じ届け先への配送を、1回にまとめる',1,'']]},
+ story:['最後に教えるのは、改善の考え方だ。改善は、思いつきではなく順番でやる。','ECRS の4つに、センターの改善案を仕分けなさい。'],
+ card:{t:'改善の ECRS',b:['E 排除:その作業をやめられないか。C 結合:まとめられないか','R 交換:順番や場所を入れかえられないか。S 簡素化:もっとかんたんにできないか','E → C → R → S の順に考えると、効果の大きい改善から見つかりやすい']},
+ qs:[
+  {q:'改善の ECRS で、最初に考えるとよいものはどれか。',c:['E 排除(その作業をやめられないか)','S 簡素化','R 交換','C 結合'],ex:'やめられれば効果が最も大きい。E → C → R → S の順に考える。'},
+  {q:'「入荷の検品と格納を、同じ人が続けて行う」は ECRS のどれか。',c:['C 結合','E 排除','R 交換','S 簡素化'],ex:'2つの作業をまとめた=結合。'},
+  {q:'物流の改善の進め方として、最も適切なものはどれか。',c:['データで現状をつかみ、打ち手を試し、効果を測って続ける','思いついた改善を、測らずにすぐ全部に広げる','問題が起きるまで何もしない','ほかのセンターのやり方を、そのまままねるだけにする'],ex:'PDCA。現状の把握 → 計画 → 実行 → 効果の測定 → 定着。'}]},
+{id:'x3',who:'kashiwagi',t:'センターの型と3PL',g:'sort',
+ lv:{buckets:['DC(在庫型センター)','TC(通過型センター)','PC(流通加工センター)'],cards:[
+  ['在庫を持ち、注文に合わせてピッキングして出荷する',0,''],
+  ['在庫を持たず、入ってきた荷を届け先ごとに仕分けてすぐ出す',1,''],
+  ['値札つけ・セット組み・カットなどの加工をしてから出す',2,''],
+  ['いくつもの取引先の荷を集め、店ごとにまとめて届ける(クロスドック)',1,''],
+  ['欠品を防ぐため、一定の在庫を置いておく',0,''],
+  ['生鮮食品を、店で売れる大きさにパック詰めする',2,'']]},
+ story:['坂東ロジスティクスは3PL。荷主の物流を、まるごと引き受ける会社です。','センターの型によって、仕事のやり方がちがいます。DC・TC・PC を仕分けてください。'],
+ card:{t:'物流センターの型と3PL',b:['DC(在庫型):在庫を持ち、注文に応じてピッキング・出荷。TC(通過型):在庫を持たず通過させて仕分ける(クロスドック)','PC(流通加工型):値札つけ・セット組み・パック詰めなどの加工をする','3PL:荷主に代わって、物流の企画から運営までをまとめて請け負う']},
+ qs:[
+  {q:'TC(通過型センター)の説明として正しいものはどれか。',c:['在庫を持たず、入ってきた荷を仕分けてすぐに出荷する','在庫を多く持ち、注文を待つ','商品を製造する','荷物を長い期間保管する'],ex:'クロスドッキング。いくつもの取引先の荷をまとめて店へ届け、店の荷受けの手間を減らす。'},
+  {q:'流通加工にふくまれる作業として、最も適切なものはどれか。',c:['値札つけ・セット組み','トラックの運転','税関への申告','発注点の計算'],ex:'倉庫で商品に手を加える作業。'},
+  {q:'3PL(サードパーティー・ロジスティクス)の説明として正しいものはどれか。',c:['荷主に代わって、物流の企画から運営までをまとめて請け負う','3台のトラックで運ぶこと','3つの倉庫を持つこと','3回まで再配達すること'],ex:'荷主でも買い手でもない第三者が、物流を包括的に引き受ける。'}]}
+]);
+
+/* ============================================================
+   3. 用語(用語ロボ)と、計算の問題のつくり方
+   ============================================================ */
+var GLOSS=[
+ ['3PL','サードパーティー・ロジスティクス。荷主に代わって、物流の企画から運営までをまとめて請け負うこと'],
+ ['ASN','事前出荷通知。入荷の前に送られる、品目・数量・到着予定のデータ'],
+ ['バース','トラックをつけて荷を積み降ろしする場所'],
+ ['バース予約','トラックの到着時刻を予約して、荷待ちを減らす仕組み'],
+ ['荷待ち','トラックが荷の積み降ろしの順番を待つ時間。拘束時間に入る'],
+ ['荷役','荷物の積み降ろし・運搬などの作業'],
+ ['検品','品番・数量・状態が予定どおりかを確かめる作業'],
+ ['格納','入荷した物を、決めた保管場所(ロケーション)に置くこと'],
+ ['ロケーション','倉庫の中の住所(棚の番地)'],
+ ['固定ロケーション','品目ごとに置き場所を決めておく方式'],
+ ['フリーロケーション','空いている場所に置き、場所をシステムで管理する方式'],
+ ['ABC分析','出荷や売上の多い順に品目をA・B・Cに分け、重点を決める方法'],
+ ['ゴールデンゾーン','棚で取りやすい腰から肩の高さ'],
+ ['FIFO','先入れ先出し。先に入った物から先に出す'],
+ ['FEFO','期限の早い物から先に出す'],
+ ['ロット','同じ条件で作られた製造の単位'],
+ ['入数','1ケースに入っている数(いりすう)'],
+ ['パレット','荷物をまとめて載せる台。日本の標準は T11型(1100×1100mm)'],
+ ['T11型','1100mm×1100mm の標準パレット'],
+ ['ピッキング','注文に合わせて、棚から商品を取り出す作業'],
+ ['摘み取り方式','注文ごとに倉庫を回って商品を集めるピッキング(シングルピッキング)'],
+ ['種まき方式','まとめて取ってから、届け先ごとに分けるピッキング(トータルピッキング)'],
+ ['DPS','デジタルピッキングシステム。棚のランプで取る場所と数を示す'],
+ ['DAS','デジタルアソートシステム。種まきの仕分け先と数を示す'],
+ ['誤出荷率','出荷の件数のうち、まちがえて出荷した割合'],
+ ['ハンディターミナル','バーコードを読み取る、手持ちの端末'],
+ ['送り状','荷物に貼る、届け先などを書いた伝票'],
+ ['容積重量','かさを重さに換算した重さ。運賃は実際の重さと大きいほうで決まる'],
+ ['容積勝ち','重さより先に荷台のスペースがいっぱいになる荷物'],
+ ['重量勝ち','スペースより先に重さの上限に達する荷物'],
+ ['積載率','トラックの積める量のうち、実際に積んだ割合'],
+ ['実車率','走った距離のうち、荷物を積んで走った距離の割合'],
+ ['過積載','最大積載量をこえて積むこと。法律違反'],
+ ['貸切便','トラック1台を1つの荷主で借り切る運び方(チャーター)'],
+ ['路線便','いくつもの荷主の小口の荷を、ターミナルで積みかえて運ぶ運び方(特別積合せ)'],
+ ['ミルクラン','いくつもの仕入れ先を順に回って集荷する方式'],
+ ['共同配送','いくつもの荷主の荷を1台にまとめて配送すること'],
+ ['中継輸送','長距離の運行を途中で乗りかえ、ドライバーが日帰りできるようにする方式'],
+ ['モーダルシフト','トラックの輸送を、鉄道や船に切りかえること'],
+ ['発注点','在庫がこの数を下回ったら発注する、という目安の数'],
+ ['リードタイム','発注してから届くまでの時間'],
+ ['安全在庫','需要のばらつきや遅れに備えて持つ在庫'],
+ ['定量発注方式','発注点を下回ったら、決まった量を発注する方式'],
+ ['定期発注方式','決まった間隔で、必要な量を計算して発注する方式'],
+ ['ダブルビン','2つの箱の1つが空になったら1箱分を発注する、かんたんな定量発注'],
+ ['在庫回転率','一定期間の出荷額÷平均在庫額。在庫がどれだけよく動いているか'],
+ ['在庫精度','帳簿と実物が一致している割合'],
+ ['循環棚卸','区画ごとに少しずつ順番に行う棚卸'],
+ ['物流ABC','活動ごとに物流の費用を計算する方法(活動基準原価計算)'],
+ ['KPI','目標に向けた進み具合を測る大事な指標'],
+ ['改善基準告示','トラックドライバーの拘束時間・休息期間・運転時間などの基準'],
+ ['拘束時間','始業から終業までの時間(休憩・荷待ちも入る)'],
+ ['休息期間','仕事の終わりから、次の仕事の始まりまでの時間'],
+ ['2024年問題','ドライバーの時間外労働の上限などで、運べる量が不足するおそれがある問題'],
+ ['CLO','物流統括管理者。一定規模以上の荷主が選ぶ、物流の責任者'],
+ ['改正物流効率化法','荷主・物流事業者に荷待ちの短縮や積載効率の向上を求める法律(2024年5月公布)'],
+ ['TEU','20フィートコンテナ1本を1とする数え方'],
+ ['ドレージ','港のコンテナをトラックで運ぶこと'],
+ ['保税地域','輸入の許可が出る前の外国貨物を、関税を納めずに置ける場所'],
+ ['通関','税関に輸出入の申告をして、許可を受ける手続き'],
+ ['B/L','船荷証券。海上の貨物を受け取る権利を表す書類'],
+ ['AWB','航空運送状。航空貨物の運送の書類'],
+ ['インコタームズ','貿易で売り手と買い手の費用と危険の分担を決める国際的な規則'],
+ ['FOB','本船渡し。売り手は輸出港で船に積むまでを負担'],
+ ['CIF','運賃保険料込み。売り手が運賃と保険料を払い、危険は船積みのときに移る'],
+ ['DDP','関税込み持込渡し。売り手が輸入の通関と関税まで負担'],
+ ['WMS','倉庫管理システム'],
+ ['TMS','輸配送管理システム'],
+ ['AGV','無人搬送車。決められた経路を走る'],
+ ['AMR','自律走行搬送ロボット。自分で経路を判断して走る'],
+ ['RFID','電波でタグを読み取る仕組み。まとめて・離れて読める'],
+ ['DC','在庫型の物流センター'],
+ ['TC','通過型の物流センター。在庫を持たずに仕分けて出す'],
+ ['クロスドック','入ってきた荷を保管せずに、仕分けてすぐ出すこと'],
+ ['PC','流通加工をする物流センター'],
+ ['流通加工','値札つけ・セット組み・パック詰めなど、倉庫で商品に手を加える作業'],
+ ['ECRS','改善の4つの見方:排除・結合・交換・簡素化'],
+ ['5S','整理・整頓・清掃・清潔・しつけ'],
+ ['圏央道','首都圏中央連絡自動車道。都心から40〜60kmほどの外側の環状道路'],
+ ['外環道','東京外かく環状道路。都心から15kmほどの環状道路']
+];
+/* 計算の問題のつくり方。r=乱数、それぞれ {q:問題, a:答え, u:単位, d:小数の桁, ex:解き方} を返す */
+function rnd(a,b){return a+Math.floor(Math.random()*(b-a+1));}
+function pickOne(a){return a[Math.floor(Math.random()*a.length)];}
+function r1(x){return Math.round(x*10)/10;}
+function fmtN(x){var p=String(x).split('.');return p[0].replace(/\B(?=(\d{3})+(?!\d))/g,',')+(p[1]?'.'+p[1]:'');}
+var SIZES=[60,80,100,120,140,160];
+var CALC_GEN={
+ irisu:function(){var n=pickOne([12,20,24,30]),c=pickOne([6,8,10]),d=pickOne([4,5,6]);return {q:'1ケース'+n+'個入りの冷凍ギョーザ。1パレットには、1段に'+c+'ケースずつ、'+d+'段積む。1パレットで何個になるか。',a:n*c*d,u:'個',ex:n+'個×'+c+'ケース×'+d+'段='+fmtN(n*c*d)+'個。'};},
+ cases:function(){var n=pickOne([12,24,36]),x=rnd(300,900);return {q:'注文は'+x+'個。1ケース'+n+'個入り。ケースのまま出せるのは何ケースか(端数はバラで出す)。',a:Math.floor(x/n),u:'ケース',ex:x+'÷'+n+'='+Math.floor(x/n)+' あまり '+(x%n)+'。ケースは'+Math.floor(x/n)+'ケース。'};},
+ bara:function(){var n=pickOne([12,24,36]),x=rnd(300,900);while(x%n===0)x++;return {q:'注文は'+x+'個。1ケース'+n+'個入り。ケースで出したあと、バラで出すのは何個か。',a:x%n,u:'個',ex:x+'÷'+n+'='+Math.floor(x/n)+' あまり '+(x%n)+'。バラは'+(x%n)+'個。'};},
+ pallets:function(){var k=pickOne([40,48,50,60]),x=rnd(130,470);while(x%k===0)x++;return {q:'1パレットに'+k+'ケースずつ積む。'+x+'ケースを運ぶには、パレットは何枚いるか。',a:Math.ceil(x/k),u:'枚',ex:x+'÷'+k+'='+r1(x/k)+'… 端数にも1枚使うので、切り上げて'+Math.ceil(x/k)+'枚。'};},
+ size:function(){var a,b,c,s;do{a=rnd(15,55);b=rnd(12,45);c=rnd(8,35);s=a+b+c;}while(s>160||SIZES.indexOf(s)>=0);var z=SIZES.filter(function(v){return v>=s;})[0];return {q:'箱は 縦'+a+'cm・横'+b+'cm・高さ'+c+'cm。宅配の何サイズか(60・80・100・120・140・160 のどれかを入力)。',a:z,u:'サイズ',ex:'3辺の合計は '+a+'+'+b+'+'+c+'='+s+'cm。'+z+'cm以内なので'+z+'サイズ。'};},
+ sizeSum:function(){var a=rnd(20,50),b=rnd(15,40),c=rnd(10,30);return {q:'箱は 縦'+a+'cm・横'+b+'cm・高さ'+c+'cm。3辺の合計は何cmか。',a:a+b+c,u:'cm',ex:a+'+'+b+'+'+c+'='+(a+b+c)+'cm。'};},
+ airvol:function(){var L=pickOne([50,60,80,100,120]),W=pickOne([40,50,60,80]),H=pickOne([30,40,50,60]);var v=r1(L*W*H/6000);return {q:'航空貨物の箱が 縦'+L+'cm・横'+W+'cm・高さ'+H+'cm。容積重量は何kgか(÷6,000。小数第1位まで)。',a:v,u:'kg',d:1,ex:L+'×'+W+'×'+H+'='+fmtN(L*W*H)+'cm³。÷6,000='+v+'kg。'};},
+ airCharge:function(){var L=pickOne([60,80,100]),W=pickOne([50,60,80]),H=pickOne([40,50,60]);var v=r1(L*W*H/6000),w=pickOne([r1(v*0.4),r1(v*0.7),r1(v*1.3)]);var c=Math.max(v,w);return {q:'縦'+L+'cm・横'+W+'cm・高さ'+H+'cm、実際の重さ'+w+'kg の航空貨物。運賃の計算に使う重さは何kgか(小数第1位まで)。',a:c,u:'kg',d:1,ex:'容積重量は '+fmtN(L*W*H)+'÷6,000='+v+'kg。実際の重さ'+w+'kg と比べて大きいほうの '+c+'kg。'};},
+ truckvol:function(){var L=pickOne([1.1,1.2]),W=pickOne([1.0,1.1]),H=pickOne([0.8,1.0,1.2,1.5]);var m=Math.round(L*W*H*1000)/1000,k=Math.round(m*280);return {q:'路線便の荷物が、縦'+L+'m・横'+W+'m・高さ'+H+'m。1㎥=280kg で換算すると、容積換算の重さは何kgか(整数に四捨五入)。',a:k,u:'kg',ex:L+'×'+W+'×'+H+'='+m+'㎥。×280='+r1(m*280)+' → '+k+'kg。'};},
+ hatchu:function(){var d=pickOne([30,40,45,50,60,80]),L=rnd(3,7),ss=pickOne([20,30,40,50,60,80,100]);return {q:'1日の平均出荷量'+d+'個、調達リードタイム'+L+'日、安全在庫'+ss+'個。発注点は何個か。',a:d*L+ss,u:'個',ex:d+'×'+L+'+'+ss+'='+(d*L+ss)+'個。'};},
+ anzen:function(){var s=pickOne([10,20,30,40]),L=pickOne([4,9,16]);var a=r1(1.65*s*Math.sqrt(L));return {q:'需要の標準偏差が1日'+s+'個、リードタイム'+L+'日、安全係数1.65。安全在庫は何個か(小数第1位まで)。',a:a,u:'個',d:1,ex:'1.65×'+s+'×√'+L+'=1.65×'+s+'×'+Math.sqrt(L)+'='+a+'個。'};},
+ kaiten:function(){var inv=pickOne([100,150,200,250,300,400]),k=pickOne([4,5,6,8,10,12]);return {q:'年間の出荷額(原価)'+fmtN(inv*k)+'万円、平均在庫額'+inv+'万円。在庫回転率は何回か。',a:k,u:'回',ex:fmtN(inv*k)+'÷'+inv+'='+k+'回。'};},
+ kdays:function(){var d=pickOne([40,50,80,120,150]),n=pickOne([6,8,10,12,15]);return {q:'平均在庫'+fmtN(d*n)+'ケース、1日の出荷量'+d+'ケース。在庫は何日分か(在庫回転日数)。',a:n,u:'日',ex:fmtN(d*n)+'÷'+d+'='+n+'日分。'};},
+ seido:function(){var all=pickOne([200,250,400,500]),bad=rnd(2,12);var a=r1((all-bad)/all*100);return {q:'ロケーションを'+all+'か所調べたら、帳簿と実物が合わなかったのは'+bad+'か所。在庫精度は何%か(小数第1位まで)。',a:a,u:'%',d:1,ex:'('+all+'−'+bad+')÷'+all+'×100='+a+'%。'};},
+ abc:function(){var t=pickOne([0.2,0.3,0.4,0.5,0.6,0.8]),y=pickOne([25,30,35,40]);var a=r1(t*y);return {q:'ピッキング1行に'+t+'分かかる。1分あたりの費用(人件費など)は'+y+'円。1行あたりの費用は何円か。',a:a,u:'円',d:1,ex:t+'×'+y+'='+a+'円。'};},
+ abc2:function(){var a1=pickOne([0.2,0.3,0.4]),a2=pickOne([0.3,0.5,0.6]),a3=pickOne([0.2,0.3]),y=pickOne([30,40]);var tot=r1(a1+a2+a3),c=r1(tot*y);return {q:'1ケースあたり、入荷検品'+a1+'分・格納'+a2+'分・出荷検品'+a3+'分。1分あたりの費用は'+y+'円。1ケースあたりの費用は何円か。',a:c,u:'円',d:1,ex:'('+a1+'+'+a2+'+'+a3+')='+tot+'分。×'+y+'='+c+'円。'};},
+ ratio:function(){var s=pickOne([5,8,10,12,20,25]),p=pickOne([3,4,4.5,5,6,7.5]);var c=Math.round(s*100000000*p/100/10000);return {q:'売上高'+s+'億円、物流コスト'+fmtN(c)+'万円。売上高物流コスト比率は何%か(小数第1位まで)。',a:p,u:'%',d:1,ex:fmtN(c)+'万円÷'+s+'億円='+p+'%。'};},
+ share:function(){var tot=pickOne([4000,5000,6000,8000]),pc=pickOne([52,55,58,60]);var t=tot*pc/100;return {q:'物流コスト'+fmtN(tot)+'万円のうち、輸送費が'+fmtN(t)+'万円。輸送費の割合は何%か。',a:pc,u:'%',d:1,ex:fmtN(t)+'÷'+fmtN(tot)+'×100='+pc+'%。'};},
+ berth:function(){var n=pickOne([20,30,40,50,60]),b=pickOne([60,75,90,120]),a=pickOne([20,30,40]);var h=r1(n*(b-a)/60);return {q:'1日'+n+'台のトラックの荷待ちが、平均'+b+'分から'+a+'分に減った。1日で減った荷待ちは合計何時間か(小数第1位まで)。',a:h,u:'時間',d:1,ex:n+'台×('+b+'−'+a+')分='+fmtN(n*(b-a))+'分。÷60='+h+'時間。'};},
+ berthRate:function(){var b=pickOne([60,80,90,120]),a=pickOne([15,20,30,45]);var p=r1((b-a)/b*100);return {q:'1台あたりの荷待ちが'+b+'分から'+a+'分に減った。何%減ったか(小数第1位まで)。',a:p,u:'%',d:1,ex:'('+b+'−'+a+')÷'+b+'×100='+p+'%。'};},
+ kyodo:function(){var x=[rnd(6,14)*100,rnd(5,12)*100,rnd(4,10)*100];while(x[0]+x[1]+x[2]>4000)x[0]-=100;var s=x[0]+x[1]+x[2],p=r1(s/4000*100);return {q:'4t車(最大4,000kg)3台が、同じスーパーへそれぞれ '+fmtN(x[0])+'kg・'+fmtN(x[1])+'kg・'+fmtN(x[2])+'kg を運んでいる。1台にまとめたときの積載率は何%か(小数第1位まで)。',a:p,u:'%',d:1,ex:'合計'+fmtN(s)+'kg÷4,000kg×100='+p+'%。'};},
+ kyodoCut:function(){var x=[rnd(10,30)*100,rnd(8,25)*100,rnd(8,25)*100,rnd(5,20)*100];var s=x.reduce(function(a,b){return a+b;},0),n=Math.ceil(s/4000);return {q:'4社がそれぞれ4t車(最大4,000kg)1台で、'+x.map(fmtN).join('kg・')+'kg を運んでいる。まとめて運ぶと、4t車は何台ですむか。',a:n,u:'台',ex:'合計'+fmtN(s)+'kg÷4,000kg='+r1(s/4000)+' → 切り上げて'+n+'台(4台から'+(4-n)+'台減る)。'};}
+};
+
+/* ============================================================
+   4. 関東の地図(模式図。道路と位置は大まか)
+   kantoMap({act:'mis', marks:{場所:[{lbl,col,t}]}, hl:{場所:'ok'|'ng'|'on'}, route:[場所...], label, names:true})
+   ============================================================ */
+var ROADS=[
+ {n:'東名',   c:'#7A8696', p:'M500,330 L440,392 L275,470 L130,520 L0,548', lx:150,ly:508},
+ {n:'中央道', c:'#7A8696', p:'M500,330 L400,328 L272,322 L0,316', lx:120,ly:306},
+ {n:'関越道', c:'#7A8696', p:'M500,330 L430,300 L330,252 L200,120 L120,0', lx:205,ly:104},
+ {n:'東北道', c:'#7A8696', p:'M500,330 L518,250 L520,145 L532,0', lx:540,ly:52},
+ {n:'常磐道', c:'#7A8696', p:'M500,330 L590,292 L650,250 L690,170 L790,0', lx:742,ly:70},
+ {n:'東関東道',c:'#7A8696', p:'M500,330 L600,350 L700,340 L840,310 L935,296', lx:880,ly:290},
+ {n:'湾岸線', c:'#3F8FC6', p:'M455,600 L470,560 L496,500 L520,452 L545,388 L600,382 L640,372 L700,410 L735,450', lx:704,ly:470},
+ {n:'アクアライン',c:'#3F8FC6',p:'M566,500 L640,540 L700,566', lx:612,ly:556}
+];
+var RING_KEN='M445,620 L330,560 L275,470 L262,390 L272,320 L300,230 L390,170 L520,145 L680,170 L760,240 L810,300 L830,380 L790,450 L762,520 L712,572';
+var RING_GAI='M430,300 Q470,245 560,262 Q622,282 638,368';
+function kantoMap(opt){opt=opt||{};var o='',mk=opt.marks||{},hl=opt.hl||{};
+  o+='<rect width="1000" height="680" fill="#EEF1E8"/>';
+  // 海:相模湾・東京湾・太平洋(房総・鹿島灘)
+  o+='<path d="M0,630 Q150,590 300,612 Q380,626 420,680 L0,680Z" fill="#BFDCEF"/>';
+  o+='<path d="M420,680 L440,606 L458,540 L470,470 L486,430 L512,410 L548,372 L600,378 L640,392 L690,420 L724,470 L716,540 L688,600 L668,680Z" fill="#BFDCEF"/>';
+  o+='<path d="M1000,40 L975,140 L960,250 L948,322 L900,385 L845,470 L812,560 L765,640 L725,680 L1000,680Z" fill="#BFDCEF"/>';
+  // 埋め立て地(羽田・東扇島・大井)
+  o+='<path d="M506,440 L536,436 L540,466 L510,470Z" fill="#E3E7DD"/><path d="M552,490 L582,486 L586,512 L556,516Z" fill="#E3E7DD"/><path d="M532,376 L558,372 L560,398 L536,402Z" fill="#E3E7DD"/>';
+  // 都県の名前(大きく薄く)
+  [['群馬',170,80],['栃木',600,40],['茨城',820,140],['埼玉',390,110],['東京',380,372],['神奈川',300,600],['千葉',790,420]].forEach(function(p){o+='<text x="'+p[1]+'" y="'+p[2]+'" class="km-pref">'+p[0]+'</text>';});
+  o+='<text x="600" y="620" class="km-sea">東京湾</text><text x="900" y="620" class="km-sea">太平洋</text>';
+  // 道路
+  o+='<path d="'+RING_KEN+'" class="km-ring"/><text x="236" y="402" class="km-rl">圏央道</text>';
+  o+='<path d="'+RING_GAI+'" class="km-ring2"/><text x="566" y="252" class="km-rl2">外環道</text>';
+  ROADS.forEach(function(r){o+='<path d="'+r.p+'" class="km-road" stroke="'+r.c+'"/><text x="'+r.lx+'" y="'+r.ly+'" class="km-rn">'+r.n+'</text>';});
+  o+='<circle cx="500" cy="330" r="20" class="km-c1"/>';
+  // 道順の線
+  if(opt.route&&opt.route.length>1){var d='';opt.route.forEach(function(id,i){var p=PLACES[id];d+=(i?'L':'M')+p.x+','+p.y;});o+='<path d="'+d+'" class="km-route"/>';
+    opt.route.forEach(function(id,i){if(!i)return;var a=PLACES[opt.route[i-1]],b=PLACES[id];var mx=(a.x+b.x)/2,my=(a.y+b.y)/2;o+='<circle cx="'+mx+'" cy="'+my+'" r="11" fill="#C8161D"/><text x="'+mx+'" y="'+(my+4.5)+'" class="km-step">'+i+'</text>';});}
+  // 場所
+  Object.keys(PLACES).forEach(function(id){var p=PLACES[id],h=hl[id],m=mk[id];var cls='km-pin k-'+p.k+(h?' h-'+h:'')+(opt.act?' act':'');
+    var icon=p.k==='center'?'<path d="M-11,2 L0,-9 L11,2 L11,11 L-11,11Z" class="km-ic"/><rect x="-5" y="4" width="10" height="7" fill="#fff" opacity=".9"/>':p.k==='port'?'<path d="M-12,3 L12,3 L8,11 L-8,11Z" class="km-ic"/><rect x="-6" y="-7" width="5" height="8" class="km-ic"/><rect x="1" y="-4" width="5" height="5" class="km-ic"/>':p.k==='air'?'<path d="M0,-11 L3,-3 L12,1 L12,4 L3,2 L2,8 L5,11 L-5,11 L-2,8 L-3,2 L-12,4 L-12,1 L-3,-3Z" class="km-ic"/>':'<rect x="-8" y="-10" width="7" height="21" class="km-ic"/><rect x="0" y="-4" width="8" height="15" class="km-ic"/>';
+    var lx=p.lp==='l'?-16:16,anc=p.lp==='l'?'end':'start';
+    var lab=opt.names===false?'':'<text x="'+lx+'" y="5" text-anchor="'+anc+'" class="km-lab">'+esc(p.s)+'</text>';
+    var marks='';if(m&&m.length){marks='<g class="km-mark" transform="translate(0,-26)"><rect x="-14" y="-12" width="28" height="22" rx="5" fill="'+(m[0].col||'#C8161D')+'"/><text x="0" y="4" class="km-mt">'+esc(m.length>1?'!'+m.length:'!')+'</text></g>';}
+    var attr=opt.act?' data-act="'+opt.act+'" data-v="'+id+'" role="button" tabindex="0" aria-label="'+esc(p.n+(m&&m.length?'(依頼 '+m.length+'件)':''))+'"':'';
+    o+='<g class="'+cls+'" transform="translate('+p.x+','+p.y+')"'+attr+'><circle r="17" class="km-bg"/>'+icon+lab+marks+'</g>';});
+  return '<svg class="kmap" viewBox="0 0 1000 680" role="img" aria-label="'+esc(opt.label||'関東の物流の地図(模式図)')+'">'+o+'</svg>';
+}
+/* 2つの場所のあいだの時間(分)。このゲームの目安(模式図の距離から) */
+function travelMin(a,b){var p=PLACES[a],q=PLACES[b];var d=Math.sqrt(Math.pow(p.x-q.x,2)+Math.pow(p.y-q.y,2));return Math.round((d*0.33+8)/5)*5;}
+
+/* ============================================================
+   5. ミニゲーム。GAMES[g]={n, d, rules, init(lv), view(st), act(st,a,v)}。終わると st.end={stars, lines}
+   ボタンの data-act は g で始める(エンジンがゲームに回す)
+   ============================================================ */
+var GAMES={};
+function shuffle(a){a=a.slice();for(var i=a.length-1;i>0;i--){var j=Math.floor(Math.random()*(i+1)),t=a[i];a[i]=a[j];a[j]=t;}return a;}
+function hm(m){m=Math.round(m);return Math.floor(m/60)+':'+('0'+(m%60)).slice(-2);}
+function starsByMiss(m){return m===0?3:m<=2?2:1;}
+function finBtn(){return '<div class="gfoot"><button class="btn primary" data-act="gfin">結果へ ▶</button></div>';}
+
+/* --- 仕分け --- */
+GAMES.sort={n:'仕分け',d:'カードを、正しい箱に仕分ける',
+  rules:['カードが1枚ずつ出ます。合う箱のボタンを押してください(数字キーでも)。','まちがえると、理由が出ます。ミスなしで★3、2つまでで★2。'],
+  init:function(lv){return {lv:lv,cards:shuffle(lv.cards),i:0,miss:0,fb:null,wrong:[]};},
+  view:function(st){var c=st.cards[st.i],o='<div class="gbar"><span class="chip">'+Math.min(st.i+1,st.cards.length)+' / '+st.cards.length+'</span><span class="chip">ミス '+st.miss+'</span></div>';
+    if(st.fb)o+='<div class="fb '+(st.fb.ok?'ok':'ng')+'">'+(st.fb.ok?'○ 正解':'× 正しくは「'+esc(st.lv.buckets[st.fb.c[1]])+'」')+' ── '+esc(st.fb.c[0])+(st.fb.c[2]?'<br><span class="small">'+esc(st.fb.c[2])+'</span>':'')+'</div>';
+    if(!c)return o+finBtn();
+    o+='<div class="sortcard">'+esc(c[0])+'</div><div class="buckets">'+st.lv.buckets.map(function(b,i){return '<button class="bucket" data-act="gs" data-v="'+i+'"><span class="k">'+(i+1)+'</span>'+esc(b)+'</button>';}).join('')+'</div>';
+    return o;},
+  key:function(st,k){var n=+k;if(n>=1&&n<=st.lv.buckets.length&&st.cards[st.i])return ['gs',String(n-1)];if(k==='Enter'&&!st.cards[st.i])return ['gfin'];},
+  act:function(st,a,v){
+    if(a==='gs'){var c=st.cards[st.i];if(!c)return;var ok=+v===c[1];if(!ok){st.miss++;st.wrong.push(c);}st.fb={ok:ok,c:c};st.i++;return;}
+    if(a==='gfin'){st.end={stars:starsByMiss(st.miss),lines:['ミス '+st.miss+' 回('+st.cards.length+'枚)'].concat(st.wrong.map(function(c){return '× '+c[0]+' → '+st.lv.buckets[c[1]];}))};}}
+};
+/* --- 並べかえ --- */
+GAMES.order={n:'並べかえ',d:'作業や出来事を、正しい順番に並べる',
+  rules:['下のカードを、1番めから順に押してください。','順番がちがうカードを押すとミスになります。ミスなしで★3、2つまでで★2。'],
+  init:function(lv){return {lv:lv,pool:shuffle(lv.items.map(function(x,i){return i;})),got:[],miss:0,bad:null};},
+  view:function(st){var L=st.lv.items,o='<div class="gbar"><span class="chip">'+st.got.length+' / '+L.length+'</span><span class="chip">ミス '+st.miss+'</span></div>';
+    o+='<ol class="seq">'+L.map(function(x,i){return '<li class="'+(i<st.got.length?'done':'')+'">'+(i<st.got.length?esc(L[i]):'<span class="muted">?</span>')+'</li>';}).join('')+'</ol>';
+    if(st.got.length<L.length){o+='<div class="pool">'+st.pool.filter(function(i){return st.got.indexOf(i)<0;}).map(function(i){return '<button class="pc'+(st.bad===i?' shake':'')+'" data-act="go" data-v="'+i+'">'+esc(L[i])+'</button>';}).join('')+'</div>';if(st.bad!=null)o+='<div class="fb ng">× それは、まだ先です。</div>';}
+    else o+='<div class="fb ok">○ 完成! <span class="small">'+esc(st.lv.why||'')+'</span></div>'+finBtn();
+    return o;},
+  act:function(st,a,v){if(a==='go'){var i=+v;if(i===st.got.length){st.got.push(i);st.bad=null;}else{st.miss++;st.bad=i;}return;}
+    if(a==='gfin')st.end={stars:starsByMiss(st.miss),lines:['ミス '+st.miss+' 回']};}
+};
+/* --- 計算 --- */
+function numIn(s){s=String(s||'').replace(/[０-９．]/g,function(c){return c==='．'?'.':String.fromCharCode(c.charCodeAt(0)-0xFEE0);}).replace(/[,，\s]/g,'');return s===''||isNaN(+s)?null:+s;}
+GAMES.calc={n:'計算',d:'現場の数字を計算する',
+  rules:['問題を読んで、答えの数字を入れて「判定」(Enter)を押してください。','小数の答えは、問題の指示どおりの桁で(小数第1位まで、など)。','全問正解で★3、1問ミスで★2。'],
+  init:function(lv){return {lv:lv,ps:lv.gens.map(function(g){return CALC_GEN[g]();}),i:0,ok:0,show:false,last:null};},
+  view:function(st){var p=st.ps[st.i],o='<div class="gbar"><span class="chip">'+(Math.min(st.i+1,st.ps.length))+' / '+st.ps.length+'</span><span class="chip">正解 '+st.ok+'</span></div>';
+    if(!p)return o+finBtn();
+    o+='<div class="calcq">'+esc(p.q)+'</div>';
+    if(!st.show)o+='<div class="calcin"><input id="calcin" inputmode="decimal" autocomplete="off" aria-label="答え" placeholder="数字"><span>'+esc(p.u)+'</span><button class="btn primary" data-act="gc">判定</button></div>';
+    else o+='<div class="fb '+(st.last.ok?'ok':'ng')+'">'+(st.last.ok?'○ 正解':'× 答えは '+fmtN(p.a)+' '+esc(p.u)+'(入れた答え:'+esc(st.last.v)+')')+'<br><span class="small">'+esc(p.ex)+'</span></div><div class="gfoot"><button class="btn primary" data-act="gnx">'+(st.i<st.ps.length-1?'次の問題 ▶':'結果へ ▶')+'</button></div>';
+    return o;},
+  act:function(st,a){var p=st.ps[st.i];
+    if(a==='gc'&&p&&!st.show){var el=document.getElementById('calcin'),raw=el?el.value:'',x=numIn(raw);if(x==null){if(el)el.focus();return;}var tol=p.d?0.11:0.001;var ok=Math.abs(x-p.a)<=tol;if(ok)st.ok++;st.last={ok:ok,v:raw};st.show=true;return;}
+    if(a==='gnx'){st.show=false;st.i++;if(st.i>=st.ps.length){var m=st.ps.length-st.ok;st.end={stars:m===0?3:m===1?2:1,lines:['正解 '+st.ok+' / '+st.ps.length]};}}}
+};
+/* --- ピッキング(倉庫の上から見た図)。棚 A〜F、各8つの段(1〜8)。通路は A|B・C|D・E|F の間、上と下に横の通路。出荷場は左下 --- */
+var PK_SX=58,PK_SY=34,PK_NAMES=['ハンドクリーム','化粧水','乳液','日焼け止め','シャンプー','リップ','洗顔フォーム','ボディソープ','入浴剤','歯みがき粉','マスク','綿棒','ヘアオイル','香水','せっけん','コットン'];
+function pkPt(loc){var r=loc.charCodeAt(0)-65,b=+loc.split('-')[1];return {x:r<2?1:r<4?3:5,y:b,r:r,loc:loc};}
+function pkD(p,q){if(p.x===q.x)return Math.abs(p.y-q.y);return Math.min(p.y+q.y,18-p.y-q.y)+Math.abs(p.x-q.x);}
+var PK_DEPOT={x:0,y:9,depot:true};
+function pkLen(seq){var t=0,prev=PK_DEPOT;seq.forEach(function(p){t+=prev.depot?(p.x+9-p.y):pkD(prev,p);prev=p;});if(seq.length)t+=prev.x+9-prev.y;return t;}
+function pkOpt(pts){var best=1e9,arr=pts.slice();function perm(k){if(k===arr.length){var L=pkLen(arr);if(L<best)best=L;return;}for(var i=k;i<arr.length;i++){var t=arr[k];arr[k]=arr[i];arr[i]=t;perm(k+1);t=arr[k];arr[k]=arr[i];arr[i]=t;}}perm(0);return best;}
+function pkName(loc){var i=(loc.charCodeAt(0)-65)*8+(+loc.split('-')[1]);return PK_NAMES[i%PK_NAMES.length];}
+function pkPath(seq){var P=[[0,9]],prev=PK_DEPOT;function go(q){if(prev.depot){P.push([q.x,9],[q.x,q.y]);}else if(q.depot){var yc=9;P.push([prev.x,yc],[0,9]);}else if(prev.x===q.x)P.push([q.x,q.y]);else{var yc2=(prev.y+q.y<=18-prev.y-q.y)?0:9;P.push([prev.x,yc2],[q.x,yc2],[q.x,q.y]);}prev=q;}
+  seq.forEach(go);return P;}
+GAMES.pick={n:'ピッキング',d:'倉庫の中を、短い道順で回って商品を取る',
+  rules:['倉庫を上から見た図です。黄色の棚が、取る商品の場所。押した順に歩きます(通路は縦3本と、上と下の横の通路)。','全部取ると、出荷場(左下)にもどって、歩いた距離が出ます。いちばん短い道順と比べて、近いほど★が多くなります。','「やり直す」で、その注文を最初から回り直せます。'],
+  init:function(lv){var R=lv.rounds.map(function(r){if(lv.mode==='total'){var u=[];r.forEach(function(o){o.forEach(function(l){if(u.indexOf(l)<0)u.push(l);});});return {orders:r,locs:u,single:r.reduce(function(a,o){return a+pkOpt(o.map(pkPt));},0)};}return {orders:[r],locs:r};});
+    R.forEach(function(r){r.opt=pkOpt(r.locs.map(pkPt));});return {lv:lv,R:R,r:0,seq:[],res:[],done:false};},
+  view:function(st){var R=st.R[st.r],o='<div class="gbar"><span class="chip">注文 '+(st.r+1)+' / '+st.R.length+'</span><span class="chip">取った '+st.seq.length+' / '+R.locs.length+'</span><span class="chip">歩いた '+pkLen(st.seq.map(pkPt))*3+'m</span></div>';
+    o+='<div class="pkwrap"><svg class="pksvg" viewBox="-40 -30 '+(6*PK_SX+70)+' '+(10*PK_SY+70)+'" role="img" aria-label="倉庫の図">';
+    o+='<rect x="-10" y="'+(-0.5*PK_SY)+'" width="'+(6*PK_SX+20)+'" height="'+(10*PK_SY)+'" fill="#F7F4EC" stroke="#C5CBD3"/>';
+    for(var r=0;r<6;r++)for(var b=1;b<=8;b++){var loc=String.fromCharCode(65+r)+'-'+b,x=(r+0.5)*PK_SX,y=b*PK_SY,tg=R.locs.indexOf(loc)>=0,got=st.seq.indexOf(loc)>=0;
+      o+='<g class="pkc'+(tg?' tg':'')+(got?' got':'')+'"'+(tg&&!got&&!st.done?' data-act="gp" data-v="'+loc+'" role="button" tabindex="0" aria-label="'+loc+' '+pkName(loc)+'"':'')+'><rect x="'+(x-PK_SX*0.36)+'" y="'+(y-PK_SY*0.42)+'" width="'+(PK_SX*0.72)+'" height="'+(PK_SY*0.84)+'" rx="2"/><text x="'+x+'" y="'+(y+4)+'">'+loc+'</text></g>';}
+    [1,3,5].forEach(function(x){o+='<line x1="'+x*PK_SX+'" y1="0" x2="'+x*PK_SX+'" y2="'+9*PK_SY+'" class="pkaisle"/>';});
+    o+='<line x1="0" y1="0" x2="'+6*PK_SX+'" y2="0" class="pkaisle"/><line x1="0" y1="'+9*PK_SY+'" x2="'+6*PK_SX+'" y2="'+9*PK_SY+'" class="pkaisle"/>';
+    var path=pkPath(st.seq.map(pkPt).concat(st.done?[PK_DEPOT]:[]));o+='<polyline class="pkpath" points="'+path.map(function(p){return p[0]*PK_SX+','+p[1]*PK_SY;}).join(' ')+'"/>';
+    o+='<g transform="translate(0,'+9*PK_SY+')"><rect x="-34" y="6" width="68" height="24" rx="4" fill="#C77400"/><text x="0" y="22" class="pkdep">出荷場</text></g>';
+    var cur=path[path.length-1];o+='<circle cx="'+cur[0]*PK_SX+'" cy="'+cur[1]*PK_SY+'" r="7" fill="#C8161D" stroke="#fff" stroke-width="2"/>';
+    o+='</svg><div class="pklist"><b class="small">ピッキングリスト</b>'+R.orders.map(function(od,k){return '<div class="pkord">'+(R.orders.length>1?'<i>注文'+(k+1)+'</i>':'')+od.map(function(l){return '<span class="'+(st.seq.indexOf(l)>=0?'got':'')+'">'+l+' '+esc(pkName(l))+'</span>';}).join('')+'</div>';}).join('')+'</div></div>';
+    if(st.done){var L=pkLen(st.seq.map(pkPt)),res=st.res[st.r];o+='<div class="fb '+(res.ratio<=1.0001?'ok':res.ratio<=1.2?'ok':'ng')+'">歩いた距離 '+L*3+'m(いちばん短い道順は '+R.opt*3+'m)'+(res.ratio<=1.0001?' ── 最短です!':'')+(R.single?'<br>1件ずつ回ると、最短でも '+R.single*3+'m。まとめて取ると '+Math.round((1-R.opt/R.single)*100)+'% 短くなります(そのかわり、あとで注文ごとに仕分けます)。':'')+'</div><div class="gfoot">'+(st.r<st.R.length-1?'<button class="btn primary" data-act="gpn">次の注文へ ▶</button>':'<button class="btn primary" data-act="gfin">結果へ ▶</button>')+'</div>';}
+    else o+='<div class="gfoot"><button class="btn" data-act="gpr"'+(st.seq.length?'':' disabled')+'>やり直す</button></div>';
+    return o;},
+  act:function(st,a,v){var R=st.R[st.r];
+    if(a==='gp'&&!st.done&&R.locs.indexOf(v)>=0&&st.seq.indexOf(v)<0){st.seq.push(v);if(st.seq.length===R.locs.length){st.done=true;var L=pkLen(st.seq.map(pkPt));st.res[st.r]={len:L,ratio:L/R.opt};}return;}
+    if(a==='gpr'&&!st.done){st.seq=[];return;}
+    if(a==='gpn'&&st.done){st.r++;st.seq=[];st.done=false;return;}
+    if(a==='gfin'){var w=Math.max.apply(null,st.res.map(function(x){return x.ratio;}));st.end={stars:w<=1.0001?3:w<=1.2?2:1,lines:st.res.map(function(x,i){return '注文'+(i+1)+':'+x.len*3+'m(最短 '+st.R[i].opt*3+'m)';})};}}
+};
+/* --- 積み付け --- */
+function ldOpt(rd){var n=rd.items.length,best=0;for(var m=0;m<(1<<n);m++){var w=0,c=0,ok=true;for(var i=0;i<n;i++){var it=rd.items[i];if(m&(1<<i)){w+=it[1];c++;}else if(it[2]){ok=false;break;}}if(ok&&c<=rd.slots&&w<=rd.cap&&w>best)best=w;}return best;}
+GAMES.load={n:'積み付け',d:'重さとパレットの枚数の上限の中で、トラックの積載率を上げる',
+  rules:['荷物(パレット1枚ずつ)を押して、積む/おろすを切りかえます。「必ず積む」は外せません。','重さの上限と、パレットの枚数の上限の両方を守ってください(こえると出発できません)。','積んだ重さが、その日いちばん多く積める重さに近いほど★が多くなります。'],
+  init:function(lv){var R=lv.rounds.map(function(r){return {truck:r.truck,cap:r.cap,slots:r.slots,items:r.items,opt:ldOpt(r)};});return {R:R,r:0,sel:R.map(function(r){return r.items.map(function(it){return !!it[2];});}),res:[],done:false};},
+  view:function(st){var R=st.R[st.r],S=st.sel[st.r],w=0,c=0;S.forEach(function(x,i){if(x){w+=R.items[i][1];c++;}});var over=w>R.cap||c>R.slots;
+    function bar(lbl,v,max,u){var p=Math.min(100,v/max*100);return '<div class="ldbar"><span>'+lbl+'</span><div class="bb"><i style="width:'+p+'%;background:'+(v>max?'#C8161D':'#1F7A47')+'"></i></div><b>'+fmtN(v)+' / '+fmtN(max)+u+'('+Math.round(v/max*1000)/10+'%)</b></div>';}
+    var o='<div class="gbar"><span class="chip">'+(st.r+1)+' / '+st.R.length+'</span><span class="chip">'+esc(R.truck)+':最大 '+fmtN(R.cap)+'kg・パレット'+R.slots+'枚</span></div>'+bar('重さ',w,R.cap,'kg')+bar('パレット',c,R.slots,'枚');
+    o+='<div class="ldgrid">'+R.items.map(function(it,i){var on=S[i];return '<button class="lditem'+(on?' on':'')+(it[2]?' must':'')+'" data-act="gl" data-v="'+i+'"'+(st.done?' disabled':'')+' aria-pressed="'+on+'"><b>'+esc(it[0])+'</b><span>'+fmtN(it[1])+'kg'+(it[1]>=700?' ・重い':it[1]<=200?' ・軽い':'')+'</span>'+(it[2]?'<i>必ず積む</i>':'')+'</button>';}).join('')+'</div>';
+    if(!st.done)o+=(over?'<div class="fb ng">上限をこえています('+(w>R.cap?'重さ':'パレットの枚数')+')。荷物をおろしてください。</div>':'')+'<div class="gfoot"><button class="btn primary" data-act="gld"'+(over?' disabled':'')+'>この積み方で出発 ▶</button></div>';
+    else{var res=st.res[st.r];o+='<div class="fb '+(res.ratio>=0.97?'ok':'ng')+'">積載率(重さ) '+Math.round(w/R.cap*1000)/10+'%。この荷物でいちばん多く積める重さは '+fmtN(R.opt)+'kg('+Math.round(R.opt/R.cap*1000)/10+'%)。'+(R.opt<R.cap*0.97?'<br>この日は軽い荷が多く、重さより先にパレットの枠がいっぱいになります(容積勝ち)。こういう日は、重さだけでなく容積(枠)の積載率でも見ます。':'<br>重い荷と軽い荷を組み合わせると、重さと枠の両方を上限に近づけられます。')+'</div><div class="gfoot">'+(st.r<st.R.length-1?'<button class="btn primary" data-act="gln">次のトラックへ ▶</button>':'<button class="btn primary" data-act="gfin">結果へ ▶</button>')+'</div>';}
+    return o;},
+  act:function(st,a,v){var R=st.R[st.r],S=st.sel[st.r];
+    if(a==='gl'&&!st.done){var i=+v;if(R.items[i]&&!R.items[i][2])S[i]=!S[i];return;}
+    if(a==='gld'&&!st.done){var w=0,c=0;S.forEach(function(x,i){if(x){w+=R.items[i][1];c++;}});if(w>R.cap||c>R.slots)return;st.res[st.r]={w:w,ratio:w/R.opt};st.done=true;return;}
+    if(a==='gln'&&st.done){st.r++;st.done=false;return;}
+    if(a==='gfin'){var mn=Math.min.apply(null,st.res.map(function(x){return x.ratio;}));st.end={stars:mn>=0.97?3:mn>=0.9?2:1,lines:st.res.map(function(x,i){return st.R[i].truck+':'+fmtN(x.w)+'kg(最大で '+fmtN(st.R[i].opt)+'kg)';})};}}
+};
+/* --- 配送ルート --- */
+var RT_TENKO=60;   // 出発前と帰着後の点検・点呼(合わせて60分)も拘束時間に入れる
+function rtSim(rd,seq){var t=rd.t0,cur=rd.start,rows=[],late=0,wait=0;seq.forEach(function(k){var s=rd.stops[k],tr=travelMin(cur,s.p),ar=t+tr,w=s.from&&ar<s.from?s.from-ar:0,lt=s.to!=null&&ar+w>s.to;if(lt)late++;wait+=w;var dp=ar+w+s.svc;rows.push({k:k,p:s.p,tr:tr,ar:ar,w:w,dp:dp,late:lt});t=dp;cur=s.p;});
+  var back=null;if(seq.length===rd.stops.length){back=t+travelMin(cur,rd.start);}return {rows:rows,back:back,late:late,wait:wait,kosoku:back!=null?back-rd.t0+RT_TENKO:null};}
+function rtBest(rd){var idx=rd.stops.map(function(x,i){return i;}),best=null;function perm(a,k){if(k===a.length){var r=rtSim(rd,a);if(!r.late&&(!best||r.back<best.back))best={seq:a.slice(),back:r.back,kosoku:r.kosoku};return;}for(var i=k;i<a.length;i++){var t=a[k];a[k]=a[i];a[i]=t;perm(a,k+1);t=a[k];a[k]=a[i];a[i]=t;}}perm(idx,0);return best;}
+function rtWin(s){return s.from&&s.to?hm(s.from)+'〜'+hm(s.to):s.to?hm(s.to)+'まで':s.from?hm(s.from)+'から':'指定なし';}
+GAMES.route={n:'配送ルート',d:'時間指定を守り、早く帰れる順番で回る',
+  rules:['地図の届け先を、回る順に押してください(赤い数字が順番)。「1つもどす」で取り消せます。','時間指定より遅れると×。早く着きすぎると、指定の時間まで待ちます(待ちも拘束時間)。','全部選ぶと帰りの時刻が出ます。時間指定を守り、いちばん早く帰れる順番に近いほど★が多くなります。移動の時間はこのゲームの目安です。'],
+  init:function(lv){var R=lv.rounds.map(function(r){var b=rtBest(r);return Object.assign({},r,{best:b});});return {R:R,r:0,seq:[],res:[],done:false};},
+  view:function(st){var R=st.R[st.r],sim=rtSim(R,st.seq),stopIds=R.stops.map(function(s){return s.p;});
+    var mk={},hl={};mk[R.start]=[{col:'#C77400'}];R.stops.forEach(function(s,k){hl[s.p]=st.seq.indexOf(k)>=0?'ok':'on';});
+    var route=[R.start].concat(st.seq.map(function(k){return R.stops[k].p;}));if(sim.back!=null)route.push(R.start);
+    var o='<div class="gbar"><span class="chip">'+(st.r+1)+' / '+st.R.length+'</span><span class="chip">出発 '+hm(R.t0)+'・'+esc(PLACES[R.start].s)+'</span></div><div class="rtgrid"><div class="rtmap">'+kantoMap({act:st.done?null:'gr',hl:hl,marks:mk,route:route,label:'配送先の地図'})+'</div><div>';
+    o+='<table class="rtt"><thead><tr><th>#</th><th>届け先</th><th>時間指定</th><th>着</th><th>待ち</th><th>発</th></tr></thead><tbody>';
+    sim.rows.forEach(function(r,i){var s=R.stops[r.k];o+='<tr class="'+(r.late?'late':'')+'"><td>'+(i+1)+'</td><td>'+esc(PLACES[r.p].s)+'<span class="tiny">(作業'+s.svc+'分)</span></td><td>'+rtWin(s)+'</td><td>'+hm(r.ar)+(r.late?' ×':'')+'</td><td>'+(r.w?r.w+'分':'')+'</td><td>'+hm(r.dp)+'</td></tr>';});
+    R.stops.forEach(function(s,k){if(st.seq.indexOf(k)<0)o+='<tr class="rest"><td></td><td>'+esc(PLACES[s.p].s)+'<span class="tiny">(作業'+s.svc+'分)</span></td><td>'+rtWin(s)+'</td><td colspan="3" class="muted">まだ</td></tr>';});
+    o+='</tbody></table>';
+    if(sim.back!=null)o+='<div class="small">帰着 <b>'+hm(sim.back)+'</b>・拘束時間 <b>'+hm(sim.kosoku)+'</b>(点検・点呼の60分を含む)'+(sim.kosoku>13*60?' <b class="ngc">13時間こえ</b>':'')+'</div>';
+    if(!st.done)o+='<div class="gfoot"><button class="btn" data-act="grb"'+(st.seq.length?'':' disabled')+'>1つもどす</button><button class="btn primary" data-act="grd"'+(sim.back!=null?'':' disabled')+'>このルートで決定 ▶</button></div>';
+    else{var res=st.res[st.r],b=R.best;o+='<div class="fb '+(res.stars===3?'ok':'ng')+'">'+(res.late?'× 時間指定に '+res.late+'か所 遅れました。':res.stars===3?'○ 時間指定を守り、いちばん早く帰れる順番(またはほぼ同じ)です。':'△ 時間指定は守れました。もっと早く帰れる順番があります。')+'<br>いちばん早い順番:'+b.seq.map(function(k){return PLACES[R.stops[k].p].s;}).join(' → ')+'(帰着 '+hm(b.back)+')</div><div class="gfoot">'+(st.r<st.R.length-1?'<button class="btn primary" data-act="grn">次の日の配送へ ▶</button>':'<button class="btn primary" data-act="gfin">結果へ ▶</button>')+'</div>';}
+    return o+'</div></div>';},
+  act:function(st,a,v){var R=st.R[st.r];
+    if(a==='gr'&&!st.done){var k=-1;R.stops.forEach(function(s,i){if(s.p===v)k=i;});if(k>=0&&st.seq.indexOf(k)<0)st.seq.push(k);return;}
+    if(a==='grb'&&!st.done){st.seq.pop();return;}
+    if(a==='grd'&&!st.done){var sim=rtSim(R,st.seq);if(sim.back==null)return;var stars=sim.late?1:sim.back<=R.best.back+10?3:2;st.res[st.r]={late:sim.late,back:sim.back,stars:stars};st.done=true;return;}
+    if(a==='grn'&&st.done){st.r++;st.seq=[];st.done=false;return;}
+    if(a==='gfin'){st.end={stars:Math.min.apply(null,st.res.map(function(x){return x.stars;})),lines:st.res.map(function(x,i){return (i+1)+'日目:帰着 '+hm(x.back)+(x.late?'(遅れ '+x.late+'か所)':'')+'(いちばん早いのは '+hm(st.R[i].best.back)+')';})};}}
+};
+/* --- 勤務表のチェック --- */
+GAMES.kintai={n:'勤務表のチェック',d:'ドライバーの勤務表から、ルール違反の行を見つける',
+  rules:['ルールに合っていない行の「違反?」を押して印をつけ、「判定」を押してください。','見るルール:連続運転は4時間まで(合計30分以上の休憩をはさむ)/1日の拘束は最大15時間(原則13時間)/休息期間は9時間を下回らない(基本は11時間)。','見落としと、まちがった印の合計で★が決まります(0で★3、1で★2)。'],
+  init:function(lv){return {lv:lv,mark:{},judged:false,miss:0};},
+  view:function(st){var o='';st.lv.days.forEach(function(d,di){o+='<h4 class="kth">'+esc(d.t)+'</h4><table class="kt"><tbody>'+d.rows.map(function(r,ri){var id=di+'-'+ri,m=!!st.mark[id],bad=!!r[4];var cls='k-'+r[3]+(st.judged?(m===bad?(bad?' hit':''):' miss'):'');return '<tr class="'+cls+'"><td>'+r[0]+'〜'+r[1]+'</td><td>'+esc(r[2])+'</td><td>'+(st.judged?(bad?'<b class="ngc">違反</b>'+(m?' ○':' 見落とし')+'<div class="tiny">'+esc(r[4])+'</div>':(m?'× 違反ではない':'')):'<button class="kbtn'+(m?' on':'')+'" data-act="gk" data-v="'+id+'" aria-pressed="'+m+'">違反?</button>')+'</td></tr>';}).join('')+'</tbody></table>';});
+    if(!st.judged)o+='<div class="gfoot"><button class="btn primary" data-act="gkd">判定</button></div>';
+    else o+='<div class="fb '+(st.miss===0?'ok':'ng')+'">'+(st.miss===0?'○ 全部見つけました!':'見落としと、まちがった印が合わせて '+st.miss+' つ。')+(st.lv.note?'<br><span class="small">'+esc(st.lv.note)+'</span>':'')+'</div>'+finBtn();
+    return o;},
+  act:function(st,a,v){if(a==='gk'&&!st.judged){st.mark[v]=!st.mark[v];return;}
+    if(a==='gkd'&&!st.judged){var m=0;st.lv.days.forEach(function(d,di){d.rows.forEach(function(r,ri){if(!!st.mark[di+'-'+ri]!==!!r[4])m++;});});st.miss=m;st.judged=true;return;}
+    if(a==='gfin')st.end={stars:st.miss===0?3:st.miss===1?2:1,lines:['見落とし・まちがった印 '+st.miss+' つ']};}
+};
+/* --- 地図クイズ --- */
+GAMES.mapq={n:'地図クイズ',d:'関東の地図で、拠点・港・空港の場所を答える',
+  rules:['問題を読んで、地図の上の場所を押してください。','ミスなしで★3、1つミスで★2。'],
+  init:function(lv){return {lv:lv,qs:lv.qs,i:0,miss:0,pick:null};},
+  view:function(st){var q=st.qs[st.i],o='<div class="gbar"><span class="chip">'+Math.min(st.i+1,st.qs.length)+' / '+st.qs.length+'</span><span class="chip">ミス '+st.miss+'</span></div>';
+    if(!q)return o+finBtn();
+    var hl={};if(st.pick){hl[q[1]]='ok';if(st.pick!==q[1])hl[st.pick]='ng';}
+    o+='<div class="mqq">'+esc(q[0])+'</div>';
+    if(st.pick)o+='<div class="fb '+(st.pick===q[1]?'ok':'ng')+'">'+(st.pick===q[1]?'○ 正解':'× 正しくは「'+esc(PLACES[q[1]].n)+'」')+' ── '+esc(q[2])+'</div><div class="gfoot"><button class="btn primary" data-act="gmn">'+(st.i<st.qs.length-1?'次の問題 ▶':'結果へ ▶')+'</button></div>';
+    o+='<div class="mqmap">'+kantoMap({act:st.pick?null:'gm',hl:hl,label:'問題の地図'})+'</div>';
+    return o;},
+  act:function(st,a,v){var q=st.qs[st.i];if(a==='gm'&&q&&!st.pick&&PLACES[v]){st.pick=v;if(v!==q[1])st.miss++;return;}
+    if(a==='gmn'&&st.pick){st.pick=null;st.i++;if(st.i>=st.qs.length)st.end={stars:st.miss===0?3:st.miss===1?2:1,lines:['ミス '+st.miss+' 回('+st.qs.length+'問)']};return;}
+    if(a==='gfin')st.end={stars:st.miss===0?3:st.miss===1?2:1,lines:['ミス '+st.miss+' 回']};}
+};
+
+/* ============================================================
+   7. 画面
+   ============================================================ */
+var app=document.getElementById('app');
+var ICO_TRUCK='<svg viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="#fff" stroke-width="1.8" stroke-linejoin="round"><path d="M2 6h11v10H2z"/><path d="M13 9h4l3 3.5V16h-7z"/><circle cx="6" cy="17.5" r="1.8" fill="#C77400"/><circle cx="16.5" cy="17.5" r="1.8" fill="#C77400"/></svg>';
+var ICO_HOME='<svg viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M3.5 11.2L12 4l8.5 7.2"/><path d="M6 9.6V20h4.6v-5.6h2.8V20H18V9.6"/></svg>';
+function header(){var r=s?'<span class="hchip">Lv'+(s.rank+1)+' '+esc(RANKS[s.rank].n)+'</span><span class="hchip">'+s.day+'日目</span><span class="hchip hexp" title="経験値">経験値 '+s.exp+(s.rank<6?' / '+RANKS[Math.min(6,s.rank+1)].exp:'')+'</span>':'';
+  var back=s&&ui.view!=='map'&&ui.view!=='setup'?'<button class="hdbtn sub" data-act="map" title="地図へもどる" aria-label="地図へもどる"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 14L4 9l5-5"/><path d="M4 9h10.5a5.5 5.5 0 0 1 0 11H11"/></svg></button>':'';
+  return '<header class="top"><div class="brand"><span class="logo">'+ICO_TRUCK+'</span><div><h1>'+GAME_T+'</h1><div class="sub">'+CO+(s?' ・ '+esc(HERO.full):'')+'</div></div></div><div class="hstat">'+r+'</div><div class="hbtns">'+back+(s?'<button class="hdbtn" data-act="robo" title="用語ロボ(物流の言葉を調べる)" aria-label="用語ロボ">'+robotSvg()+'</button>':'')+'<button class="hdbtn sub" data-act="help" title="遊び方" aria-label="遊び方">?</button><button class="hdbtn" data-act="title" title="経営ゲームのトップへ" aria-label="経営ゲームのトップへ">'+ICO_HOME+'</button></div></header>';}
+
+function renderSetup(){var has=!!loadSave();
+  return '<div class="center"><main class="tbox"><div class="kick">KANTO LOGISTICS</div><h2 class="ttl">関東の物流<small>はこぶ仕事を、数字と地図で学ぶ</small></h2>'+
+   '<div class="mapthumb">'+kantoMap({label:'関東の物流の地図(模式図)'})+'</div>'+
+   '<div class="say">'+face('kuramochi')+'<div><b>倉持センター長</b><p>ようこそ、坂東ロジスティクスへ。うちは3PL ── 荷主の物流を、まるごと引き受ける会社だ。平和島の本社センターから、圏央道ぞいのセンター、港と空港まで、関東じゅうが現場になる。荷物がどこから来て、どこで眠り、どこへ行くのか。数字と地図で、覚えていきなさい。</p></div></div>'+
+   '<div class="herocard">'+meFace()+'<div><div class="tiny muted">あなた(主人公)</div><b>'+esc(HERO.full)+'</b> <span class="small muted">('+esc(HERO.yomi)+')</span><div class="small role">'+esc(HERO.role)+'</div><p class="small">'+esc(HERO.bg)+'</p><p class="small"><b>「'+esc(HERO.say)+'」</b></p></div></div>'+
+   '<div class="tbtns"><button class="btn primary big" data-act="start">平和島センターへ ▶</button>'+(has?'<button class="btn" data-act="cont">つづきから</button>':'')+'<button class="btn" data-act="title">経営ゲームのトップへ</button></div>'+
+   '<p class="tiny muted">登場する会社・人物はすべて架空です。地図は模式図で、道路と位置は大まかです。</p></main></div>';}
+
+/* --- メイン(地図) --- */
+function advice(){var due=dueList().length;
+  if(s.cleared)return '物流統括管理者、おつかれさま。依頼のやり直しと定期点検で、知識を保ちなさい。';
+  if(finalReady())return '経験値が十分だ。総合試験(20問・15問以上で合格)を受けて、物流統括管理者(CLO)をめざしなさい。';
+  if(promoReady())return '経験値がたまった。昇格審査(10問・7問以上で合格)を受けなさい。合格すれば「'+nextRank().n+'」だ。';
+  if(s.promoWait>0)return '審査はまた今度。あと'+s.promoWait+'回、依頼か定期点検をこなしてから、もう一度受けなさい。';
+  if(due>=4)return '定期点検(復習)の問題が'+due+'問たまっている。忘れる前に解いておくと、記憶に残る。';
+  var op=openMissions();if(op.length)return '地図の「!」に依頼がある。'+(s.rank<5?'経験値 '+nextRank().exp+' で昇格審査を受けられる。':'')+'まずは「'+op[0].t+'」('+CAST[op[0].who].n+')からどうだ。';
+  return '今の分野の依頼は全部片づけた。依頼のやり直しで★を集めるか、定期点検で経験値をためなさい。';}
+function missionCard(m){var r=s.ms[m.id];return '<button class="mcard'+(r?' done':'')+'" data-act="mis" data-v="'+m.id+'">'+face(m.who)+'<span class="mc">'+chTag(m.ch)+'<b>'+esc(m.t)+'</b><i>'+esc(CAST[m.who].n)+' ・ '+esc(PLACES[HOME[m.who]].s)+' ・ '+esc(GAMES[m.g].n)+'</i></span>'+(r?stars(r.st):'<span class="new">NEW</span>')+'</button>';}
+function tabs(){var T=[['map','関東の地図'],['note','要点ノート'],['stat','成績'],['words','用語']];return '<nav class="tabs" role="tablist">'+T.map(function(t){return '<button role="tab" aria-selected="'+(ui.tab===t[0])+'" class="'+(ui.tab===t[0]?'on':'')+'" data-act="tab" data-v="'+t[0]+'">'+t[1]+'</button>';}).join('')+'</nav>';}
+function renderMap(){ui.tab=ui.tab||'map';var o=tabs();
+  if(ui.tab==='note')return o+renderNote();if(ui.tab==='stat')return o+renderStat();if(ui.tab==='words')return o+renderWords();
+  var op=openMissions(),mk={};op.forEach(function(m){var h=HOME[m.who];(mk[h]=mk[h]||[]).push({col:CH[m.ch].col});});
+  var hl={};if(ui.place)hl[ui.place]='on';
+  var list=op.filter(function(m){return !ui.place||HOME[m.who]===ui.place;});
+  var btns='';var due=dueList().length;
+  btns+='<button class="abtn" data-act="review"'+(due?'':' disabled')+'>定期点検(復習)'+(due?' <b>'+due+'問</b>':' ・ いまはなし')+'</button>';
+  if(promoReady())btns+='<button class="abtn red" data-act="exam" data-v="promo">昇格審査を受ける(10問)</button>';
+  if(finalReady())btns+='<button class="abtn red" data-act="exam" data-v="final">総合試験を受ける(20問)</button>';
+  var done=doneMissions().filter(function(m){return !ui.place||HOME[m.who]===ui.place;});
+  return o+'<div class="hub"><section class="mapbox">'+kantoMap({act:'pin',marks:mk,hl:hl,label:'関東の物流の地図。「!」のある場所に依頼があります'})+'<div class="maphint">「!」の場所を押すと、そこの依頼だけを表示します</div></section>'+
+   '<aside class="side"><div class="say small">'+face('kuramochi')+'<div><b>倉持センター長</b><p>'+esc(advice())+'</p></div></div><div class="abtns">'+btns+'</div>'+
+   '<h3 class="sh">依頼'+(ui.place?'('+esc(PLACES[ui.place].n)+') <button class="lnk" data-act="pin" data-v="">すべて表示</button>':'('+op.length+'件)')+'</h3>'+(list.length?list.map(missionCard).join(''):'<p class="small muted">'+(ui.place?'この場所の新しい依頼はありません。':'新しい依頼はありません。')+'</p>')+
+   (done.length?'<details class="donebox"><summary>解決ずみの依頼('+done.length+')── もう一度遊べます</summary>'+done.map(missionCard).join('')+'</details>':'')+'</aside></div>';}
+
+/* --- 要点ノート・成績・用語 --- */
+function renderNote(){return '<div class="page"><h2>要点ノート</h2><p class="small muted">解決した依頼の要点カードがたまります。</p>'+CHAPTERS.map(function(c){var ms=MISSIONS.filter(function(m){return m.ch===c.id;});return '<section class="notech"><h3 style="border-color:'+c.col+'">'+esc(c.n)+(chOpen(c.id)?'':' <span class="tiny muted">(Lv'+(c.rank+1)+'で開く)</span>')+'</h3><div class="cards">'+ms.map(function(m){return s.ms[m.id]?'<div class="ncard"><b>'+esc(m.card.t)+'</b><ul>'+m.card.b.map(function(x){return '<li>'+esc(x)+'</li>';}).join('')+'</ul></div>':'<div class="ncard lock">??? ── 依頼「'+(chOpen(c.id)?esc(m.t):'???')+'」を解くと読めます</div>';}).join('')+'</div></section>';}).join('')+'</div>';}
+function renderStat(){var o='<div class="page"><h2>成績</h2><div class="gain"><div>ランク<b>Lv'+(s.rank+1)+' '+esc(RANKS[s.rank].n)+'</b></div><div>依頼<b>'+doneMissions().length+' / '+MISSIONS.length+'</b></div><div>集めた★<b>'+starsTotal()+' / '+MISSIONS.length*3+'</b></div><div>確認問題の正答率<b>'+accuracy()+'%</b></div></div><h3>分野ごと</h3><table class="stt"><thead><tr><th>分野</th><th>依頼</th><th>★</th><th>正答率</th></tr></thead><tbody>';
+  CHAPTERS.forEach(function(c){var ms=MISSIONS.filter(function(m){return m.ch===c.id;}),d=ms.filter(function(m){return s.ms[m.id];}).length,st=ms.reduce(function(a,m){return a+(s.ms[m.id]?s.ms[m.id].st:0);},0),n=0,ok=0;ms.forEach(function(m){m.qids.forEach(function(q){var r=s.qs[q];if(r){n+=r.n;ok+=r.ok;}});});
+    o+='<tr><td>'+chTag(c.id)+'</td><td>'+d+' / '+ms.length+'</td><td>'+st+' / '+ms.length*3+'</td><td>'+(n?Math.round(ok/n*100)+'%':'—')+'</td></tr>';});
+  o+='</tbody></table>'+(s.exams.length?'<h3>審査と試験</h3><ul class="small">'+s.exams.map(function(e){return '<li>'+e.day+'日目 '+(e.k==='final'?'総合試験':'昇格審査')+':'+e.ok+' / '+e.n+'問 '+(e.pass?'合格':'不合格')+'</li>';}).join('')+'</ul>':'')+'<div class="gfoot"><button class="btn" data-act="reset">記録を消して、はじめから</button></div></div>';return o;}
+function renderWords(){var q=(ui.wq||'').trim(),L=GLOSS.filter(function(g){return !q||g[0].toLowerCase().indexOf(q.toLowerCase())>=0||g[1].indexOf(q)>=0;});
+  return '<div class="page"><div class="robohead">'+robotSvg('big')+'<div><h2>用語ロボ</h2><p class="small muted">物流の言葉を、短く説明します('+GLOSS.length+'語)。</p></div></div><input id="wq" class="wq" type="search" placeholder="例:バース、積載率、CLO" value="'+esc(q)+'" aria-label="用語をさがす"><dl class="gl">'+L.map(function(g){return '<dt>'+esc(g[0])+'</dt><dd>'+esc(g[1])+'</dd>';}).join('')+'</dl>'+(L.length?'':'<p class="small muted">見つかりません。ほかの言い方でさがしてみてください。</p>')+'</div>';}
+
+/* --- 依頼:はじめ → ゲーム → 確認問題 → 結果 --- */
+function newQ(id){var q=QS[id];return {id:id,order:shuffle(q.c.map(function(x,i){return i;})),pick:null,show:false};}
+function curGame(){return ui.view==='mission'&&ui.ms&&ui.ms.ph==='game'?ui.ms.gs:null;}
+function openMission(id){var m=MISSION[id];if(!m)return;ui.ms={id:id,ph:'intro'};ui.view='mission';ui.focus='[data-act="mstart"]';render();window.scrollTo(0,0);}
+function qBlock(st,head){var q=QS[st.id],o='<div class="qcard"><div class="qhead">'+head+'</div><div class="qtext">'+esc(q.q)+'</div><div class="chs" role="group" aria-label="選択肢">';
+  st.order.forEach(function(ci,pos){var cls='ch';if(st.show){if(ci===0)cls+=' right';else if(st.pick===pos)cls+=' wrong';}else if(st.pick===pos)cls+=' sel';
+    o+='<button class="'+cls+'" data-act="qpick" data-v="'+pos+'"'+(st.show?' disabled':'')+'><span class="lb">'+'ABCD'[pos]+'</span>'+esc(q.c[ci])+'</button>';});
+  o+='</div>';if(st.show){var ok=st.order[st.pick]===0;o+='<div class="fb '+(ok?'ok':'ng')+'">'+(ok?'○ 正解':'× 正解は「'+esc(q.c[0])+'」')+'<br><span class="small">'+esc(q.ex)+'</span></div>';}
+  return o+'</div>';}
+function renderMission(){var ms=ui.ms,m=MISSION[ms.id],c=CAST[m.who],o='';
+  if(ms.ph==='intro'){var r=s.ms[m.id];o+='<div class="mwrap"><div class="mhead">'+chTag(m.ch)+'<h2>'+esc(m.t)+'</h2>'+(r?stars(r.st):'')+'</div><div class="say big">'+face(m.who)+'<div><b>'+esc(c.n)+'</b> <span class="tiny muted">'+esc(c.r)+' ・ '+esc(PLACES[HOME[m.who]].n)+'</span>'+m.story.map(function(p){return '<p>'+esc(p)+'</p>';}).join('')+'</div></div>'+
+    '<div class="gintro"><b>ミニゲーム:'+esc(GAMES[m.g].n)+'</b><ul class="small">'+GAMES[m.g].rules.map(function(x){return '<li>'+esc(x)+'</li>';}).join('')+'</ul><p class="small muted">ゲームのあと、確認問題が'+m.qs.length+'問あります(ヒントはありません)。</p></div>'+
+    '<div class="gfoot"><button class="btn" data-act="map">あとにする</button><button class="btn primary" data-act="mstart">依頼を受ける ▶</button></div></div>';return o;}
+  if(ms.ph==='game'){var G=GAMES[m.g];o+='<div class="mwrap wide"><div class="mhead">'+chTag(m.ch)+'<h2>'+esc(m.t)+'</h2><span class="tiny muted">'+esc(G.n)+'</span></div><details class="rules"><summary>遊び方</summary><ul class="small">'+G.rules.map(function(x){return '<li>'+esc(x)+'</li>';}).join('')+'</ul></details><div class="game g-'+m.g+'">'+G.view(ms.gs)+'</div></div>';return o;}
+  if(ms.ph==='quiz'){var st=ms.st;o+='<div class="mwrap"><div class="mhead">'+chTag(m.ch)+'<h2>確認問題</h2><span class="tiny muted">'+(ms.qi+1)+' / '+m.qs.length+'</span></div>'+qBlock(st,'Q'+(ms.qi+1))+
+    '<div class="gfoot">'+(st.show?'<button class="btn primary" data-act="qnext">'+(ms.qi<m.qs.length-1?'次の問題 ▶':'結果へ ▶')+'</button>':'<button class="btn primary" data-act="qjudge"'+(st.pick==null?' disabled':'')+'>答える</button>')+'</div></div>';return o;}
+  if(ms.ph==='result'){var R=ms.result;o+='<div class="mwrap"><div class="mhead">'+chTag(m.ch)+'<h2>依頼完了:'+esc(m.t)+'</h2>'+stars(R.gst)+'</div><div class="say">'+face(m.who)+'<div><b>'+esc(c.n)+'</b><p>'+esc(R.good?thanks(m.who):'ありがとう。次はもっとうまくいくはずだ。要点カードを見直してくれ。')+'</p></div></div>'+
+    '<div class="gain"><div>ゲーム<b>'+stars(R.gst)+'</b></div><div>確認問題<b>'+R.ok+' / '+m.qs.length+'</b></div><div>経験値<b>+'+R.exp+'</b></div></div>'+(R.lines&&R.lines.length?'<ul class="small rlines">'+R.lines.map(function(x){return '<li>'+esc(x)+'</li>';}).join('')+'</ul>':'')+(R.rep?'<p class="tiny muted">2回目からの経験値は、★がふえた分だけです。</p>':'')+
+    '<div class="ncard big"><b>要点カード:'+esc(m.card.t)+'</b><ul>'+m.card.b.map(function(x){return '<li>'+esc(x)+'</li>';}).join('')+'</ul></div>'+
+    '<div class="gfoot"><button class="btn primary" data-act="'+(ui.rankup?'rankshow':'map')+'">'+(ui.rankup?'つづける ▶':'地図へ ▶')+'</button></div></div>';return o;}
+  return o;}
+function thanks(w){return {kuramochi:'よし。現場は数字でしゃべる。いまのきみの数字は、悪くない。',todoroki:'助かったぜ。これで今日も、ちゃんと家に帰れる。',hanaoka:'ありがとうございます! 社内の会議で、そのまま使わせてもらいます。',shiomi:'正確です。数字が合うと、気持ちがいいですね。',tamura:'さすがっす! 現場のみんなにも教えときます!',oono:'ありがとう。冷凍庫の外で計算できて、助かりました。',mori:'ありがとうございます。導入の説明資料に入れます。',hatano:'完璧です。通関士の試験も受けてみたら?',naruse:'ありがとうございます。今日の便に間に合います。',kashiwagi:'ありがとうございます。配車がぐっと楽になります。'}[w]||'ありがとう!';}
+function afterGame(){var ms=ui.ms,m=MISSION[ms.id],gs=ms.gs;ms.gst=gs.end.stars;ms.lines=gs.end.lines;ms.ph='quiz';ms.qi=0;ms.ok=0;ms.st=newQ(m.qids[0]);ui.focus='.chs .ch';render();window.scrollTo(0,0);}
+function recordQ(id,ok){var r=s.qs[id]||{box:0,due:s.day,n:0,ok:0};r.n++;if(ok){r.ok++;r.box=Math.min(SRS.length-1,(r.box||0)+1);}else r.box=0;r.due=s.day+SRS[r.box];s.qs[id]=r;}
+function finishMission(){var ms=ui.ms,m=MISSION[ms.id],prev=s.ms[m.id],gst=ms.gst,ok=ms.ok,exp;
+  if(!prev)exp=gst*20+ok*15;else exp=Math.max(0,gst-prev.st)*20;
+  s.ms[m.id]={st:Math.max(gst,prev?prev.st:0),n:(prev?prev.n:0)+1};s.exp+=exp;s.day++;if(s.promoWait>0)s.promoWait--;
+  s.log.push({d:s.day,m:m.id,st:gst,ok:ok});if(s.log.length>200)s.log.shift();save();
+  ms.result={gst:gst,ok:ok,exp:exp,rep:!!prev,good:gst>=2&&ok>=2,lines:ms.lines};ms.ph='result';ui.focus='.gfoot .btn.primary';render();window.scrollTo(0,0);}
+
+/* --- 定期点検(復習) --- */
+function startReview(){var due=shuffle(dueList()).slice(0,6);if(!due.length)return;ui.rv={list:due,i:0,ok:0,st:newQ(due[0])};ui.view='review';ui.focus='.chs .ch';render();window.scrollTo(0,0);}
+function renderReview(){var rv=ui.rv;if(rv.i>=rv.list.length)return '<div class="mwrap"><h2>定期点検 おわり</h2><div class="gain"><div>正解<b>'+rv.ok+' / '+rv.list.length+'</b></div><div>経験値<b>+'+rv.ok*5+'</b></div></div><p class="small">まちがえた問題は、あした また出ます。正解した問題は、間をあけて出ます(だんだん長く)。</p><div class="gfoot"><button class="btn primary" data-act="map">地図へ ▶</button></div></div>';
+  var st=rv.st,q=QS[st.id],m=MISSION[q.m];return '<div class="mwrap"><div class="mhead"><h2>定期点検(復習)</h2><span class="tiny muted">'+(rv.i+1)+' / '+rv.list.length+'</span></div>'+qBlock(st,chTag(m.ch)+' 依頼「'+esc(m.t)+'」より')+'<div class="gfoot">'+(st.show?'<button class="btn primary" data-act="rnext">次へ ▶</button>':'<button class="btn primary" data-act="rjudge"'+(st.pick==null?' disabled':'')+'>答える</button>')+'</div></div>';}
+
+/* --- 昇格審査・総合試験 --- */
+function examPool(final){var done=[],other=[];MISSIONS.forEach(function(m){if(!final&&CH[m.ch].rank>s.rank)return;(s.ms[m.id]?done:other).push.apply(s.ms[m.id]?done:other,m.qids);});var n=final?FINAL_N:PROMO_N;var L=shuffle(done).slice(0,n);if(L.length<n)L=L.concat(shuffle(other).slice(0,n-L.length));return shuffle(L);}
+function startExam(k){var list=examPool(k==='final');ui.ex={k:k,list:list,i:0,ans:{},order:{},done:false};list.forEach(function(id){ui.ex.order[id]=shuffle([0,1,2,3]);});ui.view='exam';render();window.scrollTo(0,0);}
+function renderExam(){var ex=ui.ex,n=ex.list.length,need=ex.k==='final'?FINAL_PASS:PROMO_PASS;
+  if(ex.done){var o='<div class="mwrap"><h2>'+(ex.k==='final'?'総合試験':'昇格審査')+'の結果</h2><div class="gain"><div>正解<b>'+ex.ok+' / '+n+'</b></div><div>合格ライン<b>'+need+'問</b></div><div>結果<b class="'+(ex.pass?'okc':'ngc')+'">'+(ex.pass?'合格':'不合格')+'</b></div></div>';
+    o+='<details class="small"><summary>1問ずつの答え合わせ</summary><ol>'+ex.list.map(function(id){var q=QS[id],p=ex.ans[id],ok=p!=null&&ex.order[id][p]===0;return '<li class="'+(ok?'okc':'ngc')+'">'+(ok?'○ ':'× ')+esc(q.q)+'<br><span class="muted">正解:'+esc(q.c[0])+' ── '+esc(q.ex)+'</span></li>';}).join('')+'</ol></details>';
+    return o+(ex.pass?'':'<p class="small">あと2回、依頼か定期点検をこなしてから、もう一度受けられます。</p>')+'<div class="gfoot"><button class="btn primary" data-act="'+(ui.rankup?'rankshow':ui.ending?'endshow':'map')+'">'+(ui.rankup||ui.ending?'つづける ▶':'地図へ ▶')+'</button></div></div>';}
+  var id=ex.list[ex.i],q=QS[id],pk=ex.ans[id];var o2='<div class="mwrap"><div class="mhead"><h2>'+(ex.k==='final'?'総合試験':'昇格審査')+'</h2><span class="tiny muted">'+(ex.i+1)+' / '+n+' ・ '+need+'問以上で合格</span></div><div class="qcard"><div class="qtext">'+esc(q.q)+'</div><div class="chs">'+ex.order[id].map(function(ci,pos){return '<button class="ch'+(pk===pos?' sel':'')+'" data-act="xpick" data-v="'+pos+'"><span class="lb">'+'ABCD'[pos]+'</span>'+esc(q.c[ci])+'</button>';}).join('')+'</div></div>';
+  return o2+'<div class="gfoot">'+(ex.i>0?'<button class="btn" data-act="xprev">◀ 前へ</button>':'')+(ex.i<n-1?'<button class="btn primary" data-act="xnext">次へ ▶</button>':'<button class="btn primary" data-act="xend">提出する</button>')+'</div></div>';}
+function endExam(){var ex=ui.ex,ok=0;ex.list.forEach(function(id){var p=ex.ans[id],r=p!=null&&ex.order[id][p]===0;if(r)ok++;});var need=ex.k==='final'?FINAL_PASS:PROMO_PASS;ex.ok=ok;ex.pass=ok>=need;ex.done=true;
+  s.exams.push({k:ex.k,day:s.day,ok:ok,n:ex.list.length,pass:ex.pass});s.day++;
+  if(ex.pass){s.promoWait=0;if(ex.k==='promo'){s.rank++;ui.rankup=true;}else{s.rank=6;s.cleared=true;s.clearDay=s.day;ui.ending=true;}}else s.promoWait=2;save();render();window.scrollTo(0,0);}
+
+/* --- ランクアップ・エンディング・遊び方 --- */
+function rankupHtml(){var r=RANKS[s.rank],nw=CHAPTERS.filter(function(c){return c.rank===s.rank;});return '<div class="overlay" role="dialog" aria-modal="true" aria-labelledby="ru-h"><div class="owin"><h2 id="ru-h">ランクアップ!</h2><div class="bigt">Lv'+(s.rank+1)+' '+esc(r.n)+'</div><div class="say">'+face('kuramochi')+'<div><b>倉持センター長</b><p>'+esc(r.say)+'</p></div></div>'+(nw.length?'<div class="small"><b>新しく依頼が来る分野</b><ul>'+nw.map(function(c){return '<li>'+chTag(c.id)+' '+esc(c.d)+'</li>';}).join('')+'</ul></div>':'')+'<div class="gfoot"><button class="btn primary" data-act="rankok">地図へ ▶</button></div></div></div>';}
+function endingHtml(){return '<div class="overlay" role="dialog" aria-modal="true" aria-labelledby="ed-h"><div class="owin"><div class="cert"><h2 id="ed-h">物流統括管理者(CLO) 認定証</h2><p>'+CO+'</p><div class="bigt">'+esc(HERO.full)+' 殿</div><p class="small">'+s.clearDay+'日目 ・ 依頼 '+doneMissions().length+' / '+MISSIONS.length+' ・ ★'+starsTotal()+' ・ 確認問題の正答率 '+accuracy()+'%</p></div><div class="say">'+face('kuramochi')+'<div><b>倉持センター長</b><p>'+esc(RANKS[6].say)+' 平和島の新人だったきみが、もう関東の地図を頭の中に持っている。荷物の向こうには、いつも人がいる。それを忘れるなよ。</p></div></div><div class="say">'+meFace()+'<div><b>'+esc(HERO.full)+'</b><p>はい。荷物は、数字と地図と、人で動いてる。……次は、どこの現場ですか?</p></div></div><div class="gfoot"><button class="btn primary" data-act="endok">地図へ ▶</button></div></div></div>';}
+function helpHtml(){return '<div class="overlay" role="dialog" aria-modal="true" aria-labelledby="hp-h" data-act="helpx"><div class="owin"><h2 id="hp-h">遊び方 ── 関東の物流</h2><ol class="small">'+
+  '<li><b>舞台</b>:3PL(荷主の物流を請け負う会社)「坂東ロジスティクス」の新人・関口ミナトになって、関東じゅうのセンター・港・空港の依頼を解きます。「下町の5人」「診断士の7科目」とは別の、物流の仕事の世界です。</li>'+
+  '<li><b>依頼</b>:地図の「!」の場所に依頼があります。依頼を受けるとミニゲーム(仕分け・並べかえ・計算・ピッキング・積み付け・配送ルート・勤務表のチェック・地図クイズ)のあと、確認問題が3問(ヒントなし)。</li>'+
+  '<li><b>経験値とランク</b>:ゲームの★と確認問題の正解で経験値がたまり、昇格審査(10問・7問以上)に合格するとランクが上がって新しい分野の依頼が来ます。新人 → 作業リーダー → 主任 → 副センター長 → センター長 → 物流部長。最後に総合試験(20問・15問以上)で物流統括管理者(CLO)。</li>'+
+  '<li><b>定期点検</b>:解いた確認問題が、忘れかけたころにもう一度出ます(正解するたびに間が長くなる)。</li>'+
+  '<li><b>要点ノート・用語ロボ</b>:解決した依頼の要点カードと、物流の言葉の説明(右上のロボ)。</li>'+
+  '<li>記録はこのブラウザに自動で保存されます。右上の家のボタンで、経営ゲームのトップへもどります。</li></ol>'+
+  '<p class="tiny muted">登場する会社・人物は架空です。地図は模式図、移動の時間はゲームの目安です。法令・制度は2026年12月時点の内容で、実際の仕事では最新の情報を確かめてください。</p><div class="gfoot"><button class="btn primary" data-act="helpx">とじる</button></div></div></div>';}
+
+/* ============================================================
+   8. 描く・動作
+   ============================================================ */
+function render(){var v=ui.view,h='';
+  if(!s&&v!=='setup')v=ui.view='setup';
+  if(v==='setup')h=renderSetup();else if(v==='map')h=renderMap();else if(v==='mission')h=renderMission();else if(v==='review')h=renderReview();else if(v==='exam')h=renderExam();
+  var ov='';if(ui.overlay==='rankup')ov=rankupHtml();else if(ui.overlay==='ending')ov=endingHtml();if(ui.help)ov+=helpHtml();
+  app.innerHTML=header()+'<main class="main v-'+v+'">'+h+'</main>'+ov+(ui.toast?'<div class="toast" role="status">'+esc(ui.toast)+'</div>':'');
+  if(ui.toast){var t=ui.toast;setTimeout(function(){if(ui.toast===t){ui.toast='';var e=document.querySelector('.toast');if(e)e.remove();}},2400);}
+  var f=ui.focus&&document.querySelector(ui.focus);if(f){f.focus({preventScroll:true});}ui.focus=null;
+  var ci=document.getElementById('calcin');if(ci)ci.focus({preventScroll:true});}
+function toast(t){ui.toast=t;render();}
+function go(v){ui.view=v;render();window.scrollTo(0,0);}
+function leave(){if(ui.view==='mission'&&ui.ms&&ui.ms.ph!=='intro'&&ui.ms.ph!=='result')return window.confirm('依頼のとちゅうです。地図にもどると、この依頼はやり直しになります。もどりますか?');if(ui.view==='exam'&&ui.ex&&!ui.ex.done)return window.confirm('試験のとちゅうです。やめると、答えは残りません。やめますか?');return true;}
+function act(a,v){var gs=curGame();
+  if(gs&&/^g/.test(a)){if(gs.end)return;GAMES[MISSION[ui.ms.id].g].act(gs,a,v);if(gs.end)afterGame();else render();return;}
+  switch(a){
+    case 'title':if(s&&!leave())return;goTop();return;
+    case 'start':if(loadSave()&&!window.confirm('前の記録が残っています。はじめから遊ぶと、前の記録は消えます。よろしいですか?'))return;newGame();ui={view:'map',tab:'map'};ui.toast='平和島センターに配属されました!';render();return;
+    case 'cont':s=migrate(loadSave()||defState());ui={view:'map',tab:'map'};render();return;
+    case 'map':if(!leave())return;ui.ms=null;ui.rv=null;if(ui.ex&&ui.ex.done)ui.ex=null;ui.view='map';render();window.scrollTo(0,0);return;
+    case 'tab':ui.tab=v;ui.view='map';render();return;
+    case 'pin':{var has=openMissions().filter(function(m){return HOME[m.who]===v;});ui.place=v&&ui.place!==v?v:null;if(ui.place&&has.length===1){openMission(has[0].id);return;}render();return;}
+    case 'mis':openMission(v);return;
+    case 'mstart':{var m=MISSION[ui.ms.id];ui.ms.gs=GAMES[m.g].init(JSON.parse(JSON.stringify(m.lv)));ui.ms.ph='game';render();window.scrollTo(0,0);return;}
+    case 'qpick':{var st=ui.view==='review'?ui.rv.st:ui.ms.st;if(st.show)return;st.pick=+v;ui.focus='[data-act="'+(ui.view==='review'?'rjudge':'qjudge')+'"]';render();return;}
+    case 'qjudge':{var ms=ui.ms,st2=ms.st;if(st2.pick==null)return;st2.show=true;var ok=st2.order[st2.pick]===0;if(ok)ms.ok++;recordQ(st2.id,ok);save();ui.focus='[data-act="qnext"]';render();return;}
+    case 'qnext':{var ms2=ui.ms,m2=MISSION[ms2.id];ms2.qi++;if(ms2.qi>=m2.qs.length){finishMission();return;}ms2.st=newQ(m2.qids[ms2.qi]);ui.focus='.chs .ch';render();return;}
+    case 'review':startReview();return;
+    case 'rjudge':{var rv=ui.rv,st3=rv.st;if(st3.pick==null)return;st3.show=true;var ok3=st3.order[st3.pick]===0;if(ok3){rv.ok++;s.exp+=5;}recordQ(st3.id,ok3);save();ui.focus='[data-act="rnext"]';render();return;}
+    case 'rnext':{var rv2=ui.rv;rv2.i++;if(rv2.i<rv2.list.length){rv2.st=newQ(rv2.list[rv2.i]);ui.focus='.chs .ch';}else{s.day++;if(s.promoWait>0)s.promoWait--;save();}render();return;}
+    case 'exam':startExam(v);return;
+    case 'xpick':ui.ex.ans[ui.ex.list[ui.ex.i]]=+v;render();return;
+    case 'xnext':ui.ex.i=Math.min(ui.ex.list.length-1,ui.ex.i+1);render();return;
+    case 'xprev':ui.ex.i=Math.max(0,ui.ex.i-1);render();return;
+    case 'xend':{var un=ui.ex.list.filter(function(id){return ui.ex.ans[id]==null;}).length;if(un&&!window.confirm('まだ答えていない問題が'+un+'問あります。提出しますか?'))return;endExam();return;}
+    case 'rankshow':ui.rankup=false;ui.overlay='rankup';ui.focus='.owin .btn.primary';render();return;
+    case 'rankok':ui.overlay=null;ui.ex=null;ui.ms=null;ui.view='map';ui.toast='Lv'+(s.rank+1)+' '+RANKS[s.rank].n+' になった!';render();return;
+    case 'endshow':ui.ending=false;ui.overlay='ending';render();return;
+    case 'endok':ui.overlay=null;ui.ex=null;ui.view='map';render();return;
+    case 'help':ui.help=true;render();return;
+    case 'helpx':ui.help=false;render();return;
+    case 'robo':ui.view='map';ui.tab='words';render();var w=document.getElementById('wq');if(w)w.focus();return;
+    case 'reset':if(!window.confirm('この物流のゲームの記録をすべて消して、はじめからにしますか?'))return;try{localStorage.removeItem(SKEY);}catch(e){}s=null;ui={view:'setup'};render();return;
+  }}
+document.addEventListener('click',function(e){var b=e.target.closest&&e.target.closest('[data-act]');if(!b||b.disabled)return;if(b.classList.contains('overlay')&&e.target!==b)return;act(b.getAttribute('data-act'),b.getAttribute('data-v'));});
+document.addEventListener('input',function(e){if(e.target.id==='wq'){ui.wq=e.target.value;var p=e.target.selectionStart;render();var w=document.getElementById('wq');if(w){w.focus();try{w.setSelectionRange(p,p);}catch(x){}}}});
+document.addEventListener('keydown',function(e){var k=e.key,t=e.target;
+  if(k==='Escape'){if(ui.help){ui.help=false;render();}return;}
+  if((k==='Enter'||k===' ')&&t&&t.getAttribute&&t.getAttribute('role')==='button'&&t.tagName!=='BUTTON'){e.preventDefault();act(t.getAttribute('data-act'),t.getAttribute('data-v'));return;}
+  if(t&&t.id==='calcin'&&k==='Enter'){e.preventDefault();act('gc');return;}
+  if(t&&(t.tagName==='INPUT'||t.tagName==='TEXTAREA'))return;if(e.ctrlKey||e.metaKey||e.altKey)return;
+  var gs=curGame();if(gs&&!gs.end){var G=GAMES[MISSION[ui.ms.id].g];if(G.key){var r=G.key(gs,k);if(r){e.preventDefault();act(r[0],r[1]);}}return;}
+  var st=ui.view==='mission'&&ui.ms&&ui.ms.ph==='quiz'?ui.ms.st:ui.view==='review'&&ui.rv&&ui.rv.i<ui.rv.list.length?ui.rv.st:null;
+  if(st&&!st.show&&/^[1-4]$/.test(k)){act('qpick',String(+k-1));return;}
+  if(ui.view==='exam'&&ui.ex&&!ui.ex.done&&/^[1-4]$/.test(k)){act('xpick',String(+k-1));return;}});
+
+/* テスト用 */
+window.__logi={get s(){return s;},ui:function(){return ui;},MISSIONS:MISSIONS,MISSION:MISSION,QS:QS,GAMES:GAMES,PLACES:PLACES,CHAPTERS:CHAPTERS,RANKS:RANKS,CALC_GEN:CALC_GEN,GLOSS:GLOSS,
+  newGame:function(){newGame();ui={view:'map',tab:'map'};render();},render:render,act:act,curGame:curGame,openMissions:openMissions,dueList:dueList,promoReady:promoReady,finalReady:finalReady,
+  mapSvg:function(){return kantoMap({label:'関東の物流の地図(模式図)'});},topInfo:function(){return {ranks:RANKS.map(function(r){return r.n;}),chapters:CHAPTERS.map(function(c){return {id:c.id,n:c.n,col:c.col,d:c.d,rank:c.rank};}),missions:MISSIONS.length};},travelMin:travelMin,rtBest:rtBest,rtSim:rtSim,pkOpt:pkOpt,pkPt:pkPt,pkLen:pkLen,ldOpt:ldOpt,HOME:HOME,CH:CH,
+  answerRight:function(){var st=ui.view==='review'?ui.rv.st:ui.ms.st;st.pick=st.order.indexOf(0);render();},
+  forceEnd:function(n){var gs=curGame();if(!gs)return;gs.end={stars:n,lines:['テストで終了']};afterGame();}};
+/* 起動:?go=new=はじめから(説明の画面)、?go=cont=つづきから */
+(function(){var q=location.search,g=(q.match(/[?&]go=(\w+)/)||[])[1],sv=loadSave();try{if(g)history.replaceState(null,'',location.pathname);}catch(e){}
+  if(g==='cont'&&sv){s=migrate(sv);ui={view:'map',tab:'map'};}else if(g==='new'){s=null;ui={view:'setup'};}else if(sv){s=migrate(sv);ui={view:'map',tab:'map'};}else ui={view:'setup'};})();
+render();
+
+})();
+</script>
+</body>
+</html>

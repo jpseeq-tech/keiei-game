@@ -546,6 +546,32 @@ details.hmore[open]>summary{margin-bottom:8px}
 .jtable td:last-child{color:#2E3640}
 .jtable tr:nth-child(odd){background:#FAFBFC}
 .pacebar{height:6px;border-radius:3px;background:var(--line);overflow:hidden}.pacebar i{display:block;height:100%;background:#C77400}
+/* スマホのやりとり(LINE 風のチャット。2026-12-09) */
+.chatgrid{display:grid;grid-template-columns:minmax(0,420px) minmax(0,1fr);gap:16px;align-items:start}
+@media (max-width:860px){.chatgrid{grid-template-columns:1fr}}
+.phone{border:10px solid #1E2228;border-radius:30px;background:#1E2228;box-shadow:0 8px 24px rgba(10,10,10,.22);overflow:hidden;position:sticky;top:8px}
+.ph-top{display:flex;align-items:center;gap:8px;background:#283143;color:#fff;padding:9px 12px;font-size:14px}
+.ph-top b{flex:1;font-size:15px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}.ph-top .ph-back{font-size:20px;line-height:1;opacity:.8}.ph-top .ph-n{font-size:12px;opacity:.8}
+.ph-body{background:#9BB4D6;height:min(62vh,560px);overflow-y:auto;padding:10px 10px 14px;display:flex;flex-direction:column;gap:8px}
+.ph-day{align-self:center;background:rgba(40,49,67,.35);color:#fff;font-size:11px;border-radius:10px;padding:2px 10px;margin:4px 0}
+.ph-row{display:flex;gap:6px;align-items:flex-start;max-width:100%}.ph-row.me{justify-content:flex-end}
+.ph-av{flex:none;width:34px;height:34px;border-radius:50%;overflow:hidden;background:#fff;display:flex;align-items:center;justify-content:center;font-weight:800;font-size:13px;color:#fff}
+.ph-av svg{width:40px;height:40px;margin-top:6px}
+.ph-col{display:flex;flex-direction:column;max-width:78%}.ph-name{font-size:11px;color:#1F2A3C;margin:0 0 2px 2px}
+.ph-line{display:flex;align-items:flex-end;gap:4px}
+.ph-bub{background:#fff;color:#111;border-radius:16px;padding:7px 11px;font-size:14px;line-height:1.45;font-family:"Helvetica Neue",Arial,sans-serif;word-break:break-word;position:relative}
+.ph-row.you .ph-bub{border-top-left-radius:4px}.ph-row.me .ph-bub{background:#8DE055;border-top-right-radius:4px}
+.ph-meta{font-size:10px;color:#2C3A50;white-space:nowrap;line-height:1.2;text-align:right}.ph-row.you .ph-meta{text-align:left}
+.ph-row.ev .ph-bub{box-shadow:0 0 0 3px #FFE47A;background:#FFF6C2}.ph-row.me.ev .ph-bub{background:#D8F7B4}
+.ph-photo{display:block;border-radius:10px;background:#C8CED8;color:#333;font-size:12px;padding:16px 12px;text-align:center;font-family:inherit}
+.ph-bub.typing{display:flex;gap:4px;padding:11px 12px}.ph-bub.typing i{width:6px;height:6px;border-radius:50%;background:#8A94A6;animation:phdot 1s infinite}
+.ph-bub.typing i:nth-child(2){animation-delay:.2s}.ph-bub.typing i:nth-child(3){animation-delay:.4s}
+@keyframes phdot{0%,60%,100%{opacity:.3}30%{opacity:1}}
+@media (prefers-reduced-motion:reduce){.ph-bub.typing i{animation:none}}
+.ph-tray{background:#F2F4F7;padding:8px;display:flex;flex-direction:column;gap:6px}
+.ph-tray .lab{font-size:11px;color:#4A5568;font-weight:800}
+.ph-tray button.rep{font:inherit;font-size:13px;text-align:left;border:1px solid #C5CBD3;border-radius:14px;background:#fff;padding:7px 10px;cursor:pointer;font-family:"Helvetica Neue",Arial,sans-serif}
+.ph-tray button.rep:hover{border-color:#06C755;background:#F1FFF4}.ph-tray .nx{align-self:center}
 /* ステージ・手がかり・中ボス(2026-12-09) */
 .keyban{border:1px solid #E0C060;background:#FFF8DC;border-radius:6px;padding:6px 10px;font-size:13px;margin:6px 0}
 .keyban.soft{border-color:#C9D3DD;background:#F5F8FB}
@@ -632,6 +658,32 @@ details.hmore[open]>summary{margin-bottom:8px}
 .gscreen.wide2{max-width:1320px}
 .qdoc .doc{font-size:15px}
 .qtext.en .term,.doc .term,.slr .term,.hdoc .term{border-bottom-color:#9CC9BE}
+/* ストーリーの場面(紙芝居。2026-12-09) */
+.styov{background:rgba(10,14,24,.72)}
+.stwin{background:#fff;border-radius:12px;box-shadow:0 12px 32px rgba(0,0,0,.35);max-width:760px;width:100%;max-height:94vh;overflow:auto;display:flex;flex-direction:column}
+.sthd{display:flex;align-items:baseline;gap:10px;padding:12px 16px 8px;flex-wrap:wrap}.sthd .lb{font-size:12px;font-weight:800;color:#fff;background:#3A3A48;border-radius:10px;padding:2px 9px}.sthd h2{margin:0;font-size:19px;color:var(--blue)}
+.stbg{position:relative;height:230px;overflow:hidden;background:#cfd8e3}
+.stbg>svg.bgart{position:absolute;inset:0;width:100%;height:100%}
+.stplace{position:absolute;left:10px;top:10px;background:rgba(20,24,32,.7);color:#fff;font-size:12px;border-radius:4px;padding:3px 8px}
+.stcast{position:absolute;left:0;right:0;bottom:0;padding-top:30px;background:linear-gradient(rgba(0,0,0,0),rgba(0,0,0,.28));display:flex;justify-content:center;align-items:flex-end;gap:6px}
+.stc{display:flex;flex-direction:column;align-items:center;transition:opacity .25s,transform .25s;opacity:.5;filter:saturate(.5)}
+.stc.on{opacity:1;filter:none;transform:translateY(-6px)}
+.stwin .stc .portrait{width:118px;height:118px;border:0;background:transparent;border-radius:0}
+@media (max-width:560px){.stbg{height:180px}.stwin .stc .portrait{width:84px;height:84px}}
+.stc i{font-style:normal;font-size:11px;background:rgba(255,255,255,.85);border-radius:8px;padding:0 6px;margin-top:-6px;white-space:nowrap}
+.stbox{margin:0;padding:14px 18px;min-height:118px;border-top:4px solid #3A3A48;background:#FBFAF6}
+.stbox .who{font-weight:800;color:var(--blue);margin-bottom:4px}
+.stbox p{margin:0;font-size:16px;line-height:1.85}
+.stbox.nar p{color:#3a3f48;font-style:italic}
+.stnote{background:#FFFBEA;border:1px solid #E5D9A8;box-shadow:2px 3px 0 rgba(0,0,0,.08);padding:12px 16px;transform:rotate(-.6deg);font-family:Georgia,"Times New Roman",serif;font-size:17px;line-height:1.7}
+.stnote .tr{display:block;font-family:inherit;font-size:13px;color:#5a5a5a;margin-top:6px;font-family:system-ui,sans-serif}
+.stctl{display:flex;align-items:center;gap:8px;padding:10px 16px 14px;flex-wrap:wrap}
+.stctl .sp{flex:1}.stdots{display:flex;gap:4px}.stdots i{width:8px;height:8px;border-radius:50%;background:#D5D9E0}.stdots i.on{background:#3A3A48}
+.stshelf{display:flex;flex-wrap:wrap;gap:8px;margin:6px 0 4px}
+.stshelf button{font:inherit;font-size:13px;border:1px solid var(--line2);border-radius:8px;background:#fff;padding:6px 10px;cursor:pointer;text-align:left}
+.stshelf button b{display:block;font-size:11px;color:#6a6f78}.stshelf button:hover{border-color:var(--blue)}
+.stshelf button[disabled]{opacity:.5;cursor:default}
+@media (prefers-reduced-motion:reduce){.stc{transition:none}}
 </style>
 </head>
 <body>
@@ -1502,6 +1554,7 @@ function mastRow(c,u,mm,d,n,lectOK,done){return '<div class="mrow'+(u?'':' lock'
   (u&&lectOK?'<button class="lbtn'+(done?' done':'')+'" data-act="lect" data-v="'+c.id+'" title="'+esc(c.n)+'の講義を受ける">'+(done?'✓講義':'講義')+'</button>':'<span></span>')+'</div>';}
 /* 舞台・講義の操作(4本で同じ)。処理したら true */
 function hubAct(a,v){
+  if(storyAct(a,v))return true;
   if(a==='advmin'){ui.advMin=!ui.advMin;render();return true;}
   if(a==='stage'){if(ui.view!==MAIN_VIEW){if(typeof leave==='function'&&!leave())return true;ui.view=MAIN_VIEW;window.scrollTo(0,0);}
     ui.stage=v;if(v!=='lect'&&ui.lect)ui.lect.keep=true;render();return true;}
@@ -1907,6 +1960,63 @@ GAMES.file={
   endx:function(st){var F=st.F,ev={},bl={};st.qs.forEach(function(q){(Array.isArray(q.ev)?q.ev:q.ev?[q.ev]:[]).forEach(function(e){ev[e]=true;});if(q.bl)bl[q.bl]={t:q.c[q.a].length<48?q.c[q.a]:'('+q.bl+') '+q.c[q.a].slice(0,40)+'…',cls:'ok'};});
     return '<details class="rv"><summary>書類をもう一度(証拠の文つき)</summary><div class="docs" style="margin-top:6px">'+F.docs.map(function(d,k){return docHtml(d,{ev:ev,bl:bl},F.docs.length>1?'文書'+(k+1):'');}).join('')+'</div>'+
       (F.tr?'<p class="small" style="margin:8px 0 0"><b>書類のあらすじ</b> '+esc(F.tr)+'</p>':'')+'</details>';}
+};
+
+/* ---------- スマホのやりとり(LINE 風のチャット)(2026-12-09 依頼主の依頼) ----------
+   CHATS[id]={title, group, tr:あらすじ(日本語), m:{キー:{n:名前, who:CAST の id(なければ頭文字の丸)}}, msgs:[{id, f:'me'かキー, t:'9:12 PM', x:本文, day:日付の区切り, photo:写真の説明, pick:{c:[返信×3], a:正解, ex:説明}}], qs:[{q,c,a,ev,ex}]}
+   メッセージが1つずつ届く(ふつうは読む速さで自動、じっくりモードはボタン)。pick のところで速水の返信を3つから選ぶ。終わると TOEIC の形の問題(チャットは見たまま) */
+var CHAT_COL=['#E06A4A','#3A7BC8','#2A9C6A','#9A5AC8','#C89A1A'];
+function chatAv(C,k){var mb=C.m[k]||{n:'?'};if(mb.who&&CAST[mb.who])return '<span class="ph-av">'+face(mb.who)+'</span>';var i=Object.keys(C.m).indexOf(k);return '<span class="ph-av" style="background:'+CHAT_COL[(i<0?0:i)%CHAT_COL.length]+'">'+esc(String(mb.n).replace(/^(Mr\.|Ms\.|Dr\.|Officer) /,'').charAt(0))+'</span>';}
+function chatMsgText(m,st){return m.pick?m.pick.c[m.pick.a]:m.x;}
+function chatPhone(st,all){var C=st.C,n=all?C.msgs.length:st.n,o='<div class="phone"><div class="ph-top"><span class="ph-back">‹</span><b>'+esc(C.title)+'</b><span class="ph-n">'+(C.group?'('+(Object.keys(C.m).length+1)+')':'')+'</span></div><div class="ph-body" id="ph-body" aria-live="polite">';
+  C.msgs.slice(0,n).forEach(function(m){if(m.day)o+='<div class="ph-day">'+esc(m.day)+'</div>';var me=m.f==='me',mb=C.m[m.f]||{n:''},ev=st.ev&&st.ev[m.id];
+    var body=m.photo?'<span class="ph-photo">📷 '+esc(m.photo)+'</span>'+(m.x?'<span style="display:block;margin-top:4px">'+markTerms(esc(m.x))+'</span>':''):markTerms(esc(chatMsgText(m,st)));
+    o+='<div class="ph-row '+(me?'me':'you')+(ev?' ev':'')+(st.evNew===m.id?' evnew':'')+'">'+(me?'':chatAv(C,m.f))+'<div class="ph-col">'+(!me&&C.group?'<span class="ph-name">'+esc(mb.n)+'</span>':'')+
+      '<div class="ph-line">'+(me?'<span class="ph-meta">既読<br>'+esc(m.t)+'</span>':'')+'<div class="ph-bub">'+body+'</div>'+(me?'':'<span class="ph-meta">'+esc(m.t)+'</span>')+'</div></div></div>';});
+  var nx=!all&&st.ph==='chat'?C.msgs[st.n]:null;
+  if(nx&&nx.f!=='me'&&!st.slow)o+='<div class="ph-row you">'+chatAv(C,nx.f)+'<div class="ph-bub typing" aria-label="入力中"><i></i><i></i><i></i></div></div>';
+  o+='</div>';
+  if(!all&&st.ph==='chat'){
+    if(nx&&nx.pick&&st.pfb==null)o+='<div class="ph-tray"><span class="lab">返信を選ぶ('+esc(nx.t)+')</span>'+st.porder[nx.id].map(function(j,k){return '<button class="rep" data-act="gr" data-v="'+j+'"><span class="tiny muted">'+(k+1)+'</span> '+esc(nx.pick.c[j])+'</button>';}).join('')+'</div>';
+    else o+='<div class="ph-tray"><button class="btn primary nx" data-act="gn">次のメッセージ ▶</button></div>';}
+  return o+'</div>';}
+GAMES.chat={
+  n:'スマホのやりとり', d:'探偵のスマホで、依頼主・協力者・あやしい人物とメッセージをやりとりし、そのあと内容の問題に答える(Part 7 のテキストメッセージ・オンラインチャット)',
+  rules:function(lv){return ['速水のスマホに、メッセージが1つずつ届きます。名前と時刻をたしかめながら、だれが何を言ったかを追います。','ところどころで、速水の返信を3つから選びます。直前のメッセージに合う返事を選びましょう(1〜3のキーでも)。',(slowMode()?'じっくりモード:「次のメッセージ」(Enter・スペース)で自分のペースで進めます。':'メッセージは読む速さに合わせて自動で届きます。「次のメッセージ」(Enter・スペース)で早めることもできます。'),'やりとりが終わると、TOEIC と同じ形の問題(意図・詳細・推測・次に何をするか)。やりとりは見たまま答えられます。答えると、根拠の吹き出しが光ります。','返信の選択と問題を合わせて、全問正解★3、1問ミス★2、半分以上正解★1。'];},
+  init:function(lv){var C=CHATS[lv.c],porder={};C.msgs.forEach(function(m){if(m.pick)porder[m.id]=shuf(m.pick.c.map(function(_,i){return i;}));});
+    var qs=C.qs.map(function(q){var o=shuf(q.c.map(function(_,i){return i;}));return Object.assign({},q,{c:o.map(function(i){return q.c[i];}),a:o.indexOf(q.a)});});
+    var st={lv:lv,C:C,ph:'chat',n:0,picked:{},porder:porder,pfb:null,qs:qs,i:0,pick:null,show:false,ok:0,miss:0,ev:{},slow:slowMode(),t:0,fb:null,total:qs.length+C.msgs.filter(function(m){return m.pick;}).length};
+    this.adv(st);return st;},
+  // 次のメッセージへ(選ぶ返信なら止まる)
+  adv:function(st){var C=st.C;if(st.ph!=='chat')return;var nx=C.msgs[st.n];if(!nx){this.toQuiz(st);return;}if(nx.pick&&st.picked[nx.id]==null)return;
+    st.n++;st.pfb=null;var m=C.msgs[st.n-1];st.t=Math.max(1.6,wcount(chatMsgText(m,st)||'')/150*60+.8);if(st.n>=C.msgs.length)st.t=1.2;},
+  toQuiz:function(st){st.ph='quiz';st.i=0;st.fb={ok:1,h:'やりとりが終わりました。問題に答えましょう(やりとりは左に残っています)。'};},
+  view:function(st){var o='<div class="chatgrid"><div>'+chatPhone(st,st.ph!=='chat')+'</div><div>';
+    if(st.ph==='chat'){if(st.pfb)o+='<div class="exbox'+(st.pfb.ok?'':' ng')+'">'+st.pfb.h+'</div>';o+='</div></div>';return o;}
+    var q=st.qs[st.i];if(q){o+='<div class="qcard"><div class="qhead"><span class="num">内容の問題 '+(st.i+1)+' / '+st.qs.length+'</span></div><div class="qtoe">'+esc(q.q)+'</div><div class="tchs" role="group">'+q.c.map(function(c,j){var cls='tch';if(st.show){if(j===q.a)cls+=' right';else if(j===st.pick)cls+=' wrong';}else if(st.pick===j)cls+=' sel';
+        return '<button class="'+cls+'" data-act="gp" data-v="'+j+'"'+(st.show?' disabled':'')+'><span class="lb">'+TLB[j]+'</span><span>'+esc(c)+'</span></button>';}).join('')+'</div>';
+      if(st.show){var ok=st.pick===q.a;o+='<div class="exbox'+(ok?'':' ng')+'"><b class="'+(ok?'ok':'ng')+'">'+(ok?'○ 正解':'× 正解は '+TLB[q.a])+'</b> '+esc(q.ex)+(q.ev?'<span class="tr">光っている吹き出しが、根拠のメッセージです。</span>':'')+'</div><div class="qfoot"><button class="btn primary" data-act="gnext">'+(st.i<st.qs.length-1?'次の問題へ':'結果を見る')+'</button></div>';}
+      else o+='<div class="qfoot"><button class="btn primary" data-act="gans"'+(st.pick==null?' disabled':'')+'>答える</button></div>';
+      o+='</div>';}
+    return o+'</div></div>';},
+  chips:function(st){return chip('進み',st.ph==='chat'?st.n+'/'+st.C.msgs.length:'問題')+chip('正解',st.ok+'/'+st.total);},
+  act:function(st,a,v){var C=st.C;
+    if(a==='gn'&&st.ph==='chat'){this.adv(st);return;}
+    if(a==='gr'&&st.ph==='chat'){var nx=C.msgs[st.n];if(!nx||!nx.pick||st.picked[nx.id]!=null)return;var ok=+v===nx.pick.a;st.picked[nx.id]=+v;if(ok)st.ok++;else st.miss++;
+      st.pfb={ok:ok,h:'<b class="'+(ok?'ok':'ng')+'">'+(ok?'○ ぴったりの返信。':'× その返信だと話が合いません。')+'</b> '+(ok?'':'<span class="en">'+esc(nx.pick.c[+v])+'</span> → ')+esc(nx.pick.ex)+(ok?'':' (正しい返信を送りました)')};
+      st.n++;var m=C.msgs[st.n-1];st.t=Math.max(2.2,wcount(m.pick.c[m.pick.a])/150*60+1.5);if(st.n>=C.msgs.length)st.t=1.2;return;}
+    var q=st.qs[st.i];if(!q||st.ph!=='quiz')return;
+    if(a==='gp'&&!st.show){st.pick=+v;return;}
+    if(a==='gans'&&!st.show&&st.pick!=null){var ok2=st.pick===q.a;st.show=true;if(ok2)st.ok++;else st.miss++;st.evNew=null;(Array.isArray(q.ev)?q.ev:q.ev?[q.ev]:[]).forEach(function(e,k){st.ev[e]=true;if(!k)st.evNew=e;});return;}
+    if(a==='gnext'&&st.show){st.i++;st.pick=null;st.show=false;st.evNew=null;if(st.i>=st.qs.length)this.fin(st);}},
+  fin:function(st){var n=st.total,stars=st.miss===0?3:st.miss===1?2:st.ok>=n/2?1:0;st.end={stars:stars,score:st.ok*100,lines:['返信と問題 '+st.ok+' / '+st.total+' 正解','全問正解★3、1問ミス★2、半分以上★1']};},
+  key:function(st,k){var C=st.C;
+    if(st.ph==='chat'){var nx=C.msgs[st.n];if(nx&&nx.pick&&st.picked[nx.id]==null&&/^[1-3]$/.test(k)){this.act(st,'gr',st.porder[nx.id][+k-1]);return true;}if(k==='Enter'||k===' '){this.act(st,'gn');return true;}return;}
+    var q=st.qs[st.i];if(!q)return;var m=/^[1-4]$/.test(k)?+k-1:'abcd'.indexOf(String(k).toLowerCase());
+    if(m>=0&&m<q.c.length&&!st.show){st.pick=m;return true;}if(k==='Enter'){if(!st.show&&st.pick!=null){this.act(st,'gans');return true;}if(st.show){this.act(st,'gnext');return true;}}},
+  tick:function(st,dt){if(st.end||st.ph!=='chat'||st.slow)return false;var nx=st.C.msgs[st.n];if(nx&&nx.pick&&st.picked[nx.id]==null)return false;st.t-=dt;if(st.t<=0){this.adv(st);return true;}return false;},
+  endx:function(st){var all={ev:{}};st.qs.forEach(function(q){(Array.isArray(q.ev)?q.ev:q.ev?[q.ev]:[]).forEach(function(e){all.ev[e]=true;});});
+    return '<details class="rv"><summary>やりとりをもう一度(根拠つき)</summary><div style="max-width:440px;margin-top:6px">'+chatPhone(Object.assign({},st,{ev:all.ev,evNew:null,ph:'quiz'}),true)+'</div>'+('1'&&st.C.tr?'<p class="small" style="margin:8px 0 0"><b>やりとりのあらすじ</b> '+esc(st.C.tr)+'</p>':'')+'</details>';},
 };
 
 /* ============================================================
@@ -2475,7 +2585,166 @@ var WORDS_RAW=[
 'be aimed at|ph|〜向けである・〜をねらっている|The new app is aimed at small business owners.|新しいアプリは小さな会社の経営者向けだ。|3|idiom|aimed at',
 'compatible|a|(機器などが)対応している・互換性がある|Is this charger compatible with my phone?|この充電器、私の携帯で使える?|3|adj|compatibility',
 'sluggish|a|(売上・動きが)鈍い・伸び悩んでいる|Sales have been sluggish since the holidays.|休暇シーズンのあと、売上が伸び悩んでいる。|4|adj|',
-'unveil|v|(新製品などを)発表する|The company will unveil its new model at the trade show.|その会社は見本市で新しい型を発表する。|4|biz|unveiled,unveils'
+'unveil|v|(新製品などを)発表する|The company will unveil its new model at the trade show.|その会社は見本市で新しい型を発表する。|4|biz|unveiled,unveils',
+/* 2026-12-09 簡単だけど別の意味(多義語・場面 poly。英文の点線はつけない)と、TOEICの決まり文句(場面 phrase) */
+"book|v|(席・部屋を)予約する(「本」以外の意味)|I'd like to book a table for four at seven.|7時に4人で席を予約したいのですが。|2|poly|booked,booking",
+"figure|n|数字・数値(「姿」以外の意味)|Sales figures for the third quarter will be released on Monday.|第3四半期の売上の数字は月曜に発表される。|2|poly|figures",
+"issue|n|(雑誌などの)号/問題|The article appears in the March issue of the magazine.|その記事は雑誌の3月号に載っている。|2|poly|issues",
+"appreciate|v|(価値が)上がる/ありがたく思う|Property in this area has appreciated by 20 percent.|この地域の不動産は2割値上がりした。|3|poly|appreciated,appreciates",
+"settle|v|(勘定を)支払う・(争いを)解決する|Please settle your bill at the front desk before checking out.|チェックアウトの前に、フロントで勘定をお支払いください。|2|poly|settled,settles,settling",
+"fair|n|見本市・説明会(job fair・trade fair)|More than 50 companies will take part in the job fair.|就職説明会には50社以上が参加する。|2|poly|fairs",
+"release|v|発表する・公開する・発売する|The company will release its annual report next week.|会社は来週、年次報告書を公表する。|2|poly|released,releases,releasing",
+"post|v|掲示する・(人を職に)配属する|The new schedule has been posted on the bulletin board.|新しい予定表が掲示板に貼り出された。|2|poly|posted,posts,posting",
+"cover|v|(費用を)まかなう・取材する・(人の仕事を)代わりにする|The grant will cover the cost of the new equipment.|補助金で新しい機器の費用がまかなえる。|2|poly|covered,covers,covering",
+"run|v|経営する・(広告を)掲載する|She runs a small bakery on Main Street.|彼女はメインストリートで小さなパン屋を経営している。|2|poly|runs,ran,running",
+"board|v|(乗り物に)乗りこむ/(名詞で)役員会|Passengers may now board the plane through Gate 12.|乗客は12番ゲートから搭乗できます。|2|poly|boarded,boarding,boards",
+"branch|n|支店・支社|The bank is opening a new branch downtown.|銀行は中心街に新しい支店を開く。|1|poly|branches",
+"matter|n|件・事柄(動詞は「重要である」)|Thank you for looking into this matter so quickly.|この件をすぐに調べてくださり、ありがとうございます。|2|poly|matters",
+"observe|v|(規則・祝日を)守る/気づく|All visitors must observe the safety rules in the factory.|来訪者は全員、工場の安全規則を守らなければならない。|3|poly|observed,observes,observing",
+"credit|v|(功績を人に)認める・(口座に)入金する|Ms. Ito is credited with doubling the company's sales.|伊藤さんは会社の売上を倍にした功労者とされている。|3|poly|credited,credits",
+"note|v|注目する・指摘する(Please note that …)|Please note that the office will be closed on Monday.|月曜は事務所が休みですので、ご注意ください。|1|poly|noted,notes,noting",
+"present|v|提示する・発表する/(形容詞で)出席している|Please present your ticket at the entrance.|入口でチケットをご提示ください。|2|poly|presented,presents,presenting",
+"yield|v|(利益・結果を)生む|The new marketing campaign yielded excellent results.|新しい宣伝活動はすばらしい成果を生んだ。|3|poly|yielded,yields",
+"story|n|(建物の)階(a twelve-story building)|The hotel is a twelve-story building near the harbor.|そのホテルは港の近くの12階建ての建物だ。|2|poly|stories",
+"bill|v|請求する/(名詞で)請求書・勘定|We will bill you for the repairs at the end of the month.|修理代は月末に請求します。|1|poly|billed,bills,billing",
+"check|n|小切手・(レストランの)勘定|Payment can be made by check or credit card.|お支払いは小切手かクレジットカードでできます。|1|poly|checks",
+"practice|n|(医師・弁護士の)事務所・医院|Dr. Lee opened her own dental practice last year.|リー医師は昨年、自分の歯科医院を開いた。|3|poly|practices",
+"property|n|不動産・物件・所有物|The property includes a parking lot and a garden.|その物件には駐車場と庭がついている。|2|poly|properties",
+"return|n|収益・利回り/(税の)申告|The investment produced a strong return.|その投資は高い収益を生んだ。|3|poly|returns",
+"rate|n|料金・割合・速度|The hotel offers a special rate for groups of ten or more.|ホテルは10人以上の団体に特別料金を用意している。|1|poly|rates",
+"spare|v|(時間・お金を)割く/(形容詞で)予備の|Could you spare a few minutes to look at my report?|報告書を見るのに数分割いていただけますか。|2|poly|spared,spares,sparing",
+"stand|n|売店・屋台・台/(動詞で)がまんする|A coffee stand will open in the lobby next month.|来月、ロビーにコーヒースタンドが開く。|2|poly|stands",
+"treat|v|おごる・扱う/(名詞で)ごちそう|Let me treat you to lunch to thank you for your help.|手伝ってくれたお礼に、お昼をおごらせて。|2|poly|treated,treats,treating",
+"direct|v|(質問・手紙を)向ける・(道を)案内する|Please direct all questions to the help desk.|ご質問はすべてヘルプデスクにお寄せください。|2|poly|directed,directs,directing",
+"field|v|(質問・電話を)さばく・応じる|The spokesperson fielded questions from reporters.|広報担当者が記者の質問に応じた。|3|poly|fielded,fields,fielding",
+"move|n|措置・決断・動き|Opening a second store was a smart move.|2号店を開いたのは賢い決断だった。|2|poly|moves",
+"operate|v|営業する・運行する・(機械を)動かす|The shuttle bus operates every 20 minutes.|シャトルバスは20分おきに運行している。|2|poly|operated,operates,operating",
+"overlook|v|見落とす/見渡す|The editor overlooked a mistake in the headline.|編集者は見出しのまちがいを見落とした。|3|poly|overlooked,overlooks,overlooking",
+"position|n|職・地位/立場|We hope to fill the position by June.|6月までにその職を埋めたい。|1|poly|positions",
+"reflect|v|反映する・表す|The new prices reflect the rising cost of materials.|新しい価格は材料費の値上がりを反映している。|2|poly|reflected,reflects,reflecting",
+"sharp|ad|(時刻)ちょうど/(形容詞で)急な・鋭い|The meeting will start at 9 a.m. sharp.|会議は午前9時ちょうどに始まる。|2|poly|",
+"table|v|(議案を)先送りにする|The council voted to table the proposal until next month.|議会は提案を来月まで先送りにすることに決めた。|4|poly|tabled,tables",
+"tip|n|助言・こつ/チップ|The article offers useful tips for first-time travelers.|その記事は初めて旅行する人に役立つ助言を載せている。|1|poly|tips",
+"window|n|(限られた)期間・時間帯|The technician will arrive within a two-hour window.|技術者は2時間の時間帯の中で到着する。|3|poly|windows",
+"carry|v|(商品を店で)扱う・置いている|Do you carry this jacket in a larger size?|このジャケットの大きいサイズは置いていますか。|2|poly|carried,carries,carrying",
+"lead|n|見込み客・手がかり/(動詞で)率いる|The sales team followed up on every lead from the trade show.|営業チームは見本市で得た見込み客すべてに連絡した。|3|poly|leads",
+"means|n|手段・方法(単数も複数も means)|E-mail is the fastest means of contacting us.|メールが私たちに連絡する最も速い手段です。|2|poly|",
+"command|n|(言語の)運用力(a good command of …)|Applicants must have a good command of English.|応募者は英語を使いこなせなければならない。|3|poly|",
+"firm|n|会社(とくに法律・会計事務所)/(形容詞で)確固たる|She works for a law firm in Boston.|彼女はボストンの法律事務所で働いている。|1|poly|firms",
+"compromise|v|(安全・質を)損なう/(名詞で)妥協|Cutting costs must not compromise safety.|費用を削っても、安全を損なってはならない。|3|poly|compromised,compromises,compromising",
+"fine|n|罰金/(動詞で)罰金を科す|Late returns are subject to a fine of one dollar per day.|返却が遅れると、1日1ドルの罰金がかかる。|2|poly|fines,fined",
+"grant|n|補助金・助成金/(動詞で)与える|The museum received a grant to repair its roof.|博物館は屋根の修理のために助成金を受けた。|2|poly|grants,granted",
+"interest|n|利子・利息/関心|The loan has an interest rate of four percent.|そのローンの金利は4%だ。|2|poly|",
+"last|v|続く・(電池などが)もつ|The battery lasts up to ten hours.|電池は最大10時間もつ。|2|poly|lasted,lasts,lasting",
+"novel|a|斬新な・目新しい(「小説」以外の意味)|The team came up with a novel approach to recycling.|チームはリサイクルの斬新な方法を考え出した。|3|poly|",
+"second|v|(動議・意見に)賛成する|Ms. Park seconded the motion to extend the meeting.|パークさんは会議を延長する動議に賛成した。|4|poly|seconded",
+"sound|a|しっかりした・健全な(「音」以外の意味)|The company is in sound financial condition.|会社の財務状態は健全だ。|3|poly|",
+"state|v|述べる・明記する|The contract clearly states that payment is due in 30 days.|契約書には、支払いは30日以内と明記されている。|2|poly|stated,states,stating",
+"succeed|v|(人の)後を継ぐ・後任になる|Mr. Lopez will succeed Ms. Grant as branch manager.|ロペスさんがグラントさんの後任の支店長になる。|3|poly|succeeded,succeeds",
+"term|n|任期・期間(複数の terms は「条件」)|The chair serves a two-year term.|議長の任期は2年だ。|2|poly|",
+"fixture|n|(作りつけの)設備・器具|Light fixtures will be replaced during the renovation.|改装中に照明器具が取りかえられる。|3|poly|fixtures",
+"appointment|n|任命/(人と会う)約束|The board announced the appointment of a new CEO.|役員会は新しい最高経営責任者の任命を発表した。|2|poly|appointments",
+"coverage|n|報道/(保険の)補償範囲|The opening of the factory received wide media coverage.|工場の開業は、メディアで広く報道された。|3|poly|",
+"capacity|n|収容能力・生産能力/立場|The hall has a seating capacity of 500.|ホールの座席数は500だ。|2|poly|capacities",
+"close|v|(取引を)成立させる/(形容詞で)接戦の・親しい|We hope to close the deal by the end of the week.|週末までに取引をまとめたい。|2|poly|closed,closes,closing",
+"bear|v|(費用・責任を)負担する|The supplier will bear the cost of shipping.|送料は仕入れ先が負担する。|3|poly|bore,borne,bears",
+"honor|v|(約束・クーポンを)守る・受け付ける|We will honor all coupons until the end of the month.|月末まで、すべてのクーポンを受け付けます。|3|poly|honored,honors,honoring",
+"entertain|v|(提案を)検討する/もてなす|The board is willing to entertain new proposals.|役員会は新しい提案を検討するつもりがある。|4|poly|entertained,entertains",
+"assume|v|(職務・責任を)引き受ける/思いこむ|Ms. Chen will assume the role of project manager in May.|チェンさんは5月にプロジェクトマネージャーの役目を引き受ける。|3|poly|assumed,assumes,assuming",
+"land|v|(契約・仕事を)勝ち取る|The agency landed a contract with a major airline.|その代理店は大手航空会社との契約を勝ち取った。|3|poly|landed,lands",
+"still|a|(水が)炭酸なしの/静かな|Would you like sparkling or still water?|炭酸入りと炭酸なし、どちらのお水にしますか。|3|poly|",
+"bound|a|〜行きの(bound for)/(be bound to)きっと〜する|This train is bound for Boston.|この列車はボストン行きだ。|3|poly|",
+"clear|v|(税関・審査を)通過する・承認する|The shipment cleared customs this morning.|荷物は今朝、税関を通過した。|3|poly|cleared,clears",
+"fill|v|(注文を)処理する・(職を)埋める|All orders will be filled within two business days.|注文はすべて2営業日以内に処理されます。|2|poly|filled,fills,filling",
+"plant|n|工場(「植物」以外の意味)|The automaker is building a new plant in Ohio.|その自動車会社はオハイオに新しい工場を建てている。|1|poly|plants",
+"measure|n|措置・対策|The city has taken measures to reduce traffic.|市は交通量を減らす対策をとった。|2|poly|measures",
+"apply|v|当てはまる・適用される/申しこむ|The discount applies only to online orders.|割引はネットの注文だけに適用される。|2|poly|applied,applies,applying",
+"object|v|反対する(object to)|Several residents objected to the new parking rules.|何人かの住民が新しい駐車の規則に反対した。|3|poly|objected,objects",
+"deliver|v|(演説を)行う・(約束を)果たす|The CEO will deliver the keynote speech.|最高経営責任者が基調講演を行う。|2|poly|delivered,delivers,delivering",
+"raise|n|昇給/(動詞で)(話題を)持ち出す・(資金を)集める|All staff will receive a three percent raise in April.|全職員が4月に3%の昇給を受ける。|2|poly|raises",
+"review|v|見直す・審査する/(名詞で)評価|Please review the contract before you sign it.|署名の前に契約書をよく見直してください。|1|poly|reviewed,reviews,reviewing",
+"save|pr|〜を除いて(=except。固い言い方)|All the rooms were booked save one.|1部屋を除いて、全部予約で埋まっていた。|4|poly|",
+"reservation|n|ためらい・懸念(「予約」以外の意味)|I recommend her without reservation.|私は彼女をためらいなく推薦します。|3|poly|reservations",
+"until further notice|ph|追って知らせるまで|The pool will be closed until further notice.|プールは追って知らせるまで閉鎖します。|2|phrase|",
+"at no extra charge|ph|追加料金なしで|Breakfast is included at no extra charge.|朝食は追加料金なしでつきます。|2|phrase|at no additional charge,at no additional cost,at no extra cost",
+"in stock|ph|在庫がある|The blue model is currently in stock.|青のモデルは今、在庫があります。|1|phrase|",
+"in person|ph|じかに・本人が出向いて|Applications must be submitted in person.|申込書は本人が直接出さなければならない。|2|phrase|",
+"in writing|ph|書面で|Please submit your request in writing.|ご要望は書面でお出しください。|2|phrase|",
+"behind schedule|ph|予定より遅れて|The project is two weeks behind schedule.|事業は予定より2週間遅れている。|2|phrase|",
+"on schedule|ph|予定どおりに|The new bridge opened on schedule.|新しい橋は予定どおりに開通した。|2|phrase|",
+"as scheduled|ph|予定どおりに|The meeting will be held as scheduled.|会議は予定どおり開かれる。|2|phrase|",
+"as requested|ph|ご依頼のとおり|As requested, I have attached the latest price list.|ご依頼のとおり、最新の価格表を添付しました。|2|phrase|",
+"no later than|ph|遅くとも〜までに|Please reply no later than Friday.|遅くとも金曜までにご返信ください。|2|phrase|",
+"at the latest|ph|遅くとも|The repairs will be finished by Monday at the latest.|修理は遅くとも月曜までに終わります。|2|phrase|",
+"to date|ph|今までのところ|To date, more than 2,000 people have signed up.|今までに2,000人以上が登録した。|3|phrase|",
+"for the time being|ph|当分の間|The café will close at 6 p.m. for the time being.|当分の間、カフェは午後6時に閉まる。|2|phrase|",
+"in the meantime|ph|その間に・それまでは|The new system arrives next week. In the meantime, please use the old one.|新しいシステムは来週届く。それまでは古いものを使ってください。|2|phrase|",
+"by far|ph|(最上級を強めて)ずば抜けて|This is by far our most popular product.|これは群を抜いて当社で一番人気の商品だ。|2|phrase|",
+"around the clock|ph|24時間休みなく|The help desk is staffed around the clock.|ヘルプデスクには24時間人がいる。|2|phrase|",
+"on a first-come, first-served basis|ph|先着順で|Seats are available on a first-come, first-served basis.|席は先着順です。|3|phrase|",
+"at your disposal|ph|自由に使える|A car will be at your disposal during your stay.|ご滞在中は車を自由にお使いいただけます。|3|phrase|at our disposal,at their disposal",
+"be accustomed to|ph|〜に慣れている(to のうしろは名詞か -ing)|Our staff are accustomed to working with international clients.|当社の職員は海外の客との仕事に慣れている。|3|phrase|accustomed to",
+"be committed to|ph|〜に力を注ぐ・〜を約束する(to のうしろは -ing)|We are committed to reducing waste.|私たちは廃棄物を減らすことに力を注いでいる。|3|phrase|committed to",
+"be dedicated to|ph|〜に専念する・〜を専門とする|The museum is dedicated to local history.|その博物館は地元の歴史を専門にしている。|3|phrase|dedicated to",
+"be familiar with|ph|〜をよく知っている|Applicants should be familiar with accounting software.|応募者は会計ソフトにくわしいことが望ましい。|2|phrase|familiar with",
+"be in the market for|ph|〜を買おうとしている|We are in the market for a new delivery van.|新しい配送用のバンを買おうとしている。|4|phrase|in the market for",
+"be booked solid|ph|予約でびっしり埋まっている|The hotel is booked solid during the festival.|祭りの間、ホテルは予約でびっしりだ。|3|phrase|booked solid",
+"take advantage of|ph|〜を活用する・利用する|Take advantage of our summer discounts.|夏の割引をぜひご利用ください。|2|phrase|took advantage of,taking advantage of,takes advantage of",
+"take part in|ph|〜に参加する|Over 300 runners took part in the race.|300人以上の走者が競走に参加した。|1|phrase|took part in,taking part in,takes part in",
+"make room for|ph|〜のための場所を空ける|We moved the desks to make room for the new printer.|新しいプリンターの場所を空けるため、机を動かした。|2|phrase|made room for",
+"run short of|ph|〜が足りなくなる|We are running short of paper.|紙が足りなくなってきている。|2|phrase|running short of,ran short of",
+"sign up for|ph|〜に申しこむ・登録する|Sign up for our newsletter to receive special offers.|会報に登録すると、特別なご案内が届きます。|1|phrase|signed up for,signing up for,signs up for",
+"opt for|ph|〜を選ぶ|Many customers opt for the annual plan.|多くの客が年間プランを選ぶ。|3|phrase|opted for,opts for,opting for",
+"pay off|ph|うまくいく・報われる/(借金を)完済する|All the hard work finally paid off.|努力がついに実を結んだ。|2|phrase|paid off,pays off",
+"put forward|ph|(案を)出す・提案する|She put forward a plan to cut costs.|彼女は費用を削る案を出した。|3|phrase|puts forward,putting forward",
+"break ground|ph|着工する(起工式をする)|Crews will break ground on the new library in May.|5月に新しい図書館の工事が始まる。|3|phrase|broke ground,breaks ground,breaking ground",
+"hand out|ph|配る|Volunteers will hand out maps at the entrance.|ボランティアが入口で地図を配る。|1|phrase|handed out,hands out,handing out",
+"stop by|ph|(ちょっと)立ち寄る|Feel free to stop by my office anytime.|いつでも気軽に私の部屋に寄ってください。|1|phrase|stopped by,stops by,stopping by",
+"under way|ph|進行中で|Preparations for the festival are under way.|祭りの準備が進んでいる。|3|phrase|underway",
+"on duty|ph|勤務中で(反対は off duty)|A nurse is on duty 24 hours a day.|看護師が24時間勤務している。|2|phrase|off duty",
+"on leave|ph|休暇中で|Ms. Ross is on leave until the end of the month.|ロスさんは月末まで休暇中だ。|2|phrase|",
+"up to date|ph|最新の状態で|Please keep your contact information up to date.|連絡先を最新の状態にしておいてください。|2|phrase|up-to-date",
+"state-of-the-art|a|最新式の|The gym has state-of-the-art equipment.|そのジムには最新式の機器がある。|2|phrase|",
+"word of mouth|ph|口コミ|Most of our new customers come by word of mouth.|新しいお客の多くは口コミで来る。|2|phrase|",
+"a wide range of|ph|幅広い〜|The store carries a wide range of office supplies.|その店は幅広い事務用品を扱っている。|2|phrase|a wide variety of",
+"on display|ph|展示されて|The paintings will be on display until June 30.|絵は6月30日まで展示される。|1|phrase|",
+"under construction|ph|工事中で|The east wing is still under construction.|東棟はまだ工事中だ。|1|phrase|",
+"within walking distance|ph|歩いて行ける距離に|The hotel is within walking distance of the station.|ホテルは駅から歩いて行ける距離にある。|2|phrase|",
+"in effect|ph|実施されて・有効で|The new parking rules are now in effect.|新しい駐車の規則が施行されている。|2|phrase|",
+"in full|ph|全額で・省略せずに|The invoice must be paid in full by May 1.|請求書は5月1日までに全額払わなければならない。|2|phrase|",
+"at capacity|ph|満員で・フル稼働で|The factory is running at capacity.|工場はフル稼働している。|3|phrase|",
+"short-staffed|a|人手不足の|The restaurant is short-staffed this week.|レストランは今週、人手が足りない。|2|phrase|short-handed",
+"on the market|ph|売りに出されて・発売されて|The house has been on the market for three months.|その家は3か月前から売りに出ている。|2|phrase|",
+"in demand|ph|需要がある|Experienced nurses are in high demand.|経験のある看護師はとても求められている。|2|phrase|in high demand",
+"in short supply|ph|不足して|Fresh fish is in short supply this week.|今週は新鮮な魚が不足している。|3|phrase|",
+"out of print|ph|絶版で|The book is out of print, but used copies are available.|その本は絶版だが、古本なら手に入る。|3|phrase|",
+"out of the office|ph|外出中で・不在で|I will be out of the office until Monday.|月曜まで不在にします。|1|phrase|",
+"on a regular basis|ph|定期的に|The equipment is inspected on a regular basis.|機器は定期的に点検される。|2|phrase|on a daily basis,on a weekly basis,on a monthly basis",
+"in the vicinity of|ph|〜の近くに/およそ〜|There are several hotels in the vicinity of the airport.|空港の近くにいくつかホテルがある。|4|phrase|",
+"a show of hands|ph|挙手(による採決)|The decision was made by a show of hands.|決定は挙手で行われた。|3|phrase|",
+"be supposed to|ph|〜することになっている|The package was supposed to arrive yesterday.|荷物は昨日届くことになっていた。|1|phrase|supposed to",
+"be set to|ph|〜する予定だ|The new store is set to open in June.|新しい店は6月に開店する予定だ。|2|phrase|is set to,are set to,was set to",
+"be slated to|ph|〜する予定だ|The bridge is slated to reopen next spring.|橋は来春に再開通する予定だ。|4|phrase|slated to",
+"have yet to|ph|まだ〜していない|We have yet to receive your payment.|まだお支払いを受け取っていません。|3|phrase|has yet to",
+"can afford to|ph|〜する余裕がある|We cannot afford to lose this client.|この客を失う余裕はない。|2|phrase|cannot afford to,can't afford to",
+"on board|ph|(計画に)賛成して・参加して/(乗り物に)乗って|The whole team is on board with the new plan.|チーム全員が新しい計画に賛成している。|2|phrase|",
+"in a row|ph|連続で|Sales have risen for five years in a row.|売上は5年連続で伸びている。|2|phrase|",
+"at a discount|ph|割引価格で|Members can buy tickets at a discount.|会員は割引価格でチケットを買える。|1|phrase|",
+"first-hand|ad|直接に・じかに|Visitors can see first-hand how the cheese is made.|来場者はチーズの作り方をじかに見られる。|3|phrase|firsthand",
+"get the word out|ph|(情報を)広める|We used social media to get the word out about the sale.|セールのことを広めるため、SNSを使った。|3|phrase|got the word out",
+"on the rise|ph|増加中で|Online sales are on the rise.|ネット販売が増えている。|2|phrase|",
+"keep in mind|ph|心にとめておく|Keep in mind that the office closes early on Fridays.|金曜は早く閉まることを覚えておいてください。|1|phrase|kept in mind",
+"be about to|ph|まさに〜しようとしている|The train is about to depart.|列車はまもなく出発します。|1|phrase|about to",
+"in the works|ph|準備中で・計画中で|A new branch is in the works.|新しい支店が計画中だ。|3|phrase|",
+"take the lead|ph|主導する・先頭に立つ|Ms. Diaz will take the lead on the project.|ディアスさんがその事業の主導役になる。|2|phrase|took the lead,taking the lead",
+"last-minute|a|直前の・土壇場の|We apologize for the last-minute change.|直前の変更をおわびします。|2|phrase|",
+"out of town|ph|町を離れて・出張中で|Mr. Kim is out of town on business this week.|キムさんは今週、出張で町を離れている。|1|phrase|",
+"be on the lookout for|ph|〜を探している|We are always on the lookout for new talent.|私たちはいつも新しい人材を探している。|3|phrase|on the lookout for",
+"lend a hand|ph|手を貸す|Could you lend a hand with the setup?|準備を手伝ってもらえますか。|1|phrase|lent a hand",
+"call it a day|ph|今日はここまでにする|It's late, so let's call it a day.|遅いので、今日はここまでにしよう。|2|phrase|called it a day",
+"a ballpark figure|ph|おおよその数字|Can you give me a ballpark figure for the repairs?|修理代のおおよその金額を教えてもらえますか。|3|phrase|ballpark figure",
+"back to the drawing board|ph|振り出しに戻って(計画をやり直す)|The client rejected the design, so it's back to the drawing board.|客がデザインを断ったので、一からやり直しだ。|3|phrase|",
+"in a timely fashion|ph|時機を逃さずに・すみやかに|We will respond to your inquiry in a timely fashion.|お問い合わせには、すみやかにお答えします。|3|phrase|",
 ];
 var WORDS=WORDS_RAW.map(function(r){var a=r.split('|');return {w:a[0],p:a[1],m:a[2],e:a[3],j:a[4],lv:+a[5],dk:a[6],al:a[7]?a[7].split(','):[]};});
 var WMAP={};WORDS.forEach(function(w){WMAP[w.w]=w;});
@@ -2552,11 +2821,11 @@ var WEAKMAP={};WEAK.forEach(function(x){if(WMAP[x[0]])WEAKMAP[x[0]]={n:Math.max(
 function wkTag(w){var x=WEAKMAP[w];return x?'<span class="wkt" title="TOEICトレーナーの記録">弱点 ✗'+x.n+'</span>':'';}
 function wkList(){var L=WEAK.map(function(x){return x[0];}).filter(function(w){return WMAP[w];});var sc=function(w){var x=WEAKMAP[w],r=s.wd[w];return x.m*3+x.n+(r?(r.box>=3?-4:r.box===0&&r.n?3:0):1)+Math.random()*1.5;};L.sort(function(a,b){return sc(b)-sc(a);});return L;}
 /* 同じ意味・同じ仲間の言葉は、単語フラッシュの選択肢に一緒に出さない(2026-12-08 English 版と同じ) */
-var WSYN=[['put off','postpone'],['look into','investigate'],['carry out','conduct','implement'],['turn down','decline'],['hand in','submit'],['depart','departure'],['reservation','make a reservation'],['promote','promotion'],['deliver','delivery'],['register','registration'],['estimate','quote'],['attendee','participant'],['applicant','candidate'],['hire','recruit'],['in stock','out of stock','inventory'],['client','patron'],['refreshments','beverage'],['go over','verify'],['take place','coincide'],['regulation','policy'],['call off','suspend'],['dispatch','deliver','shipment'],['supervise','oversee'],['minutes','memo'],['discrepancy','inconsistency'],['reliable','dependable'],['encouraging','promising'],['sufficient','ample'],['thorough','meticulous'],['rigorous','stringent'],['interim','provisional','tentative'],['adverse','detrimental'],['go over','look over'],['sort out','iron out','work out'],['address','deal with'],['put off','postpone','push back','hold off on','defer'],['cut back on','scale back','downsize'],['launch','roll out'],['operational','up and running'],['lay out','spell out','stipulate'],['due to','on account of','in light of'],['regarding','with regard to','in terms of'],['in accordance with','in compliance with','comply with','adhere'],['exceed','surpass'],['affordable','reasonable'],['notable','noticeable','prominent'],['retire','resign','step down'],['credentials','qualification'],['proceeds','earnings','revenue'],['vacant','vacancy'],['competitor','competitive'],['considerable','substantial'],['readily','promptly'],['fill in','fill in for','fill out'],['wrap up','adjourn'],['in the pipeline','forthcoming','upcoming'],['excursion','itinerary'],['inspect','scrutinize','audit','verify'],['come across','run into'],['take on','take over'],['lodging','accommodation'],['abide by','adhere','comply with','in accordance with','in compliance with'],['take effect','come into force'],['on top of','in addition to'],['be aimed at','cater to'],['sluggish','stagnant'],['unveil','launch','roll out']];
+var WSYN=[["as scheduled","on schedule"],["no later than","at the latest"],["be set to","be slated to"],["in stock","on hand"],["at no extra charge","free of charge","on the house"],["in a timely fashion","in a timely manner"],["take part in","participate"],['put off','postpone'],['look into','investigate'],['carry out','conduct','implement'],['turn down','decline'],['hand in','submit'],['depart','departure'],['reservation','make a reservation'],['promote','promotion'],['deliver','delivery'],['register','registration'],['estimate','quote'],['attendee','participant'],['applicant','candidate'],['hire','recruit'],['in stock','out of stock','inventory'],['client','patron'],['refreshments','beverage'],['go over','verify'],['take place','coincide'],['regulation','policy'],['call off','suspend'],['dispatch','deliver','shipment'],['supervise','oversee'],['minutes','memo'],['discrepancy','inconsistency'],['reliable','dependable'],['encouraging','promising'],['sufficient','ample'],['thorough','meticulous'],['rigorous','stringent'],['interim','provisional','tentative'],['adverse','detrimental'],['go over','look over'],['sort out','iron out','work out'],['address','deal with'],['put off','postpone','push back','hold off on','defer'],['cut back on','scale back','downsize'],['launch','roll out'],['operational','up and running'],['lay out','spell out','stipulate'],['due to','on account of','in light of'],['regarding','with regard to','in terms of'],['in accordance with','in compliance with','comply with','adhere'],['exceed','surpass'],['affordable','reasonable'],['notable','noticeable','prominent'],['retire','resign','step down'],['credentials','qualification'],['proceeds','earnings','revenue'],['vacant','vacancy'],['competitor','competitive'],['considerable','substantial'],['readily','promptly'],['fill in','fill in for','fill out'],['wrap up','adjourn'],['in the pipeline','forthcoming','upcoming'],['excursion','itinerary'],['inspect','scrutinize','audit','verify'],['come across','run into'],['take on','take over'],['lodging','accommodation'],['abide by','adhere','comply with','in accordance with','in compliance with'],['take effect','come into force'],['on top of','in addition to'],['be aimed at','cater to'],['sluggish','stagnant'],['unveil','launch','roll out']];
 var WSYN_MAP={};WSYN.forEach(function(g){g.forEach(function(w){WSYN_MAP[w]=(WSYN_MAP[w]||[]).concat(g);});});
 function wSyn(a,b){return (WSYN_MAP[a]||[]).indexOf(b)>=0;}
 var WLV=['Lv1 見習い(450点)','Lv2 助手(550点)','Lv3 調査員(650点)','Lv4 探偵(730点)','Lv5 敏腕探偵(800点〜)'];
-var WDK={eat:'飲食',pro:'900点の語彙(契約・公告)',trip:'旅行・ホテル',office:'オフィス',job:'求人・人事',event:'行事',money:'お金',ship:'発送・在庫',meet:'会議・連絡',idiom:'熟語・句動詞',biz:'ビジネス・契約',case:'物流と調査',adv:'上級語彙(800〜900点)',adj:'形容詞・副詞'};
+var WDK={eat:'飲食',poly:'簡単だけど別の意味(多義語)',phrase:'TOEICの決まり文句',pro:'900点の語彙(契約・公告)',trip:'旅行・ホテル',office:'オフィス',job:'求人・人事',event:'行事',money:'お金',ship:'発送・在庫',meet:'会議・連絡',idiom:'熟語・句動詞',biz:'ビジネス・契約',case:'物流と調査',adv:'上級語彙(800〜900点)',adj:'形容詞・副詞'};
 
 /* ============================================================
    7. 英文のデータ(すべてこのゲームのために書いたもの)
@@ -2568,8 +2837,88 @@ function facEn(){var n=facName();if(/^[\x20-\x7e]+$/.test(n))return n;var m=n.ma
 function facEnText(t){return String(t).split('FACNAME_EN').join(facEn());}
 
 /* ---------- Part 5 のセット(Part 5 ラッシュ)[空所(___)のある文, 正解, [ちがう選択肢×3], 説明] ---------- */
-var P5VOCAB=[{"id":"v2","n":"語彙 650点"},{"id":"v3","n":"語彙 730〜800点"},{"id":"va","n":"形容詞・副詞"},{"id":"vp","n":"句動詞・熟語"},{"id":"vc","n":"よく組む語・前置詞"},{"id":"v4","n":"語彙 800点〜"},{"id":"vb","n":"ビジネスの語彙"},{"id":"vx","n":"まぎらわしい語"},{"id":"vp2","n":"句動詞・熟語 2"},{"id":"vc2","n":"よく組む語 2(make・take など)"},{"id":"wk1","n":"空欄の後ろが決め手(to・on・with・from)","wk":true},{"id":"wk2","n":"取り違えた語","wk":true},{"id":"wk3","n":"-ing か to か(メガフェプス)","wk":true},{"id":"wk4","n":"よく抜ける熟語","wk":true}];   // 単語帳の「単語・熟語の問題」(2026-12-08)
+var P5VOCAB=[{"id":"vm1","n":"簡単な語の別の意味 1(言いかえ)"},{"id":"vm2","n":"簡単な語の別の意味 2(空所)"},{"id":"vi1","n":"TOEICの決まり文句 1"},{"id":"vi2","n":"TOEICの決まり文句 2"},{"id":"v2","n":"語彙 650点"},{"id":"v3","n":"語彙 730〜800点"},{"id":"va","n":"形容詞・副詞"},{"id":"vp","n":"句動詞・熟語"},{"id":"vc","n":"よく組む語・前置詞"},{"id":"v4","n":"語彙 800点〜"},{"id":"vb","n":"ビジネスの語彙"},{"id":"vx","n":"まぎらわしい語"},{"id":"vp2","n":"句動詞・熟語 2"},{"id":"vc2","n":"よく組む語 2(make・take など)"},{"id":"wk1","n":"空欄の後ろが決め手(to・on・with・from)","wk":true},{"id":"wk2","n":"取り違えた語","wk":true},{"id":"wk3","n":"-ing か to か(メガフェプス)","wk":true},{"id":"wk4","n":"よく抜ける熟語","wk":true}];   // 単語帳の「単語・熟語の問題」(2026-12-08)
 var P5SETS={
+vm1:[["All visitors must observe the safety rules in the plant. (observe ≈ ___)","follow",["watch","notice","celebrate"],"規則を observe=守る → follow。「見る・気づく」の意味ではない。"],
+["Please settle your bill before checking out. (settle ≈ ___)","pay",["decide","move","calm"],"bill(勘定)を settle=支払う → pay。"],
+["The grant will cover the cost of the renovation. (cover ≈ ___)","pay for",["hide","report on","protect"],"費用を cover=まかなう → pay for。report on(取材する)も cover の意味だが、cost とは合わない。"],
+["Sales figures will be released on Monday. (figures ≈ ___)","numbers",["people","shapes","statues"],"sales figures=売上の数字 → numbers。"],
+["The hotel is a twelve-story building. (story ≈ ___)","floor",["tale","report","history"],"建物の story=階 → floor。「物語」ではない。"],
+["Do you carry this jacket in a larger size? (carry ≈ ___)","sell",["hold","transport","wear"],"店が商品を carry=置いている・売っている → sell。"],
+["The spokesperson fielded questions from reporters. (fielded ≈ ___)","answered",["played","avoided","collected"],"質問を field=さばく・答える → answered。"],
+["She runs a small bakery on Main Street. (runs ≈ ___)","manages",["races","leaves","flows"],"店を run=経営する → manages。"],
+["The council voted to table the proposal until next month. (table ≈ ___)","postpone",["furnish","list","approve"],"アメリカ英語で議案を table=先送りにする → postpone(until next month が証拠)。"],
+["All light fixtures will be replaced next week. (fixtures ≈ ___)","equipment",["repairs","schedules","events"],"light fixtures=照明器具 → equipment。"],
+["The company is in sound financial condition. (sound ≈ ___)","healthy",["noisy","musical","quiet"],"sound=しっかりした・健全な → healthy。「音」の意味ではない。"],
+["Ms. Chen will assume the role of project manager. (assume ≈ ___)","take on",["suppose","pretend","guess"],"役目を assume=引き受ける → take on。「思いこむ」ではない。"],
+["We will honor all coupons until May 31. (honor ≈ ___)","accept",["respect","praise","award"],"クーポンを honor=受け付ける → accept。"],
+["The board is willing to entertain new proposals. (entertain ≈ ___)","consider",["amuse","host","perform"],"提案を entertain=検討する → consider。「楽しませる」ではない。"],
+["The technician will arrive within a two-hour window. (window ≈ ___)","period",["opening","screen","view"],"a two-hour window=2時間の時間帯 → period。"],
+["Opening a second store was a smart move. (move ≈ ___)","decision",["relocation","motion","exercise"],"a smart move=賢い決断 → decision。引っ越しの意味ではない。"],
+["Applicants must have a good command of Spanish. (command ≈ ___)","mastery",["order","instruction","authority"],"言語の command=使いこなす力 → mastery。「命令」ではない。"],
+["All the rooms were booked save one. (save ≈ ___)","except",["keep","rescue","store"],"save=〜を除いて(固い前置詞)→ except。"],
+["The new prices reflect higher material costs. (reflect ≈ ___)","show",["consider","shine","copy"],"価格がコストを reflect=反映する・表す → show。"],
+["Would you like sparkling or still water? (still ≈ ___)","not carbonated",["not yet","quiet","cold"],"sparkling(炭酸入り)と対になる still=炭酸なしの → not carbonated。"]],
+vm2:[["I'd like to ___ a double room for two nights.","book",["read","note","page"],"部屋を book=予約する。"],
+["Please ___ that the lobby will be closed on Sunday.","note",["write","record","mark"],"Please note that 〜=〜にご注意ください(お知らせの決まり文句)。"],
+["The museum received a ___ to restore its paintings.","grant",["fine","fee","bill"],"受け取ったお金 → grant(助成金)。fine・fee・bill は払う側のお金。"],
+["Late returns are subject to a ___ of $1 per day.","fine",["fare","grant","tip"],"遅れたことへの罰のお金 → fine(罰金)。"],
+["Mr. Lopez will ___ Ms. Grant as branch manager.","succeed",["achieve","accomplish","prosper"],"succeed A as B=Aの後任としてBになる。achieve などは「成しとげる」。"],
+["The supplier will ___ the cost of shipping.","bear",["bare","borrow","bury"],"費用を bear=負担する。bare(むき出しの)とつづりが近い。"],
+["The shipment ___ customs this morning.","cleared",["cleaned","covered","cured"],"customs(税関)を clear=通過する。"],
+["We hope to ___ the deal by Friday.","close",["shut","lock","stop"],"close a deal=取引を成立させる。shut は物理的に閉めるだけ。"],
+["The battery ___ up to ten hours.","lasts",["remains","stays","keeps"],"電池が last=もつ・続く。"],
+["All orders will be ___ within two business days.","filled",["fed","fallen","felt"],"fill an order=注文を処理する。"],
+["The discount ___ only to online orders.","applies",["appeals","applauds","appoints"],"apply to=〜に当てはまる・適用される。"],
+["Several residents ___ to the new parking rules.","objected",["opposed","disagreed","resisted"],"object to=〜に反対する。opposed は to なしで opposed the rules、disagree は with、resist も to はとらない。"],
+["The CEO will ___ the opening speech.","deliver",["send","carry","bring"],"deliver a speech=演説をする。"],
+["All staff will receive a three percent ___ in April.","raise",["lift","growth","climb"],"給料の raise=昇給(アメリカ英語)。"],
+["Payment can be made by ___ or credit card.","check",["bill","receipt","account"],"支払いの手段 → check(小切手)。bill は請求書、receipt は領収書。"],
+["We will ___ you for the repairs at the end of the month.","bill",["pay","buy","spend"],"bill A for B=AにBの代金を請求する。"],
+["The hall has a seating ___ of 500.","capacity",["capability","ability","quality"],"seating capacity=座席数(収容能力)。capability・ability は「能力」。"],
+["The loan has an ___ rate of four percent.","interest",["income","invest","entrance"],"interest rate=金利。"],
+["Dr. Lee opened her own dental ___ last year.","practice",["exercise","training","lesson"],"医師・弁護士の practice=医院・事務所。"],
+["This train is ___ for Boston.","bound",["bond","found","bonded"],"bound for=〜行きの。"]],
+vi1:[["The pool will be closed until further ___.","notice",["notify","note","news"],"until further notice=追って知らせるまで。"],
+["Breakfast is included at no extra ___.","charge",["pay","payment","bill"],"at no extra charge=追加料金なしで。"],
+["Please reply no later ___ Friday.","than",["then","to","by"],"no later than=遅くとも〜までに。then とつづりが近い。"],
+["The repairs will be finished by Monday at the ___.","latest",["last","late","lately"],"at the latest=遅くとも。"],
+["___ date, more than 2,000 people have signed up.","To",["By","For","At"],"to date=今までのところ(現在完了とよく組む)。"],
+["This is ___ far our most popular product.","by",["so","very","too"],"by far+最上級=ずば抜けて。very は最上級を前から強めない。"],
+["The help desk is staffed around the ___.","clock",["time","day","hour"],"around the clock=24時間休みなく。"],
+["Seats are available on a first-come, first-___ basis.","served",["serving","serve","service"],"first-come, first-served=先着順。"],
+["A car will be at your ___ during your stay.","disposal",["dispose","disposition","disposable"],"at your disposal=自由に使える。"],
+["Our staff are accustomed to ___ with international clients.","working",["work","worked","works"],"be accustomed to の to は前置詞 → -ing。"],
+["We are committed to ___ waste.","reducing",["reduce","reduced","reduces"],"be committed to の to も前置詞 → -ing。"],
+["We are in the ___ for a new delivery van.","market",["store","shop","sale"],"be in the market for=〜を買おうとしている。"],
+["The hotel is booked ___ during the festival.","solid",["strong","heavy","tight"],"booked solid=予約でびっしり。"],
+["Take ___ of our summer discounts.","advantage",["benefit","profit","use"],"take advantage of=〜を活用する。"],
+["We are running ___ of paper.","short",["small","little","few"],"run short of=〜が足りなくなる。"],
+["Many customers opt ___ the annual plan.","for",["to","in","with"],"opt for=〜を選ぶ。"],
+["Crews will break ___ on the new library in May.","ground",["land","earth","soil"],"break ground=着工する。"],
+["Preparations for the festival are ___ way.","under",["on","in","by"],"under way=進行中で。on the way(途中で)とは別。"],
+["Please keep your contact information up to ___.","date",["day","time","now"],"up to date=最新の状態で。"],
+["Most of our customers come by word of ___.","mouth",["lip","talk","voice"],"word of mouth=口コミ。"]],
+vi2:[["The new parking rules are now in ___.","effect",["affect","effective","efficient"],"in effect=実施されて。affect は動詞。"],
+["The invoice must be paid in ___ by May 1.","full",["whole","total","all"],"in full=全額で。"],
+["The factory is running at ___.","capacity",["capable","capability","capacious"],"at capacity=フル稼働で・満員で。"],
+["Experienced nurses are in high ___.","demand",["request","need","order"],"in high demand=とても求められている。"],
+["Fresh fish is in short ___ this week.","supply",["stock","amount","store"],"in short supply=不足して。"],
+["The book is out of ___, but used copies are available.","print",["press","paper","publish"],"out of print=絶版で。"],
+["The equipment is inspected on a regular ___.","basis",["base","basic","based"],"on a regular basis=定期的に。"],
+["The decision was made by a show of ___.","hands",["arms","fingers","votes"],"a show of hands=挙手。"],
+["The package was ___ to arrive yesterday.","supposed",["suppose","supposing","supposedly"],"be supposed to=〜することになっている。"],
+["The new store is ___ to open in June.","set",["sets","setting","settled"],"be set to=〜する予定だ。"],
+["We have ___ to receive your payment.","yet",["still","already","just"],"have yet to=まだ〜していない。"],
+["We cannot ___ to lose this client.","afford",["allow","effort","offer"],"can't afford to=〜する余裕がない。"],
+["The whole team is on ___ with the new plan.","board",["boat","ship","bench"],"on board with=〜に賛成して参加している。"],
+["Sales have risen for five years in a ___.","row",["line","turn","chain"],"in a row=連続で。"],
+["Visitors can see ___ how the cheese is made.","first-hand",["first-class","first-rate","first-aid"],"first-hand=じかに。"],
+["Online sales are on the ___.","rise",["raise","arise","rising"],"on the rise=増加中で。raise は他動詞・昇給。"],
+["A new branch is in the ___.","works",["workings","jobs","tasks"],"in the works=計画中で。"],
+["We apologize for the last-___ change.","minute",["second","moment","hour"],"last-minute=直前の。"],
+["We are always on the ___ for new talent.","lookout",["outlook","look","looking"],"be on the lookout for=〜を探している。outlook は見通し。"],
+["Can you give me a ___ figure for the repairs?","ballpark",["stadium","field","court"],"a ballpark figure=おおよその数字。"]],
 a1:[["___ the bid arrived one minute later, it would have been rejected.","Had",["If","Should","Were"],"If the bid had arrived … の if を省いて倒置 → Had the bid arrived。主文の would have been(過去の仮定)が証拠。"],
 ["Not until the envelopes were opened ___ the error in the summary.","did the committee notice",["the committee noticed","the committee did notice","noticed the committee"],"Not until … が文頭に出ると、主文は疑問文の語順(倒置)→ did the committee notice。"],
 ["___ you have any questions about the procedure, please contact the Purchasing Office.","Should",["Had","Were","Unless"],"If you should have … の if を省いた倒置 → Should you have(万一〜なら)。ビジネス文書の定番。"],
@@ -3148,8 +3497,10 @@ qs:[["On which date did the first shortage occur?","2.0","manifest(目録)と de
 };
 
 /* ---------- 言いかえペア(PAIRS)[[本文の言葉, 選択肢の言いかえ, 意味]] ---------- */
-var PVOCAB=[{"id":"pa","n":"句動詞 → 1語"},{"id":"pb","n":"句動詞 730〜800点"},{"id":"pc","n":"熟語 → ふつうの言い方"},{"id":"pd","n":"前置詞の熟語"},{"id":"pe","n":"形容詞・副詞の言いかえ"},{"id":"pw","n":"取り違えた語","wk":true}];   // 単語帳の「熟語の照合」(2026-12-08)
+var PVOCAB=[{"id":"pf","n":"決まり文句 → ふつうの言い方"},{"id":"pg","n":"簡単な語の別の意味 → 文の中の意味"},{"id":"pa","n":"句動詞 → 1語"},{"id":"pb","n":"句動詞 730〜800点"},{"id":"pc","n":"熟語 → ふつうの言い方"},{"id":"pd","n":"前置詞の熟語"},{"id":"pe","n":"形容詞・副詞の言いかえ"},{"id":"pw","n":"取り違えた語","wk":true}];   // 単語帳の「熟語の照合」(2026-12-08)
 var PAIRS={
+pf:[[["until further notice","until told otherwise","追って知らせるまで"],["at no extra charge","for free","追加料金なしで"],["no later than","by","遅くとも〜までに"],["to date","so far","今までのところ"],["for the time being","for now","当分の間"]],[["around the clock","24 hours a day","24時間休みなく"],["in person","face to face","じかに"],["in writing","on paper","書面で"],["behind schedule","late","予定より遅れて"],["as scheduled","as planned","予定どおりに"]],[["take part in","participate in","参加する"],["sign up for","register for","申しこむ"],["opt for","choose","選ぶ"],["stop by","visit briefly","立ち寄る"],["hand out","distribute","配る"]],[["be set to","be scheduled to","〜する予定だ"],["have yet to","have not yet","まだ〜していない"],["be supposed to","be expected to","〜することになっている"],["be about to","be going to soon","まさに〜しようとしている"],["be familiar with","know well","よく知っている"]],[["in effect","in force","実施されて"],["in demand","wanted","需要がある"],["in short supply","scarce","不足して"],["on display","exhibited","展示されて"],["under way","in progress","進行中で"]],[["word of mouth","personal recommendations","口コミ"],["a ballpark figure","a rough estimate","おおよその数字"],["lend a hand","help","手を貸す"],["call it a day","stop working","今日はここまでにする"],["back to the drawing board","start over","振り出しに戻る"]]],
+pg:[[["observe (the rules)","follow","守る"],["settle (a bill)","pay","支払う"],["book (a table)","reserve","予約する"],["carry (a product)","sell","置いている・売る"],["field (questions)","answer","応じる"]],[["story (of a building)","floor","階"],["figures (sales)","numbers","数字"],["plant (car maker)","factory","工場"],["firm (law)","company","事務所・会社"],["branch (bank)","local office","支店"]],[["table (a proposal)","postpone","先送りにする"],["entertain (an idea)","consider","検討する"],["assume (a role)","take on","引き受ける"],["honor (a coupon)","accept","受け付ける"],["land (a contract)","win","勝ち取る"]],[["cover (the cost)","pay for","まかなう"],["run (a business)","manage","経営する"],["close (a deal)","complete","成立させる"],["lead (sales)","possible customer","見込み客"],["fill (an order)","process","処理する"]],[["sound (finances)","healthy","健全な"],["still (water)","not fizzy","炭酸なしの"],["novel (idea)","new and original","斬新な"],["window (two-hour)","period","時間帯"],["sharp (9 a.m.)","exactly","ちょうど"]],[["grant (from the city)","funding","助成金"],["fine (late return)","penalty","罰金"],["raise (pay)","pay increase","昇給"],["return (on investment)","profit","収益"],["interest (on a loan)","cost of borrowing","利子"]]],
 phr:[
 [["put off","postpone","延期する"],["call off","cancel","中止する"],["look into","investigate","調べる"],["hand in","submit","提出する"],["turn down","decline","断る"]],
 [["carry out","conduct","行う"],["set up","establish","設立する"],["go over","review","見直す"],["figure out","determine","つきとめる"],["take over","assume control of","引き継ぐ"]],
@@ -3791,7 +4142,7 @@ function missionAfter(ms,m,gst,ok,prev,readyBefore){var R=ms.result;
   if(!prev&&CLUES[m.id]&&!m.boss)R.clue=m.id;
   var st=m.boss?stageByBoss(m.id):null;
   if(st){var need=Math.ceil(m.qs.length*.7),pass=gst>=2&&ok>=need;R.boss={pass:pass,st:st};
-    if(pass){s.boss=s.boss||{};var first=!s.boss[m.id];s.boss[m.id]=1;s.promoWait=0;if(first&&s.rank===st.r&&st.r<5){s.rank++;ui.rankup=true;}R.boss.first=first;}
+    if(pass){s.boss=s.boss||{};var first=!s.boss[m.id];s.boss[m.id]=1;s.promoWait=0;if(first&&s.rank===st.r&&st.r<5){s.rank++;ui.rankup=true;}R.boss.first=first;if(first&&STORY_MAP[m.id])ui.storyQ=(ui.storyQ||[]).concat([m.id]);}
     else s.promoWait=1;}
   if(!readyBefore&&bossReady())R.bossNew=curStage().boss;}
 function missionAfterHtml(m,R){var o='';
@@ -3802,6 +4153,7 @@ function missionAfterHtml(m,R){var o='';
 /* 推理ボード(舞台のタブ) */
 function renderBoard(){var o=topBar();
   var h='<div class="wide"><h2 style="color:var(--blue);font-size:20px">🧩 推理ボード</h2><p class="small muted" style="margin:0">町の人の依頼を解くと、手がかりが集まります。🔑のカギの手がかりがそろうと、地図に中ボス事件が出ます(全部の依頼を片づける必要はありません)。中ボス事件に合格すると、次のステージ(ランク)へ進みます。</p>';
+  h+=storyShelf();
   STAGES.forEach(function(x,i){var cur=s.rank===x.r,past=s.rank>x.r||bossDoneId(x.boss),lock=!cur&&!past;
     if(lock&&(i>0&&!(s.rank>=STAGES[i-1].r)))return;
     h+='<section class="stagebox'+(cur?' cur':'')+(lock?' lock':'')+'"><h3>'+'ステージ'+(i+1)+(x.r===6?'(900点の章)':'')+':'+(lock?'???':esc(x.t))+'</h3>';
@@ -3841,6 +4193,95 @@ MISSION.b4.boss=1;MISSION.b4.lv.board=4;   // ハーバーヒル事件の真相�
 /* ステージ(謎)と手がかり。keys=カギの手がかり(そろうと中ボス)。CLUES[依頼のid]={t,b} */
 var STAGES=[{"r":0,"boss":"x1","keys":["w1","w3","s3"],"t":"消えた2箱","q":"請求書は12箱、届いたのは10箱。2箱は、どこで消えたのか?"},{"r":1,"boss":"x2","keys":["g3","c3","c4"],"t":"ラベルの謎","q":"だれにも気づかれずに、2箱はどうやって荷物の中から消えたのか?"},{"r":2,"boss":"x3","keys":["i3","f2","f3"],"t":"運送会社の言いわけ","q":"「3月の遅れは道路工事のせい」というクレイン社の説明は、本当か?"},{"r":3,"boss":"x4","keys":["r4","r3","n2"],"t":"夜の男","q":"夜にラベル印刷機を借り、ラベルを替えていたのは、だれか?"},{"r":4,"boss":"b4","keys":["m3","m4","b1","b3"],"t":"ハーバーヒル事件の真相","q":"消えた木箱はどこへ行き、だれがもうけたのか? 町工場の無実を、書類で証明できるか?"},{"r":6,"boss":"x6","keys":["a1","a3","a4","p3"],"t":"ウォーターフロントの入札","q":"封をしたはずの入札の金額が、なぜライバルにもれたのか?"}];
 var CLUES={"w1":{"t":"夜のトラック運転手の話","b":"ダイナーの常連の運転手いわく「港に夜着いた荷物は、一晩クレイン社の集積所に置かれる。配達は次の朝さ」。"},"w2":{"t":"ロビーの夜の客","b":"ホテルの夜の受付によると、クレイン社の作業着の男が、深夜にロビーで「買い手」らしい人と会っていた。顔はよく見えなかった。"},"w3":{"t":"港の荷下ろしの記録","b":"港の記録では、3月24日に日本からのコンテナ HHX-1176 を降ろしたとき、封印は切られておらず中身は12箱。そのままクレイン社に引きわたされた。"},"w4":{"t":"急募の求人","b":"ガゼット紙に、クレイン社の「夜勤の倉庫係・急募、経験不問、現金払い」の広告。夜勤の人の入れかわりが激しいらしい。"},"s1":{"t":"集積所の明かり","b":"ペッパーを探して夜の港を歩いたら、火曜の夜中に、クレイン社の集積所の奥の区画だけ明かりがついていた。"},"s2":{"t":"安いベアリングのうわさ","b":"読書会の客が「港のそばの店で、輸入のベアリングがびっくりするほど安かった」と話していた。"},"s3":{"t":"12箱と10箱","b":"請求書は B-20 ベアリング12箱。マシンワークスに届いたのは10箱。届いたのは3月25日の朝で、クレイン社のトラックが運んできた。"},"s4":{"t":"港湾局の話","b":"フェリーの取材で港湾局に行ったら、「降ろした数と配達した数を照らし合わせる仕事は、クレイン社に任せている」と言われた。"},"g1":{"t":"図書館のコピー","b":"港の荷物のラベルの規格の本を、最近だれかが熱心にコピーしていった。利用カードの頭文字は D.H."},"g2":{"t":"夜勤明けの朝食","b":"3月25日の朝、夜勤明けのクレイン社の男が「特別な注文がうまくいった」と上機嫌で、みんなに朝食をおごっていた。"},"g3":{"t":"夜に借りられたラベル印刷機","b":"ラッキーズのラベル印刷機が、3月23日の夜に借りられ、25日の朝に返された。借りた客の作業着には CRANE の文字。"},"g4":{"t":"小さな会議室の予約","b":"3月の終わりに「ベイサイド・ツールズ」の名前で、ホテルの小さな会議室が1時間だけ予約されていた。"},"c1":{"t":"社名のない白いトラック","b":"フェリーの最終便のあと、社名のない白いトラックが Dock Road を集積所のほうへ走っていくのを、何度も見た。"},"c2":{"t":"祭りの新しい協賛","b":"ハーバー祭りのチラシの協賛に、ベイサイド・ツールズが新しく入っていた。急にお金回りがよくなったらしい。"},"c3":{"t":"木箱のラベル","b":"請求書によると、木箱には「B-20/町田製作所/マシンワークス行き」のラベルが貼られる。ラベルを替えれば、中身も行き先もわからなくなる。"},"c4":{"t":"予約表の連絡先","b":"会議室の予約表に、ベイサイド・ツールズ名義なのに、連絡先がクレイン社の集積所の内線番号になっている予約があった。"},"i1":{"t":"消されたメッセージ","b":"配送アプリのログで、クレイン社の夜勤の端末から「例の分のラベルは替えた」というメッセージが、まちがって全員に送られ、すぐ消されていた。"},"i2":{"t":"「遅れ」ではなく「保留」","b":"常連の運転手いわく、上からは記録に「遅れた(delayed)」ではなく「保留にした(on hold)」と書けと言われている。"},"i3":{"t":"市の道路工事の予定","b":"図書館にある市の広報によると、Dock Road の道路工事は4月20日〜24日の予定。3月には工事はなかった。"},"i4":{"t":"棚をふやす注文","b":"サムの店に、ベイサイド・ツールズから「ベアリングの棚を急いでふやしたい」という注文の電話があった。"},"f1":{"t":"毎回ちがう言い方","b":"ブルーバードの客が「港の運送会社が、遅れの理由を毎回ちがう言い方で説明してくる」とこぼしていた。"},"f2":{"t":"昼だけ受け取る","b":"4月から、マシンワークスは荷物を昼(朝7時〜午後4時)だけ受け取る。時間外に着いた荷物は、クレイン社の集積所で翌朝まで待つ。"},"f3":{"t":"止めたのは Main Street だけ","b":"警察が車を止めるのは、7月のハーバー祭りの土曜の Main Street だけ。Dock Road(集積所の前の道)は、3月に一度も止めていない。"},"f4":{"t":"広報の答え","b":"クレイン社の広報は、ノラの取材に「3月の遅れは、Dock Road の道路工事のせい」と答えた。"},"n1":{"t":"利用カードのサイン","b":"例の規格の本の利用カードのサインは、「D. Hooper」と読めた。"},"n2":{"t":"夜勤のアカウント","b":"配送アプリの夜勤の端末にログインしていたのは、毎回「night_sup」(夜勤の監督)のアカウントだった。"},"n3":{"t":"現金の領収書","b":"ホテルの会議室の料金は現金で払われ、領収書の宛名は「D. H.」だった。"},"n4":{"t":"足りないのは一晩置かれた荷物","b":"マシンワークスの報告書では、木箱が足りなかった配達は、どれも集積所に一晩置かれた荷物だった。"},"r1":{"t":"人払いのピザ","b":"3月24日の夜、クレイン社の夜勤から、ダイナーに「ピザ20枚、休憩室に届けて、現金で」という注文があった。職員を休憩室に集めるためか。"},"r2":{"t":"注文は倍に","b":"マシンワークスは工場の拡大で、B-20 の注文を倍にする予定。木箱が消え続ければ、損も倍になる。"},"r3":{"t":"送り主のアカウント","b":"まちがって全員に送られたメッセージの送り主のアカウント名は「dhooper」だった。"},"r4":{"t":"身分証のコピー","b":"レンタルには写真つき身分証が必要。3月23日にラベル印刷機を借りた客の身分証は「Dale Hooper」。しかも5月4日の夜にも予約が入っている。"},"m1":{"t":"取締役会の議題","b":"クレイン社の取締役会(5月)の議題に「夜勤の監督の勤務を5月から増やす」。だれがそれを求めたのかは書かれていない。"},"m2":{"t":"はがした跡","b":"レビューを書いたベッカーさんは、ベイサイド・ツールズで買ったベアリングの箱に、ラベルをはがした跡があったと言う。"},"m3":{"t":"2度目の不足","b":"5月6日の配送は16箱のうち14箱。荷物は集積所で一晩置かれ、朝7時5分に届いた。"},"m4":{"t":"18ドルのベアリング","b":"ベイサイド・ツールズで B-20 が1個18ドル。店員は「先週の特別な配送で入った」。在庫は80個=ちょうど2箱分。"},"b1":{"t":"集積所の記録簿","b":"数が合わない3月24日と5月5日の夜勤の監督は、どちらも D. Hooper。5月6日の「特別な注文」に社長の許可の記録はない。"},"b2":{"t":"桟橋の手紙","b":"集積所の職員の手紙:「日本の木箱は夜に7番区画へ移され、翌朝にはラベルが替わり、社名のないトラックが運んでいく。いつも火曜の夜」。"},"b3":{"t":"嵐はなかった","b":"クレイン社長は「嵐で海に落ちた」と言うが、3月20〜26日と5月1〜8日に嵐の警報はない。7番区画のかぎを持つのは夜勤の監督だけ。"},"a1":{"t":"入札の公告","b":"市の公告:「封をした入札は、5月28日午前10時に公開の場で開ける。それまで、だれも開けてはならない」。締め切りは5月27日午後5時。"},"a2":{"t":"ホテルのバーの祝杯","b":"5月27日の夜、ハーバー・ポイント社の副社長が、ホテルのバーで市役所の若い職員と祝杯をあげていた。"},"a3":{"t":"入館の記録","b":"ライトハウス・ラボが作った市役所の入館システムの記録:5月27日午後4時20分、調達課 O. プライスのカードで記録室のドアが開いた。"},"a4":{"t":"締め切り2分前の出し直し","b":"ハーバー・ポイント社は、5月27日午後4時58分、締め切りの2分前に、入札額を「修正」して出し直した。"},"p1":{"t":"ちょうど2万ドル","b":"ガゼットの記者たちのチャット:ハーバー・ポイントの入札額は、ベイビュー社よりちょうど2万ドル安かった。偶然にしてはでき過ぎ。"},"p2":{"t":"新工場の建設","b":"マシンワークスの新しい工場の建設は、この再開発の入札に勝った会社に任される予定。"},"p3":{"t":"封筒を受け取ったのは","b":"市役所の職員いわく「ベイビュー社の入札の封筒は、5月27日午後3時15分に届いて、調達課のプライスさんが受け取った」。"},"p4":{"t":"口がすべった社長","b":"ブルーバードの講演で、ハーバー・ポイントの社長が「入札は、最後は運と情報だ」と口をすべらせた。"}};
+
+/* 2026-12-09 多義語と決まり文句の依頼 */
+addMissions('word',[{"id":"w5","who":"patel","t":"予約台帳の多義語","g":"flash","lv":{"pick":12,"sec":9,"mode":"mix","list":["book","figure","issue","appreciate","settle","fair","release","post","cover","run","board","branch","matter","observe","credit","note","present","yield","story","bill","check","practice","property","return","rate","spare","stand","treat","direct","field","move","operate","overlook","position","reflect","sharp","table","tip","window","carry","lead","means","command","firm","compromise","fine","grant","interest","last","novel","second","sound","state","succeed","term","fixture","appointment","coverage","capacity","close","bear","honor","entertain","assume","land","still","bound","clear","fill","plant","measure","apply","object","deliver","raise","review","save","reservation"]},"story":["新人のフロント係が、予約台帳を読みまちがえてばかりなのです。「book a table」を「テーブルの本」、「still water」を「まだ水」……。","簡単な単語ほど、TOEIC では別の意味で出るのです。英語が得意な方でも、まちがえやすいところですよ。"],"me":"簡単な語ほどあやしい。辞書の最初の意味を、まず疑います。","card":{"t":"簡単な語の別の意味(多義語)","b":["book=予約する、story=(建物の)階、plant=工場、firm=会社・事務所、branch=支店、practice=(医師などの)事務所","observe the rules=守る、settle a bill=支払う、cover the cost=まかなう、carry a product=置いている、field questions=応じる","table a proposal=先送り(アメリカ英語)、entertain an idea=検討する、honor a coupon=受け付ける、assume a role=引き受ける","sound=健全な、still water=炭酸なし、novel=斬新な、9 a.m. sharp=ちょうど、save=〜を除いて"]},"qs":[{"q":"The new policy applies to all employees, save those on probation. (save ≈ ___)","c":[["except","正解。save=〜を除いて(固い前置詞)。"],["protect","「守る」の意味ではない(うしろに人の集まりが来て、全員から外す流れ)。"],["keep","「とっておく」ではない。"],["help","「助ける」ではない。"]],"p":"all 〜, save …。「全部、ただし…は除く」。上級者でもつまずく1語ですよ。"},{"q":"The Seaview Hotel has decided to ___ the late checkout fee for members.","c":[["waive","正解。waive a fee=料金を免除する。"],["wave","wave=手を振る。音が同じだけ。"],["save","save a fee は「料金を節約する」で、ホテル側が使う言い方ではない。"],["spare","spare は「(時間を)割く」。料金には使わない。"]],"p":"ホテルが料金を「とらない」なら waive。お客さまへの案内でよく使います。"}]}]);
+addMissions('para',[{"id":"i5","who":"ellis","t":"公告の決まり文句","g":"p5","lv":{"set":"vi1","sec":20,"n":10},"story":["図書館の掲示板には、毎日のように町のお知らせが届く。「until further notice」「no later than」「on a first-come, first-served basis」……。","決まり文句は、知っていれば1秒、知らなければ1分。TOEIC の Part 5 と Part 7 に、何度でも顔を出す。全部、覚えてしまいなさい。"],"me":"決まり文句は、1語が抜けても形でわかる。空所の前後に、いつもの相棒がいるはずです。","card":{"t":"TOEICの決まり文句","b":["until further notice=追って知らせるまで、no later than=遅くとも〜までに、at the latest=遅くとも、to date=今までのところ","at no extra charge=追加料金なしで、on a first-come, first-served basis=先着順で、at your disposal=自由に使える","be accustomed to / be committed to のうしろは -ing(to は前置詞)、have yet to=まだ〜していない、be set to / be slated to=〜する予定だ","in effect=実施されて、in full=全額で、at capacity=フル稼働で、in short supply=不足して、out of print=絶版で"]},"qs":[{"q":"Ms. Ellis has yet ___ the new schedule for the reading room.","c":[["to announce","正解。have yet to do=まだ〜していない。"],["announcing","have yet のうしろは to+原形。"],["announced","過去分詞は入らない。"],["announce","to がないと形にならない。"]],"p":"have yet to。否定語がないのに否定の意味になる。上級者でも読みまちがえるのよ。"},{"q":"All overdue books must be returned ___ later than June 30.","c":[["no","正解。no later than=遅くとも〜までに。"],["not","not later than も使われるが、TOEIC の決まり文句は no later than。"],["any","any later than は「それ以上遅く」の比較で、期限の意味にならない。"],["much","much later than は「ずっと遅く」。"]],"p":"no later than。期限のお知らせには、ほぼかならず出てくるわね。"}]}]);
+CLUES.w5={"t":"予約台帳の書きこみ","b":"ホテルの予約台帳に、3月24日の夜だけ「クレイン社の夜勤 — booked solid(満室あつかい)」と書かれていた。だれかが、その夜の港に人を近づけたくなかったのか。"};
+CLUES.i5={"t":"追って知らせるまで","b":"クレイン社は3月の終わりに、夜の集積所の見学を「追って知らせるまで(until further notice)」止めていた。"};
+
+/* 2026-12-09 スマホのやりとり(チャット)の依頼とデータ。CHATS の形は GAMES.chat の上のコメント */
+var CHATS={"dotorder":{"title":"Dottie","group":false,"tr":"ドッティから速水へ。マシンワークスの社員会議の昼食(40人、うち6人はベジタリアン)の注文。「デザートは complimentary に」の意味を聞かれ、無料という意味だと教える。ドッティは常連なので今回だけ無料にする。配達は11時半までだが、ドッティのバンは正午まで予約で埋まっている。速水がレオの自転車で届けることを提案し、レオに連絡する。","m":{"d":{"n":"Dottie","who":"dottie"}},"msgs":[{"id":"a1","f":"d","t":"2:05 PM","x":"Hi Saguru! Are you free? I need your eyes on an order.","day":"Thursday, March 19"},{"id":"a2","f":"me","t":"2:06 PM","pick":{"c":["Sure. What's going on?","It's Thursday today.","I ordered pancakes."],"a":0,"ex":"「手は空いてる? 注文を見てほしい」への返事 → 「いいよ、どうしたの?」。"}},{"id":"a3","f":"d","t":"2:07 PM","x":"Machine Works wants lunch for their staff meeting next Friday. 40 people, but 6 of them are vegetarian."},{"id":"a4","f":"d","t":"2:07 PM","x":"They also wrote \"dessert should be complimentary.\" Do they want me to praise the dessert??"},{"id":"a5","f":"me","t":"2:08 PM","pick":{"c":["No — complimentary means free. They want dessert at no charge.","Yes, please write a nice review of it.","They want a dessert with matching colors."],"a":0,"ex":"complimentary=無料の。「ほめる」でも「補い合う(complementary)」でもない。"}},{"id":"a6","f":"d","t":"2:10 PM","x":"Free?! Hmm. I'll do it this once, since they're regulars."},{"id":"a7","f":"d","t":"2:11 PM","x":"Last thing: they asked for delivery by 11:30, but my van is booked until noon."},{"id":"a8","f":"me","t":"2:12 PM","x":"Leo could bring it on his bike. Want me to ask him?"},{"id":"a9","f":"d","t":"2:12 PM","x":"You're a lifesaver. Go ahead."},{"id":"a10","f":"me","t":"2:13 PM","x":"On it. I'll text him now."}],"qs":[{"q":"Why did Dottie first contact Mr. Hayami?","c":["To ask for help with an order","To invite him to lunch","To book a table for Friday","To complain about a delivery"],"a":0,"ev":"a1","ex":"I need your eyes on an order → 注文を見てほしい=手伝いを頼む。"},{"q":"How many meeting participants need vegetarian meals?","c":["Six","Forty","Thirty-four","Eleven"],"a":0,"ev":"a3","ex":"40人のうち6人がベジタリアン。"},{"q":"What does Dottie decide to do about the dessert?","c":["Provide it at no charge this time","Raise its price","Ask Machine Works to bring it","Replace it with fruit"],"a":0,"ev":"a6","ex":"I'll do it this once → 今回だけ無料で出す。"},{"q":"At 2:12 PM, what does Dottie most likely mean when she writes, \"You're a lifesaver\"?","c":["She is grateful for Mr. Hayami's suggestion.","She wants Mr. Hayami to learn first aid.","She thinks Leo is in danger.","She will deliver the lunch herself."],"a":0,"ev":["a8","a9"],"ex":"直前の「レオが自転車で届けられる」への返事 → 提案に感謝している。"},{"q":"What will Mr. Hayami most likely do next?","c":["Send a message to Leo","Drive Dottie's van","Call Machine Works","Bake a dessert"],"a":0,"ev":"a10","ex":"I'll text him now → レオにメッセージを送る。"}]},"leotip":{"title":"Leo","group":false,"tr":"3月24日(火)の夜中。新聞を早めに配っていたレオから速水へ。クレイン社の集積所に社名のない白いトラックが来て、2人の男が7番区画から木箱を運び出している。木箱には黄色い SPECIAL ORDER のラベル。速水は近づかないように言い、安全なら写真を、と頼む。写真はぼやけている。速水はレオを家に帰す。トラックは Dock Road のほうへ去った。","m":{"l":{"n":"Leo","who":"leo"}},"msgs":[{"id":"b1","f":"l","t":"11:55 PM","x":"Saguru, you awake? I'm at Pier 3 delivering tomorrow's papers early.","day":"Tuesday, March 24"},{"id":"b2","f":"me","t":"11:55 PM","pick":{"c":["Yes. Is something wrong?","Good night, Leo.","I'll read the paper tomorrow."],"a":0,"ex":"夜中に「起きてる?」と来たら → 「うん、どうかした?」。"}},{"id":"b3","f":"l","t":"11:57 PM","x":"A white truck just pulled up at the Crane depot. No company name on it."},{"id":"b4","f":"l","t":"11:57 PM","x":"Two guys are carrying crates out of Bay 7. They're in a big hurry."},{"id":"b5","f":"me","t":"11:58 PM","x":"Don't go any closer. Can you tell what's written on the crates?"},{"id":"b6","f":"l","t":"12:01 AM","x":"Yellow labels. Something like SPECIAL ORDER. Can't read the rest from here."},{"id":"b7","f":"me","t":"12:02 AM","pick":{"c":["Good work. Stay where you are and send a photo only if it's safe.","Then go over and open one of them.","Yellow is my favorite color."],"a":0,"ex":"「近づくな」と言ったあとなので、その場で、安全なら写真を → 1つ目。開けに行かせるのは前の発言と矛盾する。"}},{"id":"b8","f":"l","t":"12:04 AM","x":"Took one from behind the fence. It's blurry, sorry.","photo":"A blurry photo: two men loading crates with yellow labels into a white truck"},{"id":"b9","f":"me","t":"12:05 AM","x":"Blurry is fine. Head home now — I'll take it from here."},{"id":"b10","f":"l","t":"12:06 AM","x":"Roger that. Truck's leaving toward Dock Road."}],"qs":[{"q":"Why was Leo at Pier 3?","c":["He was delivering newspapers.","He was looking for his cat.","He works at the depot.","He was meeting Mr. Hayami."],"a":0,"ev":"b1","ex":"delivering tomorrow's papers early → 新聞を配っていた。"},{"q":"What does Leo report about the truck?","c":["It had no company name on it.","It belonged to Machine Works.","It was parked on Main Street.","It was empty."],"a":0,"ev":"b3","ex":"No company name on it → 社名がない。"},{"q":"At 11:58 PM, what does Mr. Hayami want to know?","c":["What is written on the crates","How many trucks there are","Where Leo lives","What time the paper arrives"],"a":0,"ev":"b5","ex":"Can you tell what's written on the crates? → 木箱に何と書いてあるか。"},{"q":"What is indicated about the photo?","c":["It is not clear.","It shows the driver's face.","It was taken inside Bay 7.","It shows a company name."],"a":0,"ev":"b8","ex":"It's blurry → はっきりしない(blurry → not clear の言いかえ)。"},{"q":"At 12:06 AM, what does Leo mean when he writes, \"Roger that\"?","c":["He will do what Mr. Hayami asked.","He will follow the truck.","He did not understand the message.","He wants to talk to someone named Roger."],"a":0,"ev":["b9","b10"],"ex":"直前の「もう家に帰って」への返事 → 了解、そうする。"}]},"newsroom":{"title":"Crane story 🔒","group":true,"tr":"ノラ記者・ラミレス巡査・速水のグループ。ノラの上司はクレイン社の記事を金曜の紙面に、と言う。ラミレスは「まだだれの名前も出さないなら」と条件をつける。ノラは道路工事の言いわけと市の予定表だけを書く。クレイン社の弁護士が昨日警察に「記録を調べる理由があるのか」と電話してきた。速水はノラに木曜の正午までに下書きを、と頼み、ノラはラミレスにも送ると答える。","m":{"n":{"n":"Nora Blake","who":"nora"},"r":{"n":"Officer Ramirez","who":"ramirez"}},"msgs":[{"id":"c1","f":"n","t":"9:02 AM","x":"Morning, both. My editor wants the Crane piece for Friday's paper.","day":"Wednesday, April 22"},{"id":"c2","f":"r","t":"9:04 AM","x":"Friday works for us, as long as you don't name anyone yet."},{"id":"c3","f":"n","t":"9:05 AM","x":"Understood. I'll stick to the road-work claim and the city's schedule."},{"id":"c4","f":"me","t":"9:06 AM","pick":{"c":["Good idea. The schedule alone shows the excuse doesn't hold up.","Let's print the night supervisor's name on the front page.","I don't read newspapers on Fridays."],"a":0,"ex":"「まだ名前を出さない」と決めた直後なので、名前を出す案は合わない。予定表だけで言いわけがくずれる、が流れに合う。"}},{"id":"c5","f":"r","t":"9:08 AM","x":"One more thing — Crane's lawyer called the station yesterday."},{"id":"c6","f":"n","t":"9:08 AM","x":"Already? That was fast."},{"id":"c7","f":"r","t":"9:09 AM","x":"He asked whether we had \"any reason\" to look at their records. I told him we'd be in touch."},{"id":"c8","f":"me","t":"9:11 AM","x":"Sounds like someone's nervous. Nora, could you send me a draft by Thursday noon?"},{"id":"c9","f":"n","t":"9:12 AM","x":"Will do. I'll copy Luis as well."},{"id":"c10","f":"r","t":"9:13 AM","x":"Appreciated."}],"qs":[{"q":"What is the main purpose of the discussion?","c":["To plan a news story","To arrange a police interview","To schedule road work","To hire a lawyer"],"a":0,"ev":"c1","ex":"クレイン社の記事をいつ、何を書いて出すかの相談 → 記事の計画。"},{"q":"What does Officer Ramirez ask Ms. Blake not to do?","c":["Identify anyone by name","Publish on Friday","Contact Mr. Hayami","Mention the city's schedule"],"a":0,"ev":"c2","ex":"as long as you don't name anyone yet → まだだれの名前も出さない(name → identify by name の言いかえ)。"},{"q":"At 9:08 AM, what does Ms. Blake imply when she writes, \"Already?\"","c":["She is surprised that the lawyer acted so quickly.","She has already finished the article.","She thinks the lawyer called too late.","She already knew about the call."],"a":0,"ev":["c5","c6"],"ex":"直後に That was fast(早いわね)→ 弁護士の動きが早くておどろいている。"},{"q":"What is suggested about Crane Logistics' lawyer?","c":["He wanted to find out whether the police were investigating.","He offered to help the newspaper.","He works for the city.","He asked Ms. Blake for an interview."],"a":0,"ev":"c7","ex":"「記録を調べる理由があるのか」と聞いた → 警察が調べているかを探った。"},{"q":"What will Ms. Blake most likely do by Thursday noon?","c":["Send a draft to Mr. Hayami and Officer Ramirez","Call Crane's lawyer","Publish the story","Visit the police station"],"a":0,"ev":["c8","c9"],"ex":"下書きを送ってと頼まれ Will do、ルイス(ラミレス)にも送る(copy)。"}]},"stakeout":{"title":"Operation Bay 7","group":true,"tr":"フィンチ所長・ラミレス巡査・速水のグループ(5月4日)。署長が翌日の夜の張り込みを許可した。夜中から Dock Road に覆面パトカー2人。日本からのコンテナは翌日の午後に着くので、木箱は集積所で一晩置かれる。フィンチは「止めずに見張る、トラックの行き先を知りたい」。速水はベイサイド・ツールズの近くで待つと提案し、フィンチはパク巡査と一緒に行けと言う。速水は1時半までにベイサイドの駐車場へ。「無茶はしないで」。","m":{"f":{"n":"Ms. Finch","who":"finch"},"r":{"n":"Officer Ramirez","who":"ramirez"}},"msgs":[{"id":"d1","f":"f","t":"6:30 PM","x":"Luis, did the chief approve tomorrow night?","day":"Monday, May 4"},{"id":"d2","f":"r","t":"6:32 PM","x":"He did. Two officers in an unmarked car on Dock Road from midnight."},{"id":"d3","f":"me","t":"6:33 PM","x":"The container from Japan arrives tomorrow afternoon, so the crates will sit at the depot overnight."},{"id":"d4","f":"f","t":"6:35 PM","x":"Then we watch. We don't stop them. I want to see where that truck goes."},{"id":"d5","f":"r","t":"6:36 PM","x":"Agreed. If we stop them at the gate, we lose the buyer."},{"id":"d6","f":"me","t":"6:37 PM","pick":{"c":["Should I wait near Bayside Tools in case the truck heads there?","Should I tell the night supervisor about our plan?","Should we cancel because it might rain?"],"a":0,"ex":"「トラックの行き先を見たい・買い手を逃したくない」という流れ → 売り先の候補(ベイサイド)の近くで待つ、が合う。監督に知らせるのは計画をこわす。"}},{"id":"d7","f":"f","t":"6:39 PM","x":"Not alone. Go with Officer Park."},{"id":"d8","f":"r","t":"6:40 PM","x":"I'll let her know. Cameras on, phones on silent."},{"id":"d9","f":"me","t":"6:41 PM","x":"Understood. I'll be at Bayside's parking lot by 1:30."},{"id":"d10","f":"f","t":"6:42 PM","x":"Good. And Saguru — no heroics."}],"qs":[{"q":"What is the main purpose of the discussion?","c":["To plan a surveillance operation","To schedule a delivery","To interview the night supervisor","To prepare for a storm"],"a":0,"ev":["d1","d4"],"ex":"張り込み(見張り)の段取り → surveillance(監視)。"},{"q":"When will the officers in the unmarked car begin watching?","c":["Around midnight tomorrow","At 6:30 PM today","Tomorrow afternoon","At 1:30 PM tomorrow"],"a":0,"ev":["d1","d2"],"ex":"tomorrow night … from midnight → 明日の夜中から。午後に着くのはコンテナ。"},{"q":"Why does Ms. Finch NOT want to stop the truck at the gate?","c":["She wants to find out who is buying the goods.","She thinks the truck is empty.","The chief did not approve it.","The gate will be closed."],"a":0,"ev":["d4","d5"],"ex":"行き先を見たい(d4)・止めると買い手を逃す(d5)→ だれが買うのかを知りたい。"},{"q":"At 6:39 PM, what does Ms. Finch mean when she writes, \"Not alone\"?","c":["Mr. Hayami should go with another person.","Mr. Hayami should not go at all.","She will go to Bayside herself.","There are many trucks."],"a":0,"ev":["d6","d7"],"ex":"直後に Go with Officer Park → ひとりで行かず、だれかと一緒に。"},{"q":"At 6:42 PM, what does Ms. Finch imply when she writes, \"no heroics\"?","c":["Mr. Hayami should not take any risks.","Mr. Hayami should write a story about heroes.","Mr. Hayami should arrive earlier.","Mr. Hayami should turn off his camera."],"a":0,"ev":"d10","ex":"no heroics=英雄気どりの無茶をするな → 危ないことはしないで。"}]},"buyer":{"title":"D.H.","group":false,"tr":"5月7日。ベイサイドの仕入れの記録にあった番号に、速水が「リバートンの小さな修理店」として連絡する。D.H. は「だれが聞いているかによる」と警戒しながら、80個で400ドル、現金のみ、書類なし、と答える。配達は次の日本からの荷物のあと、火曜だけ。本物か確かめたいと写真を頼むと、ラベルをはがした箱2つの写真が来る。「この番号には二度と送るな」。","m":{"h":{"n":"D.H."}},"msgs":[{"id":"e1","f":"me","t":"8:10 PM","x":"Hi. A friend at a tool shop gave me this number. I hear you can get B-20 bearings.","day":"Thursday, May 7"},{"id":"e2","f":"h","t":"8:24 PM","x":"Depends who's asking."},{"id":"e3","f":"me","t":"8:25 PM","pick":{"c":["A small repair shop in Riverton. We need about 80 pieces.","The police, actually.","I'm asking about the weather."],"a":0,"ex":"「だれが聞いているかによる」→ 名乗る。おとりなので、身元(小さな修理店)と欲しい数を答える。"}},{"id":"e4","f":"h","t":"8:31 PM","x":"Same deal as my other buyer. $400 for 80. Cash only. No paperwork."},{"id":"e5","f":"me","t":"8:32 PM","x":"That's a great price. When could you deliver?"},{"id":"e6","f":"h","t":"8:35 PM","x":"Not before the next shipment from Japan. I'll let you know. Tuesdays only."},{"id":"e7","f":"me","t":"8:36 PM","pick":{"c":["Understood. Could you send a photo of the boxes so I know they're genuine?","Can I pay by check with my company's name on it?","Never mind. I'm not interested anymore."],"a":0,"ex":"「現金のみ・書類なし」なので小切手は合わない。「いい値段だ」と言った直後なので、やめるも不自然 → 写真で確かめる。"}},{"id":"e8","f":"h","t":"8:41 PM","x":"That's all you get.","photo":"Two plain boxes. The shipping labels have been peeled off."},{"id":"e9","f":"h","t":"8:42 PM","x":"And don't text this number again. I'll contact you."},{"id":"e10","f":"me","t":"8:43 PM","x":"Got it."}],"qs":[{"q":"Why did Mr. Hayami send the first message?","c":["To ask about buying bearings","To report a stolen truck","To apply for a job","To cancel an order"],"a":0,"ev":"e1","ex":"I hear you can get B-20 bearings → ベアリングを買いたい。"},{"q":"At 8:24 PM, what does D.H. most likely mean when he writes, \"Depends who's asking\"?","c":["He wants to know who the sender is before he answers.","He does not sell bearings.","He is asking for a higher price.","He forgot who his buyers are."],"a":0,"ev":"e2","ex":"相手によって答えが変わる → 先に名乗れ、という意味。"},{"q":"What is true about D.H.'s offer?","c":["Payment must be made in cash.","He will send an invoice.","Each bearing costs $18.","Delivery is available any day."],"a":0,"ev":"e4","ex":"Cash only. No paperwork → 現金のみ・書類なし。1個は5ドル(400÷80)。火曜だけ。"},{"q":"According to D.H., when can the goods be delivered?","c":["On a Tuesday after the next shipment arrives","Tomorrow morning","On any weekend","Immediately"],"a":0,"ev":"e6","ex":"Not before the next shipment from Japan … Tuesdays only → 次の荷物のあとの火曜。"},{"q":"What is suggested about the boxes in the photo?","c":["Their original labels were removed.","They are made of wood.","They have SPECIAL ORDER labels.","They are addressed to Riverton."],"a":0,"ev":"e8","ex":"The shipping labels have been peeled off → ラベルがはがされている(元のラベルが取られた)。"}]},"bidchat":{"title":"Pier 3 bid — follow-up","group":true,"tr":"開札の翌日(5月28日)。ヴァンス副市長・調達課のオーウェン・プライス・調達部長グレース・ロウ・速水のグループ。プライスは「3時15分に届いた封筒はすぐ金庫に入れた」と言う。ロウは「金庫の記録では午後4時22分に開けられている」。プライスは「ハーバー・ポイントの書類を入れただけ」と言うが、その出し直しの入札が届いたのは4時58分。プライスは答えをにごし、副市長は仕事用のスマホを IT に出すよう求める。プライスはしぶしぶ、2時に持っていくと答える。","m":{"v":{"n":"Deputy Mayor Vance","who":"vance"},"p":{"n":"Owen Price"},"g":{"n":"Grace Lowe"}},"msgs":[{"id":"f1","f":"v","t":"11:05 AM","x":"Thanks for coming to the opening, everyone. Saguru has a few questions about yesterday.","day":"Thursday, May 28"},{"id":"f2","f":"me","t":"11:06 AM","x":"Mr. Price, when Bayview's envelope arrived at 3:15, where did you put it?"},{"id":"f3","f":"p","t":"11:09 AM","x":"Straight into the bid safe, same as always."},{"id":"f4","f":"g","t":"11:10 AM","x":"For the record, the safe log shows it was opened again at 4:22 yesterday."},{"id":"f5","f":"p","t":"11:12 AM","x":"That would've been me adding Harbor Point's paperwork. Routine."},{"id":"f6","f":"me","t":"11:13 AM","pick":{"c":["Harbor Point's revised bid didn't arrive until 4:58, though. What paperwork was there at 4:22?","Thank you. That explains everything.","Is the safe painted gray?"],"a":0,"ex":"ハーバー・ポイントの出し直しは4時58分。4時22分に入れる書類はまだない → 食いちがいを突く。「説明がつく」は事実と合わない。"}},{"id":"f7","f":"p","t":"11:16 AM","x":"I'd have to check my notes."},{"id":"f8","f":"v","t":"11:17 AM","x":"Please do. And Owen, IT will need your work phone this afternoon."},{"id":"f9","f":"p","t":"11:18 AM","x":"Is that really necessary?"},{"id":"f10","f":"g","t":"11:18 AM","x":"It's standard whenever a bid is challenged."},{"id":"f11","f":"p","t":"11:25 AM","x":"Fine. I'll bring it by at two."}],"qs":[{"q":"Why did Ms. Vance start the discussion?","c":["To let Mr. Hayami ask questions about the bid","To announce the winning bidder","To schedule another bid opening","To introduce a new employee"],"a":0,"ev":"f1","ex":"Saguru has a few questions about yesterday → 速水が質問できるように。"},{"q":"What does Ms. Lowe indicate about the bid safe?","c":["It was opened in the afternoon of May 27.","It was never opened.","It was moved to another office.","It has no log."],"a":0,"ev":"f4","ex":"the safe log shows it was opened again at 4:22 yesterday(5月27日)。"},{"q":"Why does Mr. Hayami question Mr. Price's explanation?","c":["Harbor Point's revised bid had not arrived at 4:22.","The safe was not locked.","Bayview's envelope arrived at 4:22.","Mr. Price was out of the office."],"a":0,"ev":"f6","ex":"出し直しの入札が届いたのは4時58分 → 4時22分には「ハーバー・ポイントの書類」はまだない。"},{"q":"At 11:16 AM, what does Mr. Price imply when he writes, \"I'd have to check my notes\"?","c":["He cannot answer the question right now.","He keeps very careful notes.","He agrees with Mr. Hayami.","He will send his notes to the newspaper."],"a":0,"ev":["f6","f7"],"ex":"食いちがいを突かれて、すぐには答えない → 今は答えられない(答えを避けている)。"},{"q":"At 11:18 AM, what does Mr. Price most likely mean when he writes, \"Is that really necessary?\"","c":["He is reluctant to hand over his phone.","He wants a new phone.","He thinks IT is too busy.","He has lost his phone."],"a":0,"ev":["f8","f9"],"ex":"仕事用のスマホを出せと言われての返事 → 出したくない(気が進まない)。"},{"q":"What will Mr. Price most likely do at 2:00 PM?","c":["Bring his work phone","Open the bid safe","Meet a reporter","Submit a new bid"],"a":0,"ev":["f8","f11"],"ex":"I'll bring it by at two → スマホを2時に持っていく。"}]}};
+addMissions('scan',[{"id":"c5","who":"dottie","t":"ドッティからのメッセージ","g":"chat","lv":{"c":"dotorder"},"story":["探偵さん、スマホにメッセージ送るわね! マシンワークスから英語の注文が来たんだけど、よくわからないところがあって。","チャットの英語は短いけど、だれが何を言ったか、ちゃんと追ってね。"],"me":"短いメッセージほど、直前の一言と組で読む。チャットの基本です。","card":{"t":"テキストメッセージの読み方","b":["名前と時刻を見て、だれがだれに答えているかを追う","意図の問題は、その一言の直前のメッセージとセットで考える(You're a lifesaver=助かる、ありがとう)","次に何をするかは、最後のほうの I'll 〜 / On it が証拠","数(40人のうち6人)は、何の数かとセットで覚える"]},"qs":[{"doc":{"k":"Text messages","p":["Ana Ruiz (10:02 AM): The printer on the 2nd floor is out of toner.","Ben Cho (10:03 AM): On it."]},"q":"At 10:03 AM, what does Mr. Cho mean when he writes, \"On it\"?","c":[["He will take care of the problem.","正解。On it=今それに取りかかる。"],["He is standing on the printer.","文字どおりの意味ではない。"],["He is on the second floor.","場所を答えたのではない。"],["He has already bought toner.","もう買ったとは言っていない。"]],"p":"On it は「まかせて、今やる」。チャットの定番よ。"},{"q":"You're a ___! Thank you so much for your help.","c":[["lifesaver","正解。You're a lifesaver=本当に助かった。"],["lifestyle","lifestyle=暮らし方。"],["lifetime","lifetime=一生。"],["lifeguard","lifeguard=水難救助員。"]],"p":"助けてもらったら You're a lifesaver。ダイナーでも毎日言ってるわ。"}]}]);
+addMissions('para',[{"id":"i6","who":"leo","t":"真夜中のメッセージ","g":"chat","lv":{"c":"leotip"},"story":["3月24日の夜中、新聞を配ってたら、集積所で変なものを見たんだ。そのときのメッセージを見てよ。","ぼく、あわてて短く書いちゃったけど、探偵さんの返事はちゃんとしてた?"],"me":"「blurry」は「not clear」、「Roger that」は「わかった」。言いかえを見抜けば、夜の出来事が見えてきます。","card":{"t":"チャットの言いかえ・決まった返事","b":["本文の語は、選択肢では別の語になる(blurry → not clear、No company name → had no company name)","決まった返事:Roger that / Got it / Will do=わかった・そうする、Sounds good=いいね","Don't go any closer=近づくな。そのあとの返信は、この指示と矛盾しないもの","夜中の時刻(11:55 PM → 12:01 AM)は日付がかわる。午前と午後に注意"]},"qs":[{"q":"The photo is a little ___, but you can still see the truck.","c":[["blurry","正解。blurry=ぼやけた。"],["blurred out","blurred out は「(わざと)ぼかされた」。a little と合わない。"],["bleary","bleary は「(目が)かすんだ」。写真には使わない。"],["brittle","brittle=もろい。"]],"p":"blurry=ぼやけた。写真の話によく出るよ。"},{"doc":{"k":"Text messages","p":["Mia Lane (4:10 PM): Can you lock up the office when you leave?","Tom Ito (4:11 PM): Roger that."]},"q":"At 4:11 PM, what does Mr. Ito mean when he writes, \"Roger that\"?","c":[["He will lock the office.","正解。Roger that=了解、そうする。直前の「戸じまりして」への返事。"],["He is leaving with Roger.","人の名前ではない。"],["He has lost his keys.","かぎの話ではない。"],["He does not understand.","「わかった」の意味。"]],"p":"Roger that=了解。無線の言葉から来てるんだ。"}]}]);
+addMissions('p7s',[{"id":"r5","who":"nora","t":"3人のグループチャット","g":"chat","lv":{"c":"newsroom"},"story":["クレイン社の記事、金曜に出すことになったの。ラミレス巡査とあなたと私の3人のグループで、段取りを決めたわ。","「Already?」「Appreciated.」……一言の意図を読めないと、記者の英語にはついていけないわよ。"],"me":"3人の会話は、だれのどの発言への反応かがすべて。時刻と名前を地図にします。","card":{"t":"グループチャット(3人以上)","b":["だれが何を約束したか(will do / I'll …)を、名前ごとに整理する","Already?=もう?(早さにおどろく)、Appreciated.=ありがとう、Understood=わかった","条件の言い方:as long as 〜=〜する限りは(〜しないなら)","copy A=Aにも写しを送る(cc)。e-mail の cc と同じ"]},"qs":[{"q":"You can publish the story ___ long as you don't name anyone.","c":[["as","正解。as long as=〜する限りは。"],["so","so long as もあるが、ここは as long as の形で覚える問題。"],["too","too long as とは言わない。"],["how","how long as とは言わない。"]],"p":"as long as は条件。記者と警察の約束によく出るわ。"},{"doc":{"k":"Online chat discussion","p":["Kim Lee (3:01 PM): The client moved the meeting to 9 a.m. tomorrow.","Sam Diaz (3:02 PM): Already? They only agreed to 2 p.m. this morning."]},"q":"At 3:02 PM, what does Mr. Diaz imply when he writes, \"Already?\"","c":[["He is surprised that the time changed so soon.","正解。直後の「今朝2時に決めたばかり」→ もう変えたのかとおどろく。"],["He has already finished the meeting.","会議を終えたのではない。"],["He wants the meeting earlier.","早めたいとは言っていない。"],["He knew about the change.","知っていたら Already? とはおどろかない。"]],"p":"Already? は「もう?」。うしろの一文が、おどろきの理由を教えてくれる。"}]}]);
+addMissions('p7m',[{"id":"m5","who":"ramirez","t":"張り込みの段取り","g":"chat","lv":{"c":"stakeout"},"story":["署長が、5月5日の夜の張り込みを許可した。フィンチさんときみと私のグループで段取りを決めたチャットだ。","止めるのか、見張るのか。だれが、どこで、何時に。読み落としがあれば、作戦は失敗する。"],"me":"だれが、どこで、何時に。チャットの中に、作戦の地図が全部書いてあります。","card":{"t":"チャットの予定・指示を読む","b":["時の言葉を正確に:tomorrow night from midnight / tomorrow afternoon / by 1:30","否定の指示:We don't stop them. / Not alone. → 選択肢の言いかえに注意","提案(Should I …?)への返事は、つぎの一言(Not alone. Go with …)が答え","no heroics=無茶をするな、unmarked car=覆面パトカー、on silent=マナーモード"]},"qs":[{"q":"Please keep your phones on ___ during the operation.","c":[["silent","正解。on silent=マナーモード(音が鳴らない)。"],["silence","on silence とは言わない。"],["quiet","on quiet とは言わない。"],["silently","副詞は入らない。"]],"p":"phones on silent。張り込みの基本だ。"},{"doc":{"k":"Text messages","p":["Lisa Park (7:05 PM): Should I bring the client to the site visit?","Ken Wu (7:06 PM): Not yet. Let's check the building first."]},"q":"At 7:06 PM, what does Mr. Wu mean when he writes, \"Not yet\"?","c":[["The client should not come for now.","正解。直前の「客を連れて行く?」への返事 → 今はまだ連れてこない。"],["The building is not finished.","建物の完成の話ではない。"],["He has not met Ms. Park.","会ったかどうかの話ではない。"],["The site visit is canceled.","中止とは言っていない。まず建物を確かめる。"]],"p":"Not yet / Not alone。短い否定は、直前の提案への答えだ。"}]}]);
+addMissions('boss',[{"id":"b5","who":"ramirez","t":"おとりのメッセージ","g":"chat","lv":{"c":"buyer"},"story":["ベイサイドの仕入れの記録に、D.H. の電話番号があった。上の許可はとった。きみが「買い手」として連絡してくれ。","相手は用心深い。一言でもおかしな返事をすれば、二度と答えない。言葉を選べ。"],"me":"相手の短い返事には、警戒と取引の条件が隠れています。証拠は、彼自身の言葉です。","card":{"t":"取引のメッセージを読む(条件・意図)","b":["Depends who's asking=相手しだい(名乗れ)。意図の問題の定番","条件を正確に:$400 for 80(1個5ドル)/ Cash only / No paperwork / Tuesdays only","Not before 〜=〜より前ではない(〜のあと)","写真の説明(labels have been peeled off)も本文。推測の問題の根拠になる"]},"qs":[{"q":"Payment is accepted in cash ___. No checks or cards.","c":[["only","正解。cash only=現金のみ。"],["alone","alone はふつう名詞の直後で「〜だけで」の意味だが、支払いの決まり文句は cash only。"],["single","single は形容詞。"],["once","once=一度。"]],"p":"cash only。足がつかない支払い方だ。"},{"doc":{"k":"Text messages","p":["Unknown number (9:15 PM): Delivery Tuesday?","Jo Kim (9:16 PM): Depends on the weather."]},"q":"At 9:16 PM, what does Ms. Kim mean when she writes, \"Depends on the weather\"?","c":[["She may or may not deliver on Tuesday.","正解。天気しだい → 火曜に届けるかどうかは、まだ決まっていない。"],["She will deliver on Tuesday for sure.","しだい=確実ではない。"],["She is a weather reporter.","職業の話ではない。"],["She delivered it yesterday.","過去の話ではない。"]],"p":"Depends on 〜=〜しだい。答えをぼかす言い方だ。"}]}]);
+addMissions('p7x',[{"id":"p5","who":"vance","t":"開札の翌日のグループチャット","g":"chat","lv":{"c":"bidchat"},"story":["開札の翌朝、調達課の人たちとグループチャットを作りました。プライスさんにも入ってもらっています。","答えをにごす返事にこそ、真実がかくれています。900点の意図の問題だと思って、ていねいに読んでください。"],"me":"「Routine.」「I'd have to check my notes.」……時刻と食いちがう一言が、決め手になります。","card":{"t":"答えをにごす返事を読む(900点)","b":["I'd have to check my notes=(今は)答えられない・答えを避ける","Is that really necessary?=気が進まない(しぶっている)、Fine.=しかたない、わかった","For the record=記録のために言うと(事実を正確に示す前置き)","時刻を並べて、説明と記録の食いちがいを探す(4:22 と 4:58)"]},"qs":[{"q":"For the ___, the safe was opened twice yesterday.","c":[["record","正解。for the record=記録のために言うと・はっきり言っておくと。"],["report","for the report とは言わない。"],["note","for the note とは言わない。"],["minutes","for the minutes は「議事録に残すために」で、チャットの前置きの決まり文句ではない。"]],"p":"For the record。会議でも、チャットでも、事実を突きつける前置きね。"},{"doc":{"k":"Online chat discussion","p":["Ray Holt (2:40 PM): We'll need your receipts for the trip.","Dana Fox (2:52 PM): Is that really necessary? It was only a small amount."]},"q":"At 2:52 PM, what does Ms. Fox most likely mean when she writes, \"Is that really necessary?\"","c":[["She would prefer not to provide the receipts.","正解。少額だから、と理由をつけてしぶっている → 出したくない。"],["She has already sent the receipts.","送ったとは言っていない。"],["She wants to take another trip.","旅行の話ではない。"],["She agrees immediately.","すぐ同意してはいない。"]],"p":"Is that really necessary? は質問の形の「やりたくない」。900点の意図の問題の定番よ。"}]}]);
+CLUES.c5={"t":"重いラベルの機械","b":"ドッティいわく、夜勤明けのクレイン社の男が「ラベルの機械は重くてかなわん」とぼやいていた。"};
+CLUES.i6={"t":"レオの写真","b":"ぼやけているが、黄色いラベルの木箱を社名のない白いトラックに積む2人の男。1人は監督の帽子をかぶっている。"};
+CLUES.r5={"t":"弁護士の電話","b":"クレイン社の弁護士が警察に「記録を調べる理由があるのか」と探りを入れてきた。会社のだれかが、調べられるのをおそれている。"};
+CLUES.m5={"t":"張り込みの計画","b":"5月5日の夜中から、Dock Road に覆面パトカー。トラックは止めずに、行き先を確かめる。速水とパク巡査はベイサイドの駐車場で待つ。"};
+CLUES.b5={"t":"D.H. の条件","b":"D.H. とのやりとり:80個で400ドル、現金のみ、書類なし、火曜だけ。ベイサイドの仕入れの記録と同じ値段。"};
+CLUES.p5={"t":"金庫は4時22分に開いた","b":"金庫の記録:ベイビュー社の封筒を入れた金庫が、5月27日午後4時22分に開けられていた。プライスは「ハーバー・ポイントの書類を入れた」と言うが、その書類が届いたのは4時58分。"};
+
+/* ---------- ストーリーの場面(紙芝居)(2026-12-09 依頼主の依頼:オープニングとエンディングの間に物語をはさむ) ----------
+   STORY=[{id, lb:章の札, t:題, place:場所, bg:背景の絵(ST_BG), lines:[{w:話す人(CAST のキー/me=主人公/nar=ナレーション/note=英語の紙), x:本文, tr:訳(日本語版の note)}]}]
+   出る時:op=はじめから(heroStart)、x1〜x4・b4・x6=中ボス事件に初めて合格した結果のあと、fin=860のエンディングの前、ch9=900点の章のランクアップのあと、fin9=900のエンディングの前。
+   見た場面は s.seen、推理ボードの「ストーリー」からもう一度見られる(条件を満たした場面) */
+var ST_BG={
+ port:'<rect width="400" height="150" fill="#BFDDF2"/><circle cx="330" cy="34" r="16" fill="#FFE9A8"/><rect y="104" width="400" height="46" fill="#3E77A8"/><path d="M0 112h400M0 124h400M0 136h400" stroke="#5B92C0" stroke-width="1.5" stroke-dasharray="14 10"/><g fill="#5A6472"><rect x="40" y="30" width="6" height="74"/><rect x="40" y="30" width="96" height="6"/><rect x="100" y="36" width="3" height="28"/><rect x="94" y="62" width="15" height="6"/></g><g><rect x="160" y="80" width="44" height="22" fill="#C8161D"/><rect x="206" y="80" width="44" height="22" fill="#005EAD"/><rect x="183" y="58" width="44" height="22" fill="#E0A800"/><rect x="290" y="84" width="70" height="18" fill="#2A8C7A"/></g><rect y="100" width="400" height="6" fill="#7A6A58"/>',
+ portn:'<rect width="400" height="150" fill="#1B2740"/><circle cx="320" cy="30" r="12" fill="#F4EFC8"/><circle cx="315" cy="27" r="12" fill="#1B2740"/><g fill="#F4EFC8" opacity=".7"><circle cx="60" cy="20" r="1"/><circle cx="130" cy="40" r="1"/><circle cx="210" cy="16" r="1"/><circle cx="260" cy="50" r="1"/><circle cx="370" cy="64" r="1"/></g><rect y="104" width="400" height="46" fill="#101A2C"/><path d="M0 116h400M0 132h400" stroke="#2A3A5A" stroke-width="1.5" stroke-dasharray="14 10"/><g fill="#2E3644"><rect x="40" y="30" width="6" height="74"/><rect x="40" y="30" width="96" height="6"/></g><rect x="150" y="62" width="120" height="40" fill="#2A3240"/><rect x="200" y="74" width="26" height="28" fill="#F8D848" opacity=".85"/><path d="M200 102L170 150h86l-30-48z" fill="#F8D848" opacity=".12"/><rect x="290" y="82" width="56" height="20" rx="3" fill="#E8E8E8"/><circle cx="300" cy="104" r="4" fill="#333"/><circle cx="336" cy="104" r="4" fill="#333"/><rect y="100" width="400" height="6" fill="#3A3430"/>',
+ office:'<rect width="400" height="150" fill="#E9DCC4"/><rect y="118" width="400" height="32" fill="#8A6A4A"/><rect x="240" y="20" width="110" height="70" fill="#BFDDF2" stroke="#6A4A2A" stroke-width="5"/><path d="M240 34h110M240 48h110M240 62h110M240 76h110" stroke="#F4EFE2" stroke-width="5"/><rect x="30" y="24" width="70" height="94" fill="#6A4A2A"/><g><rect x="36" y="30" width="58" height="22" fill="#3A2A1A"/><rect x="38" y="34" width="6" height="18" fill="#C8161D"/><rect x="46" y="36" width="5" height="16" fill="#005EAD"/><rect x="53" y="33" width="6" height="19" fill="#1F7A47"/><rect x="36" y="58" width="58" height="22" fill="#3A2A1A"/><rect x="40" y="62" width="5" height="18" fill="#E0A800"/><rect x="48" y="61" width="6" height="19" fill="#6A4AB0"/></g><rect x="130" y="46" width="80" height="54" fill="#D4A86A" stroke="#8a6a3a" stroke-width="4"/><rect x="138" y="54" width="18" height="14" fill="#fff"/><rect x="170" y="52" width="16" height="18" fill="#F8E890"/><path d="M147 61L178 61L190 84" stroke="#C8161D" stroke-width="1.5" fill="none"/><rect x="186" y="78" width="16" height="14" fill="#fff"/>',
+ officen:'<rect width="400" height="150" fill="#5A4A3A"/><rect y="118" width="400" height="32" fill="#3A2A1A"/><rect x="240" y="20" width="110" height="70" fill="#1B2740" stroke="#2A1A0A" stroke-width="5"/><circle cx="320" cy="44" r="8" fill="#F4EFC8"/><rect x="30" y="24" width="70" height="94" fill="#3A2A1A"/><path d="M120 0L150 0L190 150L80 150z" fill="#F8E8A8" opacity=".14"/><rect x="150" y="96" width="26" height="18" fill="#FFFBEA" transform="rotate(-8 163 105)"/><rect x="128" y="20" width="6" height="98" fill="#2A1A0A"/>',
+ works:'<rect width="400" height="150" fill="#D5DCE3"/><rect y="118" width="400" height="32" fill="#8A929A"/><g fill="#5A6A7A"><rect x="20" y="30" width="6" height="88"/><rect x="120" y="30" width="6" height="88"/><rect x="20" y="58" width="106" height="4"/><rect x="20" y="88" width="106" height="4"/></g><g fill="#B88A4A" stroke="#7A5A2A"><rect x="30" y="40" width="26" height="18"/><rect x="60" y="40" width="26" height="18"/><rect x="30" y="70" width="26" height="18"/><rect x="60" y="70" width="26" height="18"/><rect x="90" y="70" width="26" height="18"/></g><rect x="250" y="22" width="120" height="60" fill="#fff" stroke="#5A6A7A" stroke-width="3"/><path d="M262 66l22-14 18 8 22-20 22 10" stroke="#005EAD" stroke-width="3" fill="none"/>',
+ police:'<rect width="400" height="150" fill="#C9D6E6"/><rect y="118" width="400" height="32" fill="#4A5A70"/><rect y="0" width="400" height="10" fill="#2A3A5A"/><circle cx="200" cy="52" r="24" fill="#E0B020" stroke="#8A6A10" stroke-width="3"/><path d="M200 36l5 11 12 1-9 8 3 12-11-7-11 7 3-12-9-8 12-1z" fill="#2A3A5A"/><rect x="40" y="24" width="90" height="64" fill="#D4A86A" stroke="#8a6a3a" stroke-width="4"/><rect x="50" y="32" width="22" height="16" fill="#fff"/><rect x="82" y="34" width="20" height="20" fill="#fff"/><rect x="56" y="58" width="28" height="18" fill="#F8E890"/><rect x="280" y="30" width="80" height="80" fill="#9AB0D0"/><path d="M280 50h80M280 70h80M280 90h80" stroke="#7A90B0" stroke-width="2"/>',
+ diner:'<rect width="400" height="150" fill="#F4E3D0"/><rect y="0" width="400" height="20" fill="#C8302A"/><path d="M0 20h400" stroke="#fff" stroke-width="3" stroke-dasharray="20 20"/><rect x="40" y="34" width="140" height="50" fill="#BFDDF2" stroke="#8a3a2a" stroke-width="4"/><rect x="230" y="30" width="130" height="40" rx="4" fill="#3A2A1A"/><text x="295" y="56" font-size="14" text-anchor="middle" fill="#F8E890" font-family="Georgia,serif" font-weight="700">PANCAKES $5</text><rect y="96" width="400" height="22" fill="#E8E8E8"/><rect y="118" width="400" height="32" fill="#2A2A2A"/><path d="M0 118h400" stroke="#C8302A" stroke-width="4"/><g fill="#C8302A"><rect x="70" y="122" width="22" height="6" rx="3"/><rect x="190" y="122" width="22" height="6" rx="3"/><rect x="310" y="122" width="22" height="6" rx="3"/></g>',
+ city:'<rect width="400" height="150" fill="#DDE6EE"/><path d="M110 40L200 10L290 40z" fill="#C9CED6" stroke="#8A929A" stroke-width="2"/><rect x="110" y="40" width="180" height="8" fill="#B8BEC8"/><g fill="#F0F2F5" stroke="#9AA2AE"><rect x="124" y="48" width="12" height="70"/><rect x="156" y="48" width="12" height="70"/><rect x="188" y="48" width="12" height="70"/><rect x="220" y="48" width="12" height="70"/><rect x="252" y="48" width="12" height="70"/></g><rect x="40" y="20" width="3" height="98" fill="#6A6A6A"/><rect x="43" y="22" width="34" height="20" fill="#005EAD"/><path d="M43 30h34M43 36h34" stroke="#fff" stroke-width="2"/><rect y="118" width="400" height="32" fill="#A8A08E"/>'
+};
+var STORY=[{"id":"op","lb":"プロローグ","t":"海をわたった見習い","place":"ハーバーヒル港・3月の朝","bg":"port","lines":[{"w":"nar","x":"3月。日本の町工場「町田製作所」の海外営業の見習い・速水 探は、アメリカの港町ハーバーヒルに降り立った。"},{"w":"me","x":"(英語の契約書を読みちがえて、会社に大損をさせた。……1年で、ちゃんと読めるようになって帰るんだ。)"},{"w":"nar","x":"下宿の1階には「フィンチ探偵事務所」の看板。ドアを開けると、銀色の髪の女性がタイプライターから顔を上げた。"},{"w":"finch","x":"あなたが速水さんね。町田社長から手紙をもらっているわ。「英語の書類で、二度と負けない人間にしてほしい」って。"},{"w":"finch","x":"探偵の仕事は、書類を読むこと。だれよりも速く、正確にね。答えは、かならず本文の中にある。"},{"w":"nar","x":"そのとき、事務所の電話が鳴った。マシンワークスの購買部長、ターナーからだ。"},{"w":"turner","x":"フィンチさんか。日本から届いたベアリング、請求書は12箱なのに10箱しかない。取締役会は「日本の仕入れ先がごまかした」と言っている。"},{"w":"me","x":"そんなはずはありません! うちの工場は、1箱だってごまかしたりしません。"},{"w":"finch","x":"なら、証明しなさい。英語の書類でね。まずは町の人の依頼をこなして、読む力と手がかりを集めるのよ。"}]},
+{"id":"x1","lb":"幕間1","t":"12箱は港に着いていた","place":"マシンワークスの部長室","bg":"works","lines":[{"w":"turner","x":"港の記録では、封印つきの12箱が降ろされていた……。日本の工場は、ちゃんと12箱送っていたんだな。"},{"w":"me","x":"はい。消えたのは、港からここへ来るまでの一晩。クレイン社の集積所に置かれていた間です。"},{"w":"turner","x":"取締役会には、仕入れ先を変えるのは待てと言っておこう。だが、だれが、どうやって2箱を消した?"},{"w":"nar","x":"事務所への帰り道。新聞配達のレオが、自転車で追いかけてきた。"},{"w":"leo","x":"探偵さん! サムの店のラベル印刷機、夜中に借りていく客がいるんだって。作業着に、なにか会社の名前が入ってたってさ。"},{"w":"finch","x":"ラベル……。荷物の「名札」を書きかえれば、箱は書類の上から消えるわね。次の謎は、それよ。"}]},
+{"id":"x2","lb":"幕間2","t":"ドアのすき間の手紙","place":"フィンチ探偵事務所・夜","bg":"officen","lines":[{"w":"nar","x":"黄色い「特別な注文」のラベル。貼りかえられた2箱は、伝票の上では「最初からなかった」ことになっていた。"},{"w":"nar","x":"その夜。事務所のドアのすき間に、1枚の紙が差しこまれていた。"},{"w":"note","x":"Stay away from the Crane yard. Some boxes are better left unopened. — A friend","tr":"クレイン社の集積所に近づくな。開けないほうがいい箱もある。—— 友より"},{"w":"me","x":"……脅しですね。でも、英語は全部わかりました。"},{"w":"finch","x":"上出来。better left unopened=開けないほうがいい。つまり、開けられたら困る人がいるのよ。"},{"w":"nora","x":"フィンチさん、見た? クレイン社がお客向けのお知らせを出したわ。「3月の遅れは道路工事のせい」ですって。"},{"w":"finch","x":"都合のいい言いわけほど、細かく読む価値があるわ。1文ずつ、確かめましょう。"}]},
+{"id":"x3","lb":"幕間3","t":"社長の訪問","place":"フィンチ探偵事務所・昼","bg":"office","lines":[{"w":"nar","x":"3月に Dock Road の工事はなかった。お知らせの言いわけは、市の書類の前でくずれた。"},{"w":"nar","x":"翌日。黒いスーツの男が、事務所のドアを開けた。クレイン・ロジスティクスの社長だ。"},{"w":"crane","x":"うちの会社をかぎまわっているそうだな。日本から来た見習いに、何が読めるというんだ。"},{"w":"me","x":"お知らせに署名したのは「集積所 夜間業務部」でした。社長は、夜の集積所で何が起きているか、ご存じですか。"},{"w":"crane","x":"……夜の部は、監督に任せている。(少し黙って)調べたいなら、勝手にしろ。"},{"w":"ramirez","x":"社長が帰ったあとで悪いが、いい知らせだ。サムが、ラベル印刷機を借りた客の身分証のコピーを、警察に正式に出してくれた。"},{"w":"finch","x":"社長は知らないのか、知らないふりなのか。それも、書類が教えてくれるわ。身分証と名簿を照らしなさい。"}]},
+{"id":"x4","lb":"幕間4","t":"次のコンテナ","place":"フィンチ探偵事務所・5月の夜","bg":"officen","lines":[{"w":"nar","x":"夜の男の名前は、デール・フーパー。クレイン社の夜勤の監督だった。"},{"w":"ramirez","x":"身分証も、アカウントも、役職も、全部つながった。だが、木箱をだれに売ったのかは、まだどの書類にもない。"},{"w":"me","x":"サムの店の予約表を見ました。フーパーは5月4日の夜に、また印刷機を予約しています。"},{"w":"finch","x":"日本からの次のコンテナは、いつ着くの?"},{"w":"me","x":"5月5日の午後です。木箱は、その夜、集積所で一晩置かれます。"},{"w":"ramirez","x":"今つかまえても、「台車を動かしていただけ」と言われたら終わりだ。売った先の書類がいる。"},{"w":"finch","x":"なら、張りこみね。止めずに見張って、トラックの行き先を確かめる。港のそばの店で「安いベアリング」が売られていたうわさ、覚えてる?"}]},
+{"id":"b4","lb":"解決編","t":"ハーバーヒル事件の真相","place":"ハーバーヒル警察署","bg":"police","lines":[{"w":"nar","x":"5月5日の夜。集積所を出た白いバンは、ベイサイド・ツールズの裏口に止まった。待っていた速水とパク巡査の目の前で。"},{"w":"nar","x":"嵐の警報はなかった。足りない2箱分、80個のベアリングは、その日のうちに D.H. からベイサイド・ツールズへ現金で売られていた。"},{"w":"ramirez","x":"デール・フーパーを、窃盗の疑いで逮捕した。きみが読んだ書類が、そのまま証拠になったよ。"},{"w":"crane","x":"(頭を下げて)夜の部を見ていなかったのは、私の責任だ。マシンワークスと日本の工場に、正式におわびする。"},{"w":"turner","x":"町田製作所とは、これからも取引を続ける。いや、注文をふやしたいくらいだ。"},{"w":"nar","x":"その夜、日本から電話がかかってきた。町田社長だ。"},{"w":"me","x":"社長……うちの工場の無実、証明できました。英語の書類で。"},{"w":"nar","x":"受話器の向こうで、社長は長いあいだ黙っていた。そして、ひとこと。「……よく読んだな」。"},{"w":"finch","x":"泣くのはあと。修行はまだ終わっていないわ。最後は TOEIC模試で、860点の力を見せなさい。"}]},
+{"id":"fin","lb":"エピローグ","t":"名探偵の朝","place":"ダイナー「ドッティーズ」","bg":"diner","lines":[{"w":"nar","x":"模試の結果を手に、速水はドッティーズのカウンターに座った。"},{"w":"dottie","x":"聞いたわよ、合格したんだって! 今日のパンケーキは complimentary よ。意味、わかるわよね?"},{"w":"me","x":"無料、ですね。……3月の僕なら、わからなかった。"},{"w":"nora","x":"ガゼットの1面、見た? 「港の消えた木箱、見習い探偵が書類で解決」。あなたのことよ。"},{"w":"leo","x":"ぼく、新聞を配りながら、みんなに自慢しちゃった!"},{"w":"finch","x":"……行きましょう。あなたに渡すものがあるわ。"}]},
+{"id":"ch9","lb":"900点の章","t":"副市長の依頼","place":"ハーバーヒル市役所","bg":"city","lines":[{"w":"nar","x":"修行の1年は、まだ残っている。ある朝、事務所の前に市役所の公用車が止まった。"},{"w":"vance","x":"ハーバーヒル市の副市長、ヴァンスです。港のウォーターフロントの再開発で、大きな入札があります。"},{"w":"vance","x":"入札の金額は封をしたまま、開札の日まで開けてはならない決まりです。でも議会で「金額がもれている」といううわさが出ているの。"},{"w":"finch","x":"900点の英文の世界ね。1語の前置詞、1行の但し書き、3つの書類のくいちがい。全部を証拠として読みなさい。"},{"w":"me","x":"はい。今度は、町の未来がかかっているんですね。"},{"w":"finch","x":"新しい分野の依頼で、カギの手がかりを集めなさい。推理ボードに、新しいステージが出ているわ。"}]},
+{"id":"x6","lb":"900点の章 解決編","t":"封筒の通り道","place":"ハーバーヒル市役所・副市長室","bg":"city","lines":[{"w":"nar","x":"3時15分、封筒を受け取る。4時20分、記録室。4時31分、個人アドレスへのメール。4時58分、出し直し。時刻の列が、情報の通り道を示していた。"},{"w":"vance","x":"調達課のオーウェン・プライス……。市の職員が、ライバルの金額をもらしていたなんて。"},{"w":"me","x":"ハーバー・ポイント社の出し直しは無効にして、公平な形で入札をやり直すべきです。公告に、そう読めます。"},{"w":"vance","x":"ええ。議会にはそう報告します。……あなたの読み方は、市の規則よりも正確ね。"},{"w":"nora","x":"「ウォーターフロント入札、やり直しへ」。明日の1面は、私が書くわ。"},{"w":"finch","x":"あとは TOEIC模試 900。37問以上、時間内。あなたなら、最後の1問まで読み切れるわ。"}]},
+{"id":"fin9","lb":"最終話","t":"帰国の前の日","place":"ハーバーヒル港・春の朝","bg":"port","lines":[{"w":"nar","x":"1年がたった。明日、速水は日本へ帰る。"},{"w":"nar","x":"港には、町の人たちが集まっていた。ドッティ、サム、エヴァ、ラージ、エリス館長、パテル支配人、ラミレス巡査、ノラ、そしてレオ。"},{"w":"leo","x":"探偵さん、これ。みんなで書いたんだ。……英語でね。"},{"w":"note","x":"To our detective: Thank you for reading our town so carefully. Come back anytime. The answer is always in the text. — Harbor Hill","tr":"わたしたちの探偵へ。この町を、ていねいに読んでくれてありがとう。いつでも帰ってきてね。答えは、かならず本文の中にある。—— ハーバーヒルより"},{"w":"me","x":"……全部、読めます。1語も、読みとばさずに。"},{"w":"finch","x":"日本に帰っても、契約書は最後の1行まで読むのよ。但し書きにこそ、真実があるんだから。"},{"w":"finch","x":"さあ、最後の書類を渡すわ。"}]}];
+var STORY_MAP={};STORY.forEach(function(x){STORY_MAP[x.id]=x;});
+function storySeen(id){return !!(s&&s.seen&&s.seen[id]);}
+function storyAvail(id){if(!s)return false;if(id==='op')return true;if(id==='fin')return !!s.cleared;if(id==='ch9')return s.rank>=6;if(id==='fin9')return !!s.cleared9;return bossDoneId(id);}
+function storyPend(){return !!(ui.storyQ&&ui.storyQ.length);}
+/* 場面を開く。then=閉じたあと('map'・'rankup'・'ending'・'ending9'・'stay')。見たことがある場面は force のときだけ */
+function storyOpen(id,then,force){if(!STORY_MAP[id]||(!force&&storySeen(id)))return false;ui.story={id:id,i:0,then:then||'map'};ui.overlay='story';ui.focus='.stwin [data-act="stnext"]';render();return true;}
+function storyClose(){var st=ui.story;ui.story=null;ui.overlay=null;if(st){s.seen=s.seen||{};s.seen[st.id]=1;save();}
+  if(storyPend()){var nx=ui.storyQ.shift();if(storyOpen(nx,st?st.then:'map'))return;}
+  var th=st?st.then:'map';
+  if(th==='rankup'||(th==='result'&&ui.rankup)){ui.overlay='rankup';ui.rankup=false;ui.focus='.owin .btn.primary';render();return;}
+  if(th==='ending'){ui.overlay='ending';render();return;}
+  if(th==='ending9'){ui.overlay='ending9';render();return;}
+  if(th==='stay'){render();return;}
+  go('map');}
+function stName(w){if(w==='me')return HERO.full;return CAST[w]?CAST[w].n:'';}
+function stFig(w,on){var f=w==='me'?bust(Object.assign({},HERO.o),HERO.full):face(w,null,on?{happy:true}:null);return '<span class="stc'+(on?' on':'')+'">'+f+'<i>'+esc(stName(w))+'</i></span>';}
+function storyHtml(){var st=ui.story,sc=st&&STORY_MAP[st.id];if(!sc)return '';var ln=sc.lines[st.i],last=st.i>=sc.lines.length-1;
+  var who=[];sc.lines.forEach(function(l){if(l.w!=='nar'&&l.w!=='note'&&who.indexOf(l.w)<0)who.push(l.w);});
+  if(who.length>5){var keep=[ln.w];who=who.filter(function(w){return w===ln.w||keep.push(w)<=5;});}
+  var cast=who.map(function(w){return stFig(w,w===ln.w);}).join('');
+  var box=ln.w==='note'?'<div class="stbox"><div class="stnote" lang="en">'+markTerms(esc(ln.x))+(ln.tr?'<span class="tr" lang="ja">(訳)'+esc(ln.tr)+'</span>':'')+'</div></div>'
+    :'<div class="stbox'+(ln.w==='nar'?' nar':'')+'">'+(ln.w!=='nar'?'<div class="who">'+esc(stName(ln.w))+'</div>':'')+'<p>'+esc(ln.x)+'</p></div>';
+  var dots='<span class="stdots" aria-hidden="true">'+sc.lines.map(function(x,i){return '<i'+(i===st.i?' class="on"':'')+'></i>';}).join('')+'</span>';
+  return '<div class="overlay styov" role="dialog" aria-modal="true" aria-labelledby="st-h"><div class="stwin pop"><div class="sthd"><span class="lb">'+esc(sc.lb)+'</span><h2 id="st-h">'+esc(sc.t)+'</h2></div>'+
+    '<div class="stbg"><svg class="bgart" viewBox="0 0 400 150" preserveAspectRatio="xMidYMid slice" aria-hidden="true">'+(ST_BG[sc.bg]||ST_BG.office)+'</svg><span class="stplace">'+esc(sc.place)+'</span><div class="stcast">'+cast+'</div></div>'+
+    '<div aria-live="polite">'+box+'</div>'+
+    '<div class="stctl">'+(st.i>0?'<button class="btn sm" data-act="stback">◀ もどる</button>':'')+dots+'<span class="small muted">'+(st.i+1)+' / '+sc.lines.length+'</span><span class="sp"></span><button class="btn sm" data-act="stskip">スキップ</button><button class="btn primary" data-act="stnext" title="Enter・スペース・→ で次へ">'+(last?'とじる ▶':'次へ ▶')+'</button></div></div></div>';}
+function storyAct(a,v){
+  if(a==='storynext'){if(storyPend()){var id=ui.storyQ.shift();if(storyOpen(id,'result'))return true;}if(ui.rankup){ui.overlay='rankup';ui.rankup=false;ui.focus='.owin .btn.primary';render();}else go('map');return true;}
+  if(a==='storyplay'){storyOpen(v,'stay',true);return true;}
+  if(!ui.story)return false;
+  if(a==='stnext'){var sc=STORY_MAP[ui.story.id];if(ui.story.i<sc.lines.length-1){ui.story.i++;ui.focus='.stwin [data-act="stnext"]';render();}else storyClose();return true;}
+  if(a==='stback'){if(ui.story.i>0)ui.story.i--;ui.focus='.stwin [data-act="'+(ui.story.i>0?'stback':'stnext')+'"]';render();return true;}
+  if(a==='stskip'){storyClose();return true;}
+  return false;}
+function storyKey(e){if(ui.overlay!=='story'||!ui.story)return false;var k=e.key,t=e.target;if(e.ctrlKey||e.metaKey||e.altKey)return false;
+  if((k==='Enter'||k===' ')&&t&&t.tagName==='BUTTON')return false;   // ボタンにフォーカスがあるときは、そのボタン
+  if(k==='Enter'||k===' '||k==='ArrowRight'){e.preventDefault();storyAct('stnext');return true;}
+  if(k==='ArrowLeft'){e.preventDefault();storyAct('stback');return true;}
+  if(k==='Escape'){e.preventDefault();storyAct('stskip');return true;}
+  return false;}
+/* 推理ボードの「ストーリー」の棚 */
+function storyShelf(){return '<section class="stagebox"><h3>📖 ストーリー</h3><p class="small muted" style="margin:0">これまでの物語を、もう一度見られます。中ボス事件を解くたびに、新しい場面が増えます。</p><div class="stshelf">'+STORY.map(function(x){var ok=storyAvail(x.id);return '<button data-act="storyplay" data-v="'+x.id+'"'+(ok?'':' disabled title="まだ見られません"')+'><b>'+esc(x.lb)+'</b>'+(ok?esc(x.t):'???')+'</button>';}).join('')+'</div></section>';}
 
 var EVENTS=[{"id":"e1","need":["plant","coffee"],"t":"ダイナーの英語おしゃべり会","who":"dottie","story":["観葉植物とコーヒーメーカーを置いたら、探偵事務所に町の人がお茶を飲みに来るようになりました。","ドッティが言いました。「うちのアルバイトの子たち、英語のメニューや伝票で毎日苦労してるの。単語と速読のコツ、教えてもらえない?」"],"boss":"人に教えると、自分の理解の穴が見えるのよ。単語と、前から読むくせ。基本から確かめましょう。","req":{"t":"アルバイトのための英語教室","story":"伝票や看板の英語、すぐに意味がわかるようにしてあげたいの。中身を確かめてちょうだい。","chs":["word","speed"],"n":4,"fee":30,"exp":60},"thanks":"みんな、伝票を読むのが速くなったわ! お礼に、パンケーキ食べていって。"},
  {"id":"e2","need":["dict","watch","cork"],"t":"図書館の謎解きナイト","who":"ellis","story":["英英辞典、ストップウォッチ、推理ボード。事務所は、本物の探偵事務所らしくなってきました。","エリス館長がやって来ました。「図書館で、英語の謎解きの夜を開きたいのだ。文法・拾い読み・言いかえ・穴埋めの問題を、君に確かめてほしい」"],"boss":"謎解きの問題は、TOEIC の問題とそっくりね。文法・拾い読み・言いかえ・Part 6。全部の力を確かめるいい機会よ。","req":{"t":"謎解きナイトの問題づくり","story":"参加者が解く問題に、まちがいがあっては困る。君が先に解いて、確かめてくれたまえ。","chs":["gram","scan","para","p6"],"n":5,"fee":60,"exp":120},"thanks":"すばらしい。参加者たちも、英語の謎に夢中だったよ。来月もぜひ頼む。"},
@@ -4239,7 +4680,7 @@ function renderMission(){
 }
 /* ゲームの画面(ミッション・練習ラボ・単語帳のドリルで共通) */
 function gameScreen(gs,m,from){
-  var G=GAMES[m.g], o='<div class="gscreen'+(m.g==='file'?' wide2':'')+'">';
+  var G=GAMES[m.g], o='<div class="gscreen'+(m.g==='file'||m.g==='chat'?' wide2':'')+'">';
   var back=from==='l'?'lab':from==='w'?'words':'map';
   o+='<div class="ghead">'+face(m.who)+'<div class="gt"><b>'+esc(m.t)+'</b><i>'+esc(G.n)+(from==='l'?' ・ 練習ラボ':from==='w'?' ・ 単語帳':'')+(slowMode()?' ・ じっくりモード':'')+'</i></div><div class="chips">'+G.chips(gs)+'</div>'+
     '<button class="btn sm" data-act="rules" aria-expanded="'+!!ui.rules+'">遊び方</button><button class="btn sm" data-act="'+back+'">中断する</button></div>';
@@ -4247,13 +4688,13 @@ function gameScreen(gs,m,from){
   o+='<div class="board">';
   if(gs.end){
     var e=gs.end;
-    o+=(m.g==='file'?'':fbHtml(gs))+'<div class="pop" style="text-align:center;display:flex;flex-direction:column;gap:8px;align-items:center;padding:8px 0"><div class="big1">'+(e.stars?(from==='w'?'ドリル完了!':'事件解決!'):'失敗……')+'</div>'+stars(e.stars)+'<div class="small">'+e.lines.map(esc).join('<br>')+'</div><div class="small muted">点数 '+e.score+(from==='l'&&s.hi[m.id]?' ・ ハイスコア '+s.hi[m.id]:'')+'</div>';
+    o+=(m.g==='file'||m.g==='chat'?'':fbHtml(gs))+'<div class="pop" style="text-align:center;display:flex;flex-direction:column;gap:8px;align-items:center;padding:8px 0"><div class="big1">'+(e.stars?(from==='w'?'ドリル完了!':'事件解決!'):'失敗……')+'</div>'+stars(e.stars)+'<div class="small">'+e.lines.map(esc).join('<br>')+'</div><div class="small muted">点数 '+e.score+(from==='l'&&s.hi[m.id]?' ・ ハイスコア '+s.hi[m.id]:'')+'</div>';
     if(from==='m')o+='<div class="gbtns">'+(e.stars?'<button class="btn" data-act="mretry">もう一度(★をねらう)</button><button class="btn primary" data-act="mquiz">'+(m.qs.length?'確認問題へ':'まとめへ')+'</button>':'<button class="btn" data-act="map">いったんやめる</button><button class="btn primary" data-act="mretry">もう一度</button>')+'</div>';
     else if(from==='w')o+='<div class="gbtns"><button class="btn" data-act="words">単語帳にもどる</button>'+(m.g==='p5'?'<button class="btn primary" data-act="qdrill" data-v="'+m.lv.set+'">もう10問</button>':m.g==='pair'?'<button class="btn primary" data-act="pdrill" data-v="'+m.lv.set+'">もう一度(別の組)</button>':'')+((!m.g||m.g==='flash')&&wDue().length?'<button class="btn primary" data-act="wdue">復習の単語をもう一度</button>':'')+'</div>';
     else o+='<div class="gbtns"><button class="btn" data-act="lab">ラボにもどる</button><button class="btn primary" data-act="labgo" data-v="'+m.id+'">もう一度</button></div>';
     o+='</div>'+(G.endx?G.endx(gs):'');
   }else{
-    o+=G.view(gs)+(m.g==='file'?'':fbHtml(gs))+(G.extra?G.extra(gs):'');
+    o+=G.view(gs)+(m.g==='file'||m.g==='chat'?'':fbHtml(gs))+(G.extra?G.extra(gs):'');
   }
   return o+'</div></div>';
 }
@@ -4271,7 +4712,7 @@ function missionResult(){
     (r.auto?'<p class="small muted" style="margin:0">スキップ:この依頼は解決したことにしました(テストプレイ)。</p>':'')+(r.rep?'<p class="small muted" style="margin:0">2回目以降の依頼なので、経験値と報酬は★がふえた分だけです。</p>':'')+
     missionAfterHtml(m,r)+
     cardHtml(m,false)+
-    '<div class="qfoot"><button class="btn" data-act="note">要点ノートを見る</button><span class="sp"></span><button class="btn primary" data-act="'+(ui.rankup?'rankshow':'map')+'">'+(ui.rankup?'つづける':uIco()+'町の地図へ')+'</button></div></div></div>';
+    '<div class="qfoot"><button class="btn" data-act="note">要点ノートを見る</button><span class="sp"></span><button class="btn primary" data-act="'+(storyPend()?'storynext':ui.rankup?'rankshow':'map')+'">'+(storyPend()||ui.rankup?'つづける':uIco()+'町の地図へ')+'</button></div></div></div>';
 }
 function cardHtml(m,lock){
   if(lock)return '<div class="kcard lock"><h4>🔒 '+esc(m.t)+'</h4><div class="small">まだ受けていない依頼です('+esc(CAST[m.who].n)+')</div></div>';
@@ -4464,7 +4905,7 @@ function helpBody(){
   '<h4>どんなゲーム?</h4><p>町工場(町田製作所)の海外営業の見習い・速水 探(はやみ さぐる)になって、アメリカの港町ハーバーヒルの「フィンチ探偵事務所」に弟子入りします。町の人の依頼を、英語の書類(メール・お知らせ・広告・記事・予定表)を「証拠」として読んで解きます。中身は TOEIC L&R のリーディング(Part 5・6・7)そのもので、目標は TOEIC 860点です。長文を速く読むための速読と、単語・熟語の復習に力を入れています。</p>'+
   '<h4>メイン画面</h4><p>「下町の地図」(ハーバーヒル)と「フィンチ探偵事務所(オフィス)」をタブで切りかえます。地図で「!」の出ている人を押すと依頼を受けます。オフィスでは、フィンチ所長を押すと講義、AIロボのレキシーを押すと単語の説明。右上はフィンチ所長のアドバイス(中ボス事件・単語の復習・定期点検・模擬試験のボタンもここ)。タブの「🧩 推理ボード」で、集めた手がかりと謎を確かめられます。<b>備品をそろえると、オフィスでイベントが起き、ふだんの依頼とは別の「★特別依頼」が来ます</b>。</p>'+
   '<h4>1日の流れ</h4><ul><li>依頼人の話と遊び方を読んで、ミニゲームに挑みます。うまくいくと★1〜3。★0は失敗(何度でもやり直せます)。</li><li>ゲームのあとは「本番ではこう出る」確認問題(Part 5・Part 7 形式の4択・2問)。答えると、選択肢ごとの解説とフィンチ所長のひとことが出ます。</li><li>最後に要点カードが手に入り、経験値と報酬(ドル)がもらえます。依頼1件で1日進みます。</li></ul>'+
-  '<h4>ミニゲーム</h4><ul><li><b>単語フラッシュ</b>:英単語を見て意味を(または意味を見て英語を)4つから選ぶ。答えた単語は単語帳に入り、間をあけて復習に出ます。</li><li><b>スラッシュ速読</b>:英文が意味のかたまりごとに光って進み、読み終えた所はぼやけて戻れません(返り読みを防ぐ)。速さは1分あたりの語数(wpm)で、100から160まで上がります。最後に「前から順に読む訳」が出ます。じっくりモードでは自分のペースで読み、自分の wpm を測れます。</li><li><b>Part 5 ラッシュ</b>:短い文の空所に入る語を、1問20秒で選ぶ(品詞・時制・態・代名詞・接続詞・関係詞・準動詞・句動詞・コロケーション)。</li><li><b>証拠さがし</b>:時刻表・チラシ・請求書・予約表から、問いの答えになる所をすばやく見つけて押す(スキャニング)。</li><li><b>言いかえペア</b>:本文の言葉と、選択肢の言いかえ(put off=postpone など)をつなぐ。</li><li><b>事件ファイル</b>:Part 6(長文の穴埋め)と Part 7(1つ〜3つの文書)を、本番と同じ形の設問で解く。答えると、根拠の文が黄色く「証拠」として光ります。目標時間(1分150語で読み、1問15秒で解くペース)より速く、全問正解で★3。</li></ul>'+
+  '<h4>ミニゲーム</h4><ul><li><b>単語フラッシュ</b>:英単語を見て意味を(または意味を見て英語を)4つから選ぶ。答えた単語は単語帳に入り、間をあけて復習に出ます。</li><li><b>スラッシュ速読</b>:英文が意味のかたまりごとに光って進み、読み終えた所はぼやけて戻れません(返り読みを防ぐ)。速さは1分あたりの語数(wpm)で、100から160まで上がります。最後に「前から順に読む訳」が出ます。じっくりモードでは自分のペースで読み、自分の wpm を測れます。</li><li><b>Part 5 ラッシュ</b>:短い文の空所に入る語を、1問20秒で選ぶ(品詞・時制・態・代名詞・接続詞・関係詞・準動詞・句動詞・コロケーション)。</li><li><b>証拠さがし</b>:時刻表・チラシ・請求書・予約表から、問いの答えになる所をすばやく見つけて押す(スキャニング)。</li><li><b>言いかえペア</b>:本文の言葉と、選択肢の言いかえ(put off=postpone など)をつなぐ。</li><li><b>スマホのやりとり</b>:速水のスマホに、依頼主・協力者・あやしい人物からのメッセージが LINE のように届きます。ところどころで速水の返信を選び、終わると TOEIC の形の問題(意図・詳細・推測・次に何をするか)。</li><li><b>事件ファイル</b>:Part 6(長文の穴埋め)と Part 7(1つ〜3つの文書)を、本番と同じ形の設問で解く。答えると、根拠の文が黄色く「証拠」として光ります。目標時間(1分150語で読み、1問15秒で解くペース)より速く、全問正解で★3。</li></ul>'+
   '<h4>ステージ・手がかり・中ボス事件</h4><p>ランクごとに「ステージ」があり、それぞれに謎が1つあります(2箱はどこで消えたのか?など)。町の人の依頼を解くと<b>手がかり</b>が手に入り、推理ボードに集まります。🔑の<b>カギの手がかり</b>(地図の依頼に🔑の印)がそろうと、地図に<b>⚔ 中ボス事件</b>が現れます。全部の依頼を片づける必要はありません。中ボス事件は、複数の書類を読む問題と、集めた手がかりを使う「推理」の問い、少し難しい確認問題で、ゲーム★2以上・確認問題7割以上で合格すると、次のランクへ進みます(落ちたら、依頼か定期点検を1件こなしてから受け直し)。</p><p>見習い探偵(450点)→探偵助手(550点)→調査員(650点)→探偵(730点)→敏腕探偵(800点)→名探偵(860点)。名探偵になると「TOEIC模試」(40問・時間つき。35問以上・時間内で合格)。合格すると<b>900点の章</b>(伝説の探偵)がはじまり、上級の文法・読解の依頼と中ボス事件「ウォーターフロントの入札」のあと、「TOEIC模試 900」(40問・37問以上・時間内)に挑めます。結果には、正答率からのおおまかなリーディングの推定スコアが出ます(公式の換算ではありません)。</p>'+
   '<h4>勉強の道具</h4><ul><li><b>単語帳</b>:TOEIC によく出る単語・熟語(約540語。上級語彙・900点の語彙の場面もある)を、レベルと場面ごとに例文つきで。今日の復習と、20語のドリル。</li><li><b>定期点検</b>:前に答えた確認問題が、間をあけて出てきます(正解するたびに 1→2→4→8→16→32日後)。</li><li><b>要点ノート</b>:集めた要点カードと「よく間違える問題」。</li><li><b>練習ラボ</b>:終えた依頼のゲームを何度でも。</li><li><b>腕だめし</b>:10問・20問・40問の模擬試験。</li><li><b>これまでの成績</b>:読む速さ(wpm)の記録のグラフ・覚えた単語の数・模試の推定スコア。</li></ul>'+
   '<h4>AIロボ「レキシー」</h4><p>英文の中の点線の単語を押すと、レキシーが意味と例文を言います(設定で点線を消すこともできます)。説明は、AI(Claude)が前もって書いてゲームに入れたものです(ネットにはつながりません)。TOEIC模試の最中はお休みです。</p>'+
@@ -4520,7 +4961,7 @@ function buildGloss(){
   var keys=[];
   WORDS.forEach(function(w){var g=[w.w,POS[w.p]||w.p,w.m,w.e,w.al,w.j];GLOSS.push(g);var forms=[w.w].concat(w.al||[]);
     if(/^[a-z]+$/.test(w.w)&&(w.p==='n'||w.p==='v')){forms.push(w.w+'s');if(w.p==='v'){forms.push(/e$/.test(w.w)?w.w+'d':w.w+'ed');forms.push(/e$/.test(w.w)?w.w.slice(0,-1)+'ing':w.w+'ing');}}
-    forms.forEach(function(f){f=f.toLowerCase();if(!GMAP[f]){GMAP[f]=g;keys.push(f);}});});
+    forms.forEach(function(f){f=f.toLowerCase();if(!GMAP[f]){GMAP[f]=g;if(w.dk!=='poly')keys.push(f);}});});   // 2026-12-09 多義語(poly)は点線にしない
   keys.sort(function(a,b){return b.length-a.length;});
   GRE=new RegExp('\\b('+keys.map(function(k){return k.replace(/[.*+?^${}()|[\]\\]/g,'\\$&').replace(/ /g,'\\s+');}).join('|')+')\\b','gi');
 }
@@ -4554,6 +4995,7 @@ function robPanel(ctx){
 function goTop(){try{location.href='index.html';}catch(e){}}
 var timerId=null, raf=null, lastT=0;
 function render(){
+  var _pb=document.getElementById('ph-body'),_pbTop=_pb?_pb.scrollTop:null;   // 2026-12-09 スマホのやりとりの吹き出しの位置を保つ
   if(timerId){clearInterval(timerId);timerId=null;}
   var v=ui.view, h='';
   if(v==='title'||(!s&&v!=='setup')){app.innerHTML='';goTop();return;}
@@ -4576,6 +5018,7 @@ function render(){
   if(ui.overlay==='event')h+=evOverlayHtml();
   if(ui.overlay==='ending')h+=endingHtml();
   if(ui.overlay==='ending9')h+=ending9Html();
+  if(ui.overlay==='story')h+=storyHtml();
   app.innerHTML=facEnText(facText(h));
   if(robOK()){var ctx=termsIn(app.textContent),hdr=app.querySelector('header.top');var hb=hdr&&hdr.querySelector('.hdbtns');if(hb)hb.insertAdjacentHTML('afterbegin',robBtn());else if(hdr)hdr.insertAdjacentHTML('beforeend',robBtn());else app.insertAdjacentHTML('beforeend',robBtn());if(ui.rob)app.insertAdjacentHTML('beforeend',robPanel(ctx));}
   if(ui.welcome&&s&&ui.view==='map'){var hw=app.querySelector('header.top');if(hw)hw.insertAdjacentHTML('afterend','<div class="welcome" role="note">'+facText(greetHtml())+'<div class="welx"><button class="btn sm primary" data-act="welcomex">はい、はじめます</button></div></div>');}
@@ -4583,6 +5026,7 @@ function render(){
   var gs=curGame();
   if(gs&&!gs.end&&GAMES[gameKey()].tick&&!raf){lastT=0;raf=requestAnimationFrame(frame);}
   fitOffice();
+  (function(){var pb=document.getElementById('ph-body'),g=curGame();if(!pb||!g||!g.C)return;var e=pb.querySelector('.ph-row.evnew');if(g.ph==='chat')pb.scrollTop=pb.scrollHeight;else if(e)e.scrollIntoView({block:'nearest'});else if(_pbTop!=null)pb.scrollTop=_pbTop;})();
   if(ui.focus){var el=document.querySelector(ui.focus);if(el){if(!el.hasAttribute('tabindex')&&!/^(BUTTON|INPUT|A|SELECT)$/.test(el.tagName))el.setAttribute('tabindex','-1');el.focus({preventScroll:true});}ui.focus=null;}
 }
 /* オフィスの札は舞台の幅で置き場所を決めるので、実際の幅が見積もりとちがうとき・画面の大きさが変わったときは描き直す(2026-12-08) */
@@ -4609,7 +5053,7 @@ function afterGame(){
 }
 function tick(){var el=document.getElementById('timer');if(!el||!ui.ex)return;var left=ui.ex.limit-Math.round((Date.now()-ui.ex.start)/1000);var a=Math.abs(left);el.textContent=(left<0?'超過 ':'残り ')+Math.floor(a/60)+':'+('0'+a%60).slice(-2);el.className='timer'+(left<120?' warn':'');}
 function toast(t){var d=document.createElement('div');d.className='toast';d.setAttribute('role','status');d.textContent=t;document.body.appendChild(d);setTimeout(function(){d.remove();},1800);}
-function heroStart(){ui.welcome=true;var nm=HERO.sur;newGame(nm,'hero');go('map');toast(nm+'さん、フィンチ探偵事務所に弟子入り!');}
+function heroStart(){ui.welcome=true;var nm=HERO.sur;newGame(nm,'hero');go('map');storyOpen('op','map');toast(nm+'さん、フィンチ探偵事務所に弟子入り!');}
 function go(v){if(v!=='map')ui.welcome=false;ui.view=v;window.scrollTo(0,0);render();}
 
 function judgeQ(){
@@ -4684,9 +5128,9 @@ document.addEventListener('click',function(e){
     case 'exnext':if(ui.ex.i<ui.ex.list.length-1){ui.ex.i++;render();}break;
     case 'exend':{var ex=ui.ex,left=ex.list.length-Object.keys(ex.ans).length;if(left&&!confirm('まだ'+left+'問が未解答です。答案を出しますか?'))return;finishExam();render();window.scrollTo(0,0);break;}
     case 'rankshow':ui.overlay='rankup';ui.rankup=false;ui.focus='.owin .btn.primary';render();break;
-    case 'rankok':ui.overlay=null;save();go('map');toast('Lv'+(s.rank+1)+' '+RANKS[s.rank].n+' になった!');break;
-    case 'endshow':ui.overlay='ending';ui.ending=false;render();break;
-    case 'end9show':ui.overlay='ending9';ui.ending9=false;render();break;
+    case 'rankok':ui.overlay=null;save();if(s.rank===6&&storyOpen('ch9','map'))break;go('map');toast('Lv'+(s.rank+1)+' '+RANKS[s.rank].n+' になった!');break;
+    case 'endshow':ui.ending=false;if(storyOpen('fin','ending'))break;ui.overlay='ending';render();break;
+    case 'end9show':ui.ending9=false;if(storyOpen('fin9','ending9'))break;ui.overlay='ending9';render();break;
     case 'end9ok':ui.overlay=null;go('map');break;
     case 'endok':ui.overlay=null;if(s.cleared&&s.rank===5){s.rank=6;s.promoWait=0;save();ui.overlay='rankup';ui.focus='.owin .btn.primary';render();break;}go('map');break;   // 2026-12-09 模試(860)に合格したら900点の章へ
     case 'fsend':fpickSend(false);break;
@@ -4708,7 +5152,7 @@ document.addEventListener('input',function(e){
   if(el.id==='rob-q'){ui.robQ=el.value;var l=document.getElementById('rob-list');if(l)l.innerHTML=termChips(termSearch(ui.robQ));return;}
 });
 document.addEventListener('toggle',function(e){if(e.target.classList&&e.target.classList.contains('story'))ui.storyOpen=e.target.open;},true);
-document.addEventListener('keydown',function(e){if(hubKey(e))return;
+document.addEventListener('keydown',function(e){if(storyKey(e))return;if(hubKey(e))return;
   var k=e.key, t=e.target;
   if(t&&t.classList&&t.classList.contains('mk')&&(k==='Enter'||k===' ')){e.preventDefault();t.dispatchEvent(new MouseEvent('click',{bubbles:true}));return;}
   if(t&&t.classList&&t.classList.contains('term')&&(k==='Enter'||k===' ')){e.preventDefault();t.click();return;}
@@ -4735,7 +5179,7 @@ window.__toeic={
   get s(){return s;}, ui:function(){return ui;}, LECT:LECT, IC:IC, EVENTS:EVENTS, officeIso:function(){return officeIso();}, GAMES:GAMES, MISSIONS:MISSIONS, MISSION:MISSION, QS:QS, QLIST:QLIST, CHAPTERS:CHAPTERS, RANKS:RANKS, CAST:CAST, WORDS:WORDS, WMAP:WMAP, GLOSS:GLOSS, GMAP:GMAP,
   H:{P5SETS:P5SETS,SPEED:SPEED,HUNT:HUNT,PAIRS:PAIRS,FILES:FILES,huntRows:huntRows,fileTarget:fileTarget,fileWords:fileWords,docWords:docWords,estR:estR,facEn:facEn,TOWN_BLD:TOWN_BLD,HOME:HOME,FURN:FURN},
   newGame:function(n,l){newGame(n||'テスト',l||'hero');ui={view:'map'};render();},
-  render:render, dueList:dueList, mastery:mastery, todayMissions:todayMissions, canPromo:canPromo, STAGES:STAGES, CLUES:CLUES, bossReady:bossReady, curStage:curStage, keysGot:keysGot, bossDoneId:bossDoneId, curGame:curGame, wDue:wDue,
+  render:render, dueList:dueList, mastery:mastery, todayMissions:todayMissions, canPromo:canPromo, CHATS:CHATS, STORY:STORY, storyOpen:storyOpen, storySeen:storySeen, STAGES:STAGES, CLUES:CLUES, bossReady:bossReady, curStage:curStage, keysGot:keysGot, bossDoneId:bossDoneId, curGame:curGame, wDue:wDue,
   gact:function(a,v){var gs=curGame();if(!gs||gs.end)return;GAMES[gameKey()].act(gs,a,v==null?v:String(v));if(gs.end)afterGame();else render();},
   gkey:function(){return gameKey();},
   forceEnd:function(stars){var gs=curGame();if(!gs)return;gs.end={stars:stars,score:stars*100,lines:['テストで終了']};afterGame();},
