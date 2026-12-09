@@ -163,6 +163,16 @@ header.top{display:flex;align-items:center;gap:14px;min-height:58px;padding:8px 
 .lgrid{display:grid;grid-template-columns:repeat(auto-fill,minmax(260px,1fr));gap:8px;margin-top:8px}
 .lcard{display:flex;gap:10px;align-items:center;text-align:left;border:1px solid var(--line);border-left:4px solid var(--org);background:#fff;border-radius:6px;padding:8px 10px;cursor:pointer}
 .lcard:hover{border-color:var(--org)}.lcard.done{border-left-color:var(--green)}.lcard[disabled]{opacity:.5;cursor:default}.lcard .portrait{width:44px;height:44px}
+/* 大事な依頼(中ボス。2026-12-10) */
+.bsteps{display:flex;gap:6px;flex-wrap:wrap;margin-bottom:8px}.bst{font-size:12px;font-weight:700;border:1px solid var(--line2);border-radius:12px;padding:3px 10px;background:#fff;color:var(--sub)}
+.bst.on{border-color:var(--red);color:var(--red);background:var(--redbg)}.bst.done{border-color:var(--green);color:var(--green);background:var(--greenbg)}
+.bbrief{background:#3A3A48;color:#fff;border-radius:6px;padding:8px 12px;margin-bottom:8px;font-size:14px}.bbrief .muted{color:#C5CBD3}
+.g-boss>.game{border:0;padding:0}
+.mcard.boss{border-left-color:var(--red);background:#FFF7F7}.mcard.boss .new{background:#3A3A48}
+.bossban{background:#3A3A48;color:#fff;border-radius:8px;padding:10px 14px;font-size:14px}.bossban b{color:#FFD23F}
+.bossban.ok{background:var(--green)}.bossban.ng{background:var(--red)}.bossban.ok b,.bossban.ng b{color:#fff}
+.abtn.boss{background:#3A3A48;color:#fff;border-color:#3A3A48}
+.bosshint{font-size:12px;color:var(--sub);border:1px dashed var(--line2);border-radius:6px;padding:6px 10px;background:#fff}
 </style>
 </head>
 <body>
@@ -255,7 +265,7 @@ function robotSvg(cls){return '<svg class="robo-px'+(cls?' '+cls:'')+'" viewBox=
 var MISSIONS=[],MISSION={},QS={},QLIST=[];
 function addMissions(ch,list){list.forEach(function(m){m.ch=ch;MISSIONS.push(m);MISSION[m.id]=m;m.qids=m.qs.map(function(q,i){var id=m.id+'-'+(i+1);q.id=id;q.m=m.id;QS[id]=q;QLIST.push(id);return id;});});}
 var s=null, ui={view:'setup'};
-function defState(){return {v:1,rank:0,exp:0,day:1,ms:{},qs:{},exams:[],promoWait:0,cleared:false,clearDay:null,log:[],lect:{}};}
+function defState(){return {v:1,rank:0,exp:0,day:1,ms:{},qs:{},exams:[],promoWait:0,cleared:false,clearDay:null,log:[],lect:{},boss:{}};}
 function save(){try{localStorage.setItem(SKEY,JSON.stringify(s));}catch(e){}}
 function loadSave(){try{var j=localStorage.getItem(SKEY);return j?JSON.parse(j):null;}catch(e){return null;}}
 function migrate(o){var d=defState();Object.keys(d).forEach(function(k){if(o[k]==null)o[k]=d[k];});return o;}
@@ -268,8 +278,8 @@ function openMissions(){return MISSIONS.filter(function(m){return chOpen(m.ch)&&
 function doneMissions(){return MISSIONS.filter(function(m){return s.ms[m.id];});}
 function dueList(){return Object.keys(s.qs).filter(function(id){return s.qs[id].due<=s.day;});}
 function nextRank(){return RANKS[s.rank+1];}
-function promoReady(){return s.rank<5&&s.exp>=nextRank().exp&&s.promoWait<=0;}
-function finalReady(){return s.rank===5&&!s.cleared&&s.exp>=RANKS[6].exp&&s.promoWait<=0;}
+function promoReady(){return false;}   // 2026-12-10 昇格審査はやめて、大事な依頼(bossReady)でランクアップ
+function finalReady(){return s.rank===5&&!s.cleared&&MISSIONS.every(function(m){return CH[m.ch].rank!==5||s.ms[m.id];})&&s.promoWait<=0;}
 function starsTotal(){return MISSIONS.reduce(function(a,m){return a+(s.ms[m.id]?s.ms[m.id].st:0);},0);}
 function accuracy(){var n=0,ok=0;Object.keys(s.qs).forEach(function(k){n+=s.qs[k].n;ok+=s.qs[k].ok;});return n?Math.round(ok/n*100):0;}
 function stars(n){var o='';for(var i=0;i<3;i++)o+='<span class="'+(i<n?'st on':'st')+'">★</span>';return '<span class="stars" aria-label="★'+n+'">'+o+'</span>';}
@@ -934,7 +944,7 @@ function kantoMap(opt){opt=opt||{};var o='',mk=opt.marks||{},hl=opt.hl||{};
     var icon=p.k==='center'?'<path d="M-11,2 L0,-9 L11,2 L11,11 L-11,11Z" class="km-ic"/><rect x="-5" y="4" width="10" height="7" fill="#fff" opacity=".9"/>':p.k==='port'?'<path d="M-12,3 L12,3 L8,11 L-8,11Z" class="km-ic"/><rect x="-6" y="-7" width="5" height="8" class="km-ic"/><rect x="1" y="-4" width="5" height="5" class="km-ic"/>':p.k==='air'?'<path d="M0,-11 L3,-3 L12,1 L12,4 L3,2 L2,8 L5,11 L-5,11 L-2,8 L-3,2 L-12,4 L-12,1 L-3,-3Z" class="km-ic"/>':'<rect x="-8" y="-10" width="7" height="21" class="km-ic"/><rect x="0" y="-4" width="8" height="15" class="km-ic"/>';
     var lx=p.lp==='l'?-16:16,anc=p.lp==='l'?'end':'start';
     var lab=opt.names===false?'':'<text x="'+lx+'" y="5" text-anchor="'+anc+'" class="km-lab">'+esc(p.s)+'</text>';
-    var marks='';if(m&&m.length){marks='<g class="km-mark" transform="translate(0,-26)"><rect x="-14" y="-12" width="28" height="22" rx="5" fill="'+(m[0].col||'#C8161D')+'"/><text x="0" y="4" class="km-mt">'+esc(m.length>1?'!'+m.length:'!')+'</text></g>';}
+    var marks='';if(m&&m.length){marks='<g class="km-mark" transform="translate(0,-26)"><rect x="-14" y="-12" width="28" height="22" rx="5" fill="'+(m[0].col||'#C8161D')+'"/><text x="0" y="4" class="km-mt">'+esc(m[0].lbl?m[0].lbl+(m.length>1?m.length:''):m.length>1?'!'+m.length:'!')+'</text></g>';}
     var attr=opt.act?' data-act="'+opt.act+'" data-v="'+id+'" role="button" tabindex="0" aria-label="'+esc(p.n+(m&&m.length?'(依頼 '+m.length+'件)':''))+'"':'';
     o+='<g class="'+cls+'" transform="translate('+p.x+','+p.y+')"'+attr+'><circle r="17" class="km-bg"/>'+icon+lab+marks+'</g>';});
   return '<svg class="kmap" viewBox="0 0 1000 680" role="img" aria-label="'+esc(opt.label||'関東の物流の地図(模式図)')+'">'+o+'</svg>';
@@ -1205,12 +1215,115 @@ function lectEnd(){var L=ui.lect;if(!L)return;var first=!lectDone(L.ch);s.lect=s
   if(L.back&&MISSION[L.back]){ui.toast=first?'講義を受けた(経験値 +10)':'';openMission(L.back);return;}ui.view='map';ui.tab='lect';ui.toast=first?'講義を受けた(経験値 +10)':'';render();window.scrollTo(0,0);}
 
 /* ============================================================
+   6c. 大事な依頼(中ボス)(2026-12-10 依頼主の依頼)。
+   今のランクで開いた分野の依頼を全部片づけると、地図に ⚔ が出る。3幕のゲーム(これまでのミニゲームを続けて解く GAMES.boss)+確認問題5問。
+   合格=ゲーム★2以上かつ確認問題4問以上 → 次のランク(昇格審査の代わり)。落ちたら s.promoWait=1(依頼か定期点検を1回こなしてから)。
+   BOSSES=[{id, rank:出るランク, who, place:地図の場所, t, lv:{steps:[{g,t,brief,lv}]}, story, win:合格のひとこと, card, qs(5)}]。結果は s.boss[id]
+   ============================================================ */
+var BOSSES=[], BOSS_PASS_Q=4;
+CH.boss={id:'boss',n:'大事な依頼',col:'#3A3A48',rank:-1,d:'ランクアップをかけた、3幕の大きな依頼'};
+function addBoss(list){list.forEach(function(m){m.ch='boss';m.boss=true;m.g='boss';BOSSES.push(m);MISSION[m.id]=m;m.qids=m.qs.map(function(q,i){var id=m.id+'-'+(i+1);q.id=id;q.m=m.id;QS[id]=q;return id;});});}
+function mPlace(m){return m.place||HOME[m.who];}
+function curBoss(){return s?BOSSES.filter(function(b){return b.rank===s.rank;})[0]:null;}
+function bossLeft(){return MISSIONS.filter(function(m){return CH[m.ch].rank===s.rank&&!s.ms[m.id];});}
+function bossReady(){var b=curBoss();return !!b&&!(s.boss&&s.boss[b.id])&&bossLeft().length===0&&s.promoWait<=0;}
+GAMES.boss={n:'大事な依頼(3幕)',d:'これまでのミニゲームを3つ続けて解く',
+  rules:['3つの幕を順に解きます。それぞれの幕は、これまでのミニゲームと同じ遊び方です。','幕ごとの★のうち、いちばん低いものが、この依頼のゲームの★になります。','合格:ゲーム★2以上、かつ確認問題5問のうち4問以上。合格すると次のランクに上がります。'],
+  init:function(lv){var S=lv.steps[0];return {steps:lv.steps,k:0,sub:GAMES[S.g].init(S.lv),res:[]};},
+  view:function(st){var S=st.steps[st.k],o='<div class="bsteps">'+st.steps.map(function(x,i){var r=st.res[i]||(i===st.k&&st.sub.end);return '<span class="bst'+(i===st.k?' on':i<st.k?' done':'')+'">'+(r?'✓ ':'')+esc(x.t)+(r?' '+'★'.repeat(r.stars):'')+'</span>';}).join('')+'</div>';
+    o+='<div class="bbrief"><b>'+esc(S.t)+'</b> ── '+esc(S.brief)+' <span class="tiny muted">('+esc(GAMES[S.g].n)+')</span></div>';
+    if(st.sub.end){var r=st.sub.end,last=st.k>=st.steps.length-1;return o+'<div class="fb '+(r.stars>=2?'ok':'ng')+'">'+esc(S.t)+' 完了 '+'★'.repeat(r.stars)+'<br><span class="small">'+r.lines.map(esc).join(' / ')+'</span></div><div class="gfoot"><button class="btn primary" data-act="'+(last?'gzf':'gzn')+'">'+(last?'確認問題へ ▶':'次の幕へ ▶')+'</button></div>';}
+    return o+'<div class="game g-'+S.g+'">'+GAMES[S.g].view(st.sub)+'</div>';},
+  key:function(st,k){if(st.sub.end)return k==='Enter'?[st.k<st.steps.length-1?'gzn':'gzf']:null;var G=GAMES[st.steps[st.k].g];return G.key?G.key(st.sub,k):null;},
+  act:function(st,a,v){
+    if(st.sub.end){if(a==='gzn'&&st.k<st.steps.length-1){st.res[st.k]=st.sub.end;st.k++;var S=st.steps[st.k];st.sub=GAMES[S.g].init(JSON.parse(JSON.stringify(S.lv)));return;}
+      if(a==='gzf'&&st.k===st.steps.length-1){st.res[st.k]=st.sub.end;var mn=Math.min.apply(null,st.res.map(function(r){return r.stars;}));st.end={stars:mn,lines:st.res.map(function(r,i){return st.steps[i].t+':★'+r.stars;})};}return;}
+    GAMES[st.steps[st.k].g].act(st.sub,a,v);}
+};
+addBoss([
+{id:'B1',rank:0,who:'kuramochi',place:'heiwajima',t:'年末の大量入荷',
+ lv:{steps:[
+  {g:'order',t:'第1幕 段取り',brief:'あしたの朝の大量入荷の段取りを、順番に並べる。',lv:{items:['前日:ASN を受け取り、品目と数量を確かめる','前日:バースの時間割と、人の配置を決める','当日:着いたトラックを、予約の順にバースへ','当日:荷降ろしと入荷検品','当日:差異があれば記録して、荷主に連絡','当日:格納して、在庫データに計上'],why:'準備(ASN・バース・人)は前日に。当日は予約の順に降ろし、検品で差異を止めてから格納する。'}},
+  {g:'calc',t:'第2幕 パレットの数',brief:'入ってくる荷が、何枚のパレット・何個になるかを計算する。',lv:{gens:['pallets','irisu','pallets']}},
+  {g:'sort',t:'第3幕 置き場所',brief:'平和島に入りきらない。品目ごとに置き場所を決める。',lv:{buckets:['平和島の出荷口の近く(A品)','平和島の奥・上段(C品)','市川塩浜センターへ回す'],cards:[
+   ['毎日たくさん出る台所用洗剤(出荷1位)',0,'よく出るA品は出荷口の近く。'],['年に数回しか出ない季節の飾り',1,'あまり出ないC品は奥・上段。'],['ティッシュ5箱パック(出荷2位)',0,''],
+   ['来月の千葉の店向けの在庫(急がない)',2,'急がず千葉向けなら、千葉の市川塩浜で持つと出荷にも近い。'],['ほとんど動かない予備の部品',1,''],['千葉方面の店にだけ出る地域限定品',2,'届け先に近いセンターに置く。']]}}]},
+ story:['年末商戦だ。あしたの朝、平和島に大型トラック6台分の入荷が来る。いつもの3倍だ。','受け入れの段取り、パレットの数、あふれた分の置き場所まで、きみが組んでみなさい。これができれば、作業リーダーをまかせる。'],
+ win:'やるじゃないか。段取り八分、仕事二分。今日からきみは作業リーダーだ。',
+ card:{t:'大量入荷の段取り',b:['前日:ASN の確認、バースの時間割、人の配置','当日:予約の順に降ろし、検品で差異を止めてから格納','入りきらない分は、急がない物・その地域向けの物から、近くのセンターへ']},
+ qs:[
+  {q:'入荷が集中する日の前日にしておくこととして、最も効果が大きいものはどれか。',c:['ASN で品目と数を確かめ、バースの時間割と人の配置を決める','当日の朝に、来た順に降ろすと決めておく','検品を省くことを荷主に伝える','トラックに早朝にまとめて来てもらう'],ex:'前日の準備で、当日の荷待ちと混乱を防ぐ。到着を集中させると荷待ちがふえる。'},
+  {q:'1パレットに48ケース積む。1,000ケースの入荷には、パレットが何枚いるか。',c:['21枚','20枚','22枚','48枚'],ex:'1,000÷48=20.8… 端数にも1枚使うので21枚。'},
+  {q:'センターに入りきらない在庫を別のセンターに移すとき、考え方として最も適切なものはどれか。',c:['急がない物や、その地域向けの物から、届け先に近いセンターへ移す','よく出るA品から先に、遠くのセンターへ移す','品番の順に半分ずつ移す','どれを移しても同じなので、手前の物から移す'],ex:'よく出る物は手元に。急がない物・その地域向けの物を、届け先に近い所へ。'},
+  {q:'入荷検品で、注文していない品番の箱が見つかった。正しい対応はどれか。',c:['保留して記録し、荷主に連絡する','似た品番の棚に格納する','ASN の品番に書きかえて受け入れる','運転手にその場で持ち帰らせ、記録はしない'],ex:'勝手に受け入れたり処分したりせず、記録して連絡する。'},
+  {q:'年末などの繁忙期の前に、ABC分析を見直す理由として最も適切なものはどれか。',c:['季節によって、よく出る品目が変わるから','ABC分析は年に1回しかしてはいけないから','物量が多いとC品がなくなるから','A品は時期によらず決まっているから'],ex:'出荷の傾向は季節で変わる。繁忙期の前に置き場所を見直す。'}]},
+{id:'B2',rank:1,who:'hanaoka',place:'atsugi',t:'通販の大セール',
+ lv:{steps:[
+  {g:'pick',t:'第1幕 まとめて取る',brief:'4件の注文を1回のルートで取る(種まき方式)。',lv:{mode:'total',rounds:[[['A-2','C-4','E-6'],['A-2','B-5','F-2'],['C-4','D-7','E-6'],['B-5','F-2','A-8']]]}},
+  {g:'calc',t:'第2幕 サイズと運賃',brief:'宅配のサイズと、航空便で運賃に使う重さを計算する。',lv:{gens:['size','size','airCharge']}},
+  {g:'order',t:'第3幕 15時に間に合わせる',brief:'15時のトラックから逆算して、作業の順番を決める。',lv:{items:['12:00 注文を締める(これより後は、あしたの出荷)','12:10 まとめてピッキング(種まき)','13:30 届け先ごとに仕分ける','13:50 出荷検品(バーコード)','14:20 梱包して、送り状を貼る','14:45 方面別に仕分けて積み込む','15:00 トラックが出発'],why:'締め時刻は、トラックの出発から逆算して決める。検品は梱包の前。'}}]},
+ story:['はなおか化粧品の、年に一度の大セールです! 注文がふだんの5倍。きょう15時のトラックに全部のせないと、あしたに届きません。','ピッキングから梱包、運賃のチェックまで、関口さんに現場を仕切ってほしいんです。'],
+ win:'15時のトラック、全部のりました! 関口さんに仕切ってもらえて、本当によかった。',
+ card:{t:'セールの出荷',b:['注文の重なりが多いときは、まとめて取ってから仕分ける(種まき)','締め時刻は、トラックの出発から逆算して決める','検品は梱包の前。サイズは3辺の合計、航空は容積重量も見る']},
+ qs:[
+  {q:'セールで注文が多く、同じ商品が多くの注文に入っている。ピッキングの方式として最も適切なものはどれか。',c:['まとめて取ってから注文ごとに分ける(種まき方式)','1件ずつ倉庫を回る(摘み取り方式)','品番の順に全部の棚を回る','ピッキングをせずに出荷する'],ex:'重なりが多いほど、まとめて取る効果が大きい。'},
+  {q:'当日出荷の締め時刻を決めるとき、まず基準にするものはどれか。',c:['トラックの出発時刻','社員の昼休みの時刻','注文がいちばん多い時刻','倉庫が開く時刻'],ex:'トラックの出発から、積み込み・梱包・検品・ピッキングにかかる時間を逆算する。'},
+  {q:'縦40cm・横30cm・高さ25cm の箱は、宅配の何サイズか。',c:['100サイズ','80サイズ','60サイズ','120サイズ'],ex:'40+30+25=95cm。100cm以内なので100サイズ。'},
+  {q:'縦50cm・横40cm・高さ30cm、実際の重さ5kg の航空貨物。運賃に使う重さはどれか。',c:['10kg','5kg','60kg','15kg'],ex:'50×40×30=60,000cm³。÷6,000=10kg。実際の5kgより大きいので10kg。'},
+  {q:'出荷検品を梱包の前に行う理由として、最も適切なものはどれか。',c:['箱を閉じる前でないと、中身と数を確かめにくいから','梱包のあとは重くて運べないから','検品は1日の最後にするのが決まりだから','送り状を貼る前に検品してはいけないから'],ex:'閉じてからでは確かめにくい。まちがいを出荷の前に止める。'}]},
+{id:'B3',rank:2,who:'todoroki',place:'heiwajima',t:'台風の前の日',
+ lv:{steps:[
+  {g:'load',t:'第1幕 積めるだけ積む',brief:'あしたは走れない。きょうの1台に、できるだけ多く積む。',lv:{rounds:[{truck:'10t車',cap:10000,slots:16,items:[['ミネラルウォーター',950,1],['ミネラルウォーター',950,1],['カップめん',300,1],['乾電池',600],['懐中電灯',200],['缶詰',850],['缶詰',850],['米(30kg袋)',960],['トイレットペーパー',100],['ティッシュ',150],['レトルト食品',700],['飲料(2L)',900],['飲料(2L)',900],['紙おむつ',120],['カセットボンベ',500],['ブルーシート',400],['日用品の雑貨',250],['衣類',400]]}]}},
+  {g:'route',t:'第2幕 風が強まる前に',brief:'夕方から風が強くなる。時間指定を守って回る。',lv:{rounds:[{start:'heiwajima',t0:300,stops:[{p:'atsugi',to:540,svc:40},{p:'sayama',svc:30},{p:'kuki',svc:30},{p:'kashiwa',to:900,svc:30},{p:'ichikawa',svc:30}]}]}},
+  {g:'calc',t:'第3幕 発注点を上げる',brief:'台風で届くまで日数がかかる。店の発注点を計算し直す。',lv:{gens:['hatchu','anzen','hatchu']}}]},
+ story:['あしたは台風で、高速道路が止まるかもしれねえ。きょうのうちに、店の棚を切らさないように運ぶんだ。','積み付け、配送ルート、それに店の在庫の発注点。全部いっぺんに考えなきゃならねえ。副センター長になるなら、これくらいはさばいてくれ。'],
+ win:'よし、全部の店に届いた。これで、あしたは店の棚がからっぽにならねえ。副センター長、たのんだぜ。',
+ card:{t:'災害の前の日の物流',b:['走れなくなる前に、積載率を上げて積めるだけ運ぶ','時間指定と安全を優先し、ドライバーの時間のルールも守る','リードタイムがのびるときは発注点を上げる。代わりの道・拠点・連絡の手順を決めておく(BCP)']},
+ qs:[
+  {q:'台風で配送が2日止まりそうなとき、店の発注点はどうするのがよいか。',c:['リードタイムが長くなるので、発注点を高くする','リードタイムは関係ないので、変えない','在庫を減らすため、発注点を低くする','発注をやめる'],ex:'発注点=1日の出荷量×リードタイム+安全在庫。リードタイムがのびれば発注点も上がる。'},
+  {q:'1日の出荷量40個、リードタイムが3日から5日にのびた。安全在庫30個のとき、新しい発注点はどれか。',c:['230個','150個','200個','170個'],ex:'40×5+30=230個(前は40×3+30=150個)。'},
+  {q:'最大積載量10,000kg のトラックに8,500kg 積んだ。重量ベースの積載率はどれか。',c:['85%','15%','8.5%','118%'],ex:'8,500÷10,000=0.85 → 85%。'},
+  {q:'悪天候が予想されるときの運行について、最も適切なものはどれか。',c:['無理な運行をせず、安全を最優先にして計画を見直す','拘束時間の上限をこえても、きょうのうちに全部回る','休憩を減らして急ぐ','荷主の指示があれば、どんな天候でも走る'],ex:'安全が最優先。時間のルールも守る。荷主も無理な運送を求めてはならない。'},
+  {q:'災害に備えて物流で前もってしておくこととして、最も適切なものはどれか。',c:['代わりのルート・拠点と、連絡の手順を決めておく(BCP)','在庫をすべて1か所に集める','連絡先を毎回その場で調べる','災害のときは配送の記録をつけない'],ex:'事業継続計画(BCP)。代わりの道・センター・連絡網を決めておく。'}]},
+{id:'B4',rank:3,who:'hanaoka',place:'atsugi',t:'荷主との料金の見直し',
+ lv:{steps:[
+  {g:'calc',t:'第1幕 費用の中身',brief:'物流ABC で、1ケースあたり・1行あたりの費用を出す。',lv:{gens:['abc2','abc','ratio']}},
+  {g:'kintai',t:'第2幕 荷待ちが生む違反',brief:'厚木に通うドライバーの勤務表。ルール違反の行を見つける。',lv:{days:[{t:'月曜',rows:[['05:00','05:30','始業点検・点呼','other'],['05:30','08:00','運転(平和島 → 厚木)','drive'],['08:00','11:00','荷待ち(3時間)','wait'],['11:00','11:30','荷降ろし','work'],['11:30','16:00','運転(厚木 → 久喜 → 平和島)','drive','連続運転が4時間30分。4時間以内に合計30分以上の中断(休憩)が必要。'],['16:00','16:30','休憩','break'],['16:30','18:30','運転','drive'],['18:30','20:30','荷降ろし・荷積み','work'],['20:30','21:00','終業点呼','other','この日の拘束時間は 5:00〜21:00 の16時間。最大でも15時間まで。']]}],note:'厚木での荷待ち3時間は、それ自体はドライバーのルール違反ではない。でも、そのあと急いで走ることで違反の原因になっている(荷待ち・荷役は1回の運行で計2時間以内が目標)。荷主と一緒に減らす。'}},
+  {g:'sort',t:'第3幕 どこを改善するか',brief:'費用を下げる案を、ECRS に仕分ける。',lv:{buckets:['E 排除(やめる)','C 結合(まとめる)','R 交換(入れかえる)','S 簡素化(かんたんにする)'],cards:[
+   ['荷待ちの原因になっている、紙の受付票の記入をやめる',0,''],['花岡さんの荷と、同じ方面のほかの荷主の荷を1台にまとめる',1,'共同配送=結合。'],['到着が集中する朝の便を、昼の便と入れかえる(バース予約)',2,''],['バラ積みをやめ、パレットのまま降ろせるようにする',3,'手で1箱ずつ降ろす作業をかんたんに。'],['週2回の少量の配送を、週1回にまとめる',1,''],['二重にしていた目視の確認の片方をやめる',0,'']]}}]},
+ story:['正直に言いますね。社長から「物流費を1割下げてもらえ」と言われました。でも、厚木の荷待ちの多さも、ドライバーさんの時間のルールも、わたしは知っています。','数字で話し合いましょう。費用の中身、ドライバーの勤務、それにどこを改善するか。関口さんの答えを聞かせてください。'],
+ win:'数字で見ると、下げるべきは運賃じゃなくて、うちの荷待ちだったんですね。社長にも、このまま説明します。',
+ card:{t:'荷主と数字で話す',b:['物流ABC で、活動ごとの費用と時間を見える化する','荷待ちは拘束時間。長い荷待ちは、ドライバーのルール違反の原因にもなる','運賃を下げる前に、荷待ち・積み方・まとめ方(ECRS)を荷主と一緒に見直す']},
+ qs:[
+  {q:'荷主から「物流費を下げてほしい」と言われたとき、最初にすることとして最も適切なものはどれか。',c:['活動ごとの費用と時間を数字で示し、どこにむだがあるかを一緒に見る','理由を聞かずに、運賃をそのまま1割下げる','ドライバーの休憩を減らして費用を下げる','話し合いを断る'],ex:'物流ABC などで費用の中身を見える化し、荷主と改善点を探す。'},
+  {q:'長い荷待ちが、ドライバーのルール違反につながりやすい理由として最も適切なものはどれか。',c:['荷待ちも拘束時間に入り、休憩や運転に使える時間を圧迫するから','荷待ちの間は運転時間として数えるから','荷待ちは休息期間にふくまれるから','荷待ちがあると積載率が上がるから'],ex:'荷待ちは拘束時間。長い荷待ちのあと急いで走ると、連続運転や拘束時間の上限をこえやすい。'},
+  {q:'売上高20億円、物流コスト1億円の会社の売上高物流コスト比率はどれか。',c:['5%','20%','2%','0.5%'],ex:'1億÷20億=0.05 → 5%。'},
+  {q:'改正物流効率化法で、荷主に求められていることとして最も適切なものはどれか。',c:['荷待ち時間の短縮や積載効率の向上に取り組むこと','ドライバーを直接雇うこと','運賃を毎年下げること','トラックを自社で持つこと'],ex:'2025年4月から、すべての荷主と物流事業者に努力義務。大きな荷主には計画・報告と CLO の選任(2026年4月から)。'},
+  {q:'「到着が集中する朝の便を、昼の便と入れかえる」は ECRS のどれか。',c:['R 交換','E 排除','C 結合','S 簡素化'],ex:'時間(順番)を入れかえる=交換。'}]},
+{id:'B5',rank:4,who:'hatano',place:'yokohama',t:'輸入の大口案件',
+ lv:{steps:[
+  {g:'order',t:'第1幕 コンテナが着いてから',brief:'横浜港に着いたコンテナが、倉庫に入るまでを並べる。',lv:{items:['コンテナ船が横浜港に着く','コンテナヤード(保税地域)に降ろす','輸入申告','税関の審査','関税・消費税を納める','輸入許可','ドレージで倉庫へ運ぶ','入荷検品と格納'],why:'許可が出るまでは外国貨物。許可のあと、ドレージで倉庫へ運び、検品・格納する。'}},
+  {g:'sort',t:'第2幕 契約の条件',brief:'メーカーとの契約の条件で、だれが負担するかを仕分ける。',lv:{buckets:['売り手(海外のメーカー)の負担','買い手(日本側)の負担'],cards:[
+   ['FOB の条件での、横浜港までの海上運賃',1,'FOB は海上運賃が買い手。'],['CIF の条件での、横浜港までの海上運賃と保険料',0,'CIF は運賃と保険料が売り手。'],['CIF の条件で、船に積んだあとの事故の危険',1,'CIF でも、危険は船積みで買い手へ移る。'],['DDP の条件での、日本の関税',0,'DDP は売り手が関税まで負担する。'],['EXW の条件での、メーカーの国での輸出の手続き',1,'EXW は買い手が輸出の手続きもする。']]}},
+  {g:'calc',t:'第3幕 自動化の効果',brief:'バース予約と自動化で、荷待ちがどれだけ減るかを示す。',lv:{gens:['berth','berthRate','berth']}}]},
+ story:['大口の案件です。海外の工具メーカーが、日本での物流をまるごと坂東ロジスティクスに任せたいと。毎月、コンテナ20本が横浜港に着きます。','輸入の手続き、契約の条件、それに倉庫の自動化の効果。森さんとも組んで、提案をまとめてください。これが通れば、物流部長への道が開けます。'],
+ win:'メーカーから、正式に任せたいと連絡が来ました。手続きも契約も機械も、筋の通った提案でしたから。',
+ card:{t:'大口の輸入案件の提案',b:['輸入の流れ:許可が出るまでは外国貨物。そのあとドレージで倉庫へ','契約の条件(インコタームズ)で、運賃・保険・危険の分担を確かめる','自動化は、見える化と標準化のあとで。効果を数字で示す']},
+ qs:[
+  {q:'輸入した貨物が国内の貨物になるのはいつか。',c:['税関の輸入許可が出たとき','船が港に着いたとき','コンテナヤードに降ろしたとき','倉庫で検品したとき'],ex:'許可が出るまでは、保税地域にある外国貨物。'},
+  {q:'CIF の条件で、海上運賃と保険料を払うのはだれか。',c:['売り手','買い手','船会社','税関'],ex:'CIF=運賃保険料込み。ただし危険は船積みのときに買い手へ移る。'},
+  {q:'毎月20フィートコンテナが20本着く。TEU で表すといくつか。',c:['20TEU','10TEU','40TEU','2TEU'],ex:'20フィート1本=1TEU。40フィートなら1本で2TEU。'},
+  {q:'新しい倉庫に搬送ロボットを入れる前に、最も先にすべきことはどれか。',c:['今の作業の量と時間を見える化し、目標を決める','いちばん高いロボットを買う','作業の手順は人ごとに自由にする','ロボットに合わせて荷主を選ぶ'],ex:'見える化 → 目標 → 標準化 → 小さく試す → 広げる。'},
+  {q:'レイアウトの変更が多い倉庫に向く搬送ロボットはどれか。',c:['自分で経路を判断する AMR','床のテープにそって走る AGV','固定のベルトコンベヤ','手押しの台車'],ex:'AMR は周りを認識して走るので、配置がえに強い。'}]}
+]);
+
+/* ============================================================
    7. 画面
    ============================================================ */
 var app=document.getElementById('app');
 var ICO_TRUCK='<svg viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="#fff" stroke-width="1.8" stroke-linejoin="round"><path d="M2 6h11v10H2z"/><path d="M13 9h4l3 3.5V16h-7z"/><circle cx="6" cy="17.5" r="1.8" fill="#C77400"/><circle cx="16.5" cy="17.5" r="1.8" fill="#C77400"/></svg>';
 var ICO_HOME='<svg viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M3.5 11.2L12 4l8.5 7.2"/><path d="M6 9.6V20h4.6v-5.6h2.8V20H18V9.6"/></svg>';
-function header(){var r=s?'<span class="hchip">Lv'+(s.rank+1)+' '+esc(RANKS[s.rank].n)+'</span><span class="hchip">'+s.day+'日目</span><span class="hchip hexp" title="経験値">経験値 '+s.exp+(s.rank<6?' / '+RANKS[Math.min(6,s.rank+1)].exp:'')+'</span>':'';
+function header(){var r=s?'<span class="hchip">Lv'+(s.rank+1)+' '+esc(RANKS[s.rank].n)+'</span><span class="hchip">'+s.day+'日目</span><span class="hchip hexp" title="経験値">経験値 '+s.exp+'</span>':'';
   var back=s&&ui.view!=='map'&&ui.view!=='setup'?'<button class="hdbtn sub" data-act="map" title="地図へもどる" aria-label="地図へもどる"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 14L4 9l5-5"/><path d="M4 9h10.5a5.5 5.5 0 0 1 0 11H11"/></svg></button>':'';
   return '<header class="top"><div class="brand"><span class="logo">'+ICO_TRUCK+'</span><div><h1>'+GAME_T+'</h1><div class="sub">'+CO+(s?' ・ '+esc(HERO.full):'')+'</div></div></div><div class="hstat">'+r+'</div><div class="hbtns">'+back+(s?'<button class="hdbtn" data-act="robo" title="用語ロボ(物流の言葉を調べる)" aria-label="用語ロボ">'+robotSvg()+'</button>':'')+'<button class="hdbtn sub" data-act="help" title="遊び方" aria-label="遊び方">?</button><button class="hdbtn" data-act="title" title="経営ゲームのトップへ" aria-label="経営ゲームのトップへ">'+ICO_HOME+'</button></div></header>';}
 
@@ -1226,34 +1339,37 @@ function renderSetup(){var has=!!loadSave();
 function advice(){var due=dueList().length;
   if(s.cleared)return '物流統括管理者、おつかれさま。依頼のやり直しと定期点検で、知識を保ちなさい。';
   if(finalReady())return '経験値が十分だ。総合試験(20問・15問以上で合格)を受けて、物流統括管理者(CLO)をめざしなさい。';
-  if(promoReady())return '経験値がたまった。昇格審査(10問・7問以上で合格)を受けなさい。合格すれば「'+nextRank().n+'」だ。';
-  if(s.promoWait>0)return '審査はまた今度。あと'+s.promoWait+'回、依頼か定期点検をこなしてから、もう一度受けなさい。';
+  if(finalReady()===false&&s.rank===5&&!s.cleared&&s.promoWait<=0&&!openMissions().length)return '総合試験の前に、改善と共同化の依頼をすべて片づけなさい。';
+  var bb=curBoss();if(bossReady())return '来たぞ、大事な依頼「'+bb.t+'」だ(地図の⚔・'+PLACES[mPlace(bb)].s+')。3幕のゲームと確認問題5問。合格すれば「'+nextRank().n+'」に上がる。';
+  if(s.promoWait>0)return '大事な依頼は、また今度。あと'+s.promoWait+'回、依頼か定期点検をこなしてから、もう一度挑みなさい。要点ノートと講義を見直しておくこと。';
   if(due>=4)return '定期点検(復習)の問題が'+due+'問たまっている。忘れる前に解いておくと、記憶に残る。';
-  var op=openMissions();if(op.length)return '地図の「!」に依頼がある。'+(s.rank<5?'経験値 '+nextRank().exp+' で昇格審査を受けられる。':'')+'まずは「'+op[0].t+'」('+CAST[op[0].who].n+')からどうだ。'+(lectDone(op[0].ch)?'':'その前に、上の「講義」タブで「'+CH[op[0].ch].n+'」の講義を見ておくとよい。');
+  var op=openMissions(),bl=bb&&!s.boss[bb.id]?bossLeft().length:0;if(op.length)return '地図の「!」に依頼がある。'+(bl?'今の分野の依頼をあと'+bl+'件片づけると、大事な依頼が来る。':s.rank===5?'改善と共同化の依頼を片づけたら、総合試験だ。':'')+'まずは「'+op[0].t+'」('+CAST[op[0].who].n+')からどうだ。'+(lectDone(op[0].ch)?'':'その前に、上の「講義」タブで「'+CH[op[0].ch].n+'」の講義を見ておくとよい。');
   return '今の分野の依頼は全部片づけた。依頼のやり直しで★を集めるか、定期点検で経験値をためなさい。';}
-function missionCard(m){var r=s.ms[m.id];return '<button class="mcard'+(r?' done':'')+'" data-act="mis" data-v="'+m.id+'">'+face(m.who)+'<span class="mc">'+chTag(m.ch)+'<b>'+esc(m.t)+'</b><i>'+esc(CAST[m.who].n)+' ・ '+esc(PLACES[HOME[m.who]].s)+' ・ '+esc(GAMES[m.g].n)+'</i></span>'+(r?stars(r.st):'<span class="new">NEW</span>')+'</button>';}
+function missionCard(m){var r=s.ms[m.id],tried=false;if(m.boss&&r&&!s.boss[m.id]){tried=true;r=null;}return '<button class="mcard'+(r?' done':'')+(m.boss?' boss':'')+'" data-act="mis" data-v="'+m.id+'">'+face(m.who)+'<span class="mc">'+chTag(m.ch)+'<b>'+(m.boss?'⚔ ':'')+esc(m.t)+'</b><i>'+esc(CAST[m.who].n)+' ・ '+esc(PLACES[mPlace(m)].s)+' ・ '+esc(GAMES[m.g].n)+'</i></span>'+(r?stars(r.st):'<span class="new">'+(tried?'再挑戦':m.boss?'大事':'NEW')+'</span>')+'</button>';}
 function tabs(){var T=[['map','関東の地図'],['lect','講義'],['note','要点ノート'],['stat','成績'],['words','用語']];return '<nav class="tabs" role="tablist">'+T.map(function(t){return '<button role="tab" aria-selected="'+(ui.tab===t[0])+'" class="'+(ui.tab===t[0]?'on':'')+'" data-act="tab" data-v="'+t[0]+'">'+t[1]+'</button>';}).join('')+'</nav>';}
 function renderMap(){ui.tab=ui.tab||'map';var o=tabs();
   if(ui.tab==='lect')return o+renderLectList();if(ui.tab==='note')return o+renderNote();if(ui.tab==='stat')return o+renderStat();if(ui.tab==='words')return o+renderWords();
   var op=openMissions(),mk={};op.forEach(function(m){var h=HOME[m.who];(mk[h]=mk[h]||[]).push({col:CH[m.ch].col});});
   var hl={};if(ui.place)hl[ui.place]='on';
-  var list=op.filter(function(m){return !ui.place||HOME[m.who]===ui.place;});
+  var bs=bossReady()?curBoss():null;if(bs){var bp=mPlace(bs);(mk[bp]=mk[bp]||[]).unshift({col:'#C8161D',lbl:'⚔'});}
+  var list=(bs?[bs]:[]).concat(op).filter(function(m){return !ui.place||mPlace(m)===ui.place;});
   var btns='';var due=dueList().length;
   btns+='<button class="abtn" data-act="review"'+(due?'':' disabled')+'>定期点検(復習)'+(due?' <b>'+due+'問</b>':' ・ いまはなし')+'</button>';
-  if(promoReady())btns+='<button class="abtn red" data-act="exam" data-v="promo">昇格審査を受ける(10問)</button>';
+  if(bs)btns+='<button class="abtn boss" data-act="mis" data-v="'+bs.id+'">⚔ 大事な依頼:'+esc(bs.t)+'</button>';
+  else{var cb=curBoss();if(cb&&!s.boss[cb.id]){var left=bossLeft().length;btns+='<div class="bosshint">⚔ 大事な依頼「???」'+(left?'── 今の分野の依頼をあと'+left+'件':'── 依頼か定期点検をあと'+s.promoWait+'回')+'</div>';}}
   if(finalReady())btns+='<button class="abtn red" data-act="exam" data-v="final">総合試験を受ける(20問)</button>';
-  var done=doneMissions().filter(function(m){return !ui.place||HOME[m.who]===ui.place;});
+  var done=doneMissions().concat(BOSSES.filter(function(b){return s.boss[b.id];})).filter(function(m){return !ui.place||mPlace(m)===ui.place;});
   return o+'<div class="hub"><section class="mapbox">'+kantoMap({act:'pin',marks:mk,hl:hl,label:'関東の物流の地図。「!」のある場所に依頼があります'})+'<div class="maphint">「!」の場所を押すと、そこの依頼だけを表示します</div></section>'+
    '<aside class="side"><div class="say small">'+face('kuramochi')+'<div><b>倉持センター長</b><p>'+esc(advice())+'</p></div></div><div class="abtns">'+btns+'</div>'+
    '<h3 class="sh">依頼'+(ui.place?'('+esc(PLACES[ui.place].n)+') <button class="lnk" data-act="pin" data-v="">すべて表示</button>':'('+op.length+'件)')+'</h3>'+(list.length?list.map(missionCard).join(''):'<p class="small muted">'+(ui.place?'この場所の新しい依頼はありません。':'新しい依頼はありません。')+'</p>')+
    (done.length?'<details class="donebox"><summary>解決ずみの依頼('+done.length+')── もう一度遊べます</summary>'+done.map(missionCard).join('')+'</details>':'')+'</aside></div>';}
 
 /* --- 要点ノート・成績・用語 --- */
-function renderNote(){return '<div class="page"><h2>要点ノート</h2><p class="small muted">解決した依頼の要点カードがたまります。</p>'+CHAPTERS.map(function(c){var ms=MISSIONS.filter(function(m){return m.ch===c.id;});return '<section class="notech"><h3 style="border-color:'+c.col+'">'+esc(c.n)+(chOpen(c.id)?'':' <span class="tiny muted">(Lv'+(c.rank+1)+'で開く)</span>')+'</h3><div class="cards">'+ms.map(function(m){return s.ms[m.id]?'<div class="ncard"><b>'+esc(m.card.t)+'</b><ul>'+m.card.b.map(function(x){return '<li>'+esc(x)+'</li>';}).join('')+'</ul></div>':'<div class="ncard lock">??? ── 依頼「'+(chOpen(c.id)?esc(m.t):'???')+'」を解くと読めます</div>';}).join('')+'</div></section>';}).join('')+'</div>';}
+function renderNote(){return '<div class="page"><h2>要点ノート</h2><p class="small muted">解決した依頼の要点カードがたまります。</p>'+'<section class="notech"><h3 style="border-color:#3A3A48">⚔ 大事な依頼</h3><div class="cards">'+BOSSES.map(function(b){return s.boss[b.id]?'<div class="ncard"><b>'+esc(b.card.t)+'</b><ul>'+b.card.b.map(function(x){return '<li>'+esc(x)+'</li>';}).join('')+'</ul></div>':'<div class="ncard lock">??? ── Lv'+(b.rank+1)+'の大事な依頼に合格すると読めます</div>';}).join('')+'</div></section>'+CHAPTERS.map(function(c){var ms=MISSIONS.filter(function(m){return m.ch===c.id;});return '<section class="notech"><h3 style="border-color:'+c.col+'">'+esc(c.n)+(chOpen(c.id)?'':' <span class="tiny muted">(Lv'+(c.rank+1)+'で開く)</span>')+'</h3><div class="cards">'+ms.map(function(m){return s.ms[m.id]?'<div class="ncard"><b>'+esc(m.card.t)+'</b><ul>'+m.card.b.map(function(x){return '<li>'+esc(x)+'</li>';}).join('')+'</ul></div>':'<div class="ncard lock">??? ── 依頼「'+(chOpen(c.id)?esc(m.t):'???')+'」を解くと読めます</div>';}).join('')+'</div></section>';}).join('')+'</div>';}
 function renderStat(){var o='<div class="page"><h2>成績</h2><div class="gain"><div>ランク<b>Lv'+(s.rank+1)+' '+esc(RANKS[s.rank].n)+'</b></div><div>依頼<b>'+doneMissions().length+' / '+MISSIONS.length+'</b></div><div>集めた★<b>'+starsTotal()+' / '+MISSIONS.length*3+'</b></div><div>確認問題の正答率<b>'+accuracy()+'%</b></div></div><h3>分野ごと</h3><table class="stt"><thead><tr><th>分野</th><th>依頼</th><th>★</th><th>正答率</th></tr></thead><tbody>';
   CHAPTERS.forEach(function(c){var ms=MISSIONS.filter(function(m){return m.ch===c.id;}),d=ms.filter(function(m){return s.ms[m.id];}).length,st=ms.reduce(function(a,m){return a+(s.ms[m.id]?s.ms[m.id].st:0);},0),n=0,ok=0;ms.forEach(function(m){m.qids.forEach(function(q){var r=s.qs[q];if(r){n+=r.n;ok+=r.ok;}});});
     o+='<tr><td>'+chTag(c.id)+'</td><td>'+d+' / '+ms.length+'</td><td>'+st+' / '+ms.length*3+'</td><td>'+(n?Math.round(ok/n*100)+'%':'—')+'</td></tr>';});
-  o+='</tbody></table>'+(s.exams.length?'<h3>審査と試験</h3><ul class="small">'+s.exams.map(function(e){return '<li>'+e.day+'日目 '+(e.k==='final'?'総合試験':'昇格審査')+':'+e.ok+' / '+e.n+'問 '+(e.pass?'合格':'不合格')+'</li>';}).join('')+'</ul>':'')+'<div class="gfoot"><button class="btn" data-act="reset">記録を消して、はじめから</button></div></div>';return o;}
+  o+='</tbody></table>'+(s.exams.length?'<h3>大事な依頼</h3><ul class="small">'+BOSSES.map(function(b){var r=s.ms[b.id];return '<li>Lv'+(b.rank+1)+' 「'+(s.boss[b.id]||r?esc(b.t):'???')+'」:'+(s.boss[b.id]?'合格 '+stars(r.st):r?'挑戦中':'まだ')+'</li>';}).join('')+'</ul>'+'<h3>審査と試験</h3><ul class="small">'+s.exams.map(function(e){return '<li>'+e.day+'日目 '+(e.k==='final'?'総合試験':'昇格審査')+':'+e.ok+' / '+e.n+'問 '+(e.pass?'合格':'不合格')+'</li>';}).join('')+'</ul>':'')+'<div class="gfoot"><button class="btn" data-act="reset">記録を消して、はじめから</button></div></div>';return o;}
 function renderWords(){var q=(ui.wq||'').trim(),L=GLOSS.filter(function(g){return !q||g[0].toLowerCase().indexOf(q.toLowerCase())>=0||g[1].indexOf(q)>=0;});
   return '<div class="page"><div class="robohead">'+robotSvg('big')+'<div><h2>用語ロボ</h2><p class="small muted">物流の言葉を、短く説明します('+GLOSS.length+'語)。</p></div></div><input id="wq" class="wq" type="search" placeholder="例:バース、積載率、CLO" value="'+esc(q)+'" aria-label="用語をさがす"><dl class="gl">'+L.map(function(g){return '<dt>'+esc(g[0])+'</dt><dd>'+esc(g[1])+'</dd>';}).join('')+'</dl>'+(L.length?'':'<p class="small muted">見つかりません。ほかの言い方でさがしてみてください。</p>')+'</div>';}
 
@@ -1267,13 +1383,13 @@ function qBlock(st,head){var q=QS[st.id],o='<div class="qcard"><div class="qhead
   o+='</div>';if(st.show){var ok=st.order[st.pick]===0;o+='<div class="fb '+(ok?'ok':'ng')+'">'+(ok?'○ 正解':'× 正解は「'+esc(q.c[0])+'」')+'<br><span class="small">'+esc(q.ex)+'</span></div>';}
   return o+'</div>';}
 function renderMission(){var ms=ui.ms,m=MISSION[ms.id],c=CAST[m.who],o='';
-  if(ms.ph==='intro'){var r=s.ms[m.id];o+='<div class="mwrap"><div class="mhead">'+chTag(m.ch)+'<h2>'+esc(m.t)+'</h2>'+(r?stars(r.st):'')+'</div><div class="say big">'+face(m.who)+'<div><b>'+esc(c.n)+'</b> <span class="tiny muted">'+esc(c.r)+' ・ '+esc(PLACES[HOME[m.who]].n)+'</span>'+m.story.map(function(p){return '<p>'+esc(p)+'</p>';}).join('')+'</div></div>'+
-    '<div class="gintro"><b>ミニゲーム:'+esc(GAMES[m.g].n)+'</b><ul class="small">'+GAMES[m.g].rules.map(function(x){return '<li>'+esc(x)+'</li>';}).join('')+'</ul><p class="small muted">ゲームのあと、確認問題が'+m.qs.length+'問あります(ヒントはありません)。</p></div>'+
-    (lectDone(m.ch)?'':'<p class="small lectnote">この分野の講義('+esc(CAST[LECT_WHO[m.ch]].n)+'・図で'+LECT[m.ch].length+'枚)は、まだ受けていません。</p>')+'<div class="gfoot"><button class="btn" data-act="map">あとにする</button>'+(lectDone(m.ch)?'':'<button class="btn" data-act="lect" data-v="'+m.ch+':'+m.id+'">講義を受ける</button>')+'<button class="btn primary" data-act="mstart">依頼を受ける ▶</button></div></div>';return o;}
+  if(ms.ph==='intro'){var r=s.ms[m.id];o+='<div class="mwrap"><div class="mhead">'+chTag(m.ch)+'<h2>'+esc(m.t)+'</h2>'+(r?stars(r.st):'')+'</div><div class="say big">'+face(m.who)+'<div><b>'+esc(c.n)+'</b> <span class="tiny muted">'+esc(c.r)+' ・ '+esc(PLACES[mPlace(m)].n)+'</span>'+m.story.map(function(p){return '<p>'+esc(p)+'</p>';}).join('')+'</div></div>'+
+    (m.boss?'<div class="bossban"><b>⚔ 大事な依頼</b> ランクアップをかけた依頼です。3幕のゲームのあと、確認問題が5問。合格:ゲーム★2以上、かつ確認問題'+BOSS_PASS_Q+'問以上。'+(s.boss[m.id]?'(合格ずみ。もう一度遊べます)':'合格すると「'+esc((RANKS[m.rank+1]||{}).n||'')+'」に上がります。')+'</div>':'')+'<div class="gintro"><b>ミニゲーム:'+esc(GAMES[m.g].n)+'</b><ul class="small">'+GAMES[m.g].rules.map(function(x){return '<li>'+esc(x)+'</li>';}).join('')+'</ul><p class="small muted">ゲームのあと、確認問題が'+m.qs.length+'問あります(ヒントはありません)。</p></div>'+
+    (m.boss||lectDone(m.ch)?'':'<p class="small lectnote">この分野の講義('+esc(CAST[LECT_WHO[m.ch]].n)+'・図で'+LECT[m.ch].length+'枚)は、まだ受けていません。</p>')+'<div class="gfoot"><button class="btn" data-act="map">あとにする</button>'+(m.boss||lectDone(m.ch)?'':'<button class="btn" data-act="lect" data-v="'+m.ch+':'+m.id+'">講義を受ける</button>')+'<button class="btn primary" data-act="mstart">依頼を受ける ▶</button></div></div>';return o;}
   if(ms.ph==='game'){var G=GAMES[m.g];o+='<div class="mwrap wide"><div class="mhead">'+chTag(m.ch)+'<h2>'+esc(m.t)+'</h2><span class="tiny muted">'+esc(G.n)+'</span></div><details class="rules"><summary>遊び方</summary><ul class="small">'+G.rules.map(function(x){return '<li>'+esc(x)+'</li>';}).join('')+'</ul></details><div class="game g-'+m.g+'">'+G.view(ms.gs)+'</div></div>';return o;}
   if(ms.ph==='quiz'){var st=ms.st;o+='<div class="mwrap"><div class="mhead">'+chTag(m.ch)+'<h2>確認問題</h2><span class="tiny muted">'+(ms.qi+1)+' / '+m.qs.length+'</span></div>'+qBlock(st,'Q'+(ms.qi+1))+
     '<div class="gfoot">'+(st.show?'<button class="btn primary" data-act="qnext">'+(ms.qi<m.qs.length-1?'次の問題 ▶':'結果へ ▶')+'</button>':'<button class="btn primary" data-act="qjudge"'+(st.pick==null?' disabled':'')+'>答える</button>')+'</div></div>';return o;}
-  if(ms.ph==='result'){var R=ms.result;o+='<div class="mwrap"><div class="mhead">'+chTag(m.ch)+'<h2>依頼完了:'+esc(m.t)+'</h2>'+stars(R.gst)+'</div><div class="say">'+face(m.who)+'<div><b>'+esc(c.n)+'</b><p>'+esc(R.good?thanks(m.who):'ありがとう。次はもっとうまくいくはずだ。要点カードを見直してくれ。')+'</p></div></div>'+
+  if(ms.ph==='result'){var R=ms.result;o+='<div class="mwrap"><div class="mhead">'+chTag(m.ch)+'<h2>'+(R.boss&&!R.boss.pass?'もう一歩:':'依頼完了:')+esc(m.t)+'</h2>'+stars(R.gst)+'</div>'+(R.boss?'<div class="bossban '+(R.boss.pass?'ok':'ng')+'"><b>'+(R.boss.pass?'⚔ 合格!':'⚔ まだ合格ではありません')+'</b> '+(R.boss.pass?(R.boss.up?'「'+esc(RANKS[s.rank].n)+'」に上がりました。':'(合格ずみの依頼のやり直し)'):'ゲーム★2以上、かつ確認問題'+BOSS_PASS_Q+'問以上で合格。依頼か定期点検を1回こなしてから、もう一度挑めます。')+'</div>':'')+'<div class="say">'+face(m.who)+'<div><b>'+esc(c.n)+'</b><p>'+esc(R.boss?(R.boss.pass?m.win:'まだ合格とは言えない。どの幕と、どの問題でつまずいたかを見直して、もう一度来てくれ。要点ノートと講義が役に立つはずだ。'):R.good?thanks(m.who):'ありがとう。次はもっとうまくいくはずだ。要点カードを見直してくれ。')+'</p></div></div>'+
     '<div class="gain"><div>ゲーム<b>'+stars(R.gst)+'</b></div><div>確認問題<b>'+R.ok+' / '+m.qs.length+'</b></div><div>経験値<b>+'+R.exp+'</b></div></div>'+(R.lines&&R.lines.length?'<ul class="small rlines">'+R.lines.map(function(x){return '<li>'+esc(x)+'</li>';}).join('')+'</ul>':'')+(R.rep?'<p class="tiny muted">2回目からの経験値は、★がふえた分だけです。</p>':'')+
     '<div class="ncard big"><b>要点カード:'+esc(m.card.t)+'</b><ul>'+m.card.b.map(function(x){return '<li>'+esc(x)+'</li>';}).join('')+'</ul></div>'+
     '<div class="gfoot"><button class="btn primary" data-act="'+(ui.rankup?'rankshow':'map')+'">'+(ui.rankup?'つづける ▶':'地図へ ▶')+'</button></div></div>';return o;}
@@ -1282,10 +1398,11 @@ function thanks(w){return {kuramochi:'よし。現場は数字でしゃべる。
 function afterGame(){var ms=ui.ms,m=MISSION[ms.id],gs=ms.gs;ms.gst=gs.end.stars;ms.lines=gs.end.lines;ms.ph='quiz';ms.qi=0;ms.ok=0;ms.st=newQ(m.qids[0]);ui.focus='.chs .ch';render();window.scrollTo(0,0);}
 function recordQ(id,ok){var r=s.qs[id]||{box:0,due:s.day,n:0,ok:0};r.n++;if(ok){r.ok++;r.box=Math.min(SRS.length-1,(r.box||0)+1);}else r.box=0;r.due=s.day+SRS[r.box];s.qs[id]=r;}
 function finishMission(){var ms=ui.ms,m=MISSION[ms.id],prev=s.ms[m.id],gst=ms.gst,ok=ms.ok,exp;
-  if(!prev)exp=gst*20+ok*15;else exp=Math.max(0,gst-prev.st)*20;
-  s.ms[m.id]={st:Math.max(gst,prev?prev.st:0),n:(prev?prev.n:0)+1};s.exp+=exp;s.day++;if(s.promoWait>0)s.promoWait--;
+  if(!prev)exp=m.boss?gst*30+ok*20:gst*20+ok*15;else exp=Math.max(0,gst-prev.st)*20;
+  var bres=null;if(m.boss){var pass=gst>=2&&ok>=BOSS_PASS_Q,first=pass&&!s.boss[m.id];bres={pass:pass,up:false};if(pass){s.boss[m.id]=1;if(first&&s.rank===m.rank&&s.rank<5){s.rank++;ui.rankup=true;bres.up=true;}}}
+  s.ms[m.id]={st:Math.max(gst,prev?prev.st:0),n:(prev?prev.n:0)+1};s.exp+=exp;s.day++;if(s.promoWait>0)s.promoWait--;if(bres&&!bres.pass)s.promoWait=1;
   s.log.push({d:s.day,m:m.id,st:gst,ok:ok});if(s.log.length>200)s.log.shift();save();
-  ms.result={gst:gst,ok:ok,exp:exp,rep:!!prev,good:gst>=2&&ok>=2,lines:ms.lines};ms.ph='result';ui.focus='.gfoot .btn.primary';render();window.scrollTo(0,0);}
+  ms.result={gst:gst,ok:ok,exp:exp,rep:!!prev,good:gst>=2&&ok>=2,lines:ms.lines,boss:bres};ms.ph='result';ui.focus='.gfoot .btn.primary';render();window.scrollTo(0,0);}
 
 /* --- 定期点検(復習) --- */
 function startReview(){var due=shuffle(dueList()).slice(0,6);if(!due.length)return;ui.rv={list:due,i:0,ok:0,st:newQ(due[0])};ui.view='review';ui.focus='.chs .ch';render();window.scrollTo(0,0);}
@@ -1293,7 +1410,7 @@ function renderReview(){var rv=ui.rv;if(rv.i>=rv.list.length)return '<div class=
   var st=rv.st,q=QS[st.id],m=MISSION[q.m];return '<div class="mwrap"><div class="mhead"><h2>定期点検(復習)</h2><span class="tiny muted">'+(rv.i+1)+' / '+rv.list.length+'</span></div>'+qBlock(st,chTag(m.ch)+' 依頼「'+esc(m.t)+'」より')+'<div class="gfoot">'+(st.show?'<button class="btn primary" data-act="rnext">次へ ▶</button>':'<button class="btn primary" data-act="rjudge"'+(st.pick==null?' disabled':'')+'>答える</button>')+'</div></div>';}
 
 /* --- 昇格審査・総合試験 --- */
-function examPool(final){var done=[],other=[];MISSIONS.forEach(function(m){if(!final&&CH[m.ch].rank>s.rank)return;(s.ms[m.id]?done:other).push.apply(s.ms[m.id]?done:other,m.qids);});var n=final?FINAL_N:PROMO_N;var L=shuffle(done).slice(0,n);if(L.length<n)L=L.concat(shuffle(other).slice(0,n-L.length));return shuffle(L);}
+function examPool(final){var done=[],other=[];MISSIONS.concat(final?BOSSES.filter(function(b){return s.boss[b.id];}):[]).forEach(function(m){if(!final&&CH[m.ch].rank>s.rank)return;(s.ms[m.id]?done:other).push.apply(s.ms[m.id]?done:other,m.qids);});var n=final?FINAL_N:PROMO_N;var L=shuffle(done).slice(0,n);if(L.length<n)L=L.concat(shuffle(other).slice(0,n-L.length));return shuffle(L);}
 function startExam(k){var list=examPool(k==='final');ui.ex={k:k,list:list,i:0,ans:{},order:{},done:false};list.forEach(function(id){ui.ex.order[id]=shuffle([0,1,2,3]);});ui.view='exam';render();window.scrollTo(0,0);}
 function renderExam(){var ex=ui.ex,n=ex.list.length,need=ex.k==='final'?FINAL_PASS:PROMO_PASS;
   if(ex.done){var o='<div class="mwrap"><h2>'+(ex.k==='final'?'総合試験':'昇格審査')+'の結果</h2><div class="gain"><div>正解<b>'+ex.ok+' / '+n+'</b></div><div>合格ライン<b>'+need+'問</b></div><div>結果<b class="'+(ex.pass?'okc':'ngc')+'">'+(ex.pass?'合格':'不合格')+'</b></div></div>';
@@ -1311,7 +1428,7 @@ function endingHtml(){return '<div class="overlay" role="dialog" aria-modal="tru
 function helpHtml(){return '<div class="overlay" role="dialog" aria-modal="true" aria-labelledby="hp-h" data-act="helpx"><div class="owin"><h2 id="hp-h">遊び方 ── 関東の物流</h2><ol class="small">'+
   '<li><b>舞台</b>:3PL(荷主の物流を請け負う会社)「坂東ロジスティクス」の新人・関口ミナトになって、関東じゅうのセンター・港・空港の依頼を解きます。「下町の5人」「診断士の7科目」とは別の、物流の仕事の世界です。</li>'+
   '<li><b>依頼</b>:地図の「!」の場所に依頼があります。依頼を受けるとミニゲーム(仕分け・並べかえ・計算・ピッキング・積み付け・配送ルート・勤務表のチェック・地図クイズ)のあと、確認問題が3問(ヒントなし)。</li>'+
-  '<li><b>経験値とランク</b>:ゲームの★と確認問題の正解で経験値がたまり、昇格審査(10問・7問以上)に合格するとランクが上がって新しい分野の依頼が来ます。新人 → 作業リーダー → 主任 → 副センター長 → センター長 → 物流部長。最後に総合試験(20問・15問以上)で物流統括管理者(CLO)。</li>'+
+  '<li><b>大事な依頼とランク</b>:今のランクで開いた分野の依頼を全部片づけると、地図に「⚔ 大事な依頼」が出ます。3幕のゲーム(これまでのミニゲームを続けて解く)と確認問題5問で、ゲーム★2以上・確認問題4問以上なら合格。ランクが上がって新しい分野の依頼が来ます。新人 → 作業リーダー → 主任 → 副センター長 → センター長 → 物流部長。最後に総合試験(20問・15問以上)で物流統括管理者(CLO)。</li>'+
   '<li><b>講義</b>:地図の画面の「講義」タブ(または依頼のはじめの画面)で、分野ごとに現場の先輩が図で教えます(3〜4枚。はじめて受けると経験値 +10)。</li>'+
   '<li><b>定期点検</b>:解いた確認問題が、忘れかけたころにもう一度出ます(正解するたびに間が長くなる)。</li>'+
   '<li><b>要点ノート・用語ロボ</b>:解決した依頼の要点カードと、物流の言葉の説明(右上のロボ)。</li>'+
@@ -1343,7 +1460,7 @@ function act(a,v){var gs=curGame();
     case 'lnext':if(!ui.lect)return;if(ui.lect.i<LECT[ui.lect.ch].length-1){ui.lect.i++;ui.focus='[data-act="lnext"]';render();}else lectEnd();return;
     case 'lprev':if(!ui.lect)return;ui.lect.i=Math.max(0,ui.lect.i-1);render();return;
     case 'tab':ui.tab=v;ui.view='map';render();return;
-    case 'pin':{var has=openMissions().filter(function(m){return HOME[m.who]===v;});ui.place=v&&ui.place!==v?v:null;if(ui.place&&has.length===1){openMission(has[0].id);return;}render();return;}
+    case 'pin':{var has=(bossReady()?[curBoss()]:[]).concat(openMissions()).filter(function(m){return mPlace(m)===v;});ui.place=v&&ui.place!==v?v:null;if(ui.place&&has.length===1){openMission(has[0].id);return;}render();return;}
     case 'mis':openMission(v);return;
     case 'mstart':{var m=MISSION[ui.ms.id];ui.ms.gs=GAMES[m.g].init(JSON.parse(JSON.stringify(m.lv)));ui.ms.ph='game';render();window.scrollTo(0,0);return;}
     case 'qpick':{var st=ui.view==='review'?ui.rv.st:ui.ms.st;if(st.show)return;st.pick=+v;ui.focus='[data-act="'+(ui.view==='review'?'rjudge':'qjudge')+'"]';render();return;}
@@ -1380,7 +1497,7 @@ document.addEventListener('keydown',function(e){var k=e.key,t=e.target;
   if(ui.view==='exam'&&ui.ex&&!ui.ex.done&&/^[1-4]$/.test(k)){act('xpick',String(+k-1));return;}});
 
 /* テスト用 */
-window.__logi={get s(){return s;},LECT:LECT,LECT_WHO:LECT_WHO,startLect:startLect,lectDone:lectDone,ui:function(){return ui;},MISSIONS:MISSIONS,MISSION:MISSION,QS:QS,GAMES:GAMES,PLACES:PLACES,CHAPTERS:CHAPTERS,RANKS:RANKS,CALC_GEN:CALC_GEN,GLOSS:GLOSS,
+window.__logi={get s(){return s;},BOSSES:BOSSES,bossReady:bossReady,curBoss:curBoss,bossLeft:bossLeft,LECT:LECT,LECT_WHO:LECT_WHO,startLect:startLect,lectDone:lectDone,ui:function(){return ui;},MISSIONS:MISSIONS,MISSION:MISSION,QS:QS,GAMES:GAMES,PLACES:PLACES,CHAPTERS:CHAPTERS,RANKS:RANKS,CALC_GEN:CALC_GEN,GLOSS:GLOSS,
   newGame:function(){newGame();ui={view:'map',tab:'map'};render();},render:render,act:act,curGame:curGame,openMissions:openMissions,dueList:dueList,promoReady:promoReady,finalReady:finalReady,
   mapSvg:function(){return kantoMap({label:'関東の物流の地図(模式図)'});},topInfo:function(){return {ranks:RANKS.map(function(r){return r.n;}),chapters:CHAPTERS.map(function(c){return {id:c.id,n:c.n,col:c.col,d:c.d,rank:c.rank};}),missions:MISSIONS.length};},travelMin:travelMin,rtBest:rtBest,rtSim:rtSim,pkOpt:pkOpt,pkPt:pkPt,pkLen:pkLen,ldOpt:ldOpt,HOME:HOME,CH:CH,
   answerRight:function(){var st=ui.view==='review'?ui.rv.st:ui.ms.st;st.pick=st.order.indexOf(0);render();},
