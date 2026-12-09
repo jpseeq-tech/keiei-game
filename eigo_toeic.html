@@ -546,6 +546,26 @@ details.hmore[open]>summary{margin-bottom:8px}
 .jtable td:last-child{color:#2E3640}
 .jtable tr:nth-child(odd){background:#FAFBFC}
 .pacebar{height:6px;border-radius:3px;background:var(--line);overflow:hidden}.pacebar i{display:block;height:100%;background:#C77400}
+/* ステージ・手がかり・中ボス(2026-12-09) */
+.keyban{border:1px solid #E0C060;background:#FFF8DC;border-radius:6px;padding:6px 10px;font-size:13px;margin:6px 0}
+.keyban.soft{border-color:#C9D3DD;background:#F5F8FB}
+.bossban{border:2px solid #3A3A48;background:#F3F1F8;border-radius:8px;padding:8px 12px;font-size:13px;margin:6px 0;line-height:1.6}
+.clue{border:1px solid #D8D2C2;border-left:4px solid #9a8a6a;background:#FFFEF7;border-radius:6px;padding:6px 10px;font-size:13px;line-height:1.55;margin:5px 0}
+.clue.key{border-left-color:#E0A800;background:#FFF9E3}.clue.unk{color:var(--sub);background:#F7F8FA;border-left-color:#C5CBD3}
+.clue b{display:block;font-size:13px}.clue .from{font-size:11px;color:var(--sub)}
+.stagebox{border:1px solid var(--line);border-radius:8px;padding:10px 12px;margin:10px 0;background:#fff}
+.stagebox.cur{border:2px solid #3A3A48}.stagebox.lock{opacity:.55}
+.stagebox h3{margin:0 0 4px;font-size:16px}.stagebox .myst{font-weight:700;color:#3A3A48;margin:2px 0 6px}
+.bossrow{display:flex;flex-wrap:wrap;gap:8px;align-items:center;margin-top:6px;font-size:13px}
+.cluepanel{margin-bottom:8px}.cluepanel summary{font-weight:800;color:#7A5A00;cursor:pointer}
+.ckey{display:inline-block;font-size:11px;font-weight:800;color:#7A5A00;background:#FFE8A0;border-radius:3px;padding:0 5px;margin-right:4px}
+/* 速読の速さを途中で変えるボタン(2026-12-09) */
+.spd{display:flex;flex-wrap:wrap;gap:8px;align-items:center;margin-top:8px}
+.ant{display:inline-flex;align-items:flex-end;gap:2px;height:36px;padding:3px 4px;border:1px solid var(--line2);border-radius:8px;background:#fff}
+.ant button{display:flex;align-items:flex-end;width:20px;height:100%;padding:0 2px;border:0;background:none;cursor:pointer;touch-action:manipulation}
+.ant button i{display:block;width:100%;border-radius:2px;background:#D5DAE1;transition:background .15s}
+.ant button.on i{background:#C77400}.ant button:hover i{outline:2px solid rgba(199,116,0,.35)}
+.spd .lvl{font-size:14px;font-weight:800;color:#7A4A00}.spd .lvl b{font-size:16px}
 /* 証拠さがし(スキャニング) */
 .hq{border:2px solid #6A4AB0;border-radius:8px;background:#F7F4FC;padding:8px 12px;font-family:"Helvetica Neue",Arial,sans-serif;font-size:16px;font-weight:700;line-height:1.5}
 .hq .fl{display:block;font-family:"Hiragino Sans","Noto Sans JP",sans-serif;font-size:11px;color:#6A4AB0;font-weight:800}
@@ -587,6 +607,12 @@ details.hmore[open]>summary{margin-bottom:8px}
 .wrow .ex{display:block;font-family:"Helvetica Neue",Arial,sans-serif;font-size:12.5px;color:#2E3640}
 .wrow .bx{float:right;font-size:11px;color:var(--sub)}
 .wrow.m{border-color:#A8D5B8;background:#F6FBF8}
+/* 単語フラッシュのあと:Obsidian に登録する語のチェック(2026-12-09) */
+.fsend{display:flex;flex-wrap:wrap;gap:8px 14px;align-items:center;justify-content:space-between;border:1px solid #C9BEEA;background:#F8F5FE;border-radius:8px;padding:8px 12px;margin:8px 0}
+.fsend p{margin:2px 0 0}.fsend .gbtns{margin:0}
+.wrow .fchk{float:right;display:inline-flex;gap:4px;align-items:center;font-size:12px;font-weight:700;color:#5A3FA0;cursor:pointer;margin-left:6px}
+.wrow .fchk input{width:17px;height:17px;accent-color:#6A4AB0;margin:0}.wrow .fchk.done{color:var(--green);cursor:default}
+.wrow.pk{border-color:#B9A6E8;box-shadow:inset 3px 0 0 #6A4AB0}
 /* 確認問題・模擬試験の英文 */
 .qdoc{margin-bottom:4px}
 .qcard .qtext.en{font-family:"Helvetica Neue",Arial,sans-serif;font-weight:700;font-size:16.5px;line-height:1.6}
@@ -639,10 +665,12 @@ var CHAPTERS=[
   {id:'conn',  n:'つなぎの言葉と準動詞',  s:'接続',  rank:3, fee:12, col:'#B0306A', d:'Part 5:接続詞と前置詞(although/despite)・関係詞・接続副詞・分詞・不定詞・動名詞'},
   {id:'p7s',   n:'1つの文書の読解',       s:'P7単',  rank:3, fee:12, col:'#5A6A7A', d:'Part 7:メール・記事・チャット・ウェブページ。目的・詳細・NOT問題・推測・文の挿入・同じ意味の語'},
   {id:'p7m',   n:'2〜3つの文書の読解',    s:'P7複',  rank:4, fee:15, col:'#2A8C7A', d:'Part 7:ダブル・トリプルパッセージ。2つの文書の情報を組み合わせて答える'},
-  {id:'boss',  n:'ハーバーヒル事件の真相', s:'決戦',  rank:4, fee:20, col:'#3A3A48', d:'これまでの力をすべて使う総まとめ。消えた積み荷の謎を、書類から解き明かす'}
+  {id:'boss',  n:'ハーバーヒル事件の真相', s:'決戦',  rank:4, fee:20, col:'#3A3A48', d:'これまでの力をすべて使う総まとめ。消えた積み荷の謎を、書類から解き明かす'},
+  {id:'adv',   n:'上級の文法と語法(900点)', s:'上級',  rank:6, fee:25, col:'#8A2BE2', d:'Part 5 の900点の壁:倒置・仮定法・分詞構文・数量詞と代名詞・前置詞の語法・コロケーション・上級語彙'},
+  {id:'p7x',   n:'上級の読解(900点)',      s:'上級読',rank:6, fee:25, col:'#2F4F8F', d:'Part 6・7 の900点の壁:4人のチャット・フォーム・プレスリリース・トリプルパッセージ・意図・クロスリファレンス・言いかえ'}
 ];
 var CH={};CHAPTERS.forEach(function(c,i){c.i=i;CH[c.id]=c;});
-var OPEN_RANK=5;   // すべての分野がそろっている(本試験=TOEIC模試まで)
+var OPEN_RANK=6;   // すべての分野がそろっている(900点の章まで。2026-12-09)
 
 /* ランク(exp=昇格審査を受けられる経験値)。toeic=そのランクの目安のスコア */
 var RANKS=[
@@ -651,10 +679,12 @@ var RANKS=[
   {n:'調査員',      toeic:650, exp:840,  say:'言いかえと長文の穴埋め。TOEIC は本文の言葉を、選択肢では別の言葉に言いかえてくる。犯人が変装するのと同じよ。'},
   {n:'探偵',        toeic:730, exp:1260, say:'つなぎの言葉と、1つの文書の読解。目的・詳細・推測。証拠になる一文を、本文の中で指させるようになりなさい。'},
   {n:'敏腕探偵',    toeic:800, exp:1680, say:'いよいよ2つ、3つの書類をつなぐ読み。そして、港の積み荷の事件。これまでの力を全部使う時ね。'},
-  {n:'名探偵',      toeic:860, exp:2100, say:'もう教えることはないわ。あとは本番の速さで、40問を解き切るだけ。860点の景色を見てきなさい。'}
+  {n:'名探偵',      toeic:860, exp:2100, say:'もう教えることはないわ。あとは本番の速さで、40問を解き切るだけ。860点の景色を見てきなさい。'},
+  {n:'伝説の探偵',  toeic:900, exp:2600, say:'860点の先へ。900点の英文は、1語の前置詞、1つの倒置、1行の但し書きで答えが変わるわ。読み飛ばさないで、全部を証拠として読みなさい。'}   /* 2026-12-09 900点の章 */
 ];
 var PROMO_N=10, PROMO_PASS=7;   // 昇格審査:10問で7問以上(860点をめざすので、外伝の6割より少し高い)
 var FINAL_N=40, FINAL_PASS=35;  // 本試験(TOEIC模試 リーディング):40問・35問以上(推定リーディング430点≒トータル860点の目安)・時間内
+var FINAL9_N=40, FINAL9_PASS=37;  // TOEIC模試 900:40問・37問以上・時間内(2026-12-09 900点の章)
 var MONEY='ドル';                // 報酬の単位(アメリカなので)
 
 /* 登場人物(見た目は町工場ゲームと同じ部品で描く)。町・会社・人物はすべて架空 */
@@ -670,10 +700,11 @@ var CAST={
   ava:{n:'エヴァ', r:'本屋とカフェ「ブルーバード」の店主', o:{fem:true,hs:'bob',hair:'#1a1a1a',suit:'#2A8C7A',shirt:'#f8f8f8',cardigan:true}},
   sam:{n:'サム', r:'金物店「ラッキーズ・ハードウェア」の店主', o:{hair:'#6a4a2a',hs:'crew',suit:'#c83030',work:true}},
   raj:{n:'ラージ', r:'ITスタートアップ「ライトハウス・ラボ」の創業者', o:{hair:'#1a1a1a',hs:'messy',suit:'#3a3a48',shirt:'#f8f8f8'}},
-  leo:{n:'レオ', r:'新聞配達の少年。物知りで、町のうわさにくわしい', o:{hair:'#c8a040',hs:'spiky',suit:'#E0A800',shirt:'#f8f8f8'}}
+  leo:{n:'レオ', r:'新聞配達の少年。物知りで、町のうわさにくわしい', o:{hair:'#c8a040',hs:'spiky',suit:'#E0A800',shirt:'#f8f8f8'}},
+  vance:{"n":"ヴァンス副市長","r":"ハーバーヒル市の副市長。港の再開発の担当","o":{"fem":true,"hs":"bob","hair":"#8a5a3a","suit":"#2A4A6A","shirt":"#f8f8f8","pearl":true}}   /* 2026-12-09 900点の章 */
 };
 /* 人物のいる建物(町の地図の上で「!」を出す場所) */
-var HOME={finch:'finch',dottie:'diner',ramirez:'police',nora:'gazette',ellis:'library',patel:'hotel',turner:'works',crane:'crane',ava:'books',sam:'hardware',raj:'lab',leo:'gazette'};
+var HOME={finch:'finch',dottie:'diner',ramirez:'police',nora:'gazette',ellis:'library',patel:'hotel',turner:'works',crane:'crane',ava:'books',sam:'hardware',raj:'lab',leo:'gazette',vance:'cityhall'};
 
 /* ============================================================
    2. 事務所の備品(報酬で買う)
@@ -685,7 +716,7 @@ var FURN=[
   {id:'watch', n:'ストップウォッチ', cost:80, d:'時間を意識して読める。時間制限のあるゲームの時間 +15%。', rank:1},
   {id:'cork',  n:'推理ボード(コルクボード)', cost:100, d:'証拠を貼って、糸でつなげる。ライフのあるゲームでライフ +1。', rank:2},
   {id:'radio', n:'英語ニュースのラジオ', cost:120, d:'英語の耳と頭が慣れる。報酬 +20%。', rank:3},
-  {id:'kohai', ic:'man', o:{hair:'#c8a040',hs:'spiky',suit:'#E0A800',shirt:'#f8f8f8'}, n:'助手のレオ', cost:250, d:'設問のヒントを手伝ってくれる。ミッションごとにヒントが1回ただになる。', rank:4}
+  {id:'kohai', ic:'man', o:{hair:'#c8a040',hs:'spiky',suit:'#E0A800',shirt:'#f8f8f8'}, n:'助手のレオ', cost:250, d:'確認問題の解説を一緒に読み返してくれる。確認問題で得る経験値 +20%。', rank:4}
 ];
 var FURN_MAP={};FURN.forEach(function(f){FURN_MAP[f.id]=f;});
 /* 備品のアイコン(外伝4本と同じ部品 FURN_ICON・furnIcon。このゲームの備品の絵を足した:dict・watch・cork・radio) */
@@ -703,7 +734,6 @@ function furnIcon(f){var lab=f.n+'の絵';
   if(f.ic==='man'&&typeof bust==='function')return '<span class="ficon">'+bust(f.o||{},lab)+'</span>';
   var g=FURN_ICON[f.ic||f.id];if(!g)return '';
   return '<span class="ficon"><svg viewBox="0 0 48 48" role="img" aria-label="'+esc(lab)+'">'+g+'</svg></span>';}
-var HINT_COST=10;
 var SRS=[1,2,4,8,16,32];   // 定期点検(復習)までの日数(箱の番号ごと)。単語帳の復習も同じ間隔
 
 /* ============================================================
@@ -725,7 +755,7 @@ var s=null, ui={view:'title'};
 function save(){if(!s)return;try{localStorage.setItem(SKEY,JSON.stringify(s));}catch(e){}}
 function loadSave(){try{var t=localStorage.getItem(SKEY);return t?JSON.parse(t):null;}catch(e){return null;}}
 /* wd=単語帳の復習の記録 {単語:{n,ok,box,due}}、wpm=速読の記録 [{d,wpm,ok}]、terms=英文の中の単語に点線(押すとロボが意味を言う) */
-function defState(){return {v:1,name:'あなた',look:'m',rank:0,exp:0,fee:0,feeTotal:0,hint:3,day:0,ms:{},qs:{},hi:{},furn:{},exams:[],promoTry:0,promoWait:0,cleared:false,clearDay:null,slow:false,log:[],wd:{},wpm:[],terms:true};}
+function defState(){return {v:1,name:'あなた',look:'m',rank:0,exp:0,fee:0,feeTotal:0,hint:3,day:0,ms:{},qs:{},hi:{},furn:{},exams:[],promoTry:0,promoWait:0,boss:{},cleared:false,clearDay:null,slow:false,log:[],wd:{},wpm:[],terms:true};}
 function newGame(name,look){s=defState();s.name=name;s.look=look;save();}
 function migrate(o){var d=defState();Object.keys(d).forEach(function(k){if(o[k]==null)o[k]=d[k];});return o;}
 function unlocked(ch){return CH[ch].rank<=s.rank;}
@@ -764,13 +794,13 @@ function mastery(ch){
   ms.forEach(function(m){var r=s.ms[m.id];a+=r?r.st/3:0;m.qs.forEach(function(q){qn++;var b=qbox(q.id);if(b>=0)qt+=Math.min(b+1,4)/4;});});
   return Math.round((a/ms.length*.6+(qn?qt/qn:0)*.4)*100);
 }
-function missionsLeft(){return MISSIONS.filter(function(m){return unlocked(m.ch)&&!s.ms[m.id];}).length;}
-function canPromo(){return s.rank<OPEN_RANK&&s.rank<RANKS.length-1&&s.exp>=RANKS[s.rank+1].exp&&missionsLeft()===0&&s.promoWait<=0;}
+function missionsLeft(){return MISSIONS.filter(function(m){return unlocked(m.ch)&&!s.ms[m.id]&&!m.boss;}).length;}
+function canPromo(){return false;}   // 2026-12-09 昇格審査はやめた(中ボス事件に合格すると次のランクへ。bossReady)
 function nextRankExp(){return s.rank<RANKS.length-1&&s.rank<OPEN_RANK?RANKS[s.rank+1].exp:null;}
 /* 今日の依頼:解放された分野ごとに、まだ終えていない最初のミッション */
 function todayMissions(){
   var o=[];
-  CHAPTERS.forEach(function(c){if(!unlocked(c.id))return;var m=MISSIONS.filter(function(m){return m.ch===c.id&&!s.ms[m.id];})[0];if(m)o.push(m);});
+  CHAPTERS.forEach(function(c){if(!unlocked(c.id))return;var m=MISSIONS.filter(function(m){return m.ch===c.id&&!s.ms[m.id]&&!m.boss;})[0];if(m)o.push(m);});
   return o;
 }
 /* 速読の記録(最近の平均 wpm) */
@@ -1450,10 +1480,10 @@ function hubTabs(cur){
 /* 要点ノートなどの画面を、タブの下に入れる(上のバーはそのまま) */
 function hubPage(h){var i=h.indexOf('</header>');if(i<0)return h;i+=9;return h.slice(0,i)+'<div class="hub"><section class="hstage">'+hubTabs(ui.view)+'<div class="hpage">'+h.slice(i)+'</div></section></div>';}
 /* レベルと経験値のゲージ・報酬とヒント(2026-12-06 依頼主の方針:地図・オフィスの左下。報酬とヒントは i のポップアップ。日付は上のバーのタイトルの横) */
-function hubLv(){var nx=nextRankExp(), pr=nx?Math.min(100,Math.round((s.exp-RANKS[s.rank].exp)/(nx-RANKS[s.rank].exp)*100)):100;
-  return '<span class="rkb">Lv'+(s.rank+1)+' '+esc(typeof rkN==='function'?rkN(s.rank):RANKS[s.rank].n)+'</span><span class="expbar" title="経験値 '+s.exp+(nx?' / 次の審査 '+nx:'')+'"><i style="width:'+Math.max(0,pr)+'%"></i></span><span class="tiny muted">'+s.exp+(nx?'/'+nx:'')+'</span>';}
-function hubMoney(){return '報酬 <b>'+s.fee+'</b>ドル ・ ヒント <b>'+s.hint+'</b>回';}
-function hubLvChip(cls,pid){pid=pid||'hpop';return '<div class="hlv'+(cls?' '+cls:'')+'" aria-label="レベルと経験値">'+hubLv()+'<span class="hinfo"><button class="hib" aria-label="報酬とヒントの回数" aria-describedby="'+pid+'">i</button><span class="hpop" id="'+pid+'" role="tooltip">'+hubMoney()+'</span></span></div>';}
+function hubLv(){var st=curStage(),pr=st?Math.round(keysGot(st)/st.keys.length*100):100;   // 2026-12-09 経験値の棒をやめ、今のステージのカギの手がかりの数を出す
+  return '<span class="rkb">Lv'+(s.rank+1)+' '+esc(typeof rkN==='function'?rkN(s.rank):RANKS[s.rank].n)+'</span><span class="expbar" title="'+esc('経験値 '+s.exp+(st?' ・ 謎「'+st.t+'」のカギの手がかり '+keysGot(st)+'/'+st.keys.length:''))+'"><i style="width:'+pr+'%"></i></span><span class="tiny muted">'+'🔑'+(st?keysGot(st)+'/'+st.keys.length:'—')+'</span>';}
+function hubMoney(){return '報酬 <b>'+s.fee+'</b>ドル';}
+function hubLvChip(cls,pid){pid=pid||'hpop';return '<div class="hlv'+(cls?' '+cls:'')+'" aria-label="レベルと経験値">'+hubLv()+'<span class="hinfo"><button class="hib" aria-label="報酬" aria-describedby="'+pid+'">i</button><span class="hpop" id="'+pid+'" role="tooltip">'+hubMoney()+'</span></span></div>';}
 /* 上のバーのタイトルの横(日付)と、メイン画面でないときのレベル・報酬 */
 function hubTopBits(){return '<span class="date">'+dateStr()+'</span>'+hubBack()+(ui.view===MAIN_VIEW?'':'<span class="rk">'+hubLv()+'</span><span class="money">'+hubMoney()+'</span>');}
 function hubHtml(cfg){
@@ -1610,6 +1640,8 @@ function docHtml(d,o,label){
   });
   return x+'</article>';}
 var TLB=['(A)','(B)','(C)','(D)','(E)'];
+/* 時刻(時:分:秒)。自分のペースの速読で、読みはじめと読み終わりの時刻を出す */
+function clk(ms){var d=new Date(ms);return d.getHours()+':'+('0'+d.getMinutes()).slice(-2)+':'+('0'+d.getSeconds()).slice(-2);}
 function mmss(sec){sec=Math.max(0,Math.round(sec));return Math.floor(sec/60)+':'+('0'+sec%60).slice(-2);}
 
 /* ============================================================
@@ -1620,7 +1652,7 @@ function mmss(sec){sec=Math.max(0,Math.round(sec));return Math.floor(sec/60)+':'
 /* ---------- 単語フラッシュ:英語を見て意味を選ぶ(または意味を見て英語を選ぶ)。単語帳(WORDS)から出す ---------- */
 function flashItems(lv){
   var pool=lv.list?lv.list.map(function(w){return WMAP[w];}).filter(Boolean):WORDS.filter(function(w){return lv.deck?w.dk===lv.deck:w.lv===lv.lvl;});
-  var src=lv.list?pool:shuf(pool).slice(0,lv.n||10);
+  var src=lv.list?(lv.pick?shuf(pool).slice(0,lv.pick):pool):shuf(pool).slice(0,lv.n||10);   // lv.pick=リストから毎回ランダムに選ぶ数(2026-12-09)
   return src.map(function(w,i){var mode=lv.mode==='mix'?(i%2?'je':'ej'):(lv.mode||'ej');
     var others=shuf(WORDS.filter(function(o){return o!==w&&o.m!==w.m&&o.w!==w.w&&!wSyn(o.w,w.w)&&(o.lv===w.lv||o.dk===w.dk);})).slice(0,3);
     if(others.length<3)others=others.concat(shuf(WORDS.filter(function(o){return o!==w&&others.indexOf(o)<0;})).slice(0,3-others.length));
@@ -1630,7 +1662,7 @@ function flashItems(lv){
 GAMES.flash={
   n:'単語フラッシュ', d:'英単語を見て、意味を4つから選ぶ(意味を見て英語を選ぶ問題もある)。答えた単語は単語帳に入り、間をあけて復習に出る',
   rules:function(lv){return ['カードの英単語(または日本語の意味)を見て、合うものを4つの中から選びます。考えこまず、ぱっと選ぶのがコツ。TOEIC では、知っている単語は1秒で意味が浮かぶことが大事です。','答えると、例文と訳が出ます。答えた単語は「単語帳」に入り、正解するたびに間をあけて復習に出ます(1→2→4→8…日後)。',
-    slowMode()?'じっくりモード:時間制限なし。':'1枚あたり '+Math.round(lv.sec*timeMul())+'秒。まちがえるか時間切れでライフが1つ減ります。','全部で '+(lv.list?lv.list.length:lv.n)+'枚。ミスなし★3、1回★2、2回以上★1。キーボードの 1〜4 でも選べます。'];},
+    slowMode()?'じっくりモード:時間制限なし。':'1枚あたり '+Math.round(lv.sec*timeMul())+'秒。まちがえるか時間切れでライフが1つ減ります。','全部で '+(lv.pick||(lv.list?lv.list.length:lv.n))+'枚。ミスなし★3、1回★2、2回以上★1。キーボードの 1〜4 でも選べます。'];},
   init:function(lv){var it=flashItems(lv);return {lv:lv,items:it,i:0,t:lv.sec*timeMul(),lives:3+extraLife(),max:3+extraLife(),miss:0,ok:0,combo:0,best:0,score:0,slow:slowMode(),fb:null,log:[]};},
   view:function(st){var it=st.items[st.i],w=it.w;
     var card=it.mode==='ej'?'<div class="w">'+esc(w.w)+'</div><div class="tiny muted">'+esc(POS[w.p]||w.p)+'</div>':'<div class="w ja">'+esc(w.m)+'</div><div class="tiny muted">'+esc(POS[w.p]||w.p)+' ・ 英語はどれ?</div>';
@@ -1647,9 +1679,48 @@ GAMES.flash={
   key:function(st,k){if(/^[1-4]$/.test(k)){this.act(st,'g',+k-1);return true;}},
   tick:function(st,dt){if(st.slow||st.end)return false;st.t-=dt;var el=document.getElementById('g-bar');if(el)el.style.width=Math.max(0,st.t/(st.lv.sec*timeMul())*100)+'%';
     if(st.t<=0){var it=st.items[st.i];st.miss++;st.lives--;st.combo=0;st.log.push([it.w.w,false]);st.fb={ok:0,h:this.fbOf(it,false,true)};this.adv(st);return true;}return false;},
-  endx:function(st){var L=st.items.slice(0,st.log.length);if(!L.length)return '';
-    return '<details class="rv" open><summary>このゲームの単語(例文つき)</summary><div class="wlist" style="margin-top:6px">'+L.map(function(it,k){var w=it.w,ok=st.log[k]&&st.log[k][1];return '<div class="wrow'+(ok?' m':'')+'"><b>'+esc(w.w)+'</b><span class="pos">'+esc(POS[w.p]||w.p)+'</span> '+(ok?'<span class="ok">○</span>':'<span class="ng">×</span>')+'<div>'+esc(w.m)+'</div>'+(w.e?'<span class="ex">'+esc(w.e)+'</span><span class="small muted">'+esc(w.j||'')+'</span>':'')+'</div>';}).join('')+'</div></details>';}
+  endx:function(st){var L=st.items.slice(0,st.log.length);if(!L.length)return '';var P=fpickInit(st);
+    return fpickHead(st)+'<details class="rv" open><summary>このゲームの単語(例文つき)</summary><div class="wlist" style="margin-top:6px">'+L.map(function(it,k){var w=it.w,ok=st.log[k]&&st.log[k][1];return '<div class="wrow'+(ok?' m':'')+(P[w.w]?' pk':'')+'">'+fpickBox(st,w.w,ok)+'<b>'+esc(w.w)+'</b><span class="pos">'+esc(POS[w.p]||w.p)+'</span> '+(ok?'<span class="ok">○</span>':'<span class="ng">×</span>')+'<div>'+esc(w.m)+'</div>'+(w.e?'<span class="ex">'+esc(w.e)+'</span><span class="small muted">'+esc(w.j||'')+'</span>':'')+'</div>';}).join('')+'</div></details>';}
 };
+
+
+/* ---------- Obsidian の単語メモ(English 版の Notebook と同じ形・同じノート。日本語版は単語フラッシュの結果から送る)(2026-12-09) ---------- */
+var NB_DEF={vault:'Obsidian Mobile',file:'英語学習/TOEIC/TOEIC_フィンチ単語メモ'};
+function nbCfg(){s.obs=s.obs||{};if(!s.obs.vault)s.obs.vault=NB_DEF.vault;if(!s.obs.file)s.obs.file=NB_DEF.file;return s.obs;}
+function nbDate(d){d=d||new Date();return d.getFullYear()+'-'+('0'+(d.getMonth()+1)).slice(-2)+'-'+('0'+d.getDate()).slice(-2);}
+function nbSrc(){var v=ui.view;
+  if(v==='mission'&&ui.ms)return '依頼:'+MISSION[ui.ms.id].t;if(v==='labp'&&ui.lab)return '練習ラボ:'+MISSION[ui.lab.id].t;if(v==='wdrill')return '単語帳のドリル';return 'まちの英語探偵';}
+function nbFind(w){var k=String(w).toLowerCase();return (s.nb||[]).filter(function(e){return e.w.toLowerCase()===k;})[0];}
+function nbCell(t){return String(t==null?'':t).replace(/\|/g,'／').replace(/\r?\n/g,' ').trim();}
+function nbMd(list,head){
+  var o='';
+  if(head)o+='---\ntags: [TOEIC, 語彙, フィンチ探偵事務所]\ncreated: '+nbDate()+'\n---\n\n# TOEIC フィンチ単語メモ\n\nゲーム「まちの英語探偵」(フィンチ探偵事務所)で、わからなかった単語・熟語の記録。定着したら [[TOEIC_語彙ストック]] / [[TOEIC_熟語ストック]] へ移す。\n';
+  o+='\n### '+nbDate()+' の記録('+list.length+'語)\n\n| 日付 | 語句 | 種類 | 意味 | 英語の意味 | 出てきた文 | 出典 | 状態 |\n|---|---|---|---|---|---|---|---|\n';
+  list.slice().reverse().forEach(function(e){o+='| '+[e.d,'**'+nbCell(e.w)+'**',e.k,nbCell(e.ja)||'(調べる)',nbCell(e.def),nbCell(e.ex),nbCell(e.src)+(e.why?'('+e.why+')':''),'🔶'].join(' | ')+' |\n';});
+  return o;}
+function nbCopyText(t){
+  function fb(){var ta=document.createElement('textarea');ta.value=t;ta.style.position='fixed';ta.style.opacity='0';document.body.appendChild(ta);ta.select();try{document.execCommand('copy');}catch(e){}ta.remove();}
+  try{if(navigator.clipboard&&window.isSecureContext)navigator.clipboard.writeText(t).catch(fb);else fb();}catch(e){fb();}}
+
+/* ---------- 単語フラッシュのあと:わからなかった語・まぐれで当たった語にチェックを入れて、Obsidian の単語メモに登録(2026-12-09 依頼主の依頼) ----------
+   まちがえた語は、はじめからチェック。当たったけれど自信がなかった語(まぐれ)は自分でチェック。登録ずみの語はチェックできない。
+   送った語は s.nb(単語メモ)にも「送った」として残す。表の「出典」に(まちがえた)・(まぐれ)を書く */
+function fpickInit(st){if(st.pick)return st.pick;st.pick={};st.items.slice(0,st.log.length).forEach(function(it,k){var ok=st.log[k]&&st.log[k][1],e=nbFind(it.w.w);if(!ok&&!(e&&e.sent))st.pick[it.w.w]=true;});return st.pick;}
+function fpickN(st){var p=st.pick||{};return Object.keys(p).filter(function(w){return p[w];}).length;}
+function fpickEntries(st){var p=fpickInit(st),out=[],seen={};
+  st.items.slice(0,st.log.length).forEach(function(it,k){var W=it.w;if(!p[W.w]||seen[W.w])return;seen[W.w]=1;var e=nbFind(W.w);
+    if(!e){e={id:'n'+Date.now().toString(36)+Math.floor(Math.random()*1e4),w:W.w,k:/\s/.test(W.w)?'熟語':'単語',ja:W.m||'',def:W.d||'',ex:W.e||'',src:nbSrc(),d:nbDate(),sent:false};s.nb=s.nb||[];s.nb.unshift(e);}
+    e.why=st.log[k]&&st.log[k][1]?'まぐれ':'まちがえた';out.push(e);});return out;}
+function fpickSend(copy){var st=curGame();if(!st||!st.end||!st.items)return;var L=fpickEntries(st);if(!L.length){toast('チェックした語がありません。');return;}
+  var c=nbCfg(),md=nbMd(L.slice().reverse(),copy?false:!c.hdr);
+  if(copy){nbCopyText(md);save();toast('Markdown の表をコピーしました。Obsidian のノートに貼りつけてください。');return;}
+  var a=document.createElement('a');a.href='obsidian://new?vault='+encodeURIComponent(c.vault)+'&file='+encodeURIComponent(c.file)+'&content='+encodeURIComponent(md)+'&append=true';a.rel='noopener';document.body.appendChild(a);a.click();a.remove();
+  L.forEach(function(e){e.sent=true;e.sentD=nbDate();st.pick[e.w]=false;});c.hdr=true;c.last=nbDate();save();render();
+  toast('Obsidian を開きます… '+L.length+'語を単語メモに登録しました。');}
+function fpickHead(st){var n=(fpickInit(st),fpickN(st)),c=nbCfg();
+  return '<div class="fsend"><div><b>📓 わからなかった語・まぐれで当たった語を Obsidian に登録</b><p class="small muted">まちがえた語には、はじめからチェックが入っています。当たったけれど自信がなかった語(まぐれ)にもチェックを入れてください。送り先:保管庫「'+esc(c.vault)+'」のノート「'+esc(c.file)+'」(最後に表で足します)。</p></div><div class="gbtns"><button class="btn primary" data-act="fsend" id="fsend"'+(n?'':' disabled')+'>📓 チェックした <span id="fsend-n">'+n+'</span>語を Obsidian に登録</button><button class="btn sm" data-act="fcopy"'+(n?'':' disabled')+' id="fcopy">Markdown をコピー</button></div></div>';}
+function fpickBox(st,w,ok){var p=fpickInit(st),e=nbFind(w),sent=e&&e.sent&&!p[w];
+  return sent?'<span class="fchk done">✓ 登録ずみ</span>':'<label class="fchk"><input type="checkbox" data-f="fpick" data-v="'+esc(w)+'"'+(p[w]?' checked':'')+' aria-label="'+esc(w)+' を Obsidian に登録"> '+(ok?'まぐれ':'登録')+'</label>';}
 
 /* ---------- Part 5 ラッシュ:短い文の空所に入る語を、20秒以内に選ぶ ---------- */
 /* P5SETS[id]=[[空所(___)のある文, 正解, [ちがう選択肢×3], 説明], …] */
@@ -1708,21 +1779,34 @@ GAMES.pair={
 
 /* ---------- スラッシュ速読:意味のかたまり(チャンク)ごとに、決まった速さで前から読む ---------- */
 /* SPEED[id]={k:種類, t:題, ch:[[英語のかたまり, 日本語(前から順の訳)], …], qs:[[問い, 正解, [ちがう選択肢×3], 説明], …]} */
+/* 速読のアンテナ(5段階)の速さ(wpm)と名前。いちばん上はネイティブの黙読の速さ */
+var SPD_LV=[100,130,150,200,250],SPD_NM=['ゆっくり','ふつう','860点の目安','はやい','ネイティブ'];
 GAMES.slash={
   n:'スラッシュ速読', d:'英文を意味のかたまりごとに、決まった速さ(1分あたりの語数)で前から読み、読み終えたら内容の問題に答える',
-  rules:function(lv){var P=SPEED[lv.p];return ['英文が、意味のかたまり(/ で区切った所)ごとに黄色く光って進みます。光った所を、頭から順に英語のまま理解します。','読み終わった所はぼやけて、もう読めません(返り読みを防ぐため)。わからない所があっても止まらずに先へ。','速さは 1分に '+Math.round(lv.wpm/timeMul())+'語(wpm)。860点には、150wpm 前後で読めるのが目安です。',
-    slowMode()?'じっくりモード:自分のペースで「次へ」(スペースキー)を押して進めます。かかった時間から、あなたの wpm を出します。':'「自分のペースで読む」を選ぶと、スペースキーで進めて自分の wpm を測れます。','読み終えたら、本文を見ずに内容の問題('+P.qs.length+'問)。全問正解★3、1問ミス★2、半分以上正解★1。','最後に、かたまりごとの訳(前から順に読む訳)が出ます。'];},
+  rules:function(lv){var P=SPEED[lv.p];return ['英文が、意味のかたまり(/ で区切った所)ごとに黄色く光って進みます。光った所を、頭から順に英語のまま理解します。','読み終わった所はぼやけて、もう読めません(返り読みを防ぐため)。わからない所があっても止まらずに先へ。','速さは 1分に '+Math.round(lv.wpm/timeMul())+'語(wpm)から始まります。読んでいる途中でも、下のアンテナ(5段階:100・130・150・200、いちばん上がネイティブ 250)を押すか、↑↓キーで変えられます。860点には、150wpm 前後で読めるのが目安です。',
+    slowMode()?'じっくりモード:本文が最初から全部出ます。自分のペースで全文を読み、読み終えたら「読み終わった(完了)」を押します。読みはじめと読み終わりの時刻を測り、かかった時間から、あなたの wpm を出します。読まずに問題へ進むときは「このページはスキップ」。':'「自分のペースで読む」を選ぶと、本文が全部出ます。全文を読んで「読み終わった(完了)」を押すと、読みはじめから読み終わりまでの時間で、自分の wpm を測れます。読まずに問題へ進むときは「このページはスキップ」。','読み終えたら、本文を見ずに内容の問題('+P.qs.length+'問)。全問正解★3、1問ミス★2、半分以上正解★1。','最後に、かたまりごとの訳(前から順に読む訳)が出ます。'];},
   init:function(lv){var P=SPEED[lv.p],words=P.ch.reduce(function(a,c){return a+wcount(c[0]);},0);
     return {lv:lv,P:P,ph:'ready',i:0,t:0,el:0,words:words,self:slowMode(),qi:0,qs:shuf(P.qs).map(function(q){var o=shuf([q[1]].concat(q[2]));return {q:q,opts:o,ai:o.indexOf(q[1])};}),ok:0,miss:0,score:0,fb:null};},
-  wpm:function(st){return st.lv.wpm/timeMul();},
+  wpm:function(st){return st.wsp||st.lv.wpm/timeMul();},
+  // 速さを変える(v='+10'・'-10' か、wpm の数)。読んでいる途中なら、今のかたまりの残り時間も合わせる
+  // 速さは電波のアンテナのような5段階(いちばん上=ネイティブ)。v=1〜5(段階)か 'up'・'down'。読んでいる途中なら、今のかたまりの残り時間も合わせる
+  spdLv:function(st){var w=this.wpm(st),L=0;SPD_LV.forEach(function(x,i){if(w>=x-.5)L=i;});return L;},
+  setSpd:function(st,v){var old=this.wpm(st),nw;
+    if(v==='up')nw=SPD_LV.filter(function(x){return x>old+.5;})[0];else if(v==='down')nw=SPD_LV.filter(function(x){return x<old-.5;}).pop();else nw=SPD_LV[(+v||0)-1];
+    if(!nw||Math.abs(nw-old)<.5)return;st.wsp=nw;if(st.ph==='read'){st.chg=true;st.t=st.t*old/nw;}},
+  spdBar:function(st){var w=Math.round(this.wpm(st)),L=this.spdLv(st),on=w>=SPD_LV[0]-.5;
+    return '<div class="spd"><span class="small muted">速さ</span><span class="ant" role="group" aria-label="速さ">'+SPD_LV.map(function(x,k){var lit=on&&k<=L;return '<button class="'+(lit?'on':'')+'" data-act="gspd" data-v="'+(k+1)+'" aria-pressed="'+(on&&k===L)+'" aria-label="'+'速さ '+(k+1)+'/5:'+SPD_NM[k]+' '+SPD_LV[k]+'wpm'+'"><i style="height:'+(20+k*20)+'%"></i></button>';}).join('')+'</span>'+
+      '<span class="lvl">'+(on?'<b>'+(L+1)+'</b>/5 '+SPD_NM[L]:'')+'</span><b class="clock">'+w+'</b><span class="small muted">wpm</span><span class="tiny muted">アンテナを押す・↑↓キーで5段階</span></div>';},
   cdur:function(st,i){return Math.max(.55,wcount(st.P.ch[i][0])/this.wpm(st)*60);},
   view:function(st){var P=st.P;
     if(st.ph==='ready')return '<div class="slr"><span class="dt">'+esc(P.k)+(P.t?' ・ '+esc(P.t):'')+'</span><span class="small muted" style="font-family:inherit">'+st.words+'語 ・ '+(st.self?'自分のペースで読む':'1分に '+Math.round(this.wpm(st))+'語の速さ(約 '+mmss(st.words/this.wpm(st)*60)+')')+'</span></div>'+
-      '<div class="gbtns"><button class="btn primary" data-act="gstart">読みはじめる</button>'+(slowMode()?'':'<label class="small" style="display:flex;gap:6px;align-items:center"><input type="checkbox" data-f="gself"'+(st.self?' checked':'')+'> 自分のペースで読む(wpm を測る)</label>')+'</div>';
+      '<div class="gbtns"><button class="btn primary" data-act="gstart">読みはじめる</button>'+(slowMode()?'':'<label class="small" style="display:flex;gap:6px;align-items:center"><input type="checkbox" data-f="gself"'+(st.self?' checked':'')+'> 自分のペースで読む(wpm を測る)</label>')+'</div>'+(st.self?'':this.spdBar(st));
+    if(st.ph==='read'&&st.self)return '<div class="slr done"><span class="dt">'+esc(P.k)+(P.t?' ・ '+esc(P.t):'')+'</span>'+P.ch.map(function(c){return '<span class="ck">'+esc(c[0])+'</span>';}).join('<span class="sl">/</span>')+'</div>'+
+      '<div class="gbtns"><button class="btn primary" data-act="gdone">読み終わった(完了)</button><button class="btn" data-act="gskip">このページはスキップ(問題へ)</button><span class="small muted">読みはじめ <b class="clock">'+clk(st.t0)+'</b> ・ 全文を読んでから押します(Enter キーでも)</span></div>';
     if(st.ph==='read'){var o='<div class="slr" aria-live="off"><span class="dt">'+esc(P.k)+(P.t?' ・ '+esc(P.t):'')+'</span>';
       P.ch.forEach(function(c,k){o+='<span class="ck '+(k<st.i?'past':k===st.i?'now':'fut')+'">'+esc(c[0])+'</span>'+(k<P.ch.length-1?'<span class="sl">/</span>':'');});
       o+='</div><div class="pacebar" aria-hidden="true"><i style="width:'+Math.round(st.i/P.ch.length*100)+'%"></i></div>';
-      return o+(st.self?'<div class="gbtns"><button class="btn primary" data-act="gnext">次へ ▶(スペース)</button><span class="small muted">'+(st.i+1)+' / '+P.ch.length+'</span></div>':'<div class="small muted">'+(st.i+1)+' / '+P.ch.length+' ・ 戻らず、光った所だけを読みます</div>');}
+      return o+'<div class="small muted">'+(st.i+1)+' / '+P.ch.length+' ・ 戻らず、光った所だけを読みます</div>'+this.spdBar(st);}
     var it=st.qs[st.qi];
     return '<div class="hq"><span class="fl">内容の問題 '+(st.qi+1)+' / '+st.qs.length+'(本文はもう見られません)</span>'+esc(it.q[0])+'</div>'+
       '<div class="bins en">'+it.opts.map(function(o,j){return '<button class="bin" style="font-size:15px;text-align:left" data-act="g" data-v="'+j+'"><span class="tiny muted">'+TLB[j]+'</span> '+esc(o)+'</button>';}).join('')+'</div>';},
@@ -1730,17 +1814,23 @@ GAMES.slash={
   act:function(st,a,v){
     if(a==='gstart'&&st.ph==='ready'){st.ph='read';st.i=0;st.t=st.self?0:this.cdur(st,0);st.el=0;st.t0=Date.now();return;}
     if(a==='gnext'&&st.ph==='read'){this.step(st);return;}
+    if(a==='gdone'&&st.ph==='read'){this.done(st);return;}
+    if(a==='gskip'&&st.ph==='read'&&st.self){st.ph='quiz';st.qi=0;st.i=st.P.ch.length;st.skip=true;st.fb={ok:1,h:'本文の読みをスキップしました(時間は測らず、wpm も記録しません)。内容の問題に進みます。'};return;}
+    if(a==='gspd'&&!st.self&&(st.ph==='ready'||st.ph==='read')){this.setSpd(st,v);return;}
     if(a==='g'&&st.ph==='quiz'){var it=st.qs[st.qi],ok=+v===it.ai;if(ok){st.ok++;st.score+=150;}else st.miss++;
       st.fb={ok:ok?1:0,h:'<b class="'+(ok?'ok':'ng')+'">'+(ok?'○ ':'× 正しくは ')+esc(it.q[1])+'</b> '+esc(it.q[3])};
       st.qi++;if(st.qi>=st.qs.length)this.fin(st);}},
-  step:function(st){st.i++;if(st.i>=st.P.ch.length){st.ph='quiz';st.qi=0;st.readSec=(Date.now()-st.t0)/1000;st.fb={ok:1,h:'読み終わりました。'+(st.self?'かかった時間 '+mmss(st.readSec)+'(1分に約 '+Math.round(st.words/st.readSec*60)+'語)。':'')+'本文を思い出して答えましょう。'};}else if(!st.self)st.t=this.cdur(st,st.i);},
-  fin:function(st){var n=st.qs.length,w=st.self?st.words/Math.max(1,st.readSec)*60:this.wpm(st);st.wpmGot=Math.round(w);
+  step:function(st){if(st.self){this.done(st);return;}st.i++;if(st.i>=st.P.ch.length){st.ph='quiz';st.qi=0;st.t1=Date.now();st.readSec=(st.t1-st.t0)/1000;st.fb={ok:1,h:'読み終わりました。本文を思い出して答えましょう。'};}else st.t=this.cdur(st,st.i);},
+  // 自分のペース:全文を読んで「完了」を押した時刻までを測る
+  done:function(st){if(st.ph!=='read')return;st.ph='quiz';st.qi=0;st.i=st.P.ch.length;st.t1=Date.now();st.readSec=Math.max(1,(st.t1-st.t0)/1000);
+    st.fb={ok:1,h:'読み終わりました。読みはじめ '+clk(st.t0)+' → 読み終わり '+clk(st.t1)+'、かかった時間 '+mmss(st.readSec)+'(1分に約 '+Math.round(st.words/st.readSec*60)+'語)。本文を思い出して答えましょう。'};},
+  fin:function(st){var n=st.qs.length,w=st.skip?0:st.self?st.words/Math.max(1,st.readSec)*60:st.chg?st.words/Math.max(1,st.rt||1)*60:this.wpm(st);st.wpmGot=Math.round(w);
     var stars=st.miss===0?3:st.miss===1?2:st.ok>=n/2?1:0;
-    if(s){addWpm(w,stars>=2,'slash');save();}
-    st.end={stars:stars,score:st.score+(stars?Math.round(w):0),lines:['読んだ速さ:1分に '+st.wpmGot+'語(wpm)'+(st.self?'(自分のペース)':''),'内容の問題 '+st.ok+'/'+n+' 正解 ・ 全問正解★3、1問ミス★2、半分以上★1']};},
-  key:function(st,k){if(st.ph==='read'&&st.self&&(k===' '||k==='Enter'||k==='ArrowRight')){this.step(st);return true;}if(st.ph==='ready'&&(k===' '||k==='Enter')){this.act(st,'gstart');return true;}if(st.ph==='quiz'&&/^[1-4]$/.test(k)){this.act(st,'g',+k-1);return true;}},
+    if(s&&!st.skip){addWpm(w,stars>=2,'slash');save();}
+    st.end={stars:stars,score:st.score+(stars?Math.round(w):0),lines:[st.skip?'読む時間:スキップ(wpm は記録しません)':'読んだ速さ:'+(st.chg?'平均 ':'')+'1分に '+st.wpmGot+'語(wpm)'+(st.self?'(自分のペース)':st.chg?'(途中で速さを変えた)':'')].concat(st.self&&!st.skip?['読みはじめ '+clk(st.t0)+' → 読み終わり '+clk(st.t1)+'(かかった時間 '+mmss(st.readSec)+'・'+st.words+'語)']:[]).concat(['内容の問題 '+st.ok+'/'+n+' 正解 ・ 全問正解★3、1問ミス★2、半分以上★1'])};},
+  key:function(st,k){if(!st.self&&(st.ph==='ready'||st.ph==='read')&&(k==='ArrowUp'||k==='ArrowDown')){this.setSpd(st,k==='ArrowUp'?'up':'down');return true;}if(st.ph==='read'&&st.self&&k==='Enter'){if(Date.now()-st.t0>1500)this.done(st);return true;}if(st.ph==='ready'&&(k===' '||k==='Enter')){this.act(st,'gstart');return true;}if(st.ph==='quiz'&&/^[1-4]$/.test(k)){this.act(st,'g',+k-1);return true;}},
   change:function(st,el){if(el.getAttribute('data-f')==='gself'&&st.ph==='ready'){st.self=!!el.checked;return true;}},
-  tick:function(st,dt){if(st.end||st.ph!=='read'||st.self)return false;st.t-=dt;if(st.t<=0){this.step(st);return true;}return false;},
+  tick:function(st,dt){if(st.end||st.ph!=='read'||st.self)return false;st.rt=(st.rt||0)+dt;st.t-=dt;if(st.t<=0){this.step(st);return true;}return false;},
   endx:function(st){return '<details class="rv" open><summary>前から順に読む訳(かたまりごと)</summary><p class="small muted" style="margin:6px 0">英語の語順のまま、かたまりごとに意味をとります。日本語の語順に並べかえないのが、速く読むコツです。</p><table class="jtable">'+st.P.ch.map(function(c){return '<tr><td>'+markTerms(esc(c[0]))+'</td><td>'+esc(c[1])+'</td></tr>';}).join('')+'</table></details>';}
 };
 
@@ -1779,20 +1869,21 @@ GAMES.hunt={
 /* ---------- 事件ファイル(Part 6・7):書類を読んで、TOEIC と同じ形の設問に答える。答えると証拠の文が光る ---------- */
 /* FILES[id]={docs:[doc…], qs:[{q:問い, c:[(A)〜(D)], a:正解の番号, ex:説明, ev:証拠のid(または配列), bl:Part 6 の空所の番号, ins:挿入位置を光らせる}], deduce:{q,c,a,ex}(推理の問い・日本語)}
    選択肢の順は本番と同じく並べかえない(a で正解を決める) */
+function ddList(F){return Array.isArray(F.deduce)?F.deduce:F.deduce?[F.deduce]:[];}   // 推理の問い(中ボスは複数)
 function fileWords(F){return F.docs.reduce(function(a,d){return a+docWords(d);},0);}
 function fileTarget(F){return Math.round(fileWords(F)/150*60+F.qs.length*15);}   // 目標時間:150wpm で読む時間+1問15秒(860点のペース)
 GAMES.file={
   n:'事件ファイル', d:'メール・記事・お知らせなどの書類(証拠)を読んで、TOEIC と同じ形の設問に答える。答えると、根拠の文が光る',
   rules:function(lv){var F=FILES[lv.f];return ['左の書類(証拠)を読み、右の設問に答えます。選択肢を選んで「答える」を押すと、正解と説明、根拠になる本文の文(黄色い「証拠」)が出ます。','おすすめの順番:①設問を先に読む ②何を探すか決めて本文を読む ③根拠の文を見つけたら選択肢と照らす。答えはかならず本文の中にあります(言いかえに注意)。',
-    '目標時間は '+mmss(fileTarget(F))+'('+fileWords(F)+'語を1分150語で読み、1問15秒で解くペース)。'+(slowMode()?'じっくりモードでは時間は★に関係しません。':'時間は★に関係します。'),'全問正解で時間内★3。1問ミス(または全問正解でも時間オーバー)★2。半分以上正解★1。'+(F.deduce?'最後に、書類をもとにした推理の問いがあります(これも1問に数えます)。':'')];},
-  init:function(lv){var F=FILES[lv.f],qs=F.qs.slice();if(F.deduce)qs.push(Object.assign({dd:1},F.deduce));
+    '目標時間は '+mmss(fileTarget(F))+'('+fileWords(F)+'語を1分150語で読み、1問15秒で解くペース)。'+(slowMode()?'じっくりモードでは時間は★に関係しません。':'時間は★に関係します。'),'全問正解で時間内★3。1問ミス(または全問正解でも時間オーバー)★2。半分以上正解★1。'+(ddList(F).length>1?'最後に、書類と推理ボードの手がかりをもとにした推理の問いが'+ddList(F).length+'問あります(これも1問ずつ数えます)。':F.deduce?'最後に、書類をもとにした推理の問いがあります(これも1問に数えます)。':'')];},
+  init:function(lv){var F=FILES[lv.f],qs=F.qs.slice();ddList(F).forEach(function(d){qs.push(Object.assign({dd:1},d));});
     qs=qs.map(function(q){if(q.ins)return q;var o=shuf(q.c.map(function(_,i){return i;}));return Object.assign({},q,{c:o.map(function(i){return q.c[i];}),a:o.indexOf(q.a)});});   // 選択肢は毎回並べかえる(正解の位置で当てられないように。挿入の位置 [1]〜[4] だけは順番のまま)
     return {lv:lv,F:F,qs:qs,i:0,pick:null,show:false,ok:0,miss:0,el:0,words:fileWords(F),target:fileTarget(F),slow:slowMode(),fb:null,ev:{},bl:{},tab:0,res:[]};},
   view:function(st){var F=st.F,q=st.qs[st.i],o='';
     var docs=F.docs.map(function(d,k){return docHtml(d,{ev:st.ev,bl:st.bl,ins:q&&q.ins&&st.show?q.ins:null},F.docs.length>1?'文書'+(k+1):'');}).join('');
-    o+='<div class="cgrid"><div class="cleft"><div class="docs">'+docs+'</div></div><div class="cright">';
+    o+='<div class="cgrid"><div class="cleft">'+(st.lv.board!=null?boardClues(st.lv.board):'')+'<div class="docs">'+docs+'</div></div><div class="cright">';
     if(q){var lb=q.dd?['ア','イ','ウ','エ']:TLB;
-      o+='<div class="qcard"><div class="qhead"><span class="num">'+(q.dd?'推理':'Q'+(st.i+1)+' / '+(st.qs.length-(F.deduce?1:0)))+'</span>'+(q.dd?'<span>書類から真相を推理する</span>':q.bl?'<span>空所 ('+q.bl+') に入るもの</span>':'')+'</div>'+
+      o+='<div class="qcard"><div class="qhead"><span class="num">'+(q.dd?'推理':'Q'+(st.i+1)+' / '+(st.qs.length-ddList(F).length))+'</span>'+(q.dd?'<span>書類から真相を推理する</span>':q.bl?'<span>空所 ('+q.bl+') に入るもの</span>':'')+'</div>'+
         '<div class="'+(q.dd?'qtext':'qtoe')+'">'+esc(q.q)+'</div><div class="tchs" role="group" aria-label="選択肢">'+q.c.map(function(c,j){var cls='tch';if(st.show){if(j===q.a)cls+=' right';else if(j===st.pick)cls+=' wrong';}else if(st.pick===j)cls+=' sel';
           return '<button class="'+cls+'" data-act="gp" data-v="'+j+'"'+(st.show?' disabled':'')+(q.dd?' style="font-family:inherit"':'')+'><span class="lb">'+lb[j]+'</span><span>'+esc(c)+'</span></button>';}).join('')+'</div>';
       if(st.show){var ok=st.pick===q.a;o+='<div class="exbox'+(ok?'':' ng')+'"><b class="'+(ok?'ok':'ng')+'">'+(ok?'○ 正解':'× 正解は '+lb[q.a])+'</b> '+esc(q.ex)+(q.ev&&!q.dd?'<span class="tr">本文の黄色い「証拠」の文を見てください。</span>':'')+'</div><div class="qfoot"><button class="btn primary" data-act="gnext">'+(st.i<st.qs.length-1?'次の設問へ':'結果を見る')+'</button></div>';}
@@ -1808,7 +1899,7 @@ GAMES.file={
       if(st.i===0)st.firstAns=st.el;return;}
     if(a==='gnext'&&st.show){st.i++;st.pick=null;st.show=false;if(st.i>=st.qs.length)this.fin(st);}},
   fin:function(st){var n=st.qs.length,inT=st.slow||st.el<=st.target,stars=st.miss===0?(inT?3:2):st.miss===1?(inT?2:1):st.ok>=n/2?1:0;
-    var w=st.words/Math.max(st.el*.5,st.el-(st.qs.length-(st.F.deduce?1:0))*15,1)*60;if(s){addWpm(w,stars>=2,'file');save();}   // 1問15秒の解く時間を引いた「読む速さ」(目標時間ちょうどで150wpm)
+    var w=st.words/Math.max(st.el*.5,st.el-(st.qs.length-ddList(st.F).length)*15,1)*60;if(s){addWpm(w,stars>=2,'file');save();}   // 1問15秒の解く時間を引いた「読む速さ」(目標時間ちょうどで150wpm)
     st.end={stars:stars,score:st.ok*100+(inT&&stars?Math.max(0,Math.round(st.target-st.el))*2:0),lines:['正解 '+st.ok+' / '+n+'問 ・ かかった時間 '+mmss(st.el)+'(目標 '+mmss(st.target)+')'+(inT||st.slow?'':' … 時間オーバー'),'書類 '+st.words+'語。'+(w>=30&&w<=600?'1問15秒の解く時間を引くと、1分に約 '+Math.round(w)+'語で読めた計算(目標150語)':'速すぎて、読む速さは測れませんでした'),'全問正解で時間内★3、1問ミスか時間オーバー★2、半分以上★1']};},
   key:function(st,k){var q=st.qs[st.i];if(!q)return;var m=/^[1-4]$/.test(k)?+k-1:'abcd'.indexOf(String(k).toLowerCase());
     if(m>=0&&m<q.c.length&&!st.show){st.pick=m;return true;}if(k==='Enter'){if(!st.show&&st.pick!=null){this.act(st,'gans');return true;}if(st.show){this.act(st,'gnext');return true;}}},
@@ -1827,6 +1918,17 @@ GAMES.file={
    ============================================================ */
 var POS={n:'名詞',v:'動詞',a:'形容詞',ad:'副詞',ph:'熟語',pv:'句動詞',pr:'前置詞',c:'接続詞'};
 var WORDS_RAW=[
+/* 2026-12-09 900点の語彙(場面 pro) */
+"procurement|n|調達(購買)|All purchases over $5,000 must go through the procurement office.|5,000ドルをこえる購入は、すべて調達課を通さなければならない。|4|pro|",
+"substantiate|v|(主張を)証拠で裏づける|The reporter could not substantiate the rumor.|記者はそのうわさを裏づけることができなかった。|4|pro|substantiates,substantiated,substantiating",
+"supersede|v|(古いものに)取って代わる|This policy supersedes all previous guidelines.|この方針は、以前の指針すべてに取って代わる。|4|pro|supersedes,superseded,superseding",
+"ascertain|v|(事実を)確かめる・突き止める|The police are trying to ascertain who opened the envelope.|警察はだれが封筒を開けたのかを突き止めようとしている。|4|pro|ascertains,ascertained,ascertaining",
+"culminate|v|(〜で)最高潮に達する・結局〜になる|The festival will culminate in a fireworks display.|祭りは花火で最高潮をむかえる。|4|pro|culminates,culminated,culminating",
+"intermittent|a|断続的な|There will be intermittent delays on Line 2 this weekend.|今週末、2号線では断続的な遅れが出る。|4|pro|intermittently",
+"impartial|a|公平な・かたよらない|The bids will be reviewed by an impartial panel.|入札は、公平な審査員団によって審査される。|4|pro|impartially,impartiality",
+"in lieu of|ph|〜の代わりに|Store credit may be offered in lieu of a refund.|返金の代わりに、店のクレジットが提供されることがある。|4|pro|",
+"pursuant to|ph|(規則など)に従って|Pursuant to city rules, all bids remain sealed until the opening.|市の規則に従い、すべての入札は開札まで封をしたままにする。|4|pro|",
+"notwithstanding|pr|〜にもかかわらず|Notwithstanding the delay, the project was completed under budget.|遅れにもかかわらず、事業は予算内で終わった。|4|pro|",
 /* 飲食(eat) */
 'refreshments|n|軽い飲食物(軽食)|Light refreshments will be served after the meeting.|会議のあと、軽食が出ます。|0|eat|refreshment',
 'complimentary|a|無料の|All guests receive a complimentary breakfast.|宿泊客には無料の朝食がつきます。|0|eat|',
@@ -2454,7 +2556,7 @@ var WSYN=[['put off','postpone'],['look into','investigate'],['carry out','condu
 var WSYN_MAP={};WSYN.forEach(function(g){g.forEach(function(w){WSYN_MAP[w]=(WSYN_MAP[w]||[]).concat(g);});});
 function wSyn(a,b){return (WSYN_MAP[a]||[]).indexOf(b)>=0;}
 var WLV=['Lv1 見習い(450点)','Lv2 助手(550点)','Lv3 調査員(650点)','Lv4 探偵(730点)','Lv5 敏腕探偵(800点〜)'];
-var WDK={eat:'飲食',trip:'旅行・ホテル',office:'オフィス',job:'求人・人事',event:'行事',money:'お金',ship:'発送・在庫',meet:'会議・連絡',idiom:'熟語・句動詞',biz:'ビジネス・契約',case:'物流と調査',adv:'上級語彙(800〜900点)',adj:'形容詞・副詞'};
+var WDK={eat:'飲食',pro:'900点の語彙(契約・公告)',trip:'旅行・ホテル',office:'オフィス',job:'求人・人事',event:'行事',money:'お金',ship:'発送・在庫',meet:'会議・連絡',idiom:'熟語・句動詞',biz:'ビジネス・契約',case:'物流と調査',adv:'上級語彙(800〜900点)',adj:'形容詞・副詞'};
 
 /* ============================================================
    7. 英文のデータ(すべてこのゲームのために書いたもの)
@@ -2468,6 +2570,30 @@ function facEnText(t){return String(t).split('FACNAME_EN').join(facEn());}
 /* ---------- Part 5 のセット(Part 5 ラッシュ)[空所(___)のある文, 正解, [ちがう選択肢×3], 説明] ---------- */
 var P5VOCAB=[{"id":"v2","n":"語彙 650点"},{"id":"v3","n":"語彙 730〜800点"},{"id":"va","n":"形容詞・副詞"},{"id":"vp","n":"句動詞・熟語"},{"id":"vc","n":"よく組む語・前置詞"},{"id":"v4","n":"語彙 800点〜"},{"id":"vb","n":"ビジネスの語彙"},{"id":"vx","n":"まぎらわしい語"},{"id":"vp2","n":"句動詞・熟語 2"},{"id":"vc2","n":"よく組む語 2(make・take など)"},{"id":"wk1","n":"空欄の後ろが決め手(to・on・with・from)","wk":true},{"id":"wk2","n":"取り違えた語","wk":true},{"id":"wk3","n":"-ing か to か(メガフェプス)","wk":true},{"id":"wk4","n":"よく抜ける熟語","wk":true}];   // 単語帳の「単語・熟語の問題」(2026-12-08)
 var P5SETS={
+a1:[["___ the bid arrived one minute later, it would have been rejected.","Had",["If","Should","Were"],"If the bid had arrived … の if を省いて倒置 → Had the bid arrived。主文の would have been(過去の仮定)が証拠。"],
+["Not until the envelopes were opened ___ the error in the summary.","did the committee notice",["the committee noticed","the committee did notice","noticed the committee"],"Not until … が文頭に出ると、主文は疑問文の語順(倒置)→ did the committee notice。"],
+["___ you have any questions about the procedure, please contact the Purchasing Office.","Should",["Had","Were","Unless"],"If you should have … の if を省いた倒置 → Should you have(万一〜なら)。ビジネス文書の定番。"],
+["It is essential that every bid ___ sealed until the public opening.","remain",["remains","remained","will remain"],"It is essential that … の that 節は動詞の原形(仮定法現在)。主語が単数でも remains にしない。"],
+["Rarely ___ such a large project been awarded to a local firm.","has",["have","does","is"],"否定の副詞 Rarely が文頭 → 倒置。been があるので現在完了 has(主語 project は単数)。"],
+["If the city had followed its own rules, the contract ___ valid today.","would still be",["would have still been","will still be","is still"],"過去の条件(had followed)+今の結果(today)→ 混合の仮定法 would be。"],
+["Only after the review was completed ___ the results to the public.","did the city announce",["the city announced","announced the city","the city did announce"],"Only after … が文頭 → 主文は倒置 did the city announce。"],
+["___ it not been for the key card log, the leak would never have been discovered.","Had",["Were","Should","Unless"],"If it had not been for 〜(〜がなかったら)の倒置 → Had it not been for。"]],
+a2:[["___ before the deadline, the revised bid was accepted for review.","Submitted",["Submitting","Having submitted","To submit"],"主語(the revised bid)は「出された」側 → 過去分詞で始まる分詞構文 Submitted。"],
+["___ reviewed all the documents, the committee announced its decision.","Having",["Had","Have","To have"],"「全部読み終えてから」発表 → 完了形の分詞構文 Having reviewed。"],
+["Weather ___, the groundbreaking ceremony will be held outdoors.","permitting",["permitted","permits","to permit"],"Weather permitting=天気がよければ(独立分詞構文の決まった形)。"],
+["___ of the three bidders was informed of the result by e-mail.","Each",["Every","All","Both"],"of the three bidders の前で、単数の was → Each(each of+複数名詞+単数動詞)。every は of を直接とれない。both は2つ。"],
+["There is ___ evidence to support the company's claim.","little",["few","a few","many"],"evidence は数えられない名詞 → little(ほとんどない)。few・many は数えられる名詞に使う。"],
+["Mr. Price and Ms. Lowe both applied for the position, but ___ was selected.","neither",["either","none","both"],"2人のうち「どちらも〜ない」→ neither(単数の was)。none は3つ以上、both は複数の動詞。"],
+["The new regulations apply to ___ who submit bids after June 1.","those",["them","these","they"],"those who 〜=〜する人々。them who とは言わない。"],
+["With the deadline ___, the staff worked late into the night.","approaching",["approached","approach","to approach"],"with+名詞+分詞(付帯状況)。締め切りが「近づいている」→ 現在分詞 approaching。"]],
+a4:[["The contract will be awarded ___ the basis of price and quality.","on",["in","at","by"],"on the basis of=〜にもとづいて(決まった前置詞)。"],
+["Payment is due ___ receipt of the invoice.","upon",["at","for","with"],"upon receipt of=〜を受け取りしだい。請求書・契約の定番。"],
+["Thanks to careful planning, the project was completed ___ budget.","under",["below","beneath","down"],"under budget=予算内で(over budget=予算オーバー)。below budget とはふつう言わない。"],
+["All bids must be prepared in ___ with the city's guidelines.","accordance",["according","accord","accordingly"],"in accordance with=〜に従って。according to と混ぜない。"],
+["The committee is expected to ___ a decision by Friday.","reach",["arrive","get to","come"],"reach a decision=決定に達する。arrive は at が必要(arrive at a decision)。"],
+["The city reserves the right to reject any bid ___ prior notice.","without",["unless","except","despite"],"without prior notice=予告なしに。unless は接続詞、except・despite は意味が合わない。"],
+["Ms. Vance is ___ for overseeing the waterfront project.","responsible",["responsive","respectful","respective"],"be responsible for=〜の責任者である。responsive=反応のよい、respective=それぞれの。"],
+["The decision was made ___ the recommendation of an outside auditor.","on",["at","in","by"],"on the recommendation of=〜の勧めにより(on the advice of と同じ形)。"]],
 g1:[   /* 品詞(語尾で見分ける) */
 ["The new manager made a ___ to extend the store's hours.","decision",["decide","decisive","decisively"],"冠詞 a のうしろ、動詞 made の目的語 → 名詞。-sion は名詞の語尾。"],
 ["Please read the instructions ___ before using the machine.","carefully",["careful","care","carefulness"],"動詞 read を説明する → 副詞。-ly は副詞の語尾。"],
@@ -3263,7 +3389,77 @@ truth:{tr:"文書1:警察の報告。5月6日午前2時10分、社名のない�
  {q:"How much did Bayside Tools pay in total for the B-20 bearings?",c:["$400","$800","$18","$1,250"],a:1,ev:["u2","u5"],ex:"3月25日に400ドル、5月6日に400ドル → 合計800ドル。表の2行を足す。"},
  {q:"What is true about both purchases by Bayside Tools?",c:["They were made on the same days as the short deliveries.","They were paid for by check.","They were approved by Mr. Crane.","They were bought from Lisa Grant."],a:0,ev:["p4","u1","u4"],ex:"買った日(3月25日・5月6日)が、マシンワークスに足りない配送があった日と同じ(文書1と3)。"},
  {q:"Why was the camera in Bay 7 most likely switched off?",c:["To hide the moving of the crates","To save electricity","Because of a storm","For regular maintenance"],a:0,ev:["p3","t1"],ex:"「カメラは切っておく」(文書2)と、カメラが1時〜3時に切られていた(文書1)→ 木箱を運び出すのを隠すため。"}],
- deduce:{q:"消えた木箱の真相として、最も筋の通るものはどれか。",c:["夜勤の監督デール・フーパーが、木箱のラベルを書きかえ、ベイサイド・ツールズに現金で売っていた","嵐で木箱が海に落ち、クレイン社長がそれを隠していた","日本の町工場(町田製作所)が、請求書より少ない木箱しか送っていなかった","マシンワークスの受け取り係が、数えまちがえていた"],a:0,ex:"嵐の警報はなく(気象の記録)、受け取り係は決まりどおり記録していた。木箱が消えた週の夜勤はフーパーだけで、7番区画のかぎも彼だけ。足りない2箱分=80個が、その日に D.H. からベイサイドへ現金で売られている。町工場の無実が、書類で証明された。"}}
+ deduce:{q:"消えた木箱の真相として、最も筋の通るものはどれか。",c:["夜勤の監督デール・フーパーが、木箱のラベルを書きかえ、ベイサイド・ツールズに現金で売っていた","嵐で木箱が海に落ち、クレイン社長がそれを隠していた","日本の町工場(町田製作所)が、請求書より少ない木箱しか送っていなかった","マシンワークスの受け取り係が、数えまちがえていた"],a:0,ex:"嵐の警報はなく(気象の記録)、受け取り係は決まりどおり記録していた。木箱が消えた週の夜勤はフーパーだけで、7番区画のかぎも彼だけ。足りない2箱分=80個が、その日に D.H. からベイサイドへ現金で売られている。町工場の無実が、書類で証明された。"}},
+x1:{tr:"文書1:ターナー部長から速水へ(3月26日)。昨日届いたのは10箱、請求書は12箱。取締役会が仕入れ先を変えるべきだと言っている。どこで消えたのか知りたい。受け取りの報告を添付。港の荷下ろしの記録も手に入れてほしい。金曜10時に来てほしい。文書2:港の荷下ろしの記録(3月24日、HHX-1176、封印は無傷、12箱、午後6時40分にクレイン社の集積所へ引きわたし。午後6時以降の引きわたしは翌営業日の配達)。文書3:マシンワークスの受け取りの報告(3月25日午前9時40分、10箱、封印は運送会社の集積所で開けられていた)。",
+ docs:[{"k":"E-mail","h":[["From","Greg Turner"],["To","Saguru Hayami"],["Date","March 26"],["Subject","Friday meeting"]],"p":["Dear Mr. Hayami,","{{a1|Yesterday we received only ten of the twelve crates listed on your invoice.}} Our board has begun asking whether we should look for a new supplier. Before any decision is made, {{a2|I would like to know exactly where the crates went missing.}}","I have attached our receiving report. {{a3|Could you also obtain a copy of the port's unloading record?}} {{a4|I would like to go over both documents with you in my office on Friday at 10 a.m.}}","Regards,\nGreg Turner"]},{"k":"Record","t":"Port of Harbor Hill — Unloading Record","p":[{"tb":[["Date","Container","Seal No.","Seal condition","Crates","Released to","Time released"],["Mar 24","HHX-1176","KS-55871","{{b1|Intact}}","{{b2|12}}","{{b3|Crane Logistics (Dock Road depot)}}","{{b4|6:40 p.m.}}"]]},"{{b5|Containers released after 6:00 p.m. are delivered on the next business day.}}"]},{"k":"Report","t":"Harbor Hill Machine Works — Receiving Report","p":[{"tb":[["Date","Carrier","Container","Crates received","Received by","Time"],["Mar 25","Crane Logistics","HHX-1176","{{c1|10}}","B. Ortiz","9:40 a.m."]]},"{{c2|Seal: not present — container was opened at the carrier's depot before delivery.}}"]}],
+ qs:[{q:"Why did Mr. Turner write the e-mail?",c:["To arrange a meeting to discuss a shortage","To cancel an order from Japan","To introduce a new supplier","To complain about a late payment"],a:0,ev:["a2","a4"],ex:"不足の件で、金曜に会って書類を確かめたい → 不足について話し合う会議の手配。"},
+ {q:"What does Mr. Turner ask Mr. Hayami to do?",c:["Get a record from the port","Visit the depot on Friday","Send two more crates","Sign the receiving report"],a:0,ev:"a3",ex:"obtain a copy of the port's unloading record → 港の記録を手に入れる(obtain → get の言いかえ)。"},
+ {q:"What is indicated about container HHX-1176 when it was unloaded?",c:["Its seal had not been broken.","It contained ten crates.","It was sent directly to Machine Works.","It arrived a day late."],a:0,ev:"b1",ex:"Seal condition の欄は Intact(無傷)。12箱あり、行き先は集積所。"},
+ {q:"When was the container handed over to Crane Logistics?",c:["At 6:40 p.m. on March 24","At 9:40 a.m. on March 25","At 10:00 a.m. on Friday","At 6:00 p.m. on March 25"],a:0,ev:"b4",ex:"Released to の行の Time released=6:40 p.m.(3月24日)。9:40 a.m. はマシンワークスで受け取った時刻。"},
+ {q:"What is suggested about the shipment?",c:["It stayed overnight at the carrier's depot.","It was opened by Machine Works staff.","It was delivered on the same day it was unloaded.","It was missing its delivery slip."],a:0,ev:["b4","b5","c2"],ex:"午後6時40分の引きわたし → 6時以降なので翌営業日の配達(文書2)。しかも集積所で開けられていた(文書3)→ 一晩集積所にあった。"}],
+ deduce:[{"q":"2箱が消えたのは、どこか。","c":["港で降ろされたあと、マシンワークスに届くまでの間(クレイン社の集積所)","日本を出る前(町田製作所の工場)","船で運ばれている間","マシンワークスの倉庫の中"],"a":0,"ex":"港では封印が無傷で12箱(文書2)。翌朝マシンワークスに着いたとき、コンテナは集積所で開けられていて10箱(文書3)。消えたのはその間。手がかり「夜のトラック運転手の話」(夜に着いた荷物は一晩集積所)とも合う。"},{"q":"町田製作所への疑いを晴らす、いちばん強い証拠はどれか。","c":["港の記録:封印が切られていない状態で12箱が降ろされた","請求書に12箱と書いてあること","ターナー部長が長年信頼してきたこと","マシンワークスの受け取り係のサイン"],"a":0,"ex":"請求書は町田製作所が書いた書類なので、自分で自分を証明することにならない。港の記録は第三者の記録で、封印つきの12箱が届いている → 日本からは12箱送られていた。"}]},
+x2:{tr:"文書1:ラッキーズの貸し出しの記録(LP-200 業務用ラベル印刷機、3月23日午後7時45分に貸し出し、期日25日午前9時、返却25日午前8時10分、保証金100ドル現金、写真つき身分証のコピーあり、名前は読めない、サインは D.H.)。文書2:クレイン社のラベルの決まり(集積所を出る木箱には配送伝票と同じバーコードの白いラベル。黄色の「SPECIAL ORDER」ラベルの木箱は夜勤の監督が扱い、ふつうの伝票には載らない)。文書3:マシンワークスの調べ(消えた2箱 1176-11・1176-12 は、3月24日午後11時52分に集積所で「SPECIAL ORDER」として読み取られていた)。",
+ docs:[{"k":"Rental agreement","t":"Lucky's Hardware — Equipment Rental Agreement","p":[{"tb":[["Item","Rented","Due","Returned","Deposit"],["{{a1|LP-200 industrial label printer}}","{{a2|Mar 23, 7:45 p.m.}}","Mar 25, 9:00 a.m.","{{a3|Mar 25, 8:10 a.m.}}","$100 (cash)"]]},"Renter's name: {{a4|D. H— (illegible)}} Signature: D.H. {{a5|Photo ID: checked (copy on file)}}"]},{"k":"Notice","t":"Crane Logistics — Crate Labeling Standard","p":["{{b1|Every crate leaving the depot must carry a white Crane label with a barcode that matches the delivery slip.}}","{{b2|Crates marked \"SPECIAL ORDER\" (yellow label) are handled by the night supervisor himself and are not listed on regular delivery slips.}} Special orders require written approval from the president."]},{"k":"Memo","h":[["From","Greg Turner"],["To","Saguru Hayami"],["Date","April 9"],["Re","Barcode search"]],"p":["At your request, our IT team searched the depot's barcode records. {{c1|The two missing crates, numbers 1176-11 and 1176-12, were scanned at the depot at 11:52 p.m. on March 24.}} {{c2|However, they were scanned not as regular cargo but under the label type \"SPECIAL ORDER.\"}} No approval for a special order can be found."]}],
+ qs:[{q:"What is the purpose of the first document?",c:["To record the rental of a piece of equipment","To advertise a new printer","To report a stolen item","To list the prices of labels"],a:0,ev:"a1",ex:"Equipment Rental Agreement=機器の貸し出しの契約書。"},
+ {q:"What is true about the label printer?",c:["It was returned before it was due.","It was paid for by credit card.","It was rented for one week.","It was never returned."],a:0,ev:"a3",ex:"期日は25日午前9時、返却は午前8時10分 → 期日より前に返された。保証金は現金。"},
+ {q:"According to the labeling standard, what is true about crates with a yellow label?",c:["They are not included on regular delivery slips.","They must be checked by the receiving clerk.","They are delivered during the day only.","They carry the same barcode as the slip."],a:0,ev:"b2",ex:"are not listed on regular delivery slips → ふつうの伝票に載らない(listed → included の言いかえ)。"},
+ {q:"When were crates 1176-11 and 1176-12 scanned?",c:["Late on the night of March 24","On the morning of March 25","At 7:45 p.m. on March 23","On April 9"],a:0,ev:"c1",ex:"11:52 p.m. on March 24 → 3月24日の夜遅く。4月9日はメモの日付。"},
+ {q:"What can be inferred about the label printer?",c:["It was with the renter when the two crates were relabeled.","It was used by Machine Works' IT team.","It printed white Crane labels only.","It was rented by Mr. Turner."],a:0,ev:["a2","a3","c1","c2"],ex:"貸し出しは23日夜〜25日朝(文書1)。2箱が SPECIAL ORDER として読み取られたのは24日夜(文書3)→ そのとき印刷機は借りた人の手もとにあった。"}],
+ deduce:[{"q":"2箱は、どうやって荷物の中から消えたのか。","c":["夜のうちに黄色い「特別な注文」のラベルに貼りかえられ、ふつうの伝票から外された","船の上で海に落ちた","日本で積み忘れた","マシンワークスの受け取り係が数えまちがえた"],"a":0,"ex":"黄色いラベルの木箱はふつうの伝票に載らない(文書2)。消えた2箱は24日夜に SPECIAL ORDER として読み取られた(文書3)。ラベルを替えれば、伝票の上では「最初からなかった」ことになる。"},{"q":"ラベル印刷機を借りた人物について、書類と手がかりから言えることはどれか。","c":["クレイン社で夜に働き、黄色いラベルを扱える立場の人らしい","ラッキーズの店員である","マシンワークスの受け取り係である","日本の町工場の社員である"],"a":0,"ex":"手がかり「夜に借りられたラベル印刷機」:借りた客の作業着に CRANE の文字。黄色いラベルを扱うのは夜勤の監督(文書2)。名前は読めないが、写真つき身分証のコピーがある(文書1)→ 次に調べるべきもの。"},{"q":"次に確かめるべきものとして、最もよいものはどれか。","c":["ラッキーズにある身分証のコピーと、クレイン社の夜勤の名簿","港の天気の記録","町田製作所の請求書","マシンワークスの社員の給料"],"a":0,"ex":"名前は「読めない」が、身分証のコピーがある(文書1)。黄色いラベルは夜勤の監督が扱う(文書2)→ 身分証と夜勤の名簿を照らせば、人物がしぼれる。"}]},
+x3:{tr:"文書1:クレイン社の客向けのお知らせ(Part 6)。Dock Road の道路工事のため、3月23日の週の配達が遅れ、一部の荷物を一晩集積所に一時保管した。職員が全部の木箱を確かめてから出した。おわびとして次の配送を割り引く。出したのは「集積所 夜間業務部」。文書2:市の工事予定表(Main Street 3月2〜6日、Dock Road 4月20〜24日、Harbor Avenue 5月11〜12日。Dock Road は工事中もトラックは通れる)。文書3:ラミレス巡査からノラ記者へ:3月に Dock Road の通行止めの申請も許可もない。今年の通行止めは7月の祭りの Main Street だけ。",
+ docs:[{"k":"Notice","t":"To Our Valued Customers","p":["Due to road work on Dock Road, some deliveries during the week of March 23 were [[1]]. To keep your goods safe, a small amount of cargo was [[2]] stored at our depot overnight.","[[3]] We apologize for any inconvenience this may have caused.","[[4]], we are pleased to offer a discount on your next shipment.","{{a1|— Dock Road Depot, Night Operations}}"]},{"k":"Schedule","t":"City of Harbor Hill — Public Works Schedule (Spring)","p":[{"tb":[["Street","Work","Dates"],["Main Street","Repaving","Mar 2–6"],["{{b1|Dock Road}}","Water pipe repair","{{b2|Apr 20–24}}"],["Harbor Avenue","Streetlight replacement","May 11–12"]]},"{{b3|Dock Road will remain open to trucks during the work, with one lane closed.}}"]},{"k":"E-mail","h":[["From","Officer Luis Ramirez"],["To","Nora Blake"],["Date","April 21"],["Subject","Re: Dock Road"]],"p":["Hi Nora,","{{c1|I checked our files. No road closures were requested or approved for Dock Road in March.}} {{c2|The only closure planned this year is Main Street on the Saturday of the Harbor Festival in July.}}","Luis"]}],
+ qs:[{bl:1,q:P6Q,c:["delayed","delaying","delay","delays"],a:0,ex:"deliveries were 〜 → 配達は「遅らされた」→ 受け身 were delayed。"},
+ {bl:2,q:P6Q,c:["temporarily","temporary","temporariness","temporaries"],a:0,ex:"was 〜 stored の間で、動詞 stored を説明 → 副詞 temporarily(一時的に)。"},
+ {bl:3,q:P6Q,c:["Our staff checked every crate before it left the depot.","Dock Road will be closed again next month.","We are hiring night staff for our new depot.","Please pay your invoice within 30 days."],a:0,ex:"「荷物を守るために一晩保管した」→「出す前に全部の木箱を確かめた」が流れに合う(安心させる文)。来月また通行止め、は文書2と合わず、流れにも合わない。"},
+ {bl:4,q:P6Q,c:["In addition","For example","Otherwise","Nevertheless"],a:0,ex:"おわびに「加えて」割引をする → In addition。逆の流れ(Nevertheless)や例(For example)ではない。"},
+ {q:"According to the city schedule, what is true about the work on Dock Road?",c:["Trucks could still use the road.","It took place in March.","It replaced streetlights.","It closed the road for a week."],a:0,ev:["b1","b3"],ex:"Dock Road will remain open to trucks → トラックは通れた。工事は4月20〜24日の水道管。"},
+ {q:"Why is the explanation in the notice doubtful?",c:["There was no road work on Dock Road in March.","The festival was held in March.","The notice was signed by the president.","The depot was closed on March 23."],a:0,ev:["b2","c1"],ex:"Dock Road の工事は4月(文書2)、3月に通行止めの申請も許可もない(文書3)→ 3月の遅れを道路工事のせいにするのは事実と合わない。"}],
+ deduce:[{"q":"クレイン社のお知らせの説明について、正しいのはどれか。","c":["3月に Dock Road の工事はなく、説明は事実と合わない","工事のせいで、木箱が海に落ちた","7月の祭りのせいで遅れた","説明は正しく、遅れは本当に工事のせいだった"],"a":0,"ex":"工事は4月20〜24日(文書2)、3月の通行止めはない(文書3)。手がかり「市の道路工事の予定」「止めたのは Main Street だけ」とも合う。"},{"q":"このお知らせが、まったくふれていない大事な事実はどれか。","c":["木箱が2箱、足りなかったこと","荷物を一晩、集積所に置いたこと","配達が遅れたこと","次の配送を割り引くこと"],"a":0,"ex":"「遅れた」「一時的に保管した」とは書いているが、木箱が足りなかったことは一言もない。言いかえで、いちばん大事な事実から目をそらしている。"},{"q":"お知らせを出した部署から、考えられることはどれか。","c":["夜の集積所の担当者が、不足から目をそらそうとしている","社長が自分で書いて、全部を説明した","市役所がクレイン社に代わって書いた","マシンワークスがお知らせを頼んだ"],"a":0,"ex":"署名は「集積所 夜間業務部」(文書1)。木箱が消えるのはいつも夜の集積所。夜の担当が、うその理由で不足から目をそらそうとしていると考えられる。"}]},
+x4:{tr:"文書1:ラッキーズの貸し出しと予約の記録(3月23日 LP-200 デール・フーパー、運転免許証のコピーあり/5月4日午後7時 LP-200 予約 デール・フーパー)。文書2:クレイン社の職員名簿(デール・フーパー=集積所の夜勤の監督・内線214、リサ・グラント=夜勤の監督(1週おき)・内線215、ビクター・クレイン=社長)。文書3:配送アプリの記録(3月24日午後11時48分、利用者 dhooper:「例の分のラベルは替えた」全員に送信、11時49分に削除)。",
+ docs:[{"k":"Record","t":"Lucky's Hardware — Rentals and Reservations: LP-200 Label Printer","p":[{"tb":[["Date","Status","Customer","ID"],["{{a1|Mar 23}}","Returned Mar 25","{{a2|Dale Hooper}}","Driver's license (copy on file)"],["{{a3|May 4, 7:00 p.m.}}","{{a4|Reserved}}","{{a5|Dale Hooper}}","—"]]}]},{"k":"Directory","t":"Crane Logistics — Staff Directory (Dock Road Depot)","p":[{"tb":[["Name","Position","Extension"],["Victor Crane","President","201"],["{{b1|Dale Hooper}}","{{b2|Night Supervisor}}","214"],["{{b3|Lisa Grant}}","{{b4|Night Supervisor (alternate weeks)}}","215"],["Ben Lowe","Day Supervisor","220"]]},"{{b5|Delivery app accounts use the first initial and last name (e.g., vcrane).}}"]},{"k":"Message log","t":"Crane Delivery App — Message Log (recovered)","p":["{{c1|Mar 24, 11:48 P.M. — user dhooper (to: ALL): \"Labels on those ones are switched.\"}}","{{c2|Mar 24, 11:49 P.M. — message deleted by user dhooper.}}"]}],
+ qs:[{q:"What is indicated about the rental on May 4?",c:["It has been booked in advance.","It was paid for in cash.","It was canceled by the store.","It is for a different printer."],a:0,ev:["a3","a4"],ex:"Status=Reserved(予約ずみ)→ 前もって予約されている(booked in advance)。"},
+ {q:"What is Ms. Grant's position?",c:["She is a night supervisor who works every other week.","She is the president's assistant.","She is the day supervisor.","She works at Lucky's Hardware."],a:0,ev:["b3","b4"],ex:"Night Supervisor (alternate weeks)=1週おきの夜勤の監督 → every other week。"},
+ {q:"In the message log, the phrase \"those ones\" most likely refers to",c:["certain crates at the depot","the delivery slips","the night-shift staff","the label printers at Lucky's"],a:0,ev:"c1",ex:"ラベルを替えた「例の分」=特定の木箱。手がかり「消されたメッセージ」とも同じ文。"},
+ {q:"Who most likely sent the message at 11:48 P.M.?",c:["The night supervisor listed at extension 214","The president of Crane Logistics","The day supervisor","A clerk at Lucky's Hardware"],a:0,ev:["b1","b5","c1"],ex:"アカウント名は名の頭文字+姓(文書2)。dhooper=Dale Hooper=夜勤の監督(内線214)。"},
+ {q:"What do the first and third documents together suggest?",c:["The person who rented the printer also sent the message.","The message was sent before the printer was rented.","Ms. Grant rented the printer.","The printer was never used."],a:0,ev:["a1","a2","c1"],ex:"3月23日にフーパーが印刷機を借り(文書1)、24日夜に dhooper が「ラベルは替えた」と送った(文書3)→ 同じ人物。"}],
+ deduce:[{"q":"ラベル印刷機を借り、ラベルを替えていたのはだれか。","c":["夜勤の監督デール・フーパー","夜勤の監督リサ・グラント","社長ビクター・クレイン","昼の監督ベン・ロウ"],"a":0,"ex":"身分証はデール・フーパー(文書1)、アカウント dhooper のメッセージ(文書3)、彼は夜勤の監督(文書2)。手がかり「送り主のアカウント」「夜勤のアカウント」とも一致する。"},{"q":"書類から、次に起きそうなことはどれか。","c":["5月4日の週の夜に、また木箱がねらわれる","フーパーがラッキーズで働きはじめる","クレイン社が集積所を閉める","マシンワークスが注文をやめる"],"a":0,"ex":"5月4日の夜に、同じ人が同じ印刷機を予約している(文書1)。手がかり「身分証のコピー」とも合う。"},{"q":"まだ書類で証明できていないことはどれか。","c":["消えた木箱を、だれに売ったのか","だれがラベル印刷機を借りたか","メッセージがいつ送られたか","フーパーの役職"],"a":0,"ex":"借りた人・送った人・役職は書類でつながった。しかし、木箱の行き先(だれが買ったか)はまだどこにも書かれていない。次のステージの調べになる。"}]},
+chat4:{tr:"編集部のオンラインチャット(4人)。ノラ:今朝10時の開札をだれが取材する? ティム:11時まで議会。カーラ:行く、写真の人も? ノラ:デヴに頼んで。デヴ:参加する、何時? カーラ:10時開始だが早く埋まるので9時半。ティム:ハーバー・ポイントが今日の午後、入札額を変えたそうだ。初めてのこと。ノラ:カーラ、公式に理由を聞いて。カーラ:了解。",
+ docs:[{"k":"Online chat discussion","p":["{{a1|Nora Blake (8:02 A.M.): The city opens the waterfront bids this morning at 10. Who can cover it?}}","{{a2|Tim Ochoa (8:03 A.M.): I'm at the council meeting until 11.}}","{{a3|Kara Singh (8:04 A.M.): I'll go. Should I bring a photographer?}}","{{a4|Nora Blake (8:05 A.M.): Ask Dev. He's been wanting a front-page shot.}}","{{a5|Dev Morgan (8:07 A.M.): Count me in. What time should we be there?}}","{{a6|Kara Singh (8:08 A.M.): The opening starts at 10, but the hall fills up early. Let's say 9:30.}}","{{a7|Tim Ochoa (8:10 A.M.): FYI, Harbor Point just told me they changed their bid yesterday afternoon. In twenty years of city bids, they've never done that. That's a first.}}","{{a8|Nora Blake (8:11 A.M.): Interesting. Kara, ask them why — on the record.}}","Kara Singh (8:12 A.M.): Will do."]}],
+ qs:[{q:"What is the discussion mainly about?",c:["Planning coverage of an event","Choosing a new photographer","Preparing a bid for the city","Rescheduling a council meeting"],a:0,ev:"a1",ex:"明日の開札を「だれが取材するか」の相談 → 出来事の取材の計画。"},
+ {q:"Why is Mr. Ochoa unable to attend the opening?",c:["He will be at another meeting.","He is on vacation.","He is writing a different story.","He does not have a press pass."],a:0,ev:"a2",ex:"I'm at the council meeting until 11 → 開札(10時)の時間は別の会議に出ている。"},
+ {q:"At 8:07 A.M., what does Mr. Morgan mean when he writes, \"Count me in\"?",c:["He agrees to take part.","He wants to count the bids.","He thinks the hall is too small.","He will arrive later than the others."],a:0,ev:["a4","a5"],ex:"写真の人として頼まれて(a4)「Count me in」→ 参加する、の意味。"},
+ {q:"What time will Ms. Singh most likely arrive at the hall?",c:["At 9:30 A.M.","At 10:00 A.M.","At 11:00 A.M.","At 8:12 A.M."],a:0,ev:"a6",ex:"Let's say 9:30(9時半にしよう)。10時は開札の開始。"},
+ {q:"At 8:10 A.M., what does Mr. Ochoa imply when he writes, \"That's a first\"?",c:["Harbor Point has never changed a bid before.","Harbor Point won the bid for the first time.","The city has never opened bids in public.","He is the first to hear about the bid opening."],a:0,ev:"a7",ex:"直前の「20年間、一度もそんなことはしなかった」を受けて That's a first(初めてのことだ)→ これまで入札額を変えたことがない。"},
+ {q:"What does Ms. Blake ask Ms. Singh to do?",c:["Get an official explanation from Harbor Point","Take photographs of the bids","Attend the council meeting","Write the story by 11 A.M."],a:0,ev:"a8",ex:"ask them why — on the record → 理由を公式に(名前を出して)聞く → 公式の説明をもらう。"}]},
+jobs3:{tr:"文書1:マシンワークスの求人(新工場の工事の調整役。建設のプロジェクト管理5年以上は必須、公共の入札の手続きにくわしいことは尚可、スペイン語は加点。5月30日までに履歴書と照会先2人。面接は6月8〜10日、10日は最終候補者の現地見学。工事は6月に市が港の契約を決めてから)。文書2:エレナ・ルイスの応募メール(シーゲート社で7年プロジェクト管理、市の入札の書類を作ってきた、スペイン語が話せる、予告期間のため6月15日から働ける、6月9日までボストンにいるので面接はオンラインを希望)。文書3:面接の予定表(6月8日10時 ルイス・オンライン、6月10日 現地見学)。",
+ docs:[{"k":"Job advertisement","t":"Harbor Hill Machine Works — Construction Project Coordinator","p":["Harbor Hill Machine Works is seeking a Construction Project Coordinator for our new plant. {{a1|Construction will begin once the city awards the waterfront contract in June.}}","{{a2|Requirements: at least five years of experience in construction project management.}} {{a3|Familiarity with public bidding procedures is preferred.}} {{a4|Knowledge of Spanish is a plus.}}","{{a5|To apply, send a résumé along with two references to hr@hhmw.com by May 30.}} {{a6|Interviews will be held June 8–10. On June 10, finalists will tour the construction site.}}"]},{"k":"E-mail","h":[["From","Elena Ruiz"],["To","hr@hhmw.com"],["Date","May 22"],["Subject","Application: Construction Project Coordinator"]],"p":["Dear Hiring Manager,","I am writing to apply for the position of Construction Project Coordinator. {{b1|For the past seven years, I have managed building projects at Seagate Partners,}} {{b2|where I also prepared our bids for several city contracts.}} {{b3|I am fluent in Spanish.}}","{{b4|Because of my notice period, I would be able to start on June 15.}} {{b5|I will be in Boston until June 9 for prior commitments, so I would be grateful if my interview could be held online.}} My résumé and references are attached.","Sincerely,\nElena Ruiz"]},{"k":"Schedule","t":"Interview Schedule — Construction Project Coordinator","p":[{"tb":[["Date","Time","Candidate","Format"],["{{c1|June 8}}","{{c2|10:00 A.M.}}","{{c3|E. Ruiz}}","{{c4|Online}}"],["June 8","2:00 P.M.","D. Kim","In person"],["June 9","11:00 A.M.","M. Novak","In person"],["{{c5|June 10}}","9:00 A.M.","{{c6|Finalists}}","{{c7|Site tour}}"]]}]}],
+ qs:[{q:"What is NOT a requirement for the position?",c:["Speaking Spanish","Five years of project management","Sending two references","Applying by May 30"],a:0,ev:["a2","a4","a5"],ex:"スペイン語は a plus(加点)で必須ではない。5年の経験・照会先2人・5月30日の締め切りは必要。"},
+ {q:"What is suggested about Ms. Ruiz?",c:["She has the preferred qualification for the job.","She has worked at Machine Works before.","She lives in Harbor Hill.","She has less experience than required."],a:0,ev:["a3","b2"],ex:"市の入札の書類を作ってきた(文書2)→ 尚可の条件「公共の入札の手続きにくわしい」(文書1)を満たす。経験7年は5年以上で十分。"},
+ {q:"In the e-mail, the word \"commitments\" in paragraph 2, line 2, is closest in meaning to",c:["obligations","promises of marriage","donations","beliefs"],a:0,ev:"b5",ex:"prior commitments=前からの予定・用事 → obligations(しなければならないこと)。"},
+ {q:"What is indicated about Ms. Ruiz's interview?",c:["It was arranged according to her request.","It will take place in Boston.","It is scheduled for the afternoon.","It will be held during the site tour."],a:0,ev:["b5","c1","c4"],ex:"オンラインを希望(文書2)→ 予定表で6月8日・Online(文書3)。希望どおりに組まれた。"},
+ {q:"If Ms. Ruiz becomes a finalist, what problem might she face?",c:["She might not be able to join the site tour in person on June 10.","She cannot start work until July.","She has not sent her references.","She does not speak Spanish."],a:0,ev:["a6","b5","c5"],ex:"最終候補者は6月10日に現地見学(文書1・3)。ルイスは6月9日までボストン(文書2)。10日に間に合うかが問題になりうる。開始は6月15日、照会先は添付ずみ。"}]},
+letter6:{tr:"市役所から港の近くの店主への手紙(Part 6)。港の3番桟橋のまわりの再開発がはじまる。地元の店への混乱を最小限にするための取り組みを知らせる。7月の工事開始までに、ベイ・ストリートに仮の駐車場ができている。お客が店に来られるよう、案内の看板を立てる。それに応じて、工事は夜と週末に集中させる。質問はホットラインへ。",
+ docs:[{"k":"Letter","h":[["From","Office of the Deputy Mayor, City of Harbor Hill"],["To","Business Owners, Pier 3 Area"],["Date","June 2"]],"p":["{{w1|Dear Business Owner,}}","As you may be aware, the City of Harbor Hill will soon begin redeveloping the area around Pier 3. We are writing to inform you of the steps we are taking to [[1]] disruption to local businesses.","By the time construction begins in July, a temporary parking area [[2]] on Bay Street. [[3]] These signs will direct customers to every shop that remains open during the work.","We understand that most of your customers visit on weekday afternoons. [[4]], heavy construction will be scheduled mainly for nights and weekends.","If you have any questions, please call our business hotline at 555-0199.","Sincerely,\nLydia Vance, Deputy Mayor"]}],
+ qs:[{bl:1,q:P6Q,c:["minimize","maximize","minimal","minimum"],a:0,ex:"steps … to 〜 disruption(混乱を〜するための取り組み)→ minimize(最小限におさえる)。to のあとは動詞なので minimal・minimum は×、maximize は逆。"},
+ {bl:2,q:P6Q,c:["will have been completed","has been completed","completes","was completing"],a:0,ex:"By the time+現在形(未来の時点)→ 主文は未来完了。駐車場は「完成させられる」→ 受け身 will have been completed。"},
+ {bl:3,q:P6Q,c:["We will also put up signs along the construction fence.","Parking on Bay Street will be free for residents only.","The redevelopment plan was approved last year.","Most shops will close for the summer."],a:0,ex:"直後の These signs(これらの看板)がさすものが必要 → 看板を立てる文。店が夏に閉まる、は「開いている店へ案内する」と合わない。"},
+ {bl:4,q:P6Q,c:["Accordingly","Otherwise","In contrast","For instance"],a:0,ex:"お客は平日の午後に来る → それに応じて、工事は夜と週末に → Accordingly(それに応じて)。"},
+ {q:"For whom is the letter most likely intended?",c:["Owners of shops near Pier 3","Construction workers","City council members","Hotel guests"],a:0,ev:"w1",ex:"To: Business Owners, Pier 3 Area → 3番桟橋の近くの店主。"}]},
+article9:{tr:"ガゼットの記事。ハーバー・ポイント社の社長ジュリア・ヘイルが、ブルーバードで港の再開発について講演。会社は計画を「お金の面でしっかりしている」と説明。入札の最終額の決め方については明かさなかった。講演のあと、地元の店主たちが、工事中の客足を心配した。ヘイルは、市と協力して看板と仮の駐車場を用意すると約束。開札は5月28日、市議会の決定は6月の予定。",
+ docs:[{"k":"Article","t":"Developer Shares Vision for Pier 3","p":["{{h1|HARBOR HILL — Julia Hale, president of Harbor Point Developers, spoke to a full house at Bluebird Books & Café on Thursday evening about her company's plan to redevelop the area around Pier 3.}} [1]","{{a1|Ms. Hale described the plan, which includes shops, a public boardwalk, and 120 apartments, as \"financially sound and good for the whole town.\"}} {{a2|However, she declined to disclose how her company had calculated its final bid.}} [2]","{{a3|After the talk, several local shop owners raised concerns about losing customers during construction.}} {{a4|Ms. Hale promised to work with the city to provide signs and temporary parking.}} [3]","{{a5|The city will open the sealed bids on May 28, and the council is expected to make its final decision in June.}} [4]"]}],
+ qs:[{q:"What is the article mainly about?",c:["A talk about a redevelopment plan","The opening of a new bookstore","A change in city parking rules","A dispute between two shop owners"],a:0,ev:"h1",ex:"第1段落:ヘイル社長が港の再開発の計画について講演した → 講演の記事。"},
+ {q:"In paragraph 2, line 2, the word \"sound\" is closest in meaning to",c:["reliable","noisy","complete","famous"],a:0,ev:"a1",ex:"financially sound=お金の面でしっかりした → reliable(信頼できる)。「音」の意味ではない。"},
+ {q:"What is NOT mentioned as part of the plan?",c:["A hotel","Shops","A public boardwalk","Apartments"],a:0,ev:"a1",ex:"計画にふくまれるのは shops・a public boardwalk・120 apartments。ホテルはない。NOT問題は選択肢を1つずつ照らす。"},
+ {q:"What did Ms. Hale refuse to share?",c:["How her company decided on its final bid","The number of apartments","The date of the bid opening","Her plans for temporary parking"],a:0,ev:"a2",ex:"declined to disclose how her company had calculated its final bid → 最終の入札額の決め方を明かさなかった(decline → refuse の言いかえ)。"},
+ {q:INSQ+"\n\"This answer drew murmurs from the audience.\"",c:["[1]","[2]","[3]","[4]"],a:1,ins:2,ex:"This answer(この答え)がさすのは、直前の「入札額の決め方は明かさなかった」という答え → [2]。"}]},
+x6:{tr:"文書1:開札の要約(ハーバー・ポイント 12,900,000ドル 5月27日午後4時58分に出し直し・元は5月20日に13,400,000ドル/ベイビュー 12,920,000ドル 5月27日午後3時15分/シーゲート 13,150,000ドル 5月26日。締め切り前なら取り下げて出し直せる)。文書2:調達課のメールの記録(5月27日午後4時31分、O. プライスが自分の個人アドレスへ、件名「fyi」、添付「BV_summary.pdf」、本文「As discussed.」)。文書3:ハーバー・ポイントの送り状(5月27日。今日の午後、市場の状況を見直した結果、修正した入札を出す)。",
+ docs:[{"k":"Summary","t":"City of Harbor Hill — Pier 3 Redevelopment: Bid Opening Summary (May 28, 10:00 A.M.)","p":[{"tb":[["Bidder","Amount","Submitted"],["{{a1|Harbor Point Developers}}","{{a2|$12,900,000 (revised)}}","{{a3|May 27, 4:58 P.M.}}"],["{{a4|Bayview Construction}}","{{a5|$12,920,000}}","{{a6|May 27, 3:15 P.M.}}"],["Seagate Partners","$13,150,000","May 26, 11:00 A.M."]]},"{{a7|Note: Harbor Point Developers' original bid of $13,400,000 (submitted May 20) was withdrawn on May 27.}} {{a8|Bids may be withdrawn and resubmitted prior to the deadline of 5:00 P.M. on May 27.}}"]},{"k":"E-mail record","t":"Purchasing Office — Outgoing Mail Log (extract)","p":[{"tb":[["Sent","From","To","Subject","Attachment"],["{{b1|May 27, 4:31 P.M.}}","{{b2|O. Price (Purchasing)}}","{{b3|o.price.home@mailbox.net (personal)}}","fyi","{{b4|BV_summary.pdf}}"]]},"Message text: {{b5|\"As discussed.\"}}"]},{"k":"Letter","h":[["From","Harbor Point Developers"],["To","Purchasing Office, City of Harbor Hill"],["Date","May 27"],["Re","Revised bid — Pier 3 Redevelopment"]],"p":["To whom it may concern:","{{c1|After further review of market conditions this afternoon, we have withdrawn our earlier bid and are pleased to submit the enclosed revised bid.}} We remain fully committed to the success of the Pier 3 project.","Sincerely,\nJulia Hale, President"]}],
+ qs:[{q:"Which company submitted the lowest bid?",c:["Harbor Point Developers","Bayview Construction","Seagate Partners","The City of Harbor Hill"],a:0,ev:["a2","a5"],ex:"12,900,000ドル(ハーバー・ポイント)が最低。ベイビューは12,920,000ドル。"},
+ {q:"By how much did Harbor Point Developers lower its bid?",c:["$500,000","$20,000","$250,000","$1,000,000"],a:0,ev:["a2","a7"],ex:"元は13,400,000ドル、修正後は12,900,000ドル → 50万ドル下げた。2万ドルはベイビューとの差。"},
+ {q:"According to the summary, what is true about withdrawing a bid?",c:["It is allowed before the deadline.","It is never allowed.","It requires approval from the council.","It must be done in person."],a:0,ev:"a8",ex:"Bids may be withdrawn and resubmitted prior to the deadline → 締め切り前なら認められている(だから規則違反は「出し直し」ではなく、情報のもれ)。"},
+ {q:"What reason does Harbor Point give for changing its bid?",c:["It looked at market conditions again.","Its costs went up.","The city asked for a lower price.","It made a mistake in its first bid."],a:0,ev:"c1",ex:"After further review of market conditions this afternoon → 今日の午後、市場の状況を見直した。"},
+ {q:"What happened 27 minutes before Harbor Point submitted its revised bid?",c:["A file about Bayview's bid was sent to a personal e-mail address.","Bayview submitted its bid.","The bids were opened in public.","Harbor Point withdrew its original bid by phone."],a:0,ev:["a3","b1","b3","b4"],ex:"修正は午後4時58分(文書1)。その27分前の4時31分に、プライスが BV_summary.pdf(BV=ベイビュー)を個人のアドレスへ送っている(文書2)。"}],
+ deduce:[{"q":"入札の金額をもらしたのは、だれか。","c":["調達課のオーウェン・プライス","ベイビュー社の社長","ヴァンス副市長","ガゼットのノラ記者"],"a":0,"ex":"ベイビューの封筒を受け取ったのはプライス(手がかり「封筒を受け取ったのは」)、4時20分に彼のカードで記録室が開き(手がかり「入館の記録」)、4時31分に BV_summary を個人アドレスへ送った(文書2)。"},{"q":"決め手になる時刻の順番として、正しいものはどれか。","c":["3時15分 封筒を受け取る → 4時20分 記録室 → 4時31分 メール → 4時58分 出し直し","4時58分 出し直し → 4時31分 メール → 3時15分 封筒","5月26日 シーゲート → 5月28日 開札 → 5月20日 最初の入札","4時20分 記録室 → 3時15分 封筒 → 4時58分 出し直し"],"a":0,"ex":"ベイビューの封筒が届いて(3:15)、プライスが記録室に入り(4:20)、中身を個人アドレスへ送り(4:31)、27分後にハーバー・ポイントが2万ドルだけ安く出し直した(4:58)。順番が、情報の通り道を示している。"},{"q":"市がとるべき対応として、最も筋の通るものはどれか。","c":["ハーバー・ポイントの出し直しを無効にし、入札をやり直す","いちばん安いので、ハーバー・ポイントと契約する","ベイビューの入札だけを無効にする","入札をやめて、何もしない"],"a":0,"ex":"封は開札まで開けてはならない(手がかり「入札の公告」)。情報がもれた入札は公平ではない(impartial でない)ので、出し直しを無効にして、公平な形でやり直すのが筋。"}]}
 };
 
 /* ============================================================
@@ -3546,11 +3742,106 @@ addMissions('boss',[
 
 /*HUB_GAME メイン画面(外伝と同じしくみ:地図に依頼主を出し、オフィスと講義を同じ舞台で切りかえる)*/
 var MAIN_VIEW='map', LECT_WHO='finch';
-var HUB_PAGES=[['note','要点ノート'],['words','単語帳'],['lab','練習ラボ'],['shop','備品']];   // 舞台のタブに並べる画面(単語帳はこのゲームで足した)
+var HUB_PAGES=[['board','🧩 推理ボード'],['note','要点ノート'],['words','単語帳'],['lab','練習ラボ'],['shop','備品']];   // 舞台のタブに並べる画面(単語帳はこのゲームで足した)
 var PASTQ={};   // 診断士の過去問の札は、このゲームでは使わない
 function officeTabN(){return 'フィンチ探偵事務所(オフィス)';}
 var SELF_BLD='finch', EV_BOSS=['finch','フィンチ所長'];
 /* 備品のイベント(外伝と同じしくみ:備品がそろうとイベントが起き、ふだんの依頼とは別の特別依頼が来る) */
+/* ============================================================
+   ステージ・手がかり・中ボス(2026-12-09 依頼主の方針)
+   ・ランクごとの「ステージ」に謎が1つ(STAGES)。町の人の依頼を解くと手がかり(CLUES[依頼のid])が手に入る。
+   ・🔑カギの手がかり(STAGES[].keys)がそろうと、地図に中ボス事件(STAGES[].boss)が出る。全部の依頼を片づける必要はない。
+   ・中ボス事件はふつうの依頼と同じ画面(MISSION にある。MISSIONS には入れない。b4 だけは MISSIONS の中で、m.boss の印)。
+     ゲーム★2以上・確認問題7割以上で合格 → 次のランクへ(昇格審査の代わり)。落ちたら依頼か定期点検を1件こなしてから受け直す(s.promoWait)。
+   ・900点の章:ランク6(伝説の探偵)。TOEIC模試(860)に合格すると進む。中ボス x6 のあと TOEIC模試 900(FINAL9)。
+   ============================================================ */
+function stageOf(r){return STAGES.filter(function(x){return x.r===r;})[0]||null;}
+function curStage(){return s?stageOf(s.rank):null;}
+function stageByBoss(id){return STAGES.filter(function(x){return x.boss===id;})[0]||null;}
+function stageByMission(id){return STAGES.filter(function(x){return x.keys.indexOf(id)>=0;})[0]||stageOf(CH[MISSION[id].ch].rank);}
+function clueGot(mid){return !!(s&&s.ms[mid]);}
+function keysGot(st){return st.keys.filter(clueGot).length;}
+function bossDoneId(id){return !!(id&&s&&s.boss&&s.boss[id]);}
+function bossReady(){var st=curStage();return !!(st&&keysGot(st)>=st.keys.length&&!bossDoneId(st.boss)&&s.promoWait<=0);}
+function nextRankName(st){return st.r<5?RANKS[st.r+1].n:'TOEIC 900';}
+function isKey(mid){return STAGES.some(function(x){return x.keys.indexOf(mid)>=0;});}
+function bossTag(){return '<span class="tag" style="background:#3A3A48">中ボス</span>';}
+function caseNo(m){return m.boss?'中ボス事件':(MISSIONS.indexOf(m)+1);}
+function clueHtml(mid,showFrom){var c=CLUES[mid],m=MISSION[mid];if(!c||!m)return '';var k=isKey(mid);
+  return '<div class="clue'+(k?' key':'')+'">'+(k?'<span class="ckey">🔑 カギ</span>':'')+'<b>'+esc(c.t)+'</b>'+esc(c.b)+(showFrom?'<div class="from">'+esc(m.t)+'('+esc(CAST[m.who].n)+')</div>':'')+'</div>';}
+function stageClueIds(st){var ids=st.keys.slice();MISSIONS.forEach(function(m){if(CLUES[m.id]&&CH[m.ch].rank===st.r&&ids.indexOf(m.id)<0&&!m.boss)ids.push(m.id);});return ids;}
+/* 中ボスの画面に出す「集めた手がかり」 */
+function boardMini(st,closed){var got=stageClueIds(st).filter(clueGot);return '<details class="cluepanel"'+(got.length&&!closed?' open':'')+'><summary>推理ボードの手がかり(集めたもの)('+got.length+')</summary>'+(got.length?got.map(function(id){return clueHtml(id,true);}).join(''):'<p class="small muted">まだ手がかりがありません。</p>')+'</details>';}
+function boardClues(si){var st=STAGES[si];return st?boardMini(st,true):'';}   // ゲームの中ではたたんでおく(書類を先に見せる)
+/* 地図の中ボスのピンと、アドバイスのボタン */
+function bossPin(list){if(!bossReady())return;var st=curStage(),m=MISSION[st.boss];
+  var it={act:'mis',v:m.id,col:'#3A3A48',t:m.t,sub:'中ボス事件 ・ 推理ボードの手がかりを使う',tag:bossTag(),lbl:'⚔',sp:true};
+  var p=list.filter(function(x){return x.who===m.who;})[0];if(p)p.items.unshift(it);else list.unshift({who:m.who,b:HOME[m.who]||SELF_BLD,items:[it]});}
+function bossAdvBtn(){if(!bossReady())return '';var m=MISSION[curStage().boss];return '<button class="abtn red" data-act="mis" data-v="'+m.id+'">'+'⚔ 中ボス事件:'+esc(m.t)+'</button>';}
+function bossTip(){var st=curStage();if(!st||bossDoneId(st.boss))return '';
+  if(keysGot(st)>=st.keys.length)return s.promoWait>0?'中ボス事件はまた今度。あと'+s.promoWait+'件、依頼か定期点検をこなしてから、もう一度挑みなさい。推理ボードの手がかりと、要点ノートの「よく間違える問題」を見直してね。':'カギの手がかりがそろったわね。地図に中ボス事件「'+esc(MISSION[st.boss].t)+'」が出ているわ。集めた手がかりを推理ボードで見直してから、挑みなさい。';
+  return '謎「'+esc(st.t)+'」:カギの手がかりはあと'+(st.keys.length-keysGot(st))+'つ。地図の🔑の依頼を解けば手に入るわ。全部の依頼を片づける必要はないの。';}
+/* 依頼の最初の画面の帯 */
+function missionBanner(m){
+  if(m.boss){var st=stageByBoss(m.id);return st?'<div class="bossban"><b>⚔ 中ボス事件</b> 謎「'+esc(st.t)+'」に決着をつける大事な事件です。<br>合格:ゲーム★2以上、かつ確認問題'+Math.ceil(m.qs.length*.7)+'/'+m.qs.length+'問以上。合格すると「'+esc(nextRankName(st))+'」へ進みます。書類のほかに、推理ボードの手がかり(集めたもの)も使います。</div>'+boardMini(st):'';}
+  if(!CLUES[m.id])return '';var st=stageByMission(m.id);if(!st||bossDoneId(st.boss)&&!isKey(m.id))return '';
+  return isKey(m.id)?'<div class="keyban">🔑 この依頼を解くと、謎「'+esc(st.t)+'」の<b>カギになる手がかり</b>が手に入ります。</div>':'<div class="keyban soft">🔎 この依頼を解くと、謎「'+esc(st.t)+'」の手がかりが手に入ります(カギではないが、推理の助けになる)。</div>';}
+/* 依頼の結果:手がかり・中ボスの合否 */
+function missionAfter(ms,m,gst,ok,prev,readyBefore){var R=ms.result;
+  if(!prev&&CLUES[m.id]&&!m.boss)R.clue=m.id;
+  var st=m.boss?stageByBoss(m.id):null;
+  if(st){var need=Math.ceil(m.qs.length*.7),pass=gst>=2&&ok>=need;R.boss={pass:pass,st:st};
+    if(pass){s.boss=s.boss||{};var first=!s.boss[m.id];s.boss[m.id]=1;s.promoWait=0;if(first&&s.rank===st.r&&st.r<5){s.rank++;ui.rankup=true;}R.boss.first=first;}
+    else s.promoWait=1;}
+  if(!readyBefore&&bossReady())R.bossNew=curStage().boss;}
+function missionAfterHtml(m,R){var o='';
+  if(R.clue)o+='<div class="small" style="margin-top:4px"><b>🔎 '+'手がかりを手に入れた'+'</b></div>'+clueHtml(R.clue,false);
+  if(R.bossNew)o+='<div class="bossban">'+'⚔ カギの手がかりがそろった! 地図に中ボス事件「'+esc(MISSION[R.bossNew].t)+'」が現れました。'+'</div>';
+  if(R.boss)o+='<div class="bossban">'+(R.boss.pass?'⚔ 中ボス事件、解決! 謎「'+esc(R.boss.st.t)+'」に決着がつきました。'+(R.boss.st.r===4?'<br>'+'これで、ハーバーヒル事件は解決。あとは TOEIC模試で、860点の力を証明するだけです。':R.boss.st.r===6?'<br>'+'アドバイスに「TOEIC模試 900」のボタンが出ました(40問・時間つき・37問以上で合格)。':''):'⚔ 中ボス事件は、まだ決着していません。合格はゲーム★2以上、かつ確認問題'+Math.ceil(m.qs.length*.7)+'/'+m.qs.length+'問以上。依頼か定期点検を1件こなしてから、もう一度挑めます。')+'</div>';
+  return o;}
+/* 推理ボード(舞台のタブ) */
+function renderBoard(){var o=topBar();
+  var h='<div class="wide"><h2 style="color:var(--blue);font-size:20px">🧩 推理ボード</h2><p class="small muted" style="margin:0">町の人の依頼を解くと、手がかりが集まります。🔑のカギの手がかりがそろうと、地図に中ボス事件が出ます(全部の依頼を片づける必要はありません)。中ボス事件に合格すると、次のステージ(ランク)へ進みます。</p>';
+  STAGES.forEach(function(x,i){var cur=s.rank===x.r,past=s.rank>x.r||bossDoneId(x.boss),lock=!cur&&!past;
+    if(lock&&(i>0&&!(s.rank>=STAGES[i-1].r)))return;
+    h+='<section class="stagebox'+(cur?' cur':'')+(lock?' lock':'')+'"><h3>'+'ステージ'+(i+1)+(x.r===6?'(900点の章)':'')+':'+(lock?'???':esc(x.t))+'</h3>';
+    if(lock){h+='<div class="small muted">まだ先のステージです</div></section>';return;}
+    h+='<div class="myst">'+esc(x.q)+'</div>';
+    x.keys.forEach(function(id){h+=clueGot(id)?clueHtml(id,true):'<div class="clue unk">'+(function(m){return '🔑 ??? ……依頼「'+esc(m.t)+'」('+esc(CAST[m.who].n)+')を解くと手に入る';})(MISSION[id])+'</div>';});
+    var others=stageClueIds(x).filter(function(id){return x.keys.indexOf(id)<0;}),gotO=others.filter(clueGot);
+    gotO.forEach(function(id){h+=clueHtml(id,true);});
+    var n=others.length-gotO.length;if(n>0)h+='<div class="tiny muted">'+'ほかの手がかり:あと'+n+'件(どの依頼にもあります)'+'</div>';
+    var bm=MISSION[x.boss];
+    h+='<div class="bossrow">'+bossTag()+'<b>'+esc(bm.t)+'</b><span class="tiny muted">'+'カギ '+keysGot(x)+'/'+x.keys.length+'</span>'+(bossDoneId(x.boss)?'<span class="ok">✓ 解決ずみ</span>':cur&&keysGot(x)>=x.keys.length?(s.promoWait>0?'<span class="tiny">'+'あと'+s.promoWait+'件、依頼か定期点検をこなしてから'+'</span>':'<span class="gold">中ボス事件に挑めます</span><button class="btn sm primary" data-act="mis" data-v="'+bm.id+'">挑む</button>'):'')+'</div>';
+    h+='</section>';});
+  return o+h+'</div>';}
+
+/* ============================================================
+   900点の章の依頼(2026-12-09)と、中ボス事件(MISSIONS には入れない)
+   ============================================================ */
+addMissions('adv',[
+{"id":"a1","who":"ellis","t":"市の公告の倒置","g":"p5","lv":{"set":"a1","sec":20},"story":["市役所が、港の再開発の入札の公告を図書館に貼ってほしいと持ってきたのだが……「Should you have any questions」「Had the bid arrived」と、ひっくり返った文ばかりでね。","900点の英文は、if が消えて語順が入れかわる。倒置と仮定法を、20秒で見抜けるかね。"],"me":"if がない、でも仮定の話……。主語の前に出た助動詞が、隠れた if の証拠です。","card":{"t":"倒置と仮定法(900点)","b":["Had S p.p. = If S had p.p.(過去の仮定)、Should S do = If S should do(万一〜なら)、Were S = If S were","否定・限定の語(Not until / Only after / Rarely / Never / Little)が文頭 → うしろは疑問文の語順","It is essential / important / necessary that S+動詞の原形、recommend / request / insist that S+原形(仮定法現在)","過去の条件+今の結果は混合の仮定法(If S had p.p., S would do now)"]},"qs":[{"q":"___ any of the bidders object to the schedule, the city will consider changing it.","c":[["Should","正解。If any of the bidders should object の倒置 → Should。"],["Had","Had のうしろは過去分詞。object(原形)と合わない。"],["Were","Were のうしろは to object などが必要。"],["Unless","unless のうしろは主語+動詞(any … objects)の形。"]],"p":"Should で始まる文は「万一〜なら」。公告や契約書でよく見るわ。"},{"q":"The council insisted that the bidding process ___ reviewed by an independent auditor.","c":[["be","正解。insist that S+原形(仮定法現在)→ be reviewed。"],["is","that 節は原形。is にしない。"],["was","過去形にしない。"],["being","being は入らない。"]],"p":"insist・recommend・request のあとの that 節は原形。主語が何でも同じよ。"}]},
+{"id":"a2","who":"patel","t":"ホテルの式典の案内状","g":"p5","lv":{"set":"a2","sec":20},"story":["再開発の起工式のパーティーを、うちのホテルが任されたのです。案内状の英語を、市役所の方が書いたのですが……","「Weather permitting」「Having reviewed」……分詞の文がこんなに多いと、お客さまに正しく伝わるか心配で。数の言葉も確かめてください。"],"me":"分詞の主語はだれか、数えられる名詞か。小さな語の形に、意味の証拠があります。","card":{"t":"分詞構文・数量詞・代名詞(900点)","b":["分詞構文:主語が「する」なら -ing、「される」なら過去分詞、先に終わったことは Having p.p.","決まった形:Weather permitting(天気がよければ)、Generally speaking、Given that 〜(〜を考えると)","each / every は単数、neither / either of A は単数、little / much は数えられない名詞、few / many は数えられる名詞","those who=〜する人々、with+名詞+分詞=〜しながら・〜して(付帯状況)"]},"qs":[{"q":"___ in 1925, the Seaview Hotel is one of the oldest buildings on the waterfront.","c":[["Built","正解。ホテルは「建てられた」→ 過去分詞の分詞構文。"],["Building","ホテルが何かを建てたことになる。"],["Having built","ホテルが建てた側になってしまう。"],["To build","目的の意味になり、文に合わない。"]],"p":"分詞構文の主語は、文の主語と同じ。ホテルは建てられた側ね。"},{"q":"Only a ___ guests have replied to the invitation so far.","c":[["few","正解。only a few+数えられる名詞の複数(guests)=ほんの少しの。"],["little","little は数えられない名詞に使う。"],["less","less は数えられない名詞の比較。"],["much","much は数えられない名詞に使う。"]],"p":"guests は数えられる。few か little かは、名詞が決めるのよ。"}]},
+{"id":"a3","who":"raj","t":"入札の書類の難語","g":"flash","lv":{"list":["expedite","contingency","provisional","discrepancy","reconcile","waive","solicit","tentative","procurement","prerequisite","consolidate","alleviate","substantiate","supersede","ascertain","culminate","forthcoming","intermittent","lucrative","meticulous","preliminary","stringent","unanimous","viable","disclose","incur","impartial","in lieu of","pursuant to","notwithstanding","oversight","defer"],"pick":12,"sec":9,"mode":"mix"},"story":["市役所の入館システムを作ったんだけど、入札の書類の英語がむずかしすぎてさ。procurement、stipulate、in lieu of……。","900点の単語は、契約書と公告に集まってるんだって? 一気に確かめよう。英語でも日本語でも出すよ。"],"me":"契約と公告の言葉。1語の意味がずれると、規則の意味が逆になります。","card":{"t":"900点の語彙(契約・公告・監査)","b":["procurement=調達、solicit bids=入札を募る、tentative / provisional=仮の、preliminary=予備の、forthcoming=近く出る","discrepancy=食いちがい、reconcile=照合して合わせる、substantiate=裏づける、ascertain=突き止める、oversight=見落とし","waive=免除する、incur=(費用を)こうむる、in lieu of=〜の代わりに、pursuant to=〜に従って、notwithstanding=〜にもかかわらず","stringent=厳しい、impartial=公平な、unanimous=満場一致の、viable=実現可能な、lucrative=もうかる、meticulous=入念な"]},"qs":[{"q":"The hotel agreed to ___ the late checkout fee because of the delay.","c":[["waive","正解。waive a fee=料金を免除する。"],["wave","wave=(手を)振る。つづりが似ているだけ。"],["wager","wager=賭ける。"],["weigh","weigh=重さをはかる・よく考える。"]],"p":"waive と wave。音は同じでも意味はまったく別よ。"},{"q":"___ the heavy rain, the groundbreaking ceremony went ahead as planned.","c":[["Notwithstanding","正解。notwithstanding=〜にもかかわらず(前置詞。despite と同じ)。"],["Nevertheless","nevertheless は副詞。うしろに名詞だけは続けられない。"],["Although","although のうしろは主語+動詞。"],["However","however は副詞。"]],"p":"notwithstanding は despite の固い言い方。契約書で見たら「にもかかわらず」よ。"}]},
+{"id":"a4","who":"sam","t":"見積書の前置詞","g":"p5","lv":{"set":"a4","sec":20},"story":["再開発の工事で、うちの店にも資材の見積もりの話が来たんだ。ところが、契約書の「upon receipt of」とか「in accordance with」が、どうも頭に入らなくてな。","前置詞ひとつで、支払いの日が変わるんだろ? 900点の決まり文句を、まとめて確かめてくれ。"],"me":"upon、under、on、without……。前置詞は小さくても、契約では日付とお金を決める証人です。","card":{"t":"前置詞の語法とコロケーション(900点)","b":["on the basis of / on behalf of / on the recommendation of、upon receipt of(受け取りしだい)、prior to(〜より前に)","under budget / under warranty / under construction / under review(〜中・〜の範囲内)","in accordance with / in compliance with / in lieu of / in light of(〜を考えて)","reach a decision、meet a deadline、place an order、be responsible for / be eligible for / be subject to(〜を受けることがある)"]},"qs":[{"q":"All prices in this estimate are ___ to change without notice.","c":[["subject","正解。be subject to change=変わることがある。"],["subjective","subjective=主観的な。"],["subjected","be subjected to は「(いやなことを)受けさせられる」。"],["subjecting","-ing は入らない。"]],"p":"subject to change。見積書の最後の行に、かならずあるわ。"},{"q":"The tools are still ___ warranty, so the repair will be free.","c":[["under","正解。under warranty=保証期間中。"],["in","in warranty とは言わない。"],["on","on warranty とは言わない。"],["with","with warranty は「保証つきで」だが、still とつながらない。"]],"p":"under warranty、under construction、under review。「〜の最中・〜の範囲内」の under よ。"}]}
+]);
+addMissions('p7x',[
+{"id":"p1","who":"nora","t":"記者たちのオンラインチャット","g":"file","lv":{"f":"chat4"},"story":["開札の日の朝、だれが取材に行くかを編集部のチャットで決めたの。4人のやりとりよ。","「Count me in」「That's a first」……短い一言の意図を、900点の速さで読んでみて。"],"me":"4人の会話は、だれの、どの発言への返事かを追うこと。名前と時刻が地図です。","card":{"t":"オンラインチャット(4人以上)","b":["だれが何を担当するかを、名前ごとに整理しながら読む(設問は特定の人について聞く)","意図の問題:Count me in(参加する)、That's a first(初めてのことだ)、Will do(そうします)、I'm on it(取りかかる)","時刻の問題は、約束(Let's say 9:30)と予定(Opening is at 10)を区別する","on the record=公式に(名前を出して)、off the record=非公式に"]},"qs":[{"doc":{"k":"Online chat","p":["Ken Ito (2:01 P.M.): The printer on the third floor is jammed again.","Lily Cho (2:02 P.M.): I'm on it.","Ken Ito (2:03 P.M.): Thanks. I need the report by three."]},"q":"At 2:02 P.M., what does Ms. Cho mean when she writes, \"I'm on it\"?","c":[["She will deal with the printer.","正解。I'm on it=今取りかかる。直前の「プリンターがまた詰まった」への返事。"],["She is standing on the printer.","文字どおりの意味ではない。"],["She has finished the report.","レポートを終えたとは言っていない。"],["She is on the third floor now.","場所を答えたのではない。"]],"p":"I'm on it は「まかせて、今やる」。チャット問題の常連よ。"},{"q":"Please ask Harbor Point to comment ___ the record.","c":[["on","正解。on the record=公式に(名前を出して)。"],["in","in the record とは言わない。"],["at","at the record とは言わない。"],["by","by the record とは言わない。"]],"p":"on the record と off the record。記者の英語ね。"}]},
+{"id":"p2","who":"turner","t":"新工場の求人と面接","g":"file","lv":{"f":"jobs3"},"story":["新しい工場の建設を任せる「工事の調整役」を募集したら、いい応募が来たんだ。","求人広告、応募のメール、面接の予定表。3つを重ねて、彼女に合う日程と条件を確かめてくれ。"],"me":"必須か、あれば尚可か。いつ来られるか。3つの書類の条件を、1本の線でつなぎます。","card":{"t":"トリプルパッセージ(求人・応募・日程)","b":["求人の条件は required(必須)と preferred / a plus(あれば尚可)を分ける。NOT問題の定番","応募メールの事実(経験年数・できること・都合)を、求人の条件と1つずつ照らす","日程表では、メールの希望(オンライン・〜以降)がどう反映されたかを見る(クロス問題)","notice period=退職までの予告期間、references=照会先、finalist=最終候補者、on-site=現地で"]},"qs":[{"q":"Applicants should submit a résumé ___ with two references.","c":[["along","正解。along with=〜といっしょに。"],["in addition","in addition to なら可。in addition with とは言わない。"],["besides","besides with とは言わない。"],["as well","as well as なら可。as well with とは言わない。"]],"p":"along with。応募の書類の定番ね。"},{"q":"Because of her ___ period, Ms. Ruiz cannot start until June 15.","c":[["notice","正解。notice period=(退職を伝えてから辞めるまでの)予告期間。"],["noticing","-ing は入らない。"],["notify","notify は動詞。"],["notable","notable=目立つ。"]],"p":"notice period。転職の Part 7 で、開始日の理由によく出るわ。"}]},
+{"id":"p3","who":"dottie","t":"市役所からの手紙","g":"file","lv":{"f":"letter6"},"story":["市役所から、港の工事についての手紙が届いたの。うちの店の前も工事になるらしくて。","でも穴だらけの英文で、どこに何が入るのかわからないのよ。Part 6 の900点版、やってみて。"],"me":"空所の文だけでは決まらない。前後の段落と時制の流れが、答えを指さしています。","card":{"t":"Part 6(900点):語彙・時制・文の挿入","b":["語彙の空所は、同じ品詞の選択肢から文脈で選ぶ(minimize disruption=混乱をおさえる)","By the time+現在形(未来)→ 主文は未来完了 will have p.p.","文の挿入は、直後の文の this / these / such がさすものがあるかで決める","接続副詞:Accordingly(それに応じて)・In the meantime(その間に)・Otherwise(さもないと)"]},"qs":[{"q":"By the time the new pier opens, the old warehouses ___ down.","c":[["will have been torn","正解。By the time+現在形(未来の時点)→ 未来完了。倉庫は「取りこわされる」→ 受け身 will have been torn。"],["will have torn","倉庫がこわす側になる。"],["have been torn","現在完了は未来の時点と合わない。"],["are torn","時の前後関係が表せない。"]],"p":"By the time のあとが未来の話なら、主文は will have p.p.。そしてここは受け身よ。"},{"q":"We will do everything we can to ___ the inconvenience to local businesses.","c":[["minimize","正解。minimize=最小限におさえる。"],["maximize","maximize=最大にする。逆の意味。"],["minimal","minimal は形容詞。to のあとは動詞。"],["miniature","miniature=小型の(形容詞・名詞)。"]],"p":"minimize the inconvenience。おわびの手紙の決まり文句よ。"}]},
+{"id":"p4","who":"ava","t":"講演会の記事","g":"file","lv":{"f":"article9"},"story":["ブルーバードで、ハーバー・ポイント社の社長の講演会を開いたの。ガゼットに記事が出たわ。","長い記事で、文の挿入も、同じ意味の語の問題もある。900点の長文、時間を測って読んでみて。"],"me":"長い記事は、段落ごとの役割をつかむこと。挿入する文の「This」が、どの段落を指しているかが鍵です。","card":{"t":"長い記事(900点):段落の役割・挿入・言いかえ","b":["第1段落=何が起きたか、中の段落=くわしい事情・引用、最後=これから。設問はこの順に出やすい","挿入の文の代名詞(This / Such a plan / They)が、直前の文の何をさすかで位置を決める","同じ意味の語の問題は、辞書の第一の意味ではなく、その文の中の意味で選ぶ(sound=しっかりした)","NOT問題は、選択肢を1つずつ本文に当てて、書かれていないものを選ぶ"]},"qs":[{"q":"The proposal was praised as financially ___ by several council members.","c":[["sound","正解。financially sound=お金の面でしっかりした。"],["noise","noise は名詞。"],["loud","loud=音が大きい。意味が合わない。"],["audible","audible=聞こえる。"]],"p":"sound には「しっかりした・健全な」の意味もある。900点の同じ意味の語の問題の定番よ。"},{"q":"Ms. Hale declined to ___ how her company had calculated its final bid.","c":[["disclose","正解。disclose=明らかにする。decline to disclose=明かすのをこばむ。"],["enclose","enclose=同封する。"],["dispose","dispose=処分する(of が必要)。"],["propose","propose=提案する。how … を目的語にとると意味が合わない。"]],"p":"disclose。入札の秘密をもらす、の話にもつながる言葉よ。"}]}
+]);
+function addBoss(ch,m){m.ch=ch;m.boss=1;MISSION[m.id]=m;if(m.me)ME[m.id]=m.me;(m.qs||[]).forEach(function(q,i){q.id=m.id+'-'+(i+1);q.mid=m.id;q.ch=ch;QS[q.id]=q;QLIST.push(q.id);});}
+addBoss('speed',{"id":"x1","who":"turner","t":"ターナー部長の呼び出し","g":"file","lv":{"f":"x1","board":0},"story":["取締役会が「日本の仕入れ先を変えるべきだ」と言いはじめた。決める前に、2箱がどこで消えたのかを知りたい。","港の記録と、うちの受け取りの報告を用意した。金曜の朝10時、私のオフィスに来てくれ。きみの読みを聞かせてほしい。"],"me":"封印は切られていなかった……。消えた場所は、記録と記録のすき間にあります。","card":{"t":"複数の記録を重ねる(第三者の記録)","b":["同じ物(コンテナ番号・日付)を手がかりに、2つ以上の記録を並べて、数や状態が変わった「区間」を探す","請求書は送った側の書類。自分の無実を自分の書類で証明することはできない。港の記録のような第三者の記録が強い","seal=封印、intact=無傷の・切られていない、release=引きわたす、next business day=翌営業日","時刻の条件(after 6 p.m. → next business day)は、Part 7 のクロス問題でよく使われる"]},"qs":[{"q":"The container was released to the carrier ___ its seal had been checked.","c":[["after","正解。うしろに主語+動詞(its seal had been checked)→ 接続詞 after。"],["despite","despite は前置詞。うしろに文は来ない。"],["during","during は前置詞(during the inspection)。"],["because of","because of のうしろは名詞。"]],"p":"空所のうしろに主語と動詞があれば接続詞。証拠は空所のうしろよ。"},{"q":"Please ___ a copy of the unloading record to your reply.","c":[["attach","正解。Please のあとは動詞の原形。attach A to B=AをBに添付する。"],["attachment","名詞は入らない。"],["attached","過去分詞は Please のあとに来ない。"],["attaching","-ing は入らない。"]],"p":"attach A to B。メールの英語の定番ね。"},{"q":"Containers released after 6 p.m. are delivered on the next ___ day.","c":[["business","正解。next business day=翌営業日。"],["busy","busy day=忙しい日。意味がちがう。"],["busily","副詞は名詞の前に来ない。"],["businesses","複数形の名詞は入らない。"]],"p":"next business day。土日をはさむと日付がずれるから、Part 7 で計算させられるわ。"},{"q":"The seal on the container was still ___ when it was unloaded at the port.","c":[["intact","正解。intact=無傷の・切られていない。"],["intent","intent=意図。"],["intake","intake=取り入れる量。"],["integral","integral=不可欠な。"]],"p":"intact。封印が intact なら、中身はさわられていない。今日の証拠の中心よ。"}]});
+addBoss('scan',{"id":"x2","who":"sam","t":"ラベルの謎","g":"file","lv":{"f":"x2","board":1},"story":["探偵さん、うちのラベル印刷機の貸し出しの記録を見てくれ。3月23日の夜に借りていった客、どうも気になるんだ。","クレイン社の「ラベルの決まり」の紙も手に入れた。黄色いラベルってのが、くさいんだよな。"],"me":"印刷機を借りた夜と、木箱が「特別な注文」になった夜。時刻が重なれば、手口が見えます。","card":{"t":"フォーム・規定・記録をつなぐ","b":["フォーム(申込書・契約書)は、欄の見出し(Rented / Due / Returned)で時刻を読み分ける","規定(rules / standard)は「must」「are not」の文が設問になりやすい。例外(except / unless)に注意","クロス問題は、2つの文書に共通する時刻・番号を探す(3月23日夜〜25日朝と、24日午後11時52分)","deposit=保証金、due=期日の、handle=扱う、illegible=読めない"]},"qs":[{"q":"All rented equipment must ___ by 9 a.m. on the due date.","c":[["be returned","正解。物が主語 → 受け身。must be+過去分詞。"],["return","印刷機が自分で帰ることになる。"],["returning","must のうしろは原形。"],["returned","must のうしろに過去分詞だけは来ない。"]],"p":"物が主語なら受け身。サムの店の注意書きと同じよ。"},{"q":"Crates with yellow labels are handled by the night supervisor ___.","c":[["himself","正解。「本人が」と強める再帰代名詞。"],["him","by the night supervisor him とは言えない。"],["his","所有格のうしろには名詞が必要。"],["he","主格は文の最後に置けない。"]],"p":"himself。「監督が自分で」。だれにも見せない理由が、ここにあるのかもしれないわ。"},{"q":"By the time the clerk checked the slip, the two crates ___ already ___ to another location.","c":[["had / been moved","正解。By the time+過去 → 過去完了。木箱は「移された」→ had been moved。"],["have / been moved","現在完了は過去の時点(checked)と合わない。"],["were / moving","木箱が自分で動いていたことになる。"],["had / moved","木箱が何かを動かしたことになる。"]],"p":"By the time のあとが過去なら、主文は過去完了。時制は時間の証人よ。"},{"q":"The renter's signature on the form was so ___ that no one could read the name.","c":[["illegible","正解。illegible=(字が)読めない。"],["illegal","illegal=違法の。"],["ineligible","ineligible=資格のない。"],["invisible","invisible=目に見えない。サインは見えている。"]],"p":"illegible と illegal、ineligible。似た形の語は Part 5 の大好物よ。"}]});
+addBoss('p6',{"id":"x3","who":"nora","t":"運送会社の言いわけ","g":"file","lv":{"f":"x3","board":2},"story":["クレイン社が、お客向けのお知らせを出したの。「3月の遅れは Dock Road の道路工事のせい」ですって。","市の工事の予定表と、ラミレス巡査からの返事もそろえたわ。記事にする前に、この言いわけを、文の一つひとつまで確かめて。"],"me":"「遅れた」「一時的に保管した」……。言いかえの裏に、書かれていない事実があります。","card":{"t":"お知らせの言いかえと、書かれていないこと","b":["Part 6 は、空所の前後の文と、文書全体の流れ(おわび → 理由 → 対応)で決める","言いわけの文は、事実を別の言葉に言いかえる(missing → delayed、moved → temporarily stored)","「この文書がふれていないこと」を問う問題(NOT)は、文書の目的と照らして考える","road work=道路工事、remain open=開いたままである、request / approve=申請する/許可する"]},"qs":[{"q":"We apologize for any inconvenience this delay may have ___.","c":[["caused","正解。may have+過去分詞=〜したかもしれない。cause inconvenience=迷惑をかける。"],["causing","have のうしろに -ing は来ない。"],["cause","have のうしろに原形は来ない。"],["causes","have のうしろに3人称単数の形は来ない。"]],"p":"We apologize for any inconvenience. おわびの決まり文句よ。"},{"q":"The work will be carried out at night so that the road can ___ open during the day.","c":[["remain","正解。remain open=開いたままである。"],["retain","retain=保つ(目的語が必要)。"],["restore","restore=元に戻す。"],["resume","resume=再開する。open と組まない。"]],"p":"remain+形容詞。stay open と同じ意味ね。"},{"q":"No road closures were ___ for Dock Road in March.","c":[["approved","正解。closure(通行止め)は「許可される」→ 受け身 were approved。"],["approval","名詞は入らない。"],["approving","were approving だと「通行止めが許可していた」。"],["approve","were のうしろに原形は来ない。"]],"p":"許可されたか、されなかったか。記録の英語は受け身が多いの。"},{"doc":{"k":"Notice","t":"Crane Logistics — Service Update","p":["Some deliveries during the week of March 23 were temporarily placed on hold. We thank our customers for their patience."]},"q":"The phrase \"placed on hold\" is closest in meaning to","c":[["stopped for a while","正解。on hold=保留・一時中止。placed on hold → stopped for a while。"],["carried carefully","運び方の話ではない。"],["canceled completely","temporarily(一時的に)なので、完全な中止ではない。"],["delivered early","早く届けたのではない。"]],"p":"on hold は「保留」。言いわけの英語は、いつもやわらかい言葉を選ぶのよ。"}]});
+addBoss('p7s',{"id":"x4","who":"ramirez","t":"身分証のコピー","g":"file","lv":{"f":"x4","board":3},"story":["サムの店が、レンタルのときに取っている身分証のコピーを、正式に警察に出してくれた。クレイン社の職員名簿と、配送アプリの記録もある。","3つの書類で、夜の男の名前がつながるはずだ。ただし、決めつけはいけない。書類が言っていることだけを言ってくれ。"],"me":"身分証の名前、職員名簿の役職、アプリのアカウント名。3つの点が、1本の線になります。","card":{"t":"3つの文書(トリプルパッセージ)のつなぎ方","b":["設問を先に読み、どの文書の情報が要るかを決める(1つで答えられる問題と、2つ以上を重ねる問題がある)","名前・番号・日付・アカウント名のように、文書をまたいで出てくる語が「つなぎ目」","意図の問題(what does … mean by \"those ones\")は、直前・直後の文脈から指すものを決める","決めつけない:書類が示すこと(suggest / indicate)と、示していないことを分ける"]},"qs":[{"q":"The man ___ rented the label printer showed a driver's license.","c":[["who","正解。先行詞が人(The man)で、うしろに主語がない → who。"],["whose","whose のうしろには名詞が必要。"],["which","which は物に使う。"],["what","what は先行詞をふくむので、The man のうしろには来ない。"]],"p":"先行詞が人で、主語が欠けていれば who。関係詞のバグ探しと同じね。"},{"q":"___ the printer had been reserved again, the police decided to watch the depot that night.","c":[["Since","正解。since=〜なので(理由の接続詞)。"],["Despite","despite は前置詞。うしろに文は来ない。"],["Unless","unless=〜でない限り。意味が合わない。"],["Although","although=〜だけれども。逆の流れではない。"]],"p":"since は「〜以来」だけじゃない。理由の since は Part 5 の定番よ。"},{"q":"The message, ___ at 11:48 p.m., was deleted one minute later.","c":[["sent","正解。メッセージは「送られた」→ 過去分詞が名詞をうしろから説明。"],["sending","メッセージが何かを送っていたことになる。"],["to send","to send だと「これから送る」の意味になる。"],["sends","動詞が2つになってしまう(was deleted がある)。"]],"p":"名詞を説明する分詞。される側なら過去分詞よ。"},{"doc":{"k":"Text messages","p":["Officer Ramirez (May 1, 4:10 P.M.): Sam says the printer is booked again for May 4.","Ms. Finch (May 1, 4:12 P.M.): Then we know when to watch.","Officer Ramirez (May 1, 4:13 P.M.): I'll need the chief's OK first."]},"q":"At 4:12 P.M., what does Ms. Finch most likely mean when she writes, \"Then we know when to watch\"?","c":[["They can plan to observe the depot on May 4.","正解。直前の「5月4日にまた予約」への返事 → その夜を見張ればよい。"],["They already watched the depot on May 1.","見張ったという話はない。"],["She wants to buy a new printer.","印刷機を買う話ではない。"],["She does not know the date yet.","日付はわかった、という意味。"]],"p":"意図の問題は、直前のメッセージへの返事として読む。いつもの手順よ。"}]});
+addBoss('p7x',{"id":"x6","who":"vance","t":"ウォーターフロントの入札","g":"file","lv":{"f":"x6","board":5},"story":["開札の結果、ハーバー・ポイント社が、ベイビュー社よりわずか2万ドル安くて1位になりました。でも、締め切りの2分前に金額を出し直していたのです。","開札の要約、調達課のメールの記録、ハーバー・ポイント社の送り状。市として、この入札を認めてよいのか。名探偵、書類で答えを出してください。"],"me":"3時15分、4時20分、4時31分、4時58分。時刻を並べると、封筒の中身が歩いた道が見えます。","card":{"t":"時刻の順で推理する(900点のトリプルパッセージ)","b":["記録(表)・メール・手紙の時刻を1本の時間の線に並べる。クロス問題は「何分前に何があったか」をよく聞く","送り状の理由(after further review of market conditions)は、ほかの記録と合うかを確かめる","金額の差を計算させる問題は、元の額と修正後の額を取りちがえない","withdraw=取り下げる、resubmit=出し直す、as discussed=話したとおり、attachment=添付ファイル"]},"qs":[{"q":"Bids may be withdrawn and resubmitted at any time ___ to the deadline.","c":[["prior","正解。prior to=〜より前に。"],["previous","previous to はまれで、ふつう prior to。"],["before","before to とは言わない。"],["earlier","earlier to とは言わない。"]],"p":"prior to。公告や規則の「〜より前に」は、ほぼこれよ。"},{"q":"___ the bid been opened in public as required, the leak would have been impossible.","c":[["Had","正解。If the bid had been opened … の倒置 → Had。主文の would have been が証拠。"],["Should","Should は未来の「万一」。過去の仮定には使わない。"],["Were","Were は今の仮定。been とつながらない。"],["If","If のあとは主語+had(If the bid had been)。the bid been とは続かない。"]],"p":"Had で始まって would have p.p. で受ける。900点の倒置の王道よ。"},{"q":"City employees are strictly prohibited from ___ bid information to anyone outside the office.","c":[["disclosing","正解。prohibit A from doing=Aが〜するのを禁じる。from のうしろは -ing。"],["disclose","前置詞 from のうしろに原形は来ない。"],["disclosed","過去分詞は入らない。"],["disclosure","名詞なら disclosing の代わりにはなるが、うしろに目的語(bid information)をとれない。"]],"p":"prohibit A from doing。前置詞のあとは動名詞。規則の英語の基本ね。"},{"doc":{"k":"Notice","t":"Pier 3 Redevelopment — Bid Protest","p":["Any bidder who believes the process was unfair may file a protest within five business days of the bid opening. Protests must be submitted in writing and must include supporting evidence."]},"q":"What is required of a bidder who files a protest?","c":[["Providing evidence in writing","正解。in writing(書面で)+supporting evidence(裏づける証拠)。"],["Attending a public hearing","公聴会の話はない。"],["Paying a fee","料金の話はない。"],["Filing within one day","5営業日以内。1日ではない。"]],"p":"must の文が設問になる。規則の文書の読み方は、ずっと同じよ。"}]});
+MISSION.b4.boss=1;MISSION.b4.lv.board=4;   // ハーバーヒル事件の真相は、ステージ5の中ボス
+/* ステージ(謎)と手がかり。keys=カギの手がかり(そろうと中ボス)。CLUES[依頼のid]={t,b} */
+var STAGES=[{"r":0,"boss":"x1","keys":["w1","w3","s3"],"t":"消えた2箱","q":"請求書は12箱、届いたのは10箱。2箱は、どこで消えたのか?"},{"r":1,"boss":"x2","keys":["g3","c3","c4"],"t":"ラベルの謎","q":"だれにも気づかれずに、2箱はどうやって荷物の中から消えたのか?"},{"r":2,"boss":"x3","keys":["i3","f2","f3"],"t":"運送会社の言いわけ","q":"「3月の遅れは道路工事のせい」というクレイン社の説明は、本当か?"},{"r":3,"boss":"x4","keys":["r4","r3","n2"],"t":"夜の男","q":"夜にラベル印刷機を借り、ラベルを替えていたのは、だれか?"},{"r":4,"boss":"b4","keys":["m3","m4","b1","b3"],"t":"ハーバーヒル事件の真相","q":"消えた木箱はどこへ行き、だれがもうけたのか? 町工場の無実を、書類で証明できるか?"},{"r":6,"boss":"x6","keys":["a1","a3","a4","p3"],"t":"ウォーターフロントの入札","q":"封をしたはずの入札の金額が、なぜライバルにもれたのか?"}];
+var CLUES={"w1":{"t":"夜のトラック運転手の話","b":"ダイナーの常連の運転手いわく「港に夜着いた荷物は、一晩クレイン社の集積所に置かれる。配達は次の朝さ」。"},"w2":{"t":"ロビーの夜の客","b":"ホテルの夜の受付によると、クレイン社の作業着の男が、深夜にロビーで「買い手」らしい人と会っていた。顔はよく見えなかった。"},"w3":{"t":"港の荷下ろしの記録","b":"港の記録では、3月24日に日本からのコンテナ HHX-1176 を降ろしたとき、封印は切られておらず中身は12箱。そのままクレイン社に引きわたされた。"},"w4":{"t":"急募の求人","b":"ガゼット紙に、クレイン社の「夜勤の倉庫係・急募、経験不問、現金払い」の広告。夜勤の人の入れかわりが激しいらしい。"},"s1":{"t":"集積所の明かり","b":"ペッパーを探して夜の港を歩いたら、火曜の夜中に、クレイン社の集積所の奥の区画だけ明かりがついていた。"},"s2":{"t":"安いベアリングのうわさ","b":"読書会の客が「港のそばの店で、輸入のベアリングがびっくりするほど安かった」と話していた。"},"s3":{"t":"12箱と10箱","b":"請求書は B-20 ベアリング12箱。マシンワークスに届いたのは10箱。届いたのは3月25日の朝で、クレイン社のトラックが運んできた。"},"s4":{"t":"港湾局の話","b":"フェリーの取材で港湾局に行ったら、「降ろした数と配達した数を照らし合わせる仕事は、クレイン社に任せている」と言われた。"},"g1":{"t":"図書館のコピー","b":"港の荷物のラベルの規格の本を、最近だれかが熱心にコピーしていった。利用カードの頭文字は D.H."},"g2":{"t":"夜勤明けの朝食","b":"3月25日の朝、夜勤明けのクレイン社の男が「特別な注文がうまくいった」と上機嫌で、みんなに朝食をおごっていた。"},"g3":{"t":"夜に借りられたラベル印刷機","b":"ラッキーズのラベル印刷機が、3月23日の夜に借りられ、25日の朝に返された。借りた客の作業着には CRANE の文字。"},"g4":{"t":"小さな会議室の予約","b":"3月の終わりに「ベイサイド・ツールズ」の名前で、ホテルの小さな会議室が1時間だけ予約されていた。"},"c1":{"t":"社名のない白いトラック","b":"フェリーの最終便のあと、社名のない白いトラックが Dock Road を集積所のほうへ走っていくのを、何度も見た。"},"c2":{"t":"祭りの新しい協賛","b":"ハーバー祭りのチラシの協賛に、ベイサイド・ツールズが新しく入っていた。急にお金回りがよくなったらしい。"},"c3":{"t":"木箱のラベル","b":"請求書によると、木箱には「B-20/町田製作所/マシンワークス行き」のラベルが貼られる。ラベルを替えれば、中身も行き先もわからなくなる。"},"c4":{"t":"予約表の連絡先","b":"会議室の予約表に、ベイサイド・ツールズ名義なのに、連絡先がクレイン社の集積所の内線番号になっている予約があった。"},"i1":{"t":"消されたメッセージ","b":"配送アプリのログで、クレイン社の夜勤の端末から「例の分のラベルは替えた」というメッセージが、まちがって全員に送られ、すぐ消されていた。"},"i2":{"t":"「遅れ」ではなく「保留」","b":"常連の運転手いわく、上からは記録に「遅れた(delayed)」ではなく「保留にした(on hold)」と書けと言われている。"},"i3":{"t":"市の道路工事の予定","b":"図書館にある市の広報によると、Dock Road の道路工事は4月20日〜24日の予定。3月には工事はなかった。"},"i4":{"t":"棚をふやす注文","b":"サムの店に、ベイサイド・ツールズから「ベアリングの棚を急いでふやしたい」という注文の電話があった。"},"f1":{"t":"毎回ちがう言い方","b":"ブルーバードの客が「港の運送会社が、遅れの理由を毎回ちがう言い方で説明してくる」とこぼしていた。"},"f2":{"t":"昼だけ受け取る","b":"4月から、マシンワークスは荷物を昼(朝7時〜午後4時)だけ受け取る。時間外に着いた荷物は、クレイン社の集積所で翌朝まで待つ。"},"f3":{"t":"止めたのは Main Street だけ","b":"警察が車を止めるのは、7月のハーバー祭りの土曜の Main Street だけ。Dock Road(集積所の前の道)は、3月に一度も止めていない。"},"f4":{"t":"広報の答え","b":"クレイン社の広報は、ノラの取材に「3月の遅れは、Dock Road の道路工事のせい」と答えた。"},"n1":{"t":"利用カードのサイン","b":"例の規格の本の利用カードのサインは、「D. Hooper」と読めた。"},"n2":{"t":"夜勤のアカウント","b":"配送アプリの夜勤の端末にログインしていたのは、毎回「night_sup」(夜勤の監督)のアカウントだった。"},"n3":{"t":"現金の領収書","b":"ホテルの会議室の料金は現金で払われ、領収書の宛名は「D. H.」だった。"},"n4":{"t":"足りないのは一晩置かれた荷物","b":"マシンワークスの報告書では、木箱が足りなかった配達は、どれも集積所に一晩置かれた荷物だった。"},"r1":{"t":"人払いのピザ","b":"3月24日の夜、クレイン社の夜勤から、ダイナーに「ピザ20枚、休憩室に届けて、現金で」という注文があった。職員を休憩室に集めるためか。"},"r2":{"t":"注文は倍に","b":"マシンワークスは工場の拡大で、B-20 の注文を倍にする予定。木箱が消え続ければ、損も倍になる。"},"r3":{"t":"送り主のアカウント","b":"まちがって全員に送られたメッセージの送り主のアカウント名は「dhooper」だった。"},"r4":{"t":"身分証のコピー","b":"レンタルには写真つき身分証が必要。3月23日にラベル印刷機を借りた客の身分証は「Dale Hooper」。しかも5月4日の夜にも予約が入っている。"},"m1":{"t":"取締役会の議題","b":"クレイン社の取締役会(5月)の議題に「夜勤の監督の勤務を5月から増やす」。だれがそれを求めたのかは書かれていない。"},"m2":{"t":"はがした跡","b":"レビューを書いたベッカーさんは、ベイサイド・ツールズで買ったベアリングの箱に、ラベルをはがした跡があったと言う。"},"m3":{"t":"2度目の不足","b":"5月6日の配送は16箱のうち14箱。荷物は集積所で一晩置かれ、朝7時5分に届いた。"},"m4":{"t":"18ドルのベアリング","b":"ベイサイド・ツールズで B-20 が1個18ドル。店員は「先週の特別な配送で入った」。在庫は80個=ちょうど2箱分。"},"b1":{"t":"集積所の記録簿","b":"数が合わない3月24日と5月5日の夜勤の監督は、どちらも D. Hooper。5月6日の「特別な注文」に社長の許可の記録はない。"},"b2":{"t":"桟橋の手紙","b":"集積所の職員の手紙:「日本の木箱は夜に7番区画へ移され、翌朝にはラベルが替わり、社名のないトラックが運んでいく。いつも火曜の夜」。"},"b3":{"t":"嵐はなかった","b":"クレイン社長は「嵐で海に落ちた」と言うが、3月20〜26日と5月1〜8日に嵐の警報はない。7番区画のかぎを持つのは夜勤の監督だけ。"},"a1":{"t":"入札の公告","b":"市の公告:「封をした入札は、5月28日午前10時に公開の場で開ける。それまで、だれも開けてはならない」。締め切りは5月27日午後5時。"},"a2":{"t":"ホテルのバーの祝杯","b":"5月27日の夜、ハーバー・ポイント社の副社長が、ホテルのバーで市役所の若い職員と祝杯をあげていた。"},"a3":{"t":"入館の記録","b":"ライトハウス・ラボが作った市役所の入館システムの記録:5月27日午後4時20分、調達課 O. プライスのカードで記録室のドアが開いた。"},"a4":{"t":"締め切り2分前の出し直し","b":"ハーバー・ポイント社は、5月27日午後4時58分、締め切りの2分前に、入札額を「修正」して出し直した。"},"p1":{"t":"ちょうど2万ドル","b":"ガゼットの記者たちのチャット:ハーバー・ポイントの入札額は、ベイビュー社よりちょうど2万ドル安かった。偶然にしてはでき過ぎ。"},"p2":{"t":"新工場の建設","b":"マシンワークスの新しい工場の建設は、この再開発の入札に勝った会社に任される予定。"},"p3":{"t":"封筒を受け取ったのは","b":"市役所の職員いわく「ベイビュー社の入札の封筒は、5月27日午後3時15分に届いて、調達課のプライスさんが受け取った」。"},"p4":{"t":"口がすべった社長","b":"ブルーバードの講演で、ハーバー・ポイントの社長が「入札は、最後は運と情報だ」と口をすべらせた。"}};
+
 var EVENTS=[{"id":"e1","need":["plant","coffee"],"t":"ダイナーの英語おしゃべり会","who":"dottie","story":["観葉植物とコーヒーメーカーを置いたら、探偵事務所に町の人がお茶を飲みに来るようになりました。","ドッティが言いました。「うちのアルバイトの子たち、英語のメニューや伝票で毎日苦労してるの。単語と速読のコツ、教えてもらえない?」"],"boss":"人に教えると、自分の理解の穴が見えるのよ。単語と、前から読むくせ。基本から確かめましょう。","req":{"t":"アルバイトのための英語教室","story":"伝票や看板の英語、すぐに意味がわかるようにしてあげたいの。中身を確かめてちょうだい。","chs":["word","speed"],"n":4,"fee":30,"exp":60},"thanks":"みんな、伝票を読むのが速くなったわ! お礼に、パンケーキ食べていって。"},
  {"id":"e2","need":["dict","watch","cork"],"t":"図書館の謎解きナイト","who":"ellis","story":["英英辞典、ストップウォッチ、推理ボード。事務所は、本物の探偵事務所らしくなってきました。","エリス館長がやって来ました。「図書館で、英語の謎解きの夜を開きたいのだ。文法・拾い読み・言いかえ・穴埋めの問題を、君に確かめてほしい」"],"boss":"謎解きの問題は、TOEIC の問題とそっくりね。文法・拾い読み・言いかえ・Part 6。全部の力を確かめるいい機会よ。","req":{"t":"謎解きナイトの問題づくり","story":"参加者が解く問題に、まちがいがあっては困る。君が先に解いて、確かめてくれたまえ。","chs":["gram","scan","para","p6"],"n":5,"fee":60,"exp":120},"thanks":"すばらしい。参加者たちも、英語の謎に夢中だったよ。来月もぜひ頼む。"},
  {"id":"e3","need":["radio","kohai"],"t":"ガゼット紙の特集記事","who":"nora","story":["英語ニュースのラジオが流れ、助手のレオも加わって、事務所はチームになりました。","ノラ記者がやって来ました。「ハーバーヒルの若い探偵の特集を組みたいの。条件はひとつ。記事の英語を、あなた自身が読み解いてみせること」"],"boss":"つなぎの言葉、1つの文書、複数の文書。ここまでの読解の力を、記者の前で見せてきなさい。","req":{"t":"特集記事の取材","story":"取材のついでに、うちの記事の英語のテストを受けてもらうわ。新聞記者のテストよ、手加減はなし。","chs":["conn","p7s","p7m"],"n":5,"fee":100,"exp":200},"thanks":"合格よ。来週の一面は、あなたで決まり。……町工場から来た探偵、いい見出しになりそう。"}];
@@ -3587,20 +3878,21 @@ function officeIso(){
 function curLectCh(){var u=CHAPTERS.filter(function(c){return unlocked(c.id)&&LECT[c.id];});if(!u.length)return CHAPTERS[0].id;var n=u.filter(function(c){return !(s.lect&&s.lect[c.id]);})[0];return (n||u[u.length-1]).id;}
 function mentorTip(){
   var due=dueList().length, td=todayMissions(), wd=wDue().length;
+  if(s.rank===6){if(s.cleared9)return '伝説の探偵、おめでとう。900点の景色を見たあなたに、もう怖い英文はないわ。ときどき単語帳と模試で腕をみがき続けなさい。';var bt6=bossTip();if(bt6&&!bossDoneId('x6'))return bt6;return '900点の章よ。'+(bossDoneId(curStage()&&curStage().boss)?'中ボスを倒したわね。TOEIC模試 900(40問・時間つき・37問以上)で、伝説の探偵の認定を取りなさい。':'上級の依頼でカギの手がかりを集めなさい。900点の英文は、但し書きの1行に答えが隠れているわ。');}
   if(s.cleared)return '名探偵、おめでとう。腕がなまらないよう、ときどき単語帳と定期点検、それに模試で速さを確かめなさい。';
-  if(canPromo())return '経験を積んだわね。昇格審査を受けてみなさい。10問で7問。860点をめざすなら、7割は落とせないわ。';
-  if(s.promoWait>0)return '審査はまた今度。あと'+s.promoWait+'件、依頼か定期点検をこなしてから受け直しなさい。要点ノートの「よく間違える問題」も見直してね。';
+  var btp=bossTip();if(btp&&(s.promoWait>0||keysGot(curStage())>=curStage().keys.length))return btp;
+  
   if(wd>=10)return '単語帳の復習が'+wd+'語たまっているわ。単語は、忘れかけたころに思い出すのが一番。1回3分で終わるわよ。';
   if(due>=5)return '前に答えた問題の定期点検が'+due+'問たまっているわ。忘れかけたころに思い出すのが、いちばん身につくの。';
-  if(s.rank===RANKS.length-1&&!s.cleared)return 'もう教えることはないわ。TOEIC模試(40問・時間つき)で、860点の景色を見てきなさい。35問正解が合格ラインよ。';
-  if(s.rank<RANKS.length-1&&s.exp>=RANKS[s.rank+1].exp&&missionsLeft())return '経験値は足りているわね。残っている依頼があと'+missionsLeft()+'件。全部片づけたら、昇格審査よ。';
-  if(!td.length)return '今受けられる依頼は、ひと通り片づいたわね。練習ラボで速さをみがくか、単語帳・定期点検・模試で経験を積めば、次の昇格審査に届くわ。';
+  if(s.rank===5&&!s.cleared)return 'もう教えることはないわ。TOEIC模試(40問・時間つき)で、860点の景色を見てきなさい。35問正解が合格ラインよ。';
+  if(btp)return btp;
+  if(!td.length)return '今受けられる依頼は、ひと通り片づいたわね。推理ボードで、カギの手がかりがそろっているか確かめなさい。練習ラボ・単語帳・定期点検・模試で腕をみがくのもいいわ。';
   return RANKS[s.rank].say;
 }
 function renderMap(){
   evCheck();var td=todayMissions(), due=dueList(), wd=wDue();
   var byW={},list=[];td.forEach(function(m){if(!byW[m.who]){byW[m.who]={who:m.who,b:HOME[m.who]||SELF_BLD,items:[]};list.push(byW[m.who]);}byW[m.who].items.push({act:'mis',v:m.id,col:m.ch==='boss'?'#C8161D':CH[m.ch].col,t:m.t,sub:GAMES[m.g].n,tag:chTag(m.ch)});});
-  evPin(list);
+  evPin(list);bossPin(list);
   var pl=pinLayer(list,[],[33.4,7.35,myLook()],{b:SELF_BLD,hot:!!evOpen(),label:evOfficeLabel()});   // 自分は事務所の前の歩道
   var town=townScene({},{crowd:pl.people})+pl.svg+pl.pins;
   var st=hubStage();
@@ -3609,9 +3901,9 @@ function renderMap(){
     lect=lectHtml({ch:CH[L.ch],deck:LECT[L.ch],i:L.i,who:LECT_WHO,whoN:'フィンチ所長',last:tm?'<button class="btn sm" data-act="mis" data-v="'+tm.id+'">この分野の依頼を受ける</button>':''});}
   var b='';
   if(ui.paused)b+='<button class="abtn org" data-act="resume">▶ 再開:'+esc(pausedLabel())+'</button>';
-  b+=evAdvBtn();
-  if(canPromo())b+='<button class="abtn red" data-act="promo">昇格審査を受ける('+esc(RANKS[s.rank+1].n)+'へ)</button>';
-  if(s.rank===RANKS.length-1)b+='<button class="abtn red" data-act="final">TOEIC模試に挑む'+(s.cleared?'(合格ずみ)':'')+'</button>';
+  b+=evAdvBtn()+bossAdvBtn();
+  if(s.rank>=5)b+='<button class="abtn red" data-act="final">TOEIC模試に挑む'+(s.cleared?'(合格ずみ)':'')+'</button>';
+  if(s.rank===6&&bossDoneId('x6'))b+='<button class="abtn red" data-act="final9">TOEIC模試 900に挑む'+(s.cleared9?'(合格ずみ)':'')+'</button>';
   if(wd.length)b+='<button class="abtn org" data-act="wdue">単語の復習 '+wd.length+'語</button>';
   if(due.length)b+='<button class="abtn org" data-act="review">定期点検 '+due.length+'問</button>';
   var lc=curLectCh();if(LECT[lc]&&!(s.lect&&s.lect[lc]))b+='<button class="abtn lec" data-act="lect" data-v="'+lc+'">講義「'+esc(CH[lc].n)+'」</button>';
@@ -3623,7 +3915,7 @@ function renderMap(){
   var moreN='これまでの成績・設定', more='<section class="panel hmore"><h3>これまでの成績・設定</h3><div class="stats"><div>全体の習熟度<b>'+mastery()+'%</b></div><div>集めた★<b>'+st3+'/'+MISSIONS.length*3+'</b></div><div>確認問題の正答率<b>'+(nn?Math.round(okR/nn*100):0)+'%</b></div><div>答えた問題<b>'+nq+'/'+QLIST.length+'</b></div>'+
     '<div>読む速さ(最近5回)<b>'+(wpmAvg(5)||'—')+'<span class="tiny"> wpm</span></b></div><div>読む速さ(最高)<b>'+(wpmBest()||'—')+'<span class="tiny"> wpm</span></b></div><div>覚えた単語<b>'+wMastered()+'/'+WORDS.length+'</b></div><div>模試の推定(最新)<b>'+(lastEx?lastEx.est:'—')+'<span class="tiny"> 点</span></b></div></div>'+
     wpmChart()+
-    '<label class="small" style="display:flex;gap:8px;align-items:flex-start;margin-top:10px"><input type="checkbox" data-f="slow"'+(s.slow?' checked':'')+(reduced()?' disabled checked':'')+'> <span><b>じっくりモード</b>:ゲームの時間制限をなくします(速読は自分のペースで読んで wpm を測ります)'+(reduced()?'(この端末は「動きを減らす」設定なので、いつもオン)':'')+'。</span></label>'+
+    '<label class="small" style="display:flex;gap:8px;align-items:flex-start;margin-top:10px"><input type="checkbox" data-f="slow"'+(s.slow?' checked':'')+(reduced()?' disabled checked':'')+'> <span><b>じっくりモード</b>:ゲームの時間制限をなくします(速読は全文を自分のペースで読み、完了を押すまでの時間で wpm を測ります)'+(reduced()?'(この端末は「動きを減らす」設定なので、いつもオン)':'')+'。</span></label>'+
     '<label class="small" style="display:flex;gap:8px;align-items:flex-start;margin-top:6px"><input type="checkbox" data-f="terms"'+(s.terms!==false?' checked':'')+'> <span><b>英文の単語に点線</b>:単語帳の単語に点線がつき、押すと AIロボのレキシーが意味と例文を言います(本番の練習のときは消すと、本番に近くなります)。</span></label></section>';
   return topBar()+hubHtml({stat:'',stage:st,town:town,office:st==='office'?officeIso():'',lect:lect,officeN:officeTabN(),
     adv:{face:face('finch'),who:'フィンチ所長(師匠)のアドバイス',text:mentorTip(),btns:b},
@@ -3641,6 +3933,15 @@ function wpmChart(){var L=(s.wpm||[]).filter(function(x){return x.wpm>=30&&x.wpm
 
 /* 講義(フィンチ所長のスライド)。1枚=見出し t・絵 a(ilArt の命令)・ひとこと s。文字より絵で見せる */
 var LECT={
+/* 2026-12-09 900点の章 */
+adv:[{"t":"倒置は「隠れた if」","a":[["B",14,20,372,46,"lo"],["T",200,38,"If the bid had arrived late, ...",14,"k",null,400],["T",200,56,"Had the bid arrived late, ...",14,"r",null,700],["B",14,78,372,46,"lb"],["T",200,96,"If you should have questions, ...",14,"k",null,400],["T",200,114,"Should you have questions, ...",14,"r",null,700],["B",14,136,372,46,"lg"],["T",200,154,"If it had not been for the log, ...",14,"k",null,400],["T",200,172,"Had it not been for the log, ...",14,"r",null,700]],"s":"if が消えると、助動詞(Had・Should・Were)が主語の前に出る。文の頭に助動詞があって、うしろに would have などが来たら「隠れた if」よ。"},
+{"t":"否定の語が先頭 → 疑問文の語順","a":[["B",14,20,372,50,"lr"],["T",200,40,"Not until the envelopes were opened",13,"k",null,400],["T",200,60,"did the committee notice the error.",13,"r",null,700],["B",14,80,372,50,"lp"],["T",200,100,"Rarely has such a large project",13,"k",null,400],["T",200,120,"been awarded to a local firm.",13,"p",null,700],["B",14,140,372,50,"lb"],["T",200,160,"Only after the review was completed",13,"k",null,400],["T",200,180,"did the city announce the results.",13,"b",null,700]],"s":"Not until・Rarely・Only after・Never・Little が文の先頭に来ると、主文は疑問文と同じ語順になる。did the committee notice のように、主語の前に助動詞が出るわ。"},
+{"t":"分詞構文と数量詞","a":[["B",14,14,186,80,"lg","される → 過去分詞","g",12],["T",107,66,"Submitted on time, the bid ...",11,"k",null,400],["B",210,14,176,80,"lo","先に終わった → Having p.p.","o",12],["T",298,66,"Having reviewed the files, ...",11,"k",null,400],["B",14,108,120,80,"lb","each / every","b",13],["T",74,160,"+ 単数",13,"b"],["B",140,108,120,80,"lp","little / much","p",13],["T",200,160,"数えられない",12,"p"],["B",266,108,120,80,"lr","few / many","r",13],["T",326,160,"数えられる",12,"r"]],"s":"分詞の主語は文の主語と同じ。「される」側なら過去分詞、先に終わったことなら Having p.p.。数の言葉は、うしろの名詞が数えられるかどうかで決まるわ。"},
+{"t":"前置詞は「決まった形」で覚える","a":[["B",14,20,180,44,"lb","upon receipt of","b",14],["T",290,42,"受け取りしだい",13,"b"],["B",14,72,180,44,"lg","under budget","g",14],["T",290,94,"予算内で",13,"g"],["B",14,124,180,44,"lo","in accordance with","o",14],["T",290,146,"〜に従って",13,"o"],["B",14,176,180,20,"lp","prior to / on the basis of","p",11],["T",290,186,"〜より前に/〜にもとづいて",11,"p"]],"s":"900点の Part 5 は、前置詞の「決まった形」で差がつく。upon receipt of、under budget、in accordance with。1語ずつではなく、かたまりで覚えなさい。"}],
+p7x:[{"t":"4人のチャットは、名前ごとに","a":[["B",14,20,88,64,"lb","Nora","b",14],["T",58,98,"担当を決める",11,"b"],["B",110,20,88,64,"lr","Tim","r",14],["T",154,98,"会議で来られない",11,"r"],["B",206,20,88,64,"lg","Kara","g",14],["T",250,98,"取材に行く",11,"g"],["B",302,20,84,64,"lo","Dev","o",14],["T",344,98,"Count me in",11,"o"],["T",200,140,"意図の問題 = 直前のメッセージへの返事として読む",13,"k"],["T",200,170,"\"That's a first.\" = 初めてのことだ",13,"r"]],"s":"人が多いチャットは、名前ごとに「何をするか」をメモしながら読む。意図の問題は、その一言が直前のだれのどのメッセージに答えているかで決まるわ。"},
+{"t":"3つの文書は「つなぎ目」でつなぐ","a":[["B",14,30,110,120,"lb","求人","b",14],["T",69,100,"required\npreferred",11,"k",null,400],["B",145,30,110,120,"lg","メール","g",14],["T",200,100,"7 years\nJune 15",11,"k",null,400],["B",276,30,110,120,"lo","日程表","o",14],["T",331,100,"June 8\nOnline",11,"k",null,400],["A",126,90,143,90,"s",3],["A",257,90,274,90,"s",3],["T",200,176,"名前・日付・数字が、文書をまたぐ証拠",13,"r"]],"s":"トリプルパッセージは、文書をまたいで出てくる名前・日付・数字が「つなぎ目」。設問を先に読んで、どの2つを重ねるかを決めてから本文に行きなさい。"},
+{"t":"時刻を1本の線に並べる","a":[["A",20,100,380,100,"s",3],["C",60,100,8,"b"],["T",60,76,"3:15",13,"b"],["T",60,130,"封筒",12,"b"],["C",160,100,8,"g"],["T",160,76,"4:20",13,"g"],["T",160,130,"記録室",12,"g"],["C",260,100,8,"o"],["T",260,76,"4:31",13,"o"],["T",260,130,"メール",12,"o"],["C",350,100,8,"r"],["T",350,76,"4:58",13,"r"],["T",350,130,"出し直し",12,"r"],["T",200,176,"「〜の何分前に何があったか」を聞くクロス問題",13,"k"]],"s":"表・メール・手紙の時刻を、1本の線に並べてごらんなさい。順番が見えた瞬間、ばらばらの書類が1つの話になる。900点のクロス問題は、ここを突いてくるわ。"},
+{"t":"900点の言いかえ","a":[["B",14,20,170,44,"lb","financially sound","b",13],["A",190,42,226,42,"s",3],["B",232,20,154,44,"lg","reliable","g",14],["B",14,76,170,44,"lb","prior commitments","b",13],["A",190,98,226,98,"s",3],["B",232,76,154,44,"lg","obligations","g",14],["B",14,132,170,44,"lb","declined to disclose","b",12],["A",190,154,226,154,"s",3],["B",232,132,154,44,"lg","refused to share","g",13],["T",200,190,"辞書の第一の意味ではなく、文の中の意味で選ぶ",12,"r"]],"s":"900点の言いかえは、1語の意味が辞書の第一の意味とちがう。sound は「音」ではなく「しっかりした」。文の中でどう使われているかで選びなさい。"}],
 word:[
  {t:'単語は「場面」でまとめて覚える',a:[
    ['B',14,14,88,172,'lo'],['T',58,32,'飲食',14,'o'],['I','cup',58,66,30],['T',58,130,'reservation\nreceipt\nbeverage\ncomplimentary',11,'k',null,400],
@@ -3910,7 +4211,7 @@ function startMission(id){ui.view='mission';ui.ms={id:id,ph:'intro',g:null,qi:-1
   if(s.skipSeen&&s.ms[id]){ui.ms.ph='game';ui.ms.skip=1;ui.rules=false;ui.ms.g=newGameState(MISSION[id]);toast('レキシーが話をとばしました(解決ずみの依頼)');}   /* 2026-12-08 解決ずみの依頼は、レキシーの設定で話をとばす */
   render();}
 function clientPanel(m,mood){var c=CAST[m.who];
-  return '<div class="client panel"><div class="head">'+face(m.who,'lg',mood||{})+'<div><b>'+esc(c.n)+'</b><i>'+esc(c.r)+'</i></div></div><div>'+chTag(m.ch)+'<b>'+esc(m.t)+'</b></div>'+
+  return '<div class="client panel"><div class="head">'+face(m.who,'lg',mood||{})+'<div><b>'+esc(c.n)+'</b><i>'+esc(c.r)+'</i></div></div><div>'+(m.boss?bossTag():chTag(m.ch))+'<b>'+esc(m.t)+'</b></div>'+
     '<details class="story"'+(!(ui.ms&&ui.ms.skip)&&(ui.ms&&ui.ms.ph==='intro'||ui.storyOpen||wideScreen())?' open':'')+'><summary>依頼の内容</summary><div class="bubble">'+m.story.map(function(p){return '<p>'+markTerms(esc(p))+'</p>';}).join('')+'</div>'+meSay(m.id)+'</details></div>';}
 function rulesHtml(g,lv){return '<ul class="rules">'+GAMES[g].rules(lv).map(function(r){return '<li>'+esc(r)+'</li>';}).join('')+'</ul>';}
 function robSkipBar(){return '<div class="robskip">'+robotSvg()+'<div><b>レキシー</b>:この依頼は解決ずみです。話をとばして、すぐ始められます。<label class="small" style="display:flex;gap:6px;align-items:center;margin-top:4px"><input type="checkbox" data-f="skipseen"'+(s.skipSeen?' checked':'')+'> 解決ずみの依頼は、いつも話をとばす</label></div><button class="btn sm primary" data-act="mskip">🤖 とばして始める</button></div>';}
@@ -3918,7 +4219,7 @@ function renderMission(){
   var ms=ui.ms, m=MISSION[ms.id], o=topBar();
   if(ms.ph==='intro'){
     var best=s.ms[m.id];
-    return o+'<div class="casewrap">'+clientPanel(m)+'<div class="qcard"><h3 style="color:var(--blue)">事件ファイル No.'+(MISSIONS.indexOf(m)+1)+':'+esc(GAMES[m.g].n)+'</h3><p class="small muted" style="margin:0">'+esc(GAMES[m.g].d)+(best?' ・ これまでの最高 '+stars(best.st).replace('class="stars"','class="stars" style="font-size:16px"'):'')+'</p>'+rulesHtml(m.g,m.lv)+
+    return o+'<div class="casewrap">'+clientPanel(m)+'<div class="qcard"><h3 style="color:var(--blue)">'+(m.boss?'⚔ 中ボス事件':'事件ファイル No.'+caseNo(m))+':'+esc(GAMES[m.g].n)+'</h3><p class="small muted" style="margin:0">'+esc(GAMES[m.g].d)+(best?' ・ これまでの最高 '+stars(best.st).replace('class="stars"','class="stars" style="font-size:16px"'):'')+'</p>'+rulesHtml(m.g,m.lv)+missionBanner(m)+
       '<label class="small" style="display:flex;gap:8px;align-items:center"><input type="checkbox" data-f="slow"'+(s.slow?' checked':'')+(reduced()?' disabled checked':'')+'> じっくりモード(時間制限なし)</label>'+
       (best?robSkipBar():'')+'<div class="qfoot"><button class="btn" data-act="map">あとにする</button>'+(s.autoDone?'<button class="btn" data-act="mauto" title="テストプレイ:この依頼を解決したことにする(★3・確認問題ぜんぶ正解)">スキップ</button>':'')+'<span class="sp"></span><button class="btn primary" data-act="mstart">はじめる</button></div></div></div>';
   }
@@ -3930,7 +4231,7 @@ function renderMission(){
     if(st.show){var ok=st.order[st.pick]===0;
       b+='<div class="judge '+(ok?'ok':'ng')+'"><span class="mk" aria-hidden="true">'+(ok?'○':'×')+'</span>'+(ok?'正解!':'不正解')+'</div>'+(q.p?'<div class="senmu" style="box-shadow:none">'+face('finch')+'<div><div class="who">フィンチ所長のひとこと</div><p>'+markTerms(esc(q.p))+'</p></div></div>':'')+
         '<div class="qfoot"><span class="sp"></span><button class="btn primary" data-act="qnext">'+(ms.qi<m.qs.length-1?'つぎの問題へ':'まとめを見る')+'</button></div>';}
-    else b+='<div class="qfoot"><button class="btn" data-act="hint"'+(st.cut.length||(s.hint<=0&&ms.free<=0)?' disabled':'')+'>ヒント(2択にする)'+(ms.free>0?' 助手のレオがただで':' 残り'+s.hint+'回')+'</button><span class="sp"></span><button class="btn primary" data-act="judge"'+(st.pick==null?' disabled':'')+'>これで答える</button></div>';
+    else b+='<div class="qfoot"><span class="sp"></span><button class="btn primary" data-act="judge"'+(st.pick==null?' disabled':'')+'>これで答える</button></div>';
     b+='</div>';
     return o+'<div class="casewrap">'+clientPanel(m)+'<div>'+b+'</div></div>';
   }
@@ -3968,6 +4269,7 @@ function missionResult(){
     '<div class="senmu" style="box-shadow:none">'+face(m.who,null,{happy:true})+'<div><div class="who">'+esc(CAST[m.who].n)+'</div><p>'+esc(thanksMsg(m,good))+'</p></div></div>'+meEnd(m.id,good)+
     '<div class="gain"><div>ゲームの★<b>'+r.gst+'</b></div>'+(m.qs.length?'<div>確認問題<b>'+ok+'/'+m.qs.length+'</b></div>':'')+'<div>経験値<b>+'+r.exp+'</b></div><div>報酬<b>+'+r.fee+'<span class="tiny">'+MONEY+'</span></b></div></div>'+
     (r.auto?'<p class="small muted" style="margin:0">スキップ:この依頼は解決したことにしました(テストプレイ)。</p>':'')+(r.rep?'<p class="small muted" style="margin:0">2回目以降の依頼なので、経験値と報酬は★がふえた分だけです。</p>':'')+
+    missionAfterHtml(m,r)+
     cardHtml(m,false)+
     '<div class="qfoot"><button class="btn" data-act="note">要点ノートを見る</button><span class="sp"></span><button class="btn primary" data-act="'+(ui.rankup?'rankshow':'map')+'">'+(ui.rankup?'つづける':uIco()+'町の地図へ')+'</button></div></div></div>';
 }
@@ -3980,14 +4282,15 @@ function cardHtml(m,lock){
 function autoMission(id){var m=MISSION[id];if(!m)return null;ui.view='mission';ui.ms={id:id,ph:'result',g:null,qi:-1,st:null,res:m.qs.map(function(){return true;}),gst:3,free:0,auto:1};finishMission();return ui.ms.result;}
 function finishMission(){
   var ms=ui.ms, m=MISSION[ms.id], prev=s.ms[m.id], gst=ms.gst, ok=ms.res.filter(Boolean).length, exp, fee, rep=!!prev;
-  var qexp=ms.res.reduce(function(a,x,i){return a+(x?(ms.hinted&&ms.hinted[i]?5:10):3);},0);
+  var readyBefore=bossReady();
+  var qexp=Math.round(ms.res.reduce(function(a,x){return a+(x?10:3);},0)*(s.furn.kohai?1.2:1));   // 助手・後輩:確認問題の経験値 +20%(ヒントは2026-12-09 学習のためになくした)
   if(!prev){exp=20+gst*10+qexp;fee=CH[m.ch].fee*gst;}
   else{var gain=Math.max(0,gst-prev.st);exp=gain*10+Math.round(qexp/2);fee=CH[m.ch].fee*gain;}
   exp=Math.round(exp*perkExp());fee=Math.round(fee*perkFee());
   s.exp+=exp;s.fee+=fee;s.feeTotal+=fee;s.day++;if(s.promoWait>0)s.promoWait--;
   s.ms[m.id]={st:Math.max(gst,prev?prev.st:0),n:(prev?prev.n:0)+1};if(ms.auto)s.ms[m.id].auto=1;
   s.log.push(ms.auto?{d:s.day,id:m.id,st:gst,ok:ok,auto:1}:{d:s.day,id:m.id,st:gst,ok:ok});
-  ms.result={gst:gst,exp:exp,fee:fee,rep:rep,auto:!!ms.auto};ms.ph='result';
+  ms.result={gst:gst,exp:exp,fee:fee,rep:rep,auto:!!ms.auto};ms.ph='result';missionAfter(ms,m,gst,ok,prev,readyBefore);
   save();
 }
 
@@ -4027,14 +4330,15 @@ function weakList(){return Object.keys(s.qs).filter(function(id){var r=s.qs[id];
 function startExam(kind,n,scope){
   var chs=scope==='all'?CHAPTERS.map(function(c){return c.id;}):CH[scope]?[scope]:CHAPTERS.filter(function(c){return unlocked(c.id);}).map(function(c){return c.id;});
   if(kind==='promo')n=PROMO_N;
-  if(kind==='final'){n=FINAL_N;chs=CHAPTERS.map(function(c){return c.id;});}
+  if(kind==='final'){n=FINAL_N;chs=CHAPTERS.filter(function(c){return c.rank<=5;}).map(function(c){return c.id;});}
+  if(kind==='final9'){n=FINAL9_N;chs=CHAPTERS.map(function(c){return c.id;});}
   var list=pickQs(n,chs,kind==='promo');
   ui.view='exam';
   ui.ex={kind:kind,list:list,i:0,ans:{},order:{},start:Date.now(),limit:list.reduce(function(a,id){return a+qSec(id);},0),done:false};
   list.forEach(function(id){ui.ex.order[id]=shuffle(QS[id].c.length);});
   render();
 }
-function examTitle(k){return k==='promo'?'昇格審査':k==='final'?'TOEIC模試(リーディング)':'腕だめし(模擬試験)';}
+function examTitle(k){if(k==='final9')return 'TOEIC模試 900(リーディング)';return k==='promo'?'昇格審査':k==='final'?'TOEIC模試(リーディング)':'腕だめし(模擬試験)';}
 function renderExamSetup(){
   var un=CHAPTERS.filter(function(c){return unlocked(c.id)&&!c.wip;});
   return topBar()+'<div class="result"><div class="qcard"><h3 style="color:var(--blue)">腕だめし(模擬試験)</h3><p class="small" style="margin:0">本番と同じく、答え合わせは最後にまとめて。目安の時間は、Part 5 形式が1問20秒、文書つきは文書を1分150語で読む時間+30秒(860点のペース)。終わると、リーディングの推定スコアが出ます。間違えた問題は定期点検に回ります。</p>'+
@@ -4052,18 +4356,19 @@ function renderExam(){
   var q=QS[id];
   var head='<span class="num">第'+(ex.i+1)+'問</span>'+(ex.kind==='mock'?chTag(q.ch):'')+'<span>'+esc(qKind(q))+'</span>';
   var b=qBlock(st,head)+'<div class="qfoot"><button class="btn" data-act="exprev"'+(ex.i?'':' disabled')+'>前へ</button><button class="btn" data-act="exnext"'+(ex.i<ex.list.length-1?'':' disabled')+'>次へ</button><span class="sp"></span><button class="btn primary" data-act="exend">答案を出す('+Object.keys(ex.ans).length+'/'+ex.list.length+')</button></div></div>';
-  return o+'<div class="result" style="max-width:960px"><div class="exhead"><h3 style="color:var(--blue)">'+examTitle(ex.kind)+'</h3><span class="timer" id="timer">--:--</span><span class="small muted">'+ex.list.length+'問'+(ex.kind==='promo'?' ・ '+PROMO_PASS+'問以上で合格':ex.kind==='final'?' ・ '+FINAL_PASS+'問以上・時間内で合格':'')+'</span></div>'+nav+b+'</div>';
+  return o+'<div class="result" style="max-width:960px"><div class="exhead"><h3 style="color:var(--blue)">'+examTitle(ex.kind)+'</h3><span class="timer" id="timer">--:--</span><span class="small muted">'+ex.list.length+'問'+(ex.kind==='promo'?' ・ '+PROMO_PASS+'問以上で合格':ex.kind==='final9'?' ・ '+FINAL9_PASS+'問以上・時間内で合格':ex.kind==='final'?' ・ '+FINAL_PASS+'問以上・時間内で合格':'')+'</span></div>'+nav+b+'</div>';
 }
 function finishExam(){
   var ex=ui.ex;ex.done=true;ex.time=Math.round((Date.now()-ex.start)/1000);
   var ok=0;ex.list.forEach(function(id){var r=ex.ans[id]!=null&&ex.order[id][ex.ans[id]]===0;if(r)ok++;if(ex.ans[id]!=null)record(id,r,'exam');});
   ex.ok=ok;ex.score=Math.round(ok/ex.list.length*100);ex.est=estR(ok,ex.list.length);ex.inTime=ex.time<=ex.limit;
-  ex.pass=ex.kind==='promo'?ok>=PROMO_PASS:ex.kind==='final'?(ok>=FINAL_PASS&&ex.inTime):ex.score>=70;
+  ex.pass=ex.kind==='promo'?ok>=PROMO_PASS:ex.kind==='final'?(ok>=FINAL_PASS&&ex.inTime):ex.kind==='final9'?(ok>=FINAL9_PASS&&ex.inTime):ex.score>=70;
   ex.exp=ex.kind==='mock'?Math.round(ok*4*perkExp()):0;
   s.exp+=ex.exp;s.day++;if(s.promoWait>0&&ex.kind!=='promo')s.promoWait--;
   s.exams.push({k:ex.kind,n:ex.list.length,ok:ok,day:s.day,t:ex.time,est:ex.est});
   if(ex.kind==='promo'){s.promoTry++;if(ex.pass){s.rank++;s.promoWait=0;ui.rankup=true;}else s.promoWait=2;}
   if(ex.kind==='final'&&ex.pass&&!s.cleared){s.cleared=true;s.clearDay=s.day;ui.ending=true;}
+  if(ex.kind==='final9'&&ex.pass&&!s.cleared9){s.cleared9=true;s.clear9Day=s.day;ui.ending9=true;}
   save();
 }
 function examResult(){
@@ -4073,7 +4378,7 @@ function examResult(){
   var mm=Math.floor(ex.time/60),ss=ex.time%60;
   var list=ex.list.map(function(id,i){var q=QS[id],a=ex.ans[id],r=a!=null&&ex.order[id][a]===0;
     return '<details class="rv"><summary><b class="'+(r?'ok':'ng')+'">'+(r?'○':'×')+'</b> 第'+(i+1)+'問 '+chTag(q.ch)+'<span class="en">'+esc(q.q.slice(0,60))+'</span>…</summary>'+qBlock({id:id,order:ex.order[id],pick:a==null?null:a,cut:[],show:true,mode:'none'},'<span class="num">第'+(i+1)+'問</span>'+(a==null?'<span class="ng">(未解答)</span>':''))+(q.p?'<div class="small" style="margin-top:6px"><b>フィンチ所長のひとこと</b> '+esc(q.p)+'</div>':'')+'</div></details>';}).join('');
-  var say=ex.kind==='promo'?(ex.pass?'合格よ! 今日からあなたは「'+RANKS[s.rank].n+'」。目標の'+RANKS[s.rank].toeic+'点の力がついてきたわ。':'おしいわ。'+PROMO_PASS+'問に届かなかった。依頼か定期点検を2件こなしてから、もう一度受けなさい。'):
+  var say=ex.kind==='final9'?(ex.pass?'TOEIC模試 900、合格! 900点のラインを越えたわ。':ex.ok>=FINAL9_PASS?'正解の数は足りているのに、時間をこえたわね。900点は、速さも実力のうちよ。':'37問に届かなかったわ。900点の壁は、1問の油断。間違えた問題は定期点検に回したから、また挑みなさい。'):ex.kind==='promo'?(ex.pass?'合格よ! 今日からあなたは「'+RANKS[s.rank].n+'」。目標の'+RANKS[s.rank].toeic+'点の力がついてきたわ。':'おしいわ。'+PROMO_PASS+'問に届かなかった。依頼か定期点検を2件こなしてから、もう一度受けなさい。'):
     ex.kind==='final'?(ex.pass?'TOEIC模試、合格! 860点のラインを越えたわ。':ex.ok>=FINAL_PASS?'正解の数は足りているのに、時間をこえてしまったわね。本番は時間が来たら終わりよ。速読と Part 5 のペースを見直しなさい。':'35問に届かなかったわ。間違えた問題は定期点検に回したから、穴をふさいで、また挑みなさい。'):
     (ex.pass?'7割をこえたわね。この調子よ!':'7割に届かなかったわ。間違えた問題は定期点検に回しておくわね。');
   var est='<div class="estbox"><div><div class="lab">リーディングの推定</div><b>'+ex.est+'</b> <span class="small">/ 495点</span></div><div><div class="lab">トータルの目安(×2)</div><b style="font-size:24px">'+Math.min(990,ex.est*2)+'</b> <span class="small">点</span></div><div class="small muted" style="flex:1;min-width:200px">目標 860点 = リーディング 430点が目安。'+(ex.inTime?'時間内に解き終えました。':'目安の時間('+mmss(ex.limit)+')をこえました。')+'<br>このゲームの問題の正答率からのおおまかな目安です。</div></div>';
@@ -4081,7 +4386,7 @@ function examResult(){
   '<div class="exhead"><div class="score"><b>'+ex.ok+'</b><span>問 / '+ex.list.length+'問</span></div><div class="gain"><div>正答率<b>'+ex.score+'%</b></div><div>かかった時間<b>'+mm+'分'+ss+'秒</b></div><div>目安の時間<b>'+mmss(ex.limit)+'</b></div>'+(ex.exp?'<div>経験値<b>+'+ex.exp+'</b></div>':'')+'</div></div>'+est+
   '<div class="senmu" style="box-shadow:none">'+face('finch',null,{happy:ex.pass})+'<div><div class="who">フィンチ所長</div><p>'+esc(say)+'</p></div></div>'+
   '<table class="bych"><thead><tr><th>分野</th><th>正解</th><th>正答率</th></tr></thead><tbody>'+rows+'</tbody></table>'+
-  '<div class="qfoot"><button class="btn primary" data-act="'+(ui.rankup?'rankshow':ui.ending?'endshow':'map')+'">'+(ui.rankup||ui.ending?'つづける':uIco()+'町の地図へ')+'</button></div></div>'+
+  '<div class="qfoot"><button class="btn primary" data-act="'+(ui.rankup?'rankshow':ui.ending?'endshow':ui.ending9?'end9show':'map')+'">'+(ui.rankup||ui.ending||ui.ending9?'つづける':uIco()+'町の地図へ')+'</button></div></div>'+
   '<h3 style="color:var(--blue);font-size:15px">1問ずつの答え合わせ</h3>'+list+'</div>';
 }
 function rankupHtml(){
@@ -4089,9 +4394,11 @@ function rankupHtml(){
   return '<div class="overlay" role="dialog" aria-modal="true" aria-labelledby="ru-h"><div class="owin pop"><h2 id="ru-h">ランクアップ!</h2><div class="big">Lv'+(s.rank+1)+' '+esc(r.n)+'</div><div class="small muted">目安:TOEIC '+r.toeic+'点のレベル</div>'+
   '<div class="senmu" style="box-shadow:none">'+face('finch',null,{happy:true})+'<div><div class="who">フィンチ所長</div><p>'+esc(r.say)+'</p></div></div>'+
   (news.length?'<div><b class="small">新しく依頼が来る分野</b><ul class="small">'+news.map(function(c){return '<li>'+chTag(c.id)+esc(c.n)+' … '+esc(c.d)+'</li>';}).join('')+'</ul></div>':'')+
-  (s.rank===RANKS.length-1?'<p class="small" style="margin:0">アドバイスに<b>TOEIC模試</b>(40問・時間つき)のボタンが出ました。35問以上・時間内で合格です。</p>':'')+
+  (s.rank===5?'<p class="small" style="margin:0">アドバイスに<b>TOEIC模試</b>(40問・時間つき)のボタンが出ました。35問以上・時間内で合格です。</p>':s.rank===6?'<p class="small" style="margin:0">900点の章がはじまりました。新しい分野の依頼でカギの手がかりを集め、中ボス事件を解くと、<b>TOEIC模試 900</b>(40問・37問以上・時間内)に挑めます。</p>':'')+
   '<div class="qfoot"><button class="btn primary" data-act="rankok">'+uIco()+'町の地図へ</button></div></div></div>';
 }
+function ending9Html(){var fe=(s.exams||[]).filter(function(e){return e.k==='final9';}).slice(-1)[0];
+  return '<div class="overlay" role="dialog" aria-modal="true" aria-labelledby="ed-h"><div class="owin pop">'+'<div class="cert"><h2 id="ed-h">伝説の探偵 認定証</h2><p style="margin:8px 0 2px">フィンチ探偵事務所</p><div class="big">TOEIC 900点ライン 到達</div><p style="margin:6px 0 0">'+esc(s.name)+' 殿<br>'+esc(dateStr(s.clear9Day))+(fe?'<br>模試900 '+fe.ok+'/'+fe.n+'問 ・ 推定リーディング '+fe.est+'点':'')+'</p></div>'+'<div class="senmu" style="box-shadow:none">'+face('finch',null,{happy:true})+'<div><div class="who">'+esc(CAST.finch.n)+'</div><p>900点の景色はどう? 倒置も、但し書きも、3つの書類のくいちがいも、あなたはもう見落とさない。本番でも同じように読みなさい。答えは、かならず本文の中にあるわ。</p></div></div><div class="qfoot"><button class="btn primary" data-act="end9ok">'+uIco()+'町の地図へ</button></div></div></div>';}
 function endingHtml(){
   var ok=0,n=0;Object.keys(s.qs).forEach(function(id){n+=s.qs[id].n;ok+=s.qs[id].ok;});
   var st3=MISSIONS.reduce(function(a,m){return a+(s.ms[m.id]?s.ms[m.id].st:0);},0);
@@ -4150,18 +4457,17 @@ function renderShop(){
   var o=topBar()+'<div class="wide"><h2 style="color:var(--blue);font-size:20px">事務所の備品</h2><p class="small muted" style="margin:0">依頼の報酬で備品を買えます。買ったものは、メイン画面の「フィンチ探偵事務所(オフィス)」の絵に置かれます。手もち <b>'+s.fee+'</b>'+MONEY+'</p>'+evShopHtml()+'<div class="shop">';
   FURN.forEach(function(f){var have=s.furn[f.id], lock=(f.rank||0)>s.rank;
     o+='<div class="item'+(have?' have':lock?' lock':'')+'"><div class="ihead">'+furnIcon(f)+'<b>'+esc(f.n)+'</b></div><p>'+esc(f.d)+'</p><div class="gbtns"><span class="cost">'+f.cost+MONEY+'</span><span class="sp"></span>'+(have?'<span class="small ok">設置ずみ</span>':lock?'<span class="small muted">Lv'+(f.rank+1)+'から</span>':'<button class="btn sm primary" data-act="buy" data-v="'+f.id+'"'+(s.fee<f.cost?' disabled':'')+'>買う</button>')+'</div></div>';});
-  o+='<div class="item"><div class="ihead">'+furnIcon({ic:'hint',n:'ヒント券'})+'<b>ヒント券</b></div><p>確認問題で、選択肢を2つに絞れます(1回分)。いま '+s.hint+'回分。</p><div class="gbtns"><span class="cost">'+HINT_COST+MONEY+'</span><span class="sp"></span><button class="btn sm primary" data-act="buyhint"'+(s.fee<HINT_COST?' disabled':'')+'>買う</button></div></div>';
   return o+'</div></div>';
 }
 function helpBody(){
   return '<div class="help">'+
   '<h4>どんなゲーム?</h4><p>町工場(町田製作所)の海外営業の見習い・速水 探(はやみ さぐる)になって、アメリカの港町ハーバーヒルの「フィンチ探偵事務所」に弟子入りします。町の人の依頼を、英語の書類(メール・お知らせ・広告・記事・予定表)を「証拠」として読んで解きます。中身は TOEIC L&R のリーディング(Part 5・6・7)そのもので、目標は TOEIC 860点です。長文を速く読むための速読と、単語・熟語の復習に力を入れています。</p>'+
-  '<h4>メイン画面</h4><p>「下町の地図」(ハーバーヒル)と「フィンチ探偵事務所(オフィス)」をタブで切りかえます。地図で「!」の出ている人を押すと依頼を受けます。オフィスでは、フィンチ所長を押すと講義、AIロボのレキシーを押すと単語の説明。右上はフィンチ所長のアドバイス(昇格審査・単語の復習・定期点検・模擬試験のボタンもここ)。<b>備品をそろえると、オフィスでイベントが起き、ふだんの依頼とは別の「★特別依頼」が来ます</b>。</p>'+
+  '<h4>メイン画面</h4><p>「下町の地図」(ハーバーヒル)と「フィンチ探偵事務所(オフィス)」をタブで切りかえます。地図で「!」の出ている人を押すと依頼を受けます。オフィスでは、フィンチ所長を押すと講義、AIロボのレキシーを押すと単語の説明。右上はフィンチ所長のアドバイス(中ボス事件・単語の復習・定期点検・模擬試験のボタンもここ)。タブの「🧩 推理ボード」で、集めた手がかりと謎を確かめられます。<b>備品をそろえると、オフィスでイベントが起き、ふだんの依頼とは別の「★特別依頼」が来ます</b>。</p>'+
   '<h4>1日の流れ</h4><ul><li>依頼人の話と遊び方を読んで、ミニゲームに挑みます。うまくいくと★1〜3。★0は失敗(何度でもやり直せます)。</li><li>ゲームのあとは「本番ではこう出る」確認問題(Part 5・Part 7 形式の4択・2問)。答えると、選択肢ごとの解説とフィンチ所長のひとことが出ます。</li><li>最後に要点カードが手に入り、経験値と報酬(ドル)がもらえます。依頼1件で1日進みます。</li></ul>'+
   '<h4>ミニゲーム</h4><ul><li><b>単語フラッシュ</b>:英単語を見て意味を(または意味を見て英語を)4つから選ぶ。答えた単語は単語帳に入り、間をあけて復習に出ます。</li><li><b>スラッシュ速読</b>:英文が意味のかたまりごとに光って進み、読み終えた所はぼやけて戻れません(返り読みを防ぐ)。速さは1分あたりの語数(wpm)で、100から160まで上がります。最後に「前から順に読む訳」が出ます。じっくりモードでは自分のペースで読み、自分の wpm を測れます。</li><li><b>Part 5 ラッシュ</b>:短い文の空所に入る語を、1問20秒で選ぶ(品詞・時制・態・代名詞・接続詞・関係詞・準動詞・句動詞・コロケーション)。</li><li><b>証拠さがし</b>:時刻表・チラシ・請求書・予約表から、問いの答えになる所をすばやく見つけて押す(スキャニング)。</li><li><b>言いかえペア</b>:本文の言葉と、選択肢の言いかえ(put off=postpone など)をつなぐ。</li><li><b>事件ファイル</b>:Part 6(長文の穴埋め)と Part 7(1つ〜3つの文書)を、本番と同じ形の設問で解く。答えると、根拠の文が黄色く「証拠」として光ります。目標時間(1分150語で読み、1問15秒で解くペース)より速く、全問正解で★3。</li></ul>'+
-  '<h4>ランクと昇格審査</h4><p>見習い探偵(450点)→探偵助手(550点)→調査員(650点)→探偵(730点)→敏腕探偵(800点)→名探偵(860点)。経験値がたまり、今受けられる依頼をすべて終えると「昇格審査」(10問・7問以上で合格)。名探偵になると「TOEIC模試」(40問・時間つき。35問以上・時間内で合格)に挑めます。結果には、正答率からのおおまかなリーディングの推定スコアが出ます(公式の換算ではありません)。</p>'+
-  '<h4>勉強の道具</h4><ul><li><b>単語帳</b>:TOEIC によく出る単語・熟語(約350語。上級語彙の場面もある)を、レベルと場面ごとに例文つきで。今日の復習と、20語のドリル。</li><li><b>定期点検</b>:前に答えた確認問題が、間をあけて出てきます(正解するたびに 1→2→4→8→16→32日後)。</li><li><b>要点ノート</b>:集めた要点カードと「よく間違える問題」。</li><li><b>練習ラボ</b>:終えた依頼のゲームを何度でも。</li><li><b>腕だめし</b>:10問・20問・40問の模擬試験。</li><li><b>これまでの成績</b>:読む速さ(wpm)の記録のグラフ・覚えた単語の数・模試の推定スコア。</li></ul>'+
-  '<h4>AIロボ「レキシー」</h4><p>英文の中の点線の単語を押すと、レキシーが意味と例文を言います(設定で点線を消すこともできます)。説明は、AI(Claude)が前もって書いてゲームに入れたものです(ネットにはつながりません)。昇格審査・TOEIC模試の最中はお休みです。</p>'+
+  '<h4>ステージ・手がかり・中ボス事件</h4><p>ランクごとに「ステージ」があり、それぞれに謎が1つあります(2箱はどこで消えたのか?など)。町の人の依頼を解くと<b>手がかり</b>が手に入り、推理ボードに集まります。🔑の<b>カギの手がかり</b>(地図の依頼に🔑の印)がそろうと、地図に<b>⚔ 中ボス事件</b>が現れます。全部の依頼を片づける必要はありません。中ボス事件は、複数の書類を読む問題と、集めた手がかりを使う「推理」の問い、少し難しい確認問題で、ゲーム★2以上・確認問題7割以上で合格すると、次のランクへ進みます(落ちたら、依頼か定期点検を1件こなしてから受け直し)。</p><p>見習い探偵(450点)→探偵助手(550点)→調査員(650点)→探偵(730点)→敏腕探偵(800点)→名探偵(860点)。名探偵になると「TOEIC模試」(40問・時間つき。35問以上・時間内で合格)。合格すると<b>900点の章</b>(伝説の探偵)がはじまり、上級の文法・読解の依頼と中ボス事件「ウォーターフロントの入札」のあと、「TOEIC模試 900」(40問・37問以上・時間内)に挑めます。結果には、正答率からのおおまかなリーディングの推定スコアが出ます(公式の換算ではありません)。</p>'+
+  '<h4>勉強の道具</h4><ul><li><b>単語帳</b>:TOEIC によく出る単語・熟語(約540語。上級語彙・900点の語彙の場面もある)を、レベルと場面ごとに例文つきで。今日の復習と、20語のドリル。</li><li><b>定期点検</b>:前に答えた確認問題が、間をあけて出てきます(正解するたびに 1→2→4→8→16→32日後)。</li><li><b>要点ノート</b>:集めた要点カードと「よく間違える問題」。</li><li><b>練習ラボ</b>:終えた依頼のゲームを何度でも。</li><li><b>腕だめし</b>:10問・20問・40問の模擬試験。</li><li><b>これまでの成績</b>:読む速さ(wpm)の記録のグラフ・覚えた単語の数・模試の推定スコア。</li></ul>'+
+  '<h4>AIロボ「レキシー」</h4><p>英文の中の点線の単語を押すと、レキシーが意味と例文を言います(設定で点線を消すこともできます)。説明は、AI(Claude)が前もって書いてゲームに入れたものです(ネットにはつながりません)。TOEIC模試の最中はお休みです。</p>'+
   '<p class="tiny muted">英文・問題は、すべてこのゲームのために書いたものです(実際の試験問題ではありません)。TOEIC は ETS の登録商標です。このゲームは ETS および国際ビジネスコミュニケーション協会とは関係ありません。登場する町・会社・人物はすべて架空です。</p></div>';
 }
 function renderHelp(){return (s?topBar():'')+'<div class="wide"><h2 style="color:var(--blue);font-size:20px">遊び方</h2>'+helpBody()+'<div class="qfoot"><button class="btn primary" data-act="'+(s?'map':'title')+'">もどる</button></div></div>';}
@@ -4260,6 +4566,7 @@ function render(){
   else if(v==='review')h=renderReview();
   else if(v==='examset')h=renderExamSetup();
   else if(v==='exam')h=renderExam();
+  else if(v==='board')h=hubPage(renderBoard());
   else if(v==='note')h=hubPage(renderNote());
   else if(v==='words')h=hubPage(renderWords());
   else if(v==='lab')h=hubPage(renderLab());
@@ -4268,6 +4575,7 @@ function render(){
   if(ui.overlay==='rankup')h+=rankupHtml();
   if(ui.overlay==='event')h+=evOverlayHtml();
   if(ui.overlay==='ending')h+=endingHtml();
+  if(ui.overlay==='ending9')h+=ending9Html();
   app.innerHTML=facEnText(facText(h));
   if(robOK()){var ctx=termsIn(app.textContent),hdr=app.querySelector('header.top');var hb=hdr&&hdr.querySelector('.hdbtns');if(hb)hb.insertAdjacentHTML('afterbegin',robBtn());else if(hdr)hdr.insertAdjacentHTML('beforeend',robBtn());else app.insertAdjacentHTML('beforeend',robBtn());if(ui.rob)app.insertAdjacentHTML('beforeend',robPanel(ctx));}
   if(ui.welcome&&s&&ui.view==='map'){var hw=app.querySelector('header.top');if(hw)hw.insertAdjacentHTML('afterend','<div class="welcome" role="note">'+facText(greetHtml())+'<div class="welx"><button class="btn sm primary" data-act="welcomex">はい、はじめます</button></div></div>');}
@@ -4309,19 +4617,14 @@ function judgeQ(){
   var ok=st.order[st.pick]===0;st.show=true;ms.res[ms.qi]=ok;
   record(st.id,ok,'learn');save();render();
 }
-function useHint(){
-  var ms=ui.ms, st=ms.st;if(st.show||st.cut.length)return;
-  if(ms.free>0)ms.free--;else if(s.hint>0)s.hint--;else return;
-  var wrong=[];st.order.forEach(function(ci,pos){if(ci!==0)wrong.push(pos);});
-  wrong.sort(function(){return Math.random()-.5;});st.cut=wrong.slice(0,st.order.length-2);
-  if(st.cut.indexOf(st.pick)>=0)st.pick=null;
-  ms.hinted=ms.hinted||{};ms.hinted[ms.qi]=true;
-  save();render();
-}
 function newGameState(m){return GAMES[m.g].init(JSON.parse(JSON.stringify(m.lv)));}
 
+var _spdT=0;
+document.addEventListener('pointerdown',function(e){var b=e.target.closest&&e.target.closest('[data-act="gspd"]');if(!b||e.button!==0)return;
+  var gs=curGame();if(!gs||gs.end)return;e.preventDefault();_spdT=Date.now();GAMES[gameKey()].act(gs,'gspd',b.getAttribute('data-v'));render();});
 document.addEventListener('click',function(e){
   var b=e.target.closest('[data-act]');if(!b||b.disabled)return;
+  if(b.getAttribute('data-act')==='gspd'&&e.detail!==0&&Date.now()-_spdT<1500)return;
   var a=b.getAttribute('data-act'), v=b.getAttribute('data-v');if(hubAct(a,v))return;
   if(e.detail===0&&b.tagName==='BUTTON')ui.focus='[data-act="'+a+'"]'+(v!=null?'[data-v="'+v.replace(/"/g,'\\"')+'"]':'');
   var gs=curGame();
@@ -4333,6 +4636,7 @@ document.addEventListener('click',function(e){
     case 'welcomex':ui.welcome=false;render();break;
     case 'help':try{window.open('index.html?help=toeic','_blank');}catch(e){}break;
     case 'map':if(!leave())return;go('map');break;
+    case 'board':if(!leave())return;go('board');break;
     case 'note':if(!leave())return;go('note');break;
     case 'words':if(!leave())return;go('words');break;
     case 'lab':if(!leave())return;go('lab');break;
@@ -4362,7 +4666,7 @@ document.addEventListener('click',function(e){
       render();window.scrollTo(0,0);break;}
     case 'ans':{var st=ui.ms.st;if(st.show)return;st.pick=+v;render();break;}
     case 'judge':judgeQ();break;
-    case 'hint':useHint();break;
+    
     case 'qnext':{var ms4=ui.ms,m4=MISSION[ms4.id];ms4.qi++;if(ms4.qi<m4.qs.length){ms4.st=newQState(m4.qs[ms4.qi].id,'ans');ui.focus='.qcard .qtext';}else finishMission();render();window.scrollTo(0,0);break;}
     case 'labgo':{if(!MISSION[v]||!s.ms[v])return;if(ui.view!=='labp'&&!dropPaused())return;ui.lab={id:v,g:newGameState(MISSION[v])};ui.paused=ui.paused==='labp'?null:ui.paused;ui.view='labp';ui.rules=false;render();window.scrollTo(0,0);break;}
     case 'review':if(!dropPaused())return;startReview();window.scrollTo(0,0);break;
@@ -4373,6 +4677,7 @@ document.addEventListener('click',function(e){
     case 'weakgo':{if(!dropPaused())return;var wl=weakList().slice(0,10);if(!wl.length)return;wl.sort(function(){return Math.random()-.5;});ui.view='review';ui.rv={list:wl,i:0,res:[],st:newQState(wl[0],'rans'),weak:true};render();window.scrollTo(0,0);break;}
     case 'promo':if(!canPromo()||!dropPaused())return;startExam('promo');break;
     case 'final':if(!dropPaused())return;startExam('final');break;
+    case 'final9':if(!(s.rank===6&&bossDoneId('x6'))||!dropPaused())return;startExam('final9');break;
     case 'eans':ui.ex.ans[ui.ex.list[ui.ex.i]]=+v;render();break;
     case 'exjump':ui.ex.i=+v;render();break;
     case 'exprev':if(ui.ex.i>0){ui.ex.i--;render();}break;
@@ -4381,9 +4686,12 @@ document.addEventListener('click',function(e){
     case 'rankshow':ui.overlay='rankup';ui.rankup=false;ui.focus='.owin .btn.primary';render();break;
     case 'rankok':ui.overlay=null;save();go('map');toast('Lv'+(s.rank+1)+' '+RANKS[s.rank].n+' になった!');break;
     case 'endshow':ui.overlay='ending';ui.ending=false;render();break;
-    case 'endok':ui.overlay=null;go('map');break;
+    case 'end9show':ui.overlay='ending9';ui.ending9=false;render();break;
+    case 'end9ok':ui.overlay=null;go('map');break;
+    case 'endok':ui.overlay=null;if(s.cleared&&s.rank===5){s.rank=6;s.promoWait=0;save();ui.overlay='rankup';ui.focus='.owin .btn.primary';render();break;}go('map');break;   // 2026-12-09 模試(860)に合格したら900点の章へ
+    case 'fsend':fpickSend(false);break;
+    case 'fcopy':fpickSend(true);break;
     case 'buy':{var it=FURN_MAP[v];if(!it||s.furn[v]||s.fee<it.cost)return;s.fee-=it.cost;s.furn[v]=true;save();toast(it.n+' を置いた');evCheck();render();break;}
-    case 'buyhint':if(s.fee<HINT_COST)return;s.fee-=HINT_COST;s.hint++;save();render();break;
   }
 });
 document.addEventListener('change',function(e){
@@ -4392,6 +4700,7 @@ document.addEventListener('change',function(e){
   if(f==='autodone'){if(!s)return;s.autoDone=!!el.checked;save();toast(s.autoDone?'テストプレイ:依頼をレキシーに任せられます':'テストプレイをやめました');render();return;}
   if(f==='skipseen'){if(!s)return;s.skipSeen=!!el.checked;save();toast(s.skipSeen?'解決ずみの依頼は、話をとばします':'依頼の話をまた見せます');render();return;}
   if(f==='terms'){if(!s)return;s.terms=!!el.checked;save();render();return;}
+  if(f==='fpick'){var fg=curGame();if(fg&&fg.pick){fg.pick[el.getAttribute('data-v')]=!!el.checked;var fn=fpickN(fg),fb=document.getElementById('fsend'),fc=document.getElementById('fcopy'),fs=document.getElementById('fsend-n');if(fs)fs.textContent=fn;if(fb)fb.disabled=!fn;if(fc)fc.disabled=!fn;var rw=el.closest('.wrow');if(rw)rw.classList.toggle('pk',!!el.checked);}return;}
   var gs=curGame();if(gs&&!gs.end&&GAMES[gameKey()].change){if(GAMES[gameKey()].change(gs,el))render();}
 });
 document.addEventListener('input',function(e){
@@ -4426,7 +4735,7 @@ window.__toeic={
   get s(){return s;}, ui:function(){return ui;}, LECT:LECT, IC:IC, EVENTS:EVENTS, officeIso:function(){return officeIso();}, GAMES:GAMES, MISSIONS:MISSIONS, MISSION:MISSION, QS:QS, QLIST:QLIST, CHAPTERS:CHAPTERS, RANKS:RANKS, CAST:CAST, WORDS:WORDS, WMAP:WMAP, GLOSS:GLOSS, GMAP:GMAP,
   H:{P5SETS:P5SETS,SPEED:SPEED,HUNT:HUNT,PAIRS:PAIRS,FILES:FILES,huntRows:huntRows,fileTarget:fileTarget,fileWords:fileWords,docWords:docWords,estR:estR,facEn:facEn,TOWN_BLD:TOWN_BLD,HOME:HOME,FURN:FURN},
   newGame:function(n,l){newGame(n||'テスト',l||'hero');ui={view:'map'};render();},
-  render:render, dueList:dueList, mastery:mastery, todayMissions:todayMissions, canPromo:canPromo, curGame:curGame, wDue:wDue,
+  render:render, dueList:dueList, mastery:mastery, todayMissions:todayMissions, canPromo:canPromo, STAGES:STAGES, CLUES:CLUES, bossReady:bossReady, curStage:curStage, keysGot:keysGot, bossDoneId:bossDoneId, curGame:curGame, wDue:wDue,
   gact:function(a,v){var gs=curGame();if(!gs||gs.end)return;GAMES[gameKey()].act(gs,a,v==null?v:String(v));if(gs.end)afterGame();else render();},
   gkey:function(){return gameKey();},
   forceEnd:function(stars){var gs=curGame();if(!gs)return;gs.end={stars:stars,score:stars*100,lines:['テストで終了']};afterGame();},

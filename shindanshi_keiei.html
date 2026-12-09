@@ -691,11 +691,11 @@ var FURN=[
   {id:'books', n:'経営書の本棚', cost:80, d:'調べものがはかどる。ミッションで得る経験値 +10%。', rank:1},
   {id:'calc',  ic:'board', n:'大きなホワイトボード', cost:100, d:'考えを書き出して整理できる。ライフのあるゲームでライフ +1。', rank:2},
   {id:'monitor',ic:'dataMon', n:'業界データのモニター', cost:120, d:'市場の数字がひと目でわかる。報酬 +20%。', rank:3},
-  {id:'kohai', ic:'man', o:{hair:'#4a3020',hs:'spiky',suit:'#4a3a2a',shirt:'#f8f8f8',badge:true}, n:'後輩のコンサル', cost:250, d:'確認問題を手伝ってくれる。ミッションごとにヒントが1回ただになる。', rank:4}
+  {id:'kohai', ic:'man', o:{hair:'#4a3020',hs:'spiky',suit:'#4a3a2a',shirt:'#f8f8f8',badge:true}, n:'後輩のコンサル', cost:250, d:'確認問題の復習を手伝ってくれる。確認問題で得る経験値 +20%。', rank:4}
 ];
 var FURN_MAP={};FURN.forEach(function(f){FURN_MAP[f.id]=f;});
 /* 備品のアイコン(2026-12-07 依頼主の方針:備品の購入画面で、備品ごとに絵のアイコンをつける。外伝4本で同じ部品)
-   FURN の各備品に ic:アイコン名(人は ic:'man' と o:見た目)。ヒント券は 'hint'。絵は 48×48 の平たい絵。 */
+   FURN の各備品に ic:アイコン名(人は ic:'man' と o:見た目)。'hint'(電球)の絵は、ヒント券をなくした(2026-12-09)ので今は使っていない。絵は 48×48 の平たい絵。 */
 var FURN_ICON={
   plant:'<path d="M17 33h14l-2 11H19z" fill="#b8684a"/><rect x="15.5" y="31" width="17" height="4" rx="1" fill="#8a4a30"/><path d="M24 32C23 22 24 14 24 6" stroke="#2f7a2f" stroke-width="2" fill="none"/><ellipse cx="17" cy="18" rx="8" ry="4" transform="rotate(-35 17 18)" fill="#4aa04a"/><ellipse cx="31" cy="15" rx="8" ry="4" transform="rotate(35 31 15)" fill="#4aa04a"/><ellipse cx="18" cy="27" rx="7" ry="3.4" transform="rotate(-20 18 27)" fill="#3a8a3a"/><ellipse cx="30" cy="25" rx="7" ry="3.4" transform="rotate(20 30 25)" fill="#3a8a3a"/><ellipse cx="24" cy="7" rx="3.4" ry="6" fill="#5ab85a"/>',
   coffee:'<rect x="8" y="8" width="22" height="34" rx="2" fill="#2E3640"/><rect x="8" y="8" width="22" height="7" rx="2" fill="#46505e"/><circle cx="26" cy="11.5" r="1.6" fill="#C8161D"/><path d="M12 24h14v13a3 3 0 0 1-3 3h-8a3 3 0 0 1-3-3z" fill="#d8eef8" opacity=".9"/><path d="M12 31h14v6a3 3 0 0 1-3 3h-8a3 3 0 0 1-3-3z" fill="#6a3a1a"/><rect x="6" y="41" width="26" height="3" rx="1" fill="#1C2430"/><path d="M33 33h9v6a3 3 0 0 1-3 3h-3a3 3 0 0 1-3-3z" fill="#fff" stroke="#9aa3ad"/><path d="M42 35h2a2 2 0 0 1 0 4h-2" fill="none" stroke="#9aa3ad" stroke-width="1.5"/><path d="M36 30c-1-2 1-3 0-5M39.5 30c-1-2 1-3 0-5" stroke="#9aa3ad" stroke-width="1.3" fill="none" stroke-linecap="round"/>',
@@ -718,7 +718,6 @@ function furnIcon(f){var lab=f.n+'の絵';
   if(f.ic==='man'&&typeof bust==='function')return '<span class="ficon">'+bust(f.o||{},lab)+'</span>';
   var g=FURN_ICON[f.ic||f.id];if(!g)return '';
   return '<span class="ficon"><svg viewBox="0 0 48 48" role="img" aria-label="'+esc(lab)+'">'+g+'</svg></span>';}
-var HINT_COST=10;
 var SRS=[1,2,4,8,16,32];   // 定期点検(復習)までの日数(箱の番号ごと)
 
 /* ============================================================
@@ -1512,8 +1511,8 @@ function hubPage(h){var i=h.indexOf('</header>');if(i<0)return h;i+=9;return h.s
 /* レベルと経験値のゲージ・報酬とヒント(2026-12-06 依頼主の方針:地図・オフィスの左下。報酬とヒントは i のポップアップ。日付は上のバーのタイトルの横) */
 function hubLv(){var nx=nextRankExp(), pr=nx?Math.min(100,Math.round((s.exp-RANKS[s.rank].exp)/(nx-RANKS[s.rank].exp)*100)):100;
   return '<span class="rkb">Lv'+(s.rank+1)+' '+esc(typeof rkN==='function'?rkN(s.rank):RANKS[s.rank].n)+'</span><span class="expbar" title="経験値 '+s.exp+(nx?' / 次の審査 '+nx:'')+'"><i style="width:'+Math.max(0,pr)+'%"></i></span><span class="tiny muted">'+s.exp+(nx?'/'+nx:'')+'</span>';}
-function hubMoney(){return '報酬 <b>'+s.fee+'</b>万円 ・ ヒント <b>'+s.hint+'</b>回';}
-function hubLvChip(cls){return '<div class="hlv'+(cls?' '+cls:'')+'" aria-label="レベルと経験値">'+hubLv()+'<span class="hinfo"><button class="hib" aria-label="報酬とヒントの回数" aria-describedby="hpop">i</button><span class="hpop" id="hpop" role="tooltip">'+hubMoney()+'</span></span></div>';}
+function hubMoney(){return '報酬 <b>'+s.fee+'</b>万円';}
+function hubLvChip(cls){return '<div class="hlv'+(cls?' '+cls:'')+'" aria-label="レベルと経験値">'+hubLv()+'<span class="hinfo"><button class="hib" aria-label="報酬" aria-describedby="hpop">i</button><span class="hpop" id="hpop" role="tooltip">'+hubMoney()+'</span></span></div>';}
 /* 上のバーのタイトルの横(日付)と、メイン画面でないときのレベル・報酬 */
 function hubTopBits(){return '<span class="date">'+dateStr()+'</span>'+hubBack()+(ui.view===MAIN_VIEW?'':'<span class="rk">'+hubLv()+'</span><span class="money">'+hubMoney()+'</span>');}
 function hubHtml(cfg){
@@ -2440,7 +2439,7 @@ function wideScreen(){return !window.matchMedia||window.matchMedia('(min-width:9
 function statusBits(){var nx=nextRankExp(), pr=nx?Math.min(100,Math.round((s.exp-RANKS[s.rank].exp)/(nx-RANKS[s.rank].exp)*100)):100;
   return '<span class="date">'+dateStr()+'</span>'+
     '<span class="rk"><span class="rkb">Lv'+(s.rank+1)+' '+esc(RANKS[s.rank].n)+'</span><span class="expbar" title="経験値 '+s.exp+(nx?' / 次の審査 '+nx:'')+'"><i style="width:'+Math.max(0,pr)+'%"></i></span><span class="tiny muted">'+s.exp+(nx?'/'+nx:'')+'</span></span>'+
-    '<span class="money">報酬 <b>'+s.fee+'</b>万円 ・ ヒント <b>'+s.hint+'</b>回</span>';
+    '<span class="money">報酬 <b>'+s.fee+'</b>万円</span>';
 }
 function topBar(){
   var nx=nextRankExp(), pr=nx?Math.min(100,Math.round((s.exp-RANKS[s.rank].exp)/(nx-RANKS[s.rank].exp)*100)):100;
@@ -2771,7 +2770,7 @@ function renderMission(){
     if(st.show){var ok=st.order[st.pick]===0;
       b+='<div class="judge '+(ok?'ok':'ng')+'"><span class="mk" aria-hidden="true">'+(ok?'○':'×')+'</span>'+(ok?'正解!':'不正解')+'</div>'+(q.p?'<div class="senmu" style="box-shadow:none">'+face('mikami')+'<div><div class="who">三上所長のひとこと</div><p>'+markTerms(esc(q.p))+'</p></div></div>':'')+
         '<div class="qfoot"><span class="sp"></span><button class="btn primary" data-act="qnext">'+(ms.qi<m.qs.length-1?'つぎの問題へ':'まとめを見る')+'</button></div>';}
-    else b+='<div class="qfoot"><button class="btn" data-act="hint"'+(st.cut.length||(s.hint<=0&&ms.free<=0)?' disabled':'')+'>ヒント(2択にする)'+(ms.free>0?' 後輩がただで':' 残り'+s.hint+'回')+'</button><span class="sp"></span><button class="btn primary" data-act="judge"'+(st.pick==null?' disabled':'')+'>これで答える</button></div>';
+    else b+='<div class="qfoot"><span class="sp"></span><button class="btn primary" data-act="judge"'+(st.pick==null?' disabled':'')+'>これで答える</button></div>';
     b+='</div>';
     return o+'<div class="casewrap">'+clientPanel(m)+'<div>'+b+'</div></div>';
   }
@@ -2817,7 +2816,7 @@ function cardHtml(m,lock){
 }
 function finishMission(){
   var ms=ui.ms, m=MISSION[ms.id], prev=s.ms[m.id], gst=ms.gst, ok=ms.res.filter(Boolean).length, ng=ms.res.length-ok, exp, fee, rep=!!prev;
-  var qexp=ms.res.reduce(function(a,x,i){return a+(x?(ms.hinted&&ms.hinted[i]?5:10):3);},0);
+  var qexp=Math.round(ms.res.reduce(function(a,x){return a+(x?10:3);},0)*(s.furn.kohai?1.2:1));   // 助手・後輩:確認問題の経験値 +20%(ヒントは2026-12-09 学習のためになくした)
   if(!prev){exp=20+gst*10+qexp;fee=CH[m.ch].fee*gst;}
   else{var gain=Math.max(0,gst-prev.st);exp=gain*10+Math.round(qexp/2);fee=CH[m.ch].fee*gain;}
   exp=Math.round(exp*perkExp());fee=Math.round(fee*perkFee());
@@ -2960,7 +2959,6 @@ function renderShop(){
   var o=topBar()+'<div class="wide"><h2 style="color:var(--blue);font-size:20px">あなたの机の備品</h2><p class="small muted" style="margin:0">ミッションの報酬で備品を買えます。買ったものは、メイン画面の「下町経営サポート(オフィス)」の絵に置かれます。手もち <b>'+s.fee+'万円</b></p>'+evShopHtml()+'<div class="shop">';
   FURN.forEach(function(f){var have=s.furn[f.id], lock=(f.rank||0)>s.rank;
     o+='<div class="item'+(have?' have':lock?' lock':'')+'"><div class="ihead">'+furnIcon(f)+'<b>'+esc(f.n)+'</b></div><p>'+esc(f.d)+'</p><div class="gbtns"><span class="cost">'+f.cost+'万円</span><span class="sp"></span>'+(have?'<span class="small ok">設置ずみ</span>':lock?'<span class="small muted">Lv'+(f.rank+1)+'から</span>':'<button class="btn sm primary" data-act="buy" data-v="'+f.id+'"'+(s.fee<f.cost?' disabled':'')+'>買う</button>')+'</div></div>';});
-  o+='<div class="item"><div class="ihead">'+furnIcon({ic:'hint',n:'ヒント券'})+'<b>ヒント券</b></div><p>確認問題で、選択肢を2つに絞れます(1回分)。いま '+s.hint+'回分。</p><div class="gbtns"><span class="cost">'+HINT_COST+'万円</span><span class="sp"></span><button class="btn sm primary" data-act="buyhint"'+(s.fee<HINT_COST?' disabled':'')+'>買う</button></div></div>';
   return o+'</div></div>';
 }
 function helpBody(){
@@ -3108,15 +3106,6 @@ function judgeQ(){
   var ok=st.order[st.pick]===0;st.show=true;ms.res[ms.qi]=ok;
   record(st.id,ok,'learn');save();render();
 }
-function useHint(){
-  var ms=ui.ms, st=ms.st;if(st.show||st.cut.length)return;
-  if(ms.free>0)ms.free--;else if(s.hint>0)s.hint--;else return;
-  var wrong=[];st.order.forEach(function(ci,pos){if(ci!==0)wrong.push(pos);});
-  wrong.sort(function(){return Math.random()-.5;});st.cut=wrong.slice(0,st.order.length-2);
-  if(st.cut.indexOf(st.pick)>=0)st.pick=null;
-  ms.hinted=ms.hinted||{};ms.hinted[ms.qi]=true;
-  save();render();
-}
 function newGameState(m){return GAMES[m.g].init(JSON.parse(JSON.stringify(m.lv)));}
 
 document.addEventListener('click',function(e){
@@ -3155,7 +3144,7 @@ document.addEventListener('click',function(e){
       render();window.scrollTo(0,0);break;}
     case 'ans':{var st=ui.ms.st;if(st.show)return;st.pick=+v;render();break;}
     case 'judge':judgeQ();break;
-    case 'hint':useHint();break;
+    
     case 'qnext':{var ms4=ui.ms,m4=MISSION[ms4.id];ms4.qi++;if(ms4.qi<m4.qs.length){ms4.st=newQState(m4.qs[ms4.qi].id,'ans');ui.focus='.qcard .qtext';}else finishMission();render();window.scrollTo(0,0);break;}
     case 'labgo':{if(!MISSION[v]||!s.ms[v])return;if(ui.view!=='labp'&&!dropPaused())return;ui.lab={id:v,g:newGameState(MISSION[v])};ui.paused=ui.paused==='labp'?null:ui.paused;ui.view='labp';ui.rules=false;render();window.scrollTo(0,0);break;}
     case 'review':if(!dropPaused())return;startReview();window.scrollTo(0,0);break;
@@ -3176,7 +3165,6 @@ document.addEventListener('click',function(e){
     case 'endshow':ui.overlay='ending';ui.ending=false;render();break;
     case 'endok':ui.overlay=null;go('map');break;
     case 'buy':{var it=FURN_MAP[v];if(!it||s.furn[v]||s.fee<it.cost)return;s.fee-=it.cost;s.furn[v]=true;save();toast(it.n+' を置いた');evCheck();render();break;}   // 備品がそろえばイベント
-    case 'buyhint':if(s.fee<HINT_COST)return;s.fee-=HINT_COST;s.hint++;save();render();break;
   }
 });
 document.addEventListener('change',function(e){

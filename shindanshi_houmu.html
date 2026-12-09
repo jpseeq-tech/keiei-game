@@ -2378,11 +2378,11 @@ var FURN=[
   {id:'shelf', ic:'books', n:'判例集の本棚', cost:80, d:'調べものがはかどる。相談で得る経験値 +10%。', rank:1},
   {id:'sofa',  n:'応接ソファ', cost:120, d:'ゆっくり話を聞ける。報酬 +20%。', rank:2},
   {id:'fish',  n:'金魚の水槽', cost:100, d:'依頼人の心がなごむ(飾り)。', rank:3},
-  {id:'clerk', ic:'man', o:{fem:true,hs:'pony',hair:'#4a3020',suit:'#f8f8f8',shirt:'#f8f8f8',ribbon:'#005EAD',cardigan:true}, n:'事務員さん', cost:250, d:'調べものを手伝ってくれる。相談1件ごとにヒントが1回ただになる。', rank:4}
+  {id:'clerk', ic:'man', o:{fem:true,hs:'pony',hair:'#4a3020',suit:'#f8f8f8',shirt:'#f8f8f8',ribbon:'#005EAD',cardigan:true}, n:'事務員さん', cost:250, d:'調べものを手伝ってくれる。相談で答えた論点の経験値 +20%。', rank:4}
 ];
 var FURN_MAP={};FURN.forEach(function(f){FURN_MAP[f.id]=f;});
 /* 備品のアイコン(2026-12-07 依頼主の方針:備品の購入画面で、備品ごとに絵のアイコンをつける。外伝4本で同じ部品)
-   FURN の各備品に ic:アイコン名(人は ic:'man' と o:見た目)。ヒント券は 'hint'。絵は 48×48 の平たい絵。 */
+   FURN の各備品に ic:アイコン名(人は ic:'man' と o:見た目)。'hint'(電球)の絵は、ヒント券をなくした(2026-12-09)ので今は使っていない。絵は 48×48 の平たい絵。 */
 var FURN_ICON={
   plant:'<path d="M17 33h14l-2 11H19z" fill="#b8684a"/><rect x="15.5" y="31" width="17" height="4" rx="1" fill="#8a4a30"/><path d="M24 32C23 22 24 14 24 6" stroke="#2f7a2f" stroke-width="2" fill="none"/><ellipse cx="17" cy="18" rx="8" ry="4" transform="rotate(-35 17 18)" fill="#4aa04a"/><ellipse cx="31" cy="15" rx="8" ry="4" transform="rotate(35 31 15)" fill="#4aa04a"/><ellipse cx="18" cy="27" rx="7" ry="3.4" transform="rotate(-20 18 27)" fill="#3a8a3a"/><ellipse cx="30" cy="25" rx="7" ry="3.4" transform="rotate(20 30 25)" fill="#3a8a3a"/><ellipse cx="24" cy="7" rx="3.4" ry="6" fill="#5ab85a"/>',
   coffee:'<rect x="8" y="8" width="22" height="34" rx="2" fill="#2E3640"/><rect x="8" y="8" width="22" height="7" rx="2" fill="#46505e"/><circle cx="26" cy="11.5" r="1.6" fill="#C8161D"/><path d="M12 24h14v13a3 3 0 0 1-3 3h-8a3 3 0 0 1-3-3z" fill="#d8eef8" opacity=".9"/><path d="M12 31h14v6a3 3 0 0 1-3 3h-8a3 3 0 0 1-3-3z" fill="#6a3a1a"/><rect x="6" y="41" width="26" height="3" rx="1" fill="#1C2430"/><path d="M33 33h9v6a3 3 0 0 1-3 3h-3a3 3 0 0 1-3-3z" fill="#fff" stroke="#9aa3ad"/><path d="M42 35h2a2 2 0 0 1 0 4h-2" fill="none" stroke="#9aa3ad" stroke-width="1.5"/><path d="M36 30c-1-2 1-3 0-5M39.5 30c-1-2 1-3 0-5" stroke="#9aa3ad" stroke-width="1.3" fill="none" stroke-linecap="round"/>',
@@ -2405,7 +2405,6 @@ function furnIcon(f){var lab=f.n+'の絵';
   if(f.ic==='man'&&typeof bust==='function')return '<span class="ficon">'+bust(f.o||{},lab)+'</span>';
   var g=FURN_ICON[f.ic||f.id];if(!g)return '';
   return '<span class="ficon"><svg viewBox="0 0 48 48" role="img" aria-label="'+esc(lab)+'">'+g+'</svg></span>';}
-var HINT_COST=10;     // ヒント1回の値段(万円)
 var SRS=[1,2,4,8,16,32];   // 再相談までの日数(箱の番号ごと)
 
 /* ============================================================
@@ -2962,7 +2961,7 @@ function fmtQ(t){   // 問題文:{不適切} を赤い下線、[[英文]] を英
 function statusBits(){var nx=nextRankExp(), pr=nx?Math.min(100,Math.round((s.exp-RANKS[s.rank].exp)/(nx-RANKS[s.rank].exp)*100)):100;
   return '<span class="date">'+dateStr()+'</span>'+
     '<span class="rk"><span class="rkb">Lv'+(s.rank+1)+' '+esc(RANKS[s.rank].n)+'</span><span class="expbar" title="経験値 '+s.exp+(nx?' / 次の審査 '+nx:'')+'"><i style="width:'+pr+'%"></i></span><span class="tiny muted">'+s.exp+(nx?'/'+nx:'')+'</span></span>'+
-    '<span class="money">報酬 <b>'+s.fee+'</b>万円 ・ ヒント <b>'+s.hint+'</b>回</span>';
+    '<span class="money">報酬 <b>'+s.fee+'</b>万円</span>';
 }
 function topBar(){
   var nx=nextRankExp(), pr=nx?Math.min(100,Math.round((s.exp-RANKS[s.rank].exp)/(nx-RANKS[s.rank].exp)*100)):100;
@@ -3368,8 +3367,7 @@ function renderCase(){
         (q.p?'<div class="senmu" style="box-shadow:none">'+face('shocho')+'<div><div class="who">所長のひとこと</div><p>'+markTerms(esc(q.p))+'</p></div></div>':'')+
         '<div class="qfoot"><button class="btn primary" data-act="cnext">'+(cs.i+1<k.qs.length?'次の論点へ':'相談のまとめへ')+'</button></div>';
     }else{
-      var canHint=(s.hint>0||cs.free>0)&&st.cut.length===0;
-      right+='<div class="qfoot"><button class="btn sm" data-act="hint"'+(canHint?'':' disabled')+'>ヒント(2つに絞る)'+(cs.free>0?' 事務員さん':' 残り'+s.hint)+'</button><span class="sp"></span><button class="btn primary" data-act="judge"'+(st.pick==null?' disabled':'')+'>これで答える</button></div>';
+      right+='<div class="qfoot"><span class="sp"></span><button class="btn primary" data-act="judge"'+(st.pick==null?' disabled':'')+'>これで答える</button></div>';
     }
     right+='</div>';
   }else{
@@ -3394,7 +3392,7 @@ function cardHtml(k,lock){
 function finishCase(){
   var cs=ui.cs, k=CASE[cs.id], ok=cs.res.filter(Boolean).length, n=k.qs.length;
   var replay=!!s.cases[k.id], st=ok===n?3:ok>=n-1?2:1;
-  var exp=0;cs.res.forEach(function(r,i){exp+=r?(cs.hinted&&cs.hinted[i]?5:10):3;});
+  var exp=0;cs.res.forEach(function(r){exp+=r?10:3;});if(s.furn.clerk)exp=Math.round(exp*1.2);   // 事務員さん:答えた論点の経験値 +20%(ヒントは2026-12-09 学習のためになくした)
   exp+=st===3?10:st===2?5:0;
   exp=Math.round(exp*perkExp()*(replay?.5:1));
   var fee=Math.round(CH[k.ch].fee*st*perkFee()*(replay?.5:1));
@@ -3551,7 +3549,6 @@ function renderShop(){
   var o=topBar();
   var items=FURN.map(function(f){var have=s.furn[f.id], lock=f.rank&&s.rank<f.rank;
     return '<div class="item'+(have?' have':lock?' lock':'')+'"><div class="ihead">'+furnIcon(f)+'<b>'+esc(f.n)+'</b></div><p>'+esc(f.d)+'</p><div class="qfoot" style="justify-content:space-between"><span class="cost">'+f.cost+'万円</span>'+(have?'<span class="ok small"><b>置いてある</b></span>':lock?'<span class="tiny muted">Lv'+(f.rank+1)+'から</span>':'<button class="btn sm" data-act="buy" data-v="'+f.id+'"'+(s.fee>=f.cost?'':' disabled')+'>買う</button>')+'</div></div>';}).join('');
-  items+='<div class="item"><div class="ihead">'+furnIcon({ic:'hint',n:'ヒント'})+'<b>ヒント 1回</b></div><p>相談で迷ったとき、選択肢を2つに絞れる(その論点の経験値は半分)。今 '+s.hint+'回。</p><div class="qfoot" style="justify-content:space-between"><span class="cost">'+HINT_COST+'万円</span><button class="btn sm" data-act="buyhint"'+(s.fee>=HINT_COST?'':' disabled')+'>買う</button></div></div>';
   return o+'<div class="wide"><h2 style="color:var(--blue);font-size:20px">事務所の模様替え</h2><p class="small muted" style="margin:0">報酬で家具を買うと、メイン画面の事務所の絵に置かれ、少し得をします。いまの報酬 <b>'+s.fee+'</b>万円。</p><div class="sview" style="max-width:720px;margin:0;border:1px solid var(--line);border-radius:8px;overflow:hidden">'+officeIso([]).replace(/<button[\s\S]*$/,'')+'</div>'+evShopHtml()+'<div class="shop">'+items+'</div></div>';
 }
 function helpBody(){
@@ -3559,7 +3556,7 @@ function helpBody(){
   '<h4>1日の流れ</h4><ul><li><b>メイン画面</b>:下町の地図に、相談に来る依頼人が「!」つきで立っています。押すと相談が始まります。タブで事務所の中(斜め上から見た絵)に切りかえると、応接で待つ依頼人、所長、AIロボのロッポがいます。右上は所長のアドバイス(昇格審査・再相談・腕だめしのボタンもここ)、その下が分野ごとの習熟度。「講義」を押すと、所長がその分野を絵のスライドで教えてくれます(受けなくても相談に進めます)。地図は、住居地域(黄緑)・商業地域(桃色)・準工業地域(薄紫)・工業地域(水色)に色分けしてあり、車や船、町の人が行き来します。あなたの職場は光っていて、押すと事務所の中を見られます。<b>家具をそろえると、事務所でイベントが起き、ふだんの依頼とは別の「★特別依頼」が来ます</b>(模様替えの画面に、そろえる物が出ます。特別依頼は確認問題で、6割の正解で報酬と経験値)。</li><li><b>相談</b>:依頼人の話を読み、論点ごとに本試験と同じ形式の問題(ア〜エ)に答えます。答えると、選択肢ごとに「なぜ正しい/誤りか」と所長の補足が出ます。</li><li><b>まとめ</b>:正解の数で★が決まり、経験値と報酬、要点カードがもらえます。相談1件(と試験1回)で1日進みます。再相談では日は進みません。</li><li><b>再相談</b>:答えた問題は、日をあけて依頼人から確認の電話が来ます。間違えた問題は翌日、正解した問題は2日後・4日後・8日後…と間が広がり、32日後の確認でも正解すると「卒業」です(忘れかけたころに思い出すと、記憶に残りやすい)。</li></ul>'+
   '<h4>ランクと分野</h4><ul>'+RANKS.map(function(r,i){var c=CHAPTERS.filter(function(x){return x.rank===i;}).map(function(x){return x.n;}).join('・');return '<li>Lv'+(i+1)+' '+esc(r.n)+(r.exp?'(経験値'+r.exp+'で審査)':'')+(c?' … '+esc(c):'')+'</li>';}).join('')+'</ul><p>経験値がたまり、今受けられる相談をすべて受け終えると、<b>昇格審査</b>(10問・6問以上で合格)を受けられます。落ちても、相談か再相談を2件こなせば受け直せます。</p>'+
   '<h4>問題の読み方のコツ</h4><ul><li>本試験と同じく「最も<b class="ng">不適切</b>なもの」を選ぶ問題があります。問題文の赤い下線に注意。</li><li>選択肢の並びは毎回入れかわります。場所ではなく、中身で覚えましょう。</li><li>「必ず」「常に」「一切」「〜のみ」という言い切りは、誤りの選択肢によく出ます(例外がないか考える)。</li></ul>'+
-  '<h4>そのほか</h4><ul><li><b>AIロボ ロッポ</b>:文の中の<span class="term">点線の言葉</span>を押すか、右上の「AIロボに聞く」(ロボの絵のボタン)から、法律の言葉(錯誤・表意者など約340語)をやさしく説明します。昇格審査・本試験の間はお休みです。</li><li><b>AIモード</b>:要点ノートの「AIモード」をオンにすると、要点カードがやさしい言葉の言いかえに変わります。</li><li><b>中断と再開</b>:相談・再相談・腕だめしの途中で、要点ノートなどほかの画面に行っても大丈夫。上のバーやアドバイスの「▶ 再開」で、中断したところから再開できます(昇格審査・本試験は、中断するとやり直し)。</li><li><b>ヒント</b>:選択肢を2つに絞ります(最初に3回。模様替えで買い足せます)。</li><li><b>模様替え</b>:報酬で家具を買うと、報酬や経験値が少し増えます。</li><li><b>腕だめし</b>:答え合わせを最後にする模擬試験。全範囲(未解放の分野をふくむ)も選べます。</li><li>記録はこのブラウザの中に保存されます。</li></ul>'+
+  '<h4>そのほか</h4><ul><li><b>AIロボ ロッポ</b>:文の中の<span class="term">点線の言葉</span>を押すか、右上の「AIロボに聞く」(ロボの絵のボタン)から、法律の言葉(錯誤・表意者など約340語)をやさしく説明します。昇格審査・本試験の間はお休みです。</li><li><b>AIモード</b>:要点ノートの「AIモード」をオンにすると、要点カードがやさしい言葉の言いかえに変わります。</li><li><b>中断と再開</b>:相談・再相談・腕だめしの途中で、要点ノートなどほかの画面に行っても大丈夫。上のバーやアドバイスの「▶ 再開」で、中断したところから再開できます(昇格審査・本試験は、中断するとやり直し)。</li><li><b>模様替え</b>:報酬で家具を買うと、報酬や経験値が少し増えます。</li><li><b>腕だめし</b>:答え合わせを最後にする模擬試験。全範囲(未解放の分野をふくむ)も選べます。</li><li>記録はこのブラウザの中に保存されます。</li></ul>'+
   '<h4>出典と注意</h4><p class="small">AIロボの説明と、AIモードのやさしい言いかえは、AI(Claude)が前もって書いてゲームに入れたものです(ネットにはつながりません)。法律の内容は2026年12月時点の法令にもとづきます(取適法=2026年1月施行の改正下請法、法定利率は2026年4月〜2029年3月も年3%、会社法の改正は中間試案の段階)。試験の基準日や法改正で答えが変わることがあるので、受験の前には最新の受験テキストでも確かめてください。登場する会社・人物は架空です。</p></div>';
 }
 function renderHelp(){
@@ -3875,8 +3872,8 @@ function hubPage(h){var i=h.indexOf('</header>');if(i<0)return h;i+=9;return h.s
 /* レベルと経験値のゲージ・報酬とヒント(2026-12-06 依頼主の方針:地図・オフィスの左下。報酬とヒントは i のポップアップ。日付は上のバーのタイトルの横) */
 function hubLv(){var nx=nextRankExp(), pr=nx?Math.min(100,Math.round((s.exp-RANKS[s.rank].exp)/(nx-RANKS[s.rank].exp)*100)):100;
   return '<span class="rkb">Lv'+(s.rank+1)+' '+esc(typeof rkN==='function'?rkN(s.rank):RANKS[s.rank].n)+'</span><span class="expbar" title="経験値 '+s.exp+(nx?' / 次の審査 '+nx:'')+'"><i style="width:'+Math.max(0,pr)+'%"></i></span><span class="tiny muted">'+s.exp+(nx?'/'+nx:'')+'</span>';}
-function hubMoney(){return '報酬 <b>'+s.fee+'</b>万円 ・ ヒント <b>'+s.hint+'</b>回';}
-function hubLvChip(cls){return '<div class="hlv'+(cls?' '+cls:'')+'" aria-label="レベルと経験値">'+hubLv()+'<span class="hinfo"><button class="hib" aria-label="報酬とヒントの回数" aria-describedby="hpop">i</button><span class="hpop" id="hpop" role="tooltip">'+hubMoney()+'</span></span></div>';}
+function hubMoney(){return '報酬 <b>'+s.fee+'</b>万円';}
+function hubLvChip(cls){return '<div class="hlv'+(cls?' '+cls:'')+'" aria-label="レベルと経験値">'+hubLv()+'<span class="hinfo"><button class="hib" aria-label="報酬" aria-describedby="hpop">i</button><span class="hpop" id="hpop" role="tooltip">'+hubMoney()+'</span></span></div>';}
 /* 上のバーのタイトルの横(日付)と、メイン画面でないときのレベル・報酬 */
 function hubTopBits(){return '<span class="date">'+dateStr()+'</span>'+hubBack()+(ui.view===MAIN_VIEW?'':'<span class="rk">'+hubLv()+'</span><span class="money">'+hubMoney()+'</span>');}
 function hubHtml(cfg){
@@ -4065,15 +4062,6 @@ function judgeCase(){
   var ok=st.order[st.pick]===0;st.show=true;cs.res[cs.i]=ok;
   record(st.id,ok,'learn');save();render();
 }
-function useHint(st,cs){
-  if(st.show||st.cut.length)return;
-  if(cs&&cs.free>0)cs.free--;else if(s.hint>0)s.hint--;else return;
-  var wrong=[];st.order.forEach(function(ci,pos){if(ci!==0)wrong.push(pos);});
-  wrong.sort(function(){return Math.random()-.5;});st.cut=wrong.slice(0,st.order.length-2);
-  if(st.cut.indexOf(st.pick)>=0)st.pick=null;
-  if(cs){cs.hinted=cs.hinted||{};cs.hinted[cs.i]=true;}
-  save();render();
-}
 
 document.addEventListener('click',function(e){
   var b=e.target.closest('[data-act]');if(!b||b.disabled)return;
@@ -4110,7 +4098,7 @@ document.addEventListener('click',function(e){
     case 'cnext':{var cs=ui.cs,k=CASE[cs.id];cs.i++;ui.storyOpen=false;if(cs.i<k.qs.length){cs.st=newQState(k.qs[cs.i].id,'ans');}else finishCase();render();ui.focus='.qcard .qtext, .qcard h3';window.scrollTo(0,0);break;}
     case 'ans':{var st=ui.cs.st;if(st.show)return;st.pick=+v;render();break;}
     case 'judge':judgeCase();break;
-    case 'hint':useHint(ui.cs.st,ui.cs);break;
+    
     case 'review':if(!dropPaused())return;startReview();window.scrollTo(0,0);break;
     case 'rans':{var st2=ui.rv.st;if(st2.show)return;st2.pick=+v;render();break;}
     case 'rjudge':{var rv=ui.rv,st3=rv.st;if(st3.pick==null)return;var ok=st3.order[st3.pick]===0;st3.show=true;rv.res[rv.i]=ok;record(st3.id,ok,'review');save();render();break;}
@@ -4130,7 +4118,6 @@ document.addEventListener('click',function(e){
     case 'endshow':ui.overlay='ending';ui.ending=false;render();break;
     case 'endok':ui.overlay=null;go('office');break;
     case 'buy':{var it=FURN_MAP[v];if(!it||s.furn[v]||s.fee<it.cost)return;s.fee-=it.cost;s.furn[v]=true;save();toast(it.n+' を置いた');evCheck();render();break;}   // 備品がそろえばイベント
-    case 'buyhint':if(s.fee<HINT_COST)return;s.fee-=HINT_COST;s.hint++;save();render();break;
   }
 });
 document.addEventListener('input',function(e){if(e.target&&e.target.id==='rob-q'){ui.robQ=e.target.value;var l=document.getElementById('rob-list');if(l)l.innerHTML=termChips(termSearch(ui.robQ));}});
