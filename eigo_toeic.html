@@ -684,6 +684,42 @@ details.hmore[open]>summary{margin-bottom:8px}
 .stshelf button b{display:block;font-size:11px;color:#6a6f78}.stshelf button:hover{border-color:var(--blue)}
 .stshelf button[disabled]{opacity:.5;cursor:default}
 @media (prefers-reduced-motion:reduce){.stc{transition:none}}
+/* 2026-12-10 本番サイズの模試・設問の型のドリル・供述の矛盾さがし */
+.fxbox{border:1px solid var(--line2);border-radius:8px;padding:10px 12px;background:var(--bg2);display:flex;flex-direction:column;gap:4px}
+.fxbox .tabs{margin-top:4px}
+.fxnav{margin:6px 0}.fxnav button{width:36px}
+.fxsep{width:10px;flex:none}
+.fxpart{font-size:13px;font-weight:800;color:var(--blue);margin:4px 0 6px}
+.fxp5{display:flex;flex-direction:column;gap:10px}
+.fxp5 .tchs{display:grid;grid-template-columns:1fr 1fr;gap:6px}
+@media (max-width:700px){.fxp5 .tchs{grid-template-columns:1fr}}
+.fxwrap .qcard{margin-bottom:10px}
+.fxwrap .cright{display:flex;flex-direction:column;gap:0}
+.fxbar{display:inline-block;width:90px;height:8px;background:var(--line);border-radius:4px;overflow:hidden;vertical-align:middle}.fxbar i{display:block;height:100%}
+.fxbarc{white-space:nowrap}
+.fxqt td{vertical-align:middle}
+.liest{display:flex;flex-direction:column;gap:6px}
+.lie-sp{display:flex;gap:10px;align-items:center}.lie-sp .portrait{width:48px;height:48px;flex:none}.lie-sp i{display:block;font-style:normal;font-size:12px;color:var(--sub)}
+.lie-k{font-weight:800;font-size:14px;letter-spacing:.04em;text-transform:uppercase;color:var(--blue2);border-bottom:2px solid var(--blue2);padding-bottom:2px}
+.lie-h{font-size:13px;color:var(--sub)}
+.lie-list{list-style:none;margin:4px 0 0;padding:0;display:flex;flex-direction:column;gap:6px}
+.lie-s{display:flex;gap:8px;align-items:flex-start;width:100%;text-align:left;cursor:pointer;font-size:15px;line-height:1.5;border:1px solid var(--line2);border-radius:6px;background:#fff;padding:8px 10px;color:var(--ink)}
+.lie-s .n{flex:none;font-weight:800;color:var(--blue);font-family:"Hiragino Sans","Noto Sans JP",sans-serif;font-size:12px;margin-top:3px;min-width:14px}
+.lie-s:hover:not(:disabled),.lie-s:focus-visible{border-color:var(--blue);background:var(--bg2)}
+.lie-s.sel{border-color:var(--red);box-shadow:0 0 0 2px rgba(200,22,29,.25);background:var(--redbg)}
+.lie-s:disabled{cursor:default;color:var(--ink)}
+.lie-s.found{border-color:var(--red);background:#fff}.lie-s.found .x{text-decoration:line-through;text-decoration-color:rgba(200,22,29,.55)}
+.lie-s.clear{background:var(--greenbg);border-color:#A8D5B8}
+.lie-s .stamp{flex:none;align-self:center;margin-left:auto;font-family:"Hiragino Sans","Noto Sans JP",sans-serif;font-size:11px;font-weight:900;color:#fff;background:var(--red);border-radius:3px;padding:1px 6px;transform:rotate(-6deg);white-space:nowrap}
+.lie-s.clear .stamp{background:var(--green);transform:none}
+.lie-ja{display:block;font-family:"Hiragino Sans","Noto Sans JP",sans-serif;font-size:12px;color:var(--sub);text-decoration:none}
+.doc .lev{cursor:pointer;outline:1px dashed #C77400;outline-offset:1px;border-radius:2px}
+.doc .lev:hover,.doc .lev:focus-visible{background:#FFF3C8}
+.lie-wait .doc .lev{outline:2px dashed var(--red)}
+.objection{font-size:28px;font-weight:900;color:var(--red);text-align:center;letter-spacing:.06em;text-shadow:2px 2px 0 #fff,3px 3px 0 rgba(200,22,29,.25);margin:4px 0}
+.fxnavd{margin:6px 0}.fxnavd summary{cursor:pointer;font-size:13px;font-weight:700;color:var(--blue)}
+@media (max-width:900px){.liegrid .cright{order:-1}}
+.lie-exl{margin:8px 0 0;padding-left:20px}.lie-exl li{margin:3px 0}
 </style>
 </head>
 <body>
@@ -825,7 +861,7 @@ function dateStr(d){d=d==null?s.day:d;var w=Math.floor(d/5),m=Math.floor(w/4),y=
 /* 確認問題の記録と定期点検(間をあけた復習)。外伝と同じしくみ */
 function qbox(id){var r=s.qs[id];return r?r.box:-1;}
 function dueList(){var o=[];Object.keys(s.qs).forEach(function(id){var r=s.qs[id];if(QS[id]&&r.due<=s.day)o.push(id);});o.sort(function(a,b){return (s.qs[a].box-s.qs[b].box)||(s.qs[a].due-s.qs[b].due);});return o;}
-function record(id,ok,mode){
+function record(id,ok,mode){if(QS[id])qtRec(qsType(QS[id]),ok);   /* 2026-12-10 設問の型ごとの記録 */
   var r=s.qs[id]||(s.qs[id]={n:0,ok:0,box:0,due:0,last:null});
   r.n++;if(ok)r.ok++;r.last=ok?1:0;
   if(mode==='learn'&&r.n===1){r.box=ok?1:0;}
@@ -1789,14 +1825,14 @@ GAMES.p5={
       '<div class="bins en">'+it.opts.map(function(o,j){return '<button class="bin" data-act="g" data-v="'+j+'"><span class="tiny muted">'+TLB[j]+'</span> '+esc(o)+'</button>';}).join('')+'</div>';},
   chips:function(st){return chip('ライフ',hearts(st.lives,st.max))+chip('問題',(st.i+1)+'/'+st.items.length)+chip('点',st.score)+(st.slow?'':chip('平均','<span id="g-avg">'+(st.ok+st.miss?Math.round(st.used/(st.ok+st.miss)):0)+'</span>秒'));},
   fbOf:function(it,ok,late){return '<b class="'+(ok?'ok':'ng')+'">'+(ok?'○ ':late?'× 時間切れ ':'× 正しくは ')+esc(it.r[1])+'</b> <span class="en">'+p5Sent(it.r[0],it.r[1])+'</span><br>'+esc(it.r[3]);},
-  act:function(st,a,v){if(a!=='g')return;var it=st.items[st.i],ok=+v===it.ai;st.used+=st.lv.sec*timeMul()-st.t;
+  act:function(st,a,v){if(a!=='g')return;var it=st.items[st.i],ok=+v===it.ai;qtRec(p5Type(it.r[0],[it.r[1]].concat(it.r[2]),st.lv.set),ok);st.used+=st.lv.sec*timeMul()-st.t;
     if(ok){st.ok++;st.score+=100+(st.slow?0:Math.round(st.t*5));}else{st.miss++;st.lives--;}
     st.fb={ok:ok?1:0,h:this.fbOf(it,ok)};this.adv(st);},
   adv:function(st){st.i++;st.t=st.lv.sec*timeMul();
     if(st.lives<=0||st.i>=st.items.length){st.i=Math.min(st.i,st.items.length-1);var n=st.ok+st.miss;st.end={stars:lifeStars(st),score:st.score,lines:['正解 '+st.ok+'問 ・ ミス '+st.miss+'問'+(st.slow||!n?'':' ・ 1問あたり平均 '+Math.round(st.used/n)+'秒(目標20秒)'),'ミスなし★3、1回★2、2回以上★1。ライフが0で失敗']};}},
   key:function(st,k){if(/^[1-4]$/.test(k)){this.act(st,'g',+k-1);return true;}var m='abcd'.indexOf(String(k).toLowerCase());if(m>=0){this.act(st,'g',m);return true;}},
   tick:function(st,dt){if(st.slow||st.end)return false;st.t-=dt;var el=document.getElementById('g-bar');if(el)el.style.width=Math.max(0,st.t/(st.lv.sec*timeMul())*100)+'%';
-    if(st.t<=0){var it=st.items[st.i];st.used+=st.lv.sec*timeMul();st.miss++;st.lives--;st.fb={ok:0,h:this.fbOf(it,false,true)};this.adv(st);return true;}return false;},
+    if(st.t<=0){var it=st.items[st.i];qtRec(p5Type(it.r[0],[it.r[1]].concat(it.r[2]),st.lv.set),false);st.used+=st.lv.sec*timeMul();st.miss++;st.lives--;st.fb={ok:0,h:this.fbOf(it,false,true)};this.adv(st);return true;}return false;},
   endx:function(st){return '<details class="rv"><summary>このゲームの問題をふり返る</summary><ol class="small" style="margin:6px 0 0;padding-left:20px">'+st.items.map(function(it){return '<li style="margin:4px 0"><span class="en">'+p5Sent(it.r[0],it.r[1])+'</span><br><span class="muted">'+esc(it.r[3])+'</span></li>';}).join('')+'</ol></details>';}
 };
 
@@ -1946,7 +1982,7 @@ GAMES.file={
   chips:function(st){return chip('正解',st.ok+'/'+st.qs.length)+'<div class="chip clock'+(!st.slow&&st.el>st.target?' over':'')+'">時間<b id="g-clock">'+mmss(st.el)+'</b></div>'+chip('目標',mmss(st.target))+chip('語数',st.words);},
   act:function(st,a,v){var q=st.qs[st.i];if(!q)return;
     if(a==='gp'&&!st.show){st.pick=+v;return;}
-    if(a==='gans'&&!st.show&&st.pick!=null){var ok=st.pick===q.a;st.show=true;st.res.push(ok);if(ok)st.ok++;else st.miss++;
+    if(a==='gans'&&!st.show&&st.pick!=null){var ok=st.pick===q.a;st.show=true;st.res.push(ok);if(!q.dd)qtRec(p7Type(q,st.F.docs,!!q.bl),ok);if(ok)st.ok++;else st.miss++;
       (Array.isArray(q.ev)?q.ev:q.ev?[q.ev]:[]).forEach(function(e){st.ev[e]=true;});
       if(q.bl)st.bl[q.bl]={t:q.c[q.a].length<48?q.c[q.a]:'('+q.bl+') '+q.c[q.a].slice(0,40)+'…',cls:ok?'ok':'ng'};
       if(st.i===0)st.firstAns=st.el;return;}
@@ -2007,7 +2043,7 @@ GAMES.chat={
       st.n++;var m=C.msgs[st.n-1];st.t=Math.max(2.2,wcount(m.pick.c[m.pick.a])/150*60+1.5);if(st.n>=C.msgs.length)st.t=1.2;return;}
     var q=st.qs[st.i];if(!q||st.ph!=='quiz')return;
     if(a==='gp'&&!st.show){st.pick=+v;return;}
-    if(a==='gans'&&!st.show&&st.pick!=null){var ok2=st.pick===q.a;st.show=true;if(ok2)st.ok++;else st.miss++;st.evNew=null;(Array.isArray(q.ev)?q.ev:q.ev?[q.ev]:[]).forEach(function(e,k){st.ev[e]=true;if(!k)st.evNew=e;});return;}
+    if(a==='gans'&&!st.show&&st.pick!=null){var ok2=st.pick===q.a;st.show=true;qtRec(p7Type(q,[]),ok2);if(ok2)st.ok++;else st.miss++;st.evNew=null;(Array.isArray(q.ev)?q.ev:q.ev?[q.ev]:[]).forEach(function(e,k){st.ev[e]=true;if(!k)st.evNew=e;});return;}
     if(a==='gnext'&&st.show){st.i++;st.pick=null;st.show=false;st.evNew=null;if(st.i>=st.qs.length)this.fin(st);}},
   fin:function(st){var n=st.total,stars=st.miss===0?3:st.miss===1?2:st.ok>=n/2?1:0;st.end={stars:stars,score:st.ok*100,lines:['返信と問題 '+st.ok+' / '+st.total+' 正解','全問正解★3、1問ミス★2、半分以上★1']};},
   key:function(st,k){var C=st.C;
@@ -4208,6 +4244,13 @@ addMissions('p7s',[{"id":"r5","who":"nora","t":"3人のグループチャット"
 addMissions('p7m',[{"id":"m5","who":"ramirez","t":"張り込みの段取り","g":"chat","lv":{"c":"stakeout"},"story":["署長が、5月5日の夜の張り込みを許可した。フィンチさんときみと私のグループで段取りを決めたチャットだ。","止めるのか、見張るのか。だれが、どこで、何時に。読み落としがあれば、作戦は失敗する。"],"me":"だれが、どこで、何時に。チャットの中に、作戦の地図が全部書いてあります。","card":{"t":"チャットの予定・指示を読む","b":["時の言葉を正確に:tomorrow night from midnight / tomorrow afternoon / by 1:30","否定の指示:We don't stop them. / Not alone. → 選択肢の言いかえに注意","提案(Should I …?)への返事は、つぎの一言(Not alone. Go with …)が答え","no heroics=無茶をするな、unmarked car=覆面パトカー、on silent=マナーモード"]},"qs":[{"q":"Please keep your phones on ___ during the operation.","c":[["silent","正解。on silent=マナーモード(音が鳴らない)。"],["silence","on silence とは言わない。"],["quiet","on quiet とは言わない。"],["silently","副詞は入らない。"]],"p":"phones on silent。張り込みの基本だ。"},{"doc":{"k":"Text messages","p":["Lisa Park (7:05 PM): Should I bring the client to the site visit?","Ken Wu (7:06 PM): Not yet. Let's check the building first."]},"q":"At 7:06 PM, what does Mr. Wu mean when he writes, \"Not yet\"?","c":[["The client should not come for now.","正解。直前の「客を連れて行く?」への返事 → 今はまだ連れてこない。"],["The building is not finished.","建物の完成の話ではない。"],["He has not met Ms. Park.","会ったかどうかの話ではない。"],["The site visit is canceled.","中止とは言っていない。まず建物を確かめる。"]],"p":"Not yet / Not alone。短い否定は、直前の提案への答えだ。"}]}]);
 addMissions('boss',[{"id":"b5","who":"ramirez","t":"おとりのメッセージ","g":"chat","lv":{"c":"buyer"},"story":["ベイサイドの仕入れの記録に、D.H. の電話番号があった。上の許可はとった。きみが「買い手」として連絡してくれ。","相手は用心深い。一言でもおかしな返事をすれば、二度と答えない。言葉を選べ。"],"me":"相手の短い返事には、警戒と取引の条件が隠れています。証拠は、彼自身の言葉です。","card":{"t":"取引のメッセージを読む(条件・意図)","b":["Depends who's asking=相手しだい(名乗れ)。意図の問題の定番","条件を正確に:$400 for 80(1個5ドル)/ Cash only / No paperwork / Tuesdays only","Not before 〜=〜より前ではない(〜のあと)","写真の説明(labels have been peeled off)も本文。推測の問題の根拠になる"]},"qs":[{"q":"Payment is accepted in cash ___. No checks or cards.","c":[["only","正解。cash only=現金のみ。"],["alone","alone はふつう名詞の直後で「〜だけで」の意味だが、支払いの決まり文句は cash only。"],["single","single は形容詞。"],["once","once=一度。"]],"p":"cash only。足がつかない支払い方だ。"},{"doc":{"k":"Text messages","p":["Unknown number (9:15 PM): Delivery Tuesday?","Jo Kim (9:16 PM): Depends on the weather."]},"q":"At 9:16 PM, what does Ms. Kim mean when she writes, \"Depends on the weather\"?","c":[["She may or may not deliver on Tuesday.","正解。天気しだい → 火曜に届けるかどうかは、まだ決まっていない。"],["She will deliver on Tuesday for sure.","しだい=確実ではない。"],["She is a weather reporter.","職業の話ではない。"],["She delivered it yesterday.","過去の話ではない。"]],"p":"Depends on 〜=〜しだい。答えをぼかす言い方だ。"}]}]);
 addMissions('p7x',[{"id":"p5","who":"vance","t":"開札の翌日のグループチャット","g":"chat","lv":{"c":"bidchat"},"story":["開札の翌朝、調達課の人たちとグループチャットを作りました。プライスさんにも入ってもらっています。","答えをにごす返事にこそ、真実がかくれています。900点の意図の問題だと思って、ていねいに読んでください。"],"me":"「Routine.」「I'd have to check my notes.」……時刻と食いちがう一言が、決め手になります。","card":{"t":"答えをにごす返事を読む(900点)","b":["I'd have to check my notes=(今は)答えられない・答えを避ける","Is that really necessary?=気が進まない(しぶっている)、Fine.=しかたない、わかった","For the record=記録のために言うと(事実を正確に示す前置き)","時刻を並べて、説明と記録の食いちがいを探す(4:22 と 4:58)"]},"qs":[{"q":"For the ___, the safe was opened twice yesterday.","c":[["record","正解。for the record=記録のために言うと・はっきり言っておくと。"],["report","for the report とは言わない。"],["note","for the note とは言わない。"],["minutes","for the minutes は「議事録に残すために」で、チャットの前置きの決まり文句ではない。"]],"p":"For the record。会議でも、チャットでも、事実を突きつける前置きね。"},{"doc":{"k":"Online chat discussion","p":["Ray Holt (2:40 PM): We'll need your receipts for the trip.","Dana Fox (2:52 PM): Is that really necessary? It was only a small amount."]},"q":"At 2:52 PM, what does Ms. Fox most likely mean when she writes, \"Is that really necessary?\"","c":[["She would prefer not to provide the receipts.","正解。少額だから、と理由をつけてしぶっている → 出したくない。"],["She has already sent the receipts.","送ったとは言っていない。"],["She wants to take another trip.","旅行の話ではない。"],["She agrees immediately.","すぐ同意してはいない。"]],"p":"Is that really necessary? は質問の形の「やりたくない」。900点の意図の問題の定番よ。"}]}]);
+/* 2026-12-10 供述の矛盾さがし(GAMES.lie・LIES)の依頼。供述書と証拠の書類を照らし、うその発言を見つける */
+addMissions('scan',[{"id":"k1","who":"ramirez","t":"門の係の証言","g":"lie","lv":{"L":"gate"},"story":["集積所の門の係、ゲーリー・ホルトの証言を取った。「あの夜は何もなかった」の一点張りだ。","港の荷下ろしの記録、門の記録簿、マシンワークスの受け取りの報告がある。証言のどこが書類と食いちがうか、指でさしてくれ。"],"me":"証言は、時刻と数字で書類と照らします。うそは、かならず記録の欄のどこかで食いちがいます。","card":{"t":"供述と記録を照らす(拾い読み)","b":["時刻(6:40 p.m.・11:56 P.M.)・数(12箱)・状態(Intact)など、言い切った言葉を記録の欄と照らす","表は見出し(Time released・Seal condition)を先に見て、必要な行だけ拾う","記録と合う発言もまざる(翌朝の配達・サイン)。全部をうそと決めつけない","intact=無傷の、release=引きわたす、log=記録簿、markings=(車体の)表示"]},"qs":[{"q":"The seal on the container was still ___ when it left the port.","c":[["intact","正解。intact=無傷の・そのままの。"],["intake","intake=取り入れ(の量)。名詞。"],["intent","intent=意図。名詞。"],["intense","intense=激しい。封印の状態ではない。"]],"p":"記録の Seal condition: Intact。intact は Part 7 の言いかえ(unbroken・undamaged)でも出るわ。"},{"doc":{"k":"Notice","p":["Vehicles entering the depot after 10:00 P.M. must be logged by the night supervisor. Drivers without a company badge will not be admitted."]},"q":"According to the notice, what is required for late-night entry?","c":[["A log entry by the night supervisor","正解。must be logged by the night supervisor → 夜勤の監督が記録すること。"],["A signed receipt from the port authority","港の受け取りは書かれていない。"],["Written approval from the police department","警察の許可は書かれていない。"],["A cash payment made at the gate","支払いの話はない。"]],"p":"must be logged → a log entry by。受け身の文は、選択肢では名詞に言いかえられるの。"}]}]);
+addMissions('p7m',[{"id":"k2","who":"ramirez","t":"夜勤の監督の事情聴取","g":"lie","lv":{"L":"hooper"},"story":["デール・フーパーが、任意の事情聴取に応じた。本人いわく「何も知らない」。供述書にサインもした。","夜勤の表、ラッキーズの貸し出しの記録、クレイン社の社内の決まり。4つのうそを、書類で崩してくれ。"],"me":"never・anybody・the whole……。言い切りの強い言葉ほど、書類の1行で崩れます。","card":{"t":"強い言い切りを疑う(NOT・照合の読み方)","b":["never・anybody・the whole・only などの言い切りは、書類の1行で否定できる(NOT問題・事実の照合の決め手)","週・日付は表の見出し(Week of)で照らす。week of March 23=3月23日の週","alternate weeks=1週おき、take turns=交代でやる(言いかえ)","personal account=個人のアカウント、not permitted=認められていない、hold the key=かぎを持つ"]},"qs":[{"q":"Ms. Grant and Mr. Hooper work the night shift on ___ weeks.","c":[["alternate","正解。alternate weeks=1週おきに(交代の週)。"],["alternative","alternative=代わりの(案)。weeks とは組まない。"],["alternately","副詞は名詞 weeks の前に入らない。"],["alteration","alteration=変更。名詞。"]],"p":"alternate と alternative。2文字ちがいで、意味が変わるの。"},{"doc":{"k":"Policy","p":["Each employee is issued a personal account for the delivery app. Sharing log-in details with coworkers is not permitted under any circumstances."]},"q":"What is indicated about the delivery app accounts?","c":[["They may not be shared.","正解。not permitted(認められていない)→ may not be shared。"],["They are free for customers.","客の話はない。"],["They expire every month.","期限の話はない。"],["They are managed by the police.","警察の話はない。"]],"p":"not permitted → may not。禁止の言いかえは、選択肢でよく変装するわ。"}]}]);
+addMissions('p7x',[{"id":"k3","who":"vance","t":"調達課の供述書","g":"lie","lv":{"L":"price"},"story":["オーウェン・プライスが、5月27日の動きを書いた供述書を出してきました。弁護士が目を通した、きれいな英語です。","金庫の記録、メールの記録、電話の記録。どの文が事実と食いちがうのか、市の記録で示してください。"],"me":"弁護士が整えた英語でも、時刻は正直です。3時16分から5時までを、記録で埋めていきます。","card":{"t":"時刻の列で供述を崩す(900点の照合)","b":["供述の時刻(left the office at 4:15)と、記録の時刻(4:22・4:31・4:40)を1本の時間の線にならべる","本当の発言(3時15分に受け取った・締め切り前の出し直し)もまざる。食いちがう所だけを指す","prior to the deadline=締め切りの前に、withdraw and resubmit=取り下げて出し直す","outgoing call=発信、Number dialed=かけた番号、badge=職員証、extract=抜粋"]},"qs":[{"q":"Bids may be withdrawn and resubmitted ___ to the deadline.","c":[["prior","正解。prior to=〜の前に。"],["before","before のあとに to はつかない(before the deadline)。"],["ahead","ahead of the deadline なら正しい。to とは組まない。"],["early","early to とは言わない。"]],"p":"prior to the deadline。to まで1つのかたまりで覚えなさい。"},{"doc":{"k":"Phone log","p":[{"tb":[["Time","Extension","Number dialed","Length"],["4:40 P.M.","3307","555-0148","6 min."]]},"Extension 3307 is assigned to the Purchasing Office (O. Price)."]},"q":"What can be concluded from the phone log?","c":[["Mr. Price's extension placed a call.","正解。Number dialed=かけた番号。内線3307(プライス)から発信した記録。"],["Mr. Price received a call at 4:40 P.M.","受けた電話ではない。Number dialed=かけた番号。"],["The call lasted more than ten minutes.","6分。10分より短い。"],["The Purchasing Office has no extension.","内線3307がある。"]],"p":"Number dialed=かけた番号。受けたのか、かけたのか。900点はそこを落とさないこと。"}]}]);
+CLUES.k1={"t":"門の記録簿","b":"門の記録簿では、3月24日の夜11時56分、社名のない白いトラックが夜勤の監督のカードキーで入り、12時7分に出ていった。門の係の「夜は何もなかった」はうそだった。"};
+CLUES.k2={"t":"4つのうそ","b":"フーパーは「3月23日の週は休み」「ラッキーズで借りたことはない」「夜勤のだれでも7番区画を開けられる」「アカウントはみんなで共有」と話したが、どれも書類と食いちがった。"};
+CLUES.k3={"t":"4時15分に帰った男","b":"プライスは「4時15分に歯医者へ帰った」と書いたが、4時22分に彼の職員証で金庫が開き、4時31分に個人アドレスへメール、4時40分に彼の内線からハーバー・ポイント社へ6分の電話があった。"};
 CLUES.c5={"t":"重いラベルの機械","b":"ドッティいわく、夜勤明けのクレイン社の男が「ラベルの機械は重くてかなわん」とぼやいていた。"};
 CLUES.i6={"t":"レオの写真","b":"ぼやけているが、黄色いラベルの木箱を社名のない白いトラックに積む2人の男。1人は監督の帽子をかぶっている。"};
 CLUES.r5={"t":"弁護士の電話","b":"クレイン社の弁護士が警察に「記録を調べる理由があるのか」と探りを入れてきた。会社のだれかが、調べられるのをおそれている。"};
@@ -4342,7 +4385,7 @@ function renderMap(){
     lect=lectHtml({ch:CH[L.ch],deck:LECT[L.ch],i:L.i,who:LECT_WHO,whoN:'フィンチ所長',last:tm?'<button class="btn sm" data-act="mis" data-v="'+tm.id+'">この分野の依頼を受ける</button>':''});}
   var b='';
   if(ui.paused)b+='<button class="abtn org" data-act="resume">▶ 再開:'+esc(pausedLabel())+'</button>';
-  b+=evAdvBtn()+bossAdvBtn();
+  b+=evAdvBtn()+bossAdvBtn()+fxAdvBtn();
   if(s.rank>=5)b+='<button class="abtn red" data-act="final">TOEIC模試に挑む'+(s.cleared?'(合格ずみ)':'')+'</button>';
   if(s.rank===6&&bossDoneId('x6'))b+='<button class="abtn red" data-act="final9">TOEIC模試 900に挑む'+(s.cleared9?'(合格ずみ)':'')+'</button>';
   if(wd.length)b+='<button class="abtn org" data-act="wdue">単語の復習 '+wd.length+'語</button>';
@@ -4355,7 +4398,7 @@ function renderMap(){
   var lastEx=(s.exams||[]).filter(function(e){return e.k!=='promo'&&e.est;}).slice(-1)[0];
   var moreN='これまでの成績・設定', more='<section class="panel hmore"><h3>これまでの成績・設定</h3><div class="stats"><div>全体の習熟度<b>'+mastery()+'%</b></div><div>集めた★<b>'+st3+'/'+MISSIONS.length*3+'</b></div><div>確認問題の正答率<b>'+(nn?Math.round(okR/nn*100):0)+'%</b></div><div>答えた問題<b>'+nq+'/'+QLIST.length+'</b></div>'+
     '<div>読む速さ(最近5回)<b>'+(wpmAvg(5)||'—')+'<span class="tiny"> wpm</span></b></div><div>読む速さ(最高)<b>'+(wpmBest()||'—')+'<span class="tiny"> wpm</span></b></div><div>覚えた単語<b>'+wMastered()+'/'+WORDS.length+'</b></div><div>模試の推定(最新)<b>'+(lastEx?lastEx.est:'—')+'<span class="tiny"> 点</span></b></div></div>'+
-    wpmChart()+
+    wpmChart()+fxStatsHtml()+
     '<label class="small" style="display:flex;gap:8px;align-items:flex-start;margin-top:10px"><input type="checkbox" data-f="slow"'+(s.slow?' checked':'')+(reduced()?' disabled checked':'')+'> <span><b>じっくりモード</b>:ゲームの時間制限をなくします(速読は全文を自分のペースで読み、完了を押すまでの時間で wpm を測ります)'+(reduced()?'(この端末は「動きを減らす」設定なので、いつもオン)':'')+'。</span></label>'+
     '<label class="small" style="display:flex;gap:8px;align-items:flex-start;margin-top:6px"><input type="checkbox" data-f="terms"'+(s.terms!==false?' checked':'')+'> <span><b>英文の単語に点線</b>:単語帳の単語に点線がつき、押すと AIロボのレキシーが意味と例文を言います(本番の練習のときは消すと、本番に近くなります)。</span></label></section>';
   return topBar()+hubHtml({stat:'',stage:st,town:town,office:st==='office'?officeIso():'',lect:lect,officeN:officeTabN(),
@@ -4680,7 +4723,7 @@ function renderMission(){
 }
 /* ゲームの画面(ミッション・練習ラボ・単語帳のドリルで共通) */
 function gameScreen(gs,m,from){
-  var G=GAMES[m.g], o='<div class="gscreen'+(m.g==='file'||m.g==='chat'?' wide2':'')+'">';
+  var G=GAMES[m.g], o='<div class="gscreen'+(m.g==='file'||m.g==='chat'||m.g==='lie'?' wide2':'')+'">';
   var back=from==='l'?'lab':from==='w'?'words':'map';
   o+='<div class="ghead">'+face(m.who)+'<div class="gt"><b>'+esc(m.t)+'</b><i>'+esc(G.n)+(from==='l'?' ・ 練習ラボ':from==='w'?' ・ 単語帳':'')+(slowMode()?' ・ じっくりモード':'')+'</i></div><div class="chips">'+G.chips(gs)+'</div>'+
     '<button class="btn sm" data-act="rules" aria-expanded="'+!!ui.rules+'">遊び方</button><button class="btn sm" data-act="'+back+'">中断する</button></div>';
@@ -4688,13 +4731,13 @@ function gameScreen(gs,m,from){
   o+='<div class="board">';
   if(gs.end){
     var e=gs.end;
-    o+=(m.g==='file'||m.g==='chat'?'':fbHtml(gs))+'<div class="pop" style="text-align:center;display:flex;flex-direction:column;gap:8px;align-items:center;padding:8px 0"><div class="big1">'+(e.stars?(from==='w'?'ドリル完了!':'事件解決!'):'失敗……')+'</div>'+stars(e.stars)+'<div class="small">'+e.lines.map(esc).join('<br>')+'</div><div class="small muted">点数 '+e.score+(from==='l'&&s.hi[m.id]?' ・ ハイスコア '+s.hi[m.id]:'')+'</div>';
+    o+=(m.g==='file'||m.g==='chat'||m.g==='lie'?'':fbHtml(gs))+'<div class="pop" style="text-align:center;display:flex;flex-direction:column;gap:8px;align-items:center;padding:8px 0"><div class="big1">'+(e.stars?(from==='w'?'ドリル完了!':'事件解決!'):'失敗……')+'</div>'+stars(e.stars)+'<div class="small">'+e.lines.map(esc).join('<br>')+'</div><div class="small muted">点数 '+e.score+(from==='l'&&s.hi[m.id]?' ・ ハイスコア '+s.hi[m.id]:'')+'</div>';
     if(from==='m')o+='<div class="gbtns">'+(e.stars?'<button class="btn" data-act="mretry">もう一度(★をねらう)</button><button class="btn primary" data-act="mquiz">'+(m.qs.length?'確認問題へ':'まとめへ')+'</button>':'<button class="btn" data-act="map">いったんやめる</button><button class="btn primary" data-act="mretry">もう一度</button>')+'</div>';
     else if(from==='w')o+='<div class="gbtns"><button class="btn" data-act="words">単語帳にもどる</button>'+(m.g==='p5'?'<button class="btn primary" data-act="qdrill" data-v="'+m.lv.set+'">もう10問</button>':m.g==='pair'?'<button class="btn primary" data-act="pdrill" data-v="'+m.lv.set+'">もう一度(別の組)</button>':'')+((!m.g||m.g==='flash')&&wDue().length?'<button class="btn primary" data-act="wdue">復習の単語をもう一度</button>':'')+'</div>';
     else o+='<div class="gbtns"><button class="btn" data-act="lab">ラボにもどる</button><button class="btn primary" data-act="labgo" data-v="'+m.id+'">もう一度</button></div>';
     o+='</div>'+(G.endx?G.endx(gs):'');
   }else{
-    o+=G.view(gs)+(m.g==='file'||m.g==='chat'?'':fbHtml(gs))+(G.extra?G.extra(gs):'');
+    o+=G.view(gs)+(m.g==='file'||m.g==='chat'||m.g==='lie'?'':fbHtml(gs))+(G.extra?G.extra(gs):'');
   }
   return o+'</div></div>';
 }
@@ -4784,7 +4827,7 @@ function renderExamSetup(){
   var un=CHAPTERS.filter(function(c){return unlocked(c.id)&&!c.wip;});
   return topBar()+'<div class="result"><div class="qcard"><h3 style="color:var(--blue)">腕だめし(模擬試験)</h3><p class="small" style="margin:0">本番と同じく、答え合わせは最後にまとめて。目安の時間は、Part 5 形式が1問20秒、文書つきは文書を1分150語で読む時間+30秒(860点のペース)。終わると、リーディングの推定スコアが出ます。間違えた問題は定期点検に回ります。</p>'+
   '<div class="small"><b>解放ずみの分野</b>:'+esc(un.map(function(c){return c.n;}).join('・'))+'</div>'+
-  '<div class="tbtns"><button class="btn primary" data-act="exgo" data-v="10:open">10問(解放ずみの分野)</button><button class="btn" data-act="exgo" data-v="20:open">20問(解放ずみの分野)</button><button class="btn" data-act="exgo" data-v="40:all">40問(全範囲・模試の予行)</button></div>'+
+  fxSetupHtml()+'<div class="tbtns"><button class="btn primary" data-act="exgo" data-v="10:open">10問(解放ずみの分野)</button><button class="btn" data-act="exgo" data-v="20:open">20問(解放ずみの分野)</button><button class="btn" data-act="exgo" data-v="40:all">40問(全範囲・模試の予行)</button></div>'+
   '<div class="small"><b>分野をしぼって10問</b></div><div class="tabs">'+un.map(function(c){return '<button data-act="exgo" data-v="10:'+c.id+'">'+esc(c.n)+'</button>';}).join('')+'</div>'+
   '<div class="tiny muted">経験値は1問4。全範囲は、まだ解放されていない分野の問題もふくみます。推定スコアは、このゲームの問題の正答率からのおおまかな目安です(公式の換算ではありません)。</div>'+
   '<div class="qfoot"><button class="btn" data-act="map">もどる</button></div></div></div>';
@@ -4905,9 +4948,9 @@ function helpBody(){
   '<h4>どんなゲーム?</h4><p>町工場(町田製作所)の海外営業の見習い・速水 探(はやみ さぐる)になって、アメリカの港町ハーバーヒルの「フィンチ探偵事務所」に弟子入りします。町の人の依頼を、英語の書類(メール・お知らせ・広告・記事・予定表)を「証拠」として読んで解きます。中身は TOEIC L&R のリーディング(Part 5・6・7)そのもので、目標は TOEIC 860点です。長文を速く読むための速読と、単語・熟語の復習に力を入れています。</p>'+
   '<h4>メイン画面</h4><p>「下町の地図」(ハーバーヒル)と「フィンチ探偵事務所(オフィス)」をタブで切りかえます。地図で「!」の出ている人を押すと依頼を受けます。オフィスでは、フィンチ所長を押すと講義、AIロボのレキシーを押すと単語の説明。右上はフィンチ所長のアドバイス(中ボス事件・単語の復習・定期点検・模擬試験のボタンもここ)。タブの「🧩 推理ボード」で、集めた手がかりと謎を確かめられます。<b>備品をそろえると、オフィスでイベントが起き、ふだんの依頼とは別の「★特別依頼」が来ます</b>。</p>'+
   '<h4>1日の流れ</h4><ul><li>依頼人の話と遊び方を読んで、ミニゲームに挑みます。うまくいくと★1〜3。★0は失敗(何度でもやり直せます)。</li><li>ゲームのあとは「本番ではこう出る」確認問題(Part 5・Part 7 形式の4択・2問)。答えると、選択肢ごとの解説とフィンチ所長のひとことが出ます。</li><li>最後に要点カードが手に入り、経験値と報酬(ドル)がもらえます。依頼1件で1日進みます。</li></ul>'+
-  '<h4>ミニゲーム</h4><ul><li><b>単語フラッシュ</b>:英単語を見て意味を(または意味を見て英語を)4つから選ぶ。答えた単語は単語帳に入り、間をあけて復習に出ます。</li><li><b>スラッシュ速読</b>:英文が意味のかたまりごとに光って進み、読み終えた所はぼやけて戻れません(返り読みを防ぐ)。速さは1分あたりの語数(wpm)で、100から160まで上がります。最後に「前から順に読む訳」が出ます。じっくりモードでは自分のペースで読み、自分の wpm を測れます。</li><li><b>Part 5 ラッシュ</b>:短い文の空所に入る語を、1問20秒で選ぶ(品詞・時制・態・代名詞・接続詞・関係詞・準動詞・句動詞・コロケーション)。</li><li><b>証拠さがし</b>:時刻表・チラシ・請求書・予約表から、問いの答えになる所をすばやく見つけて押す(スキャニング)。</li><li><b>言いかえペア</b>:本文の言葉と、選択肢の言いかえ(put off=postpone など)をつなぐ。</li><li><b>スマホのやりとり</b>:速水のスマホに、依頼主・協力者・あやしい人物からのメッセージが LINE のように届きます。ところどころで速水の返信を選び、終わると TOEIC の形の問題(意図・詳細・推測・次に何をするか)。</li><li><b>事件ファイル</b>:Part 6(長文の穴埋め)と Part 7(1つ〜3つの文書)を、本番と同じ形の設問で解く。答えると、根拠の文が黄色く「証拠」として光ります。目標時間(1分150語で読み、1問15秒で解くペース)より速く、全問正解で★3。</li></ul>'+
+  '<h4>ミニゲーム</h4><ul><li><b>単語フラッシュ</b>:英単語を見て意味を(または意味を見て英語を)4つから選ぶ。答えた単語は単語帳に入り、間をあけて復習に出ます。</li><li><b>スラッシュ速読</b>:英文が意味のかたまりごとに光って進み、読み終えた所はぼやけて戻れません(返り読みを防ぐ)。速さは1分あたりの語数(wpm)で、100から160まで上がります。最後に「前から順に読む訳」が出ます。じっくりモードでは自分のペースで読み、自分の wpm を測れます。</li><li><b>Part 5 ラッシュ</b>:短い文の空所に入る語を、1問20秒で選ぶ(品詞・時制・態・代名詞・接続詞・関係詞・準動詞・句動詞・コロケーション)。</li><li><b>証拠さがし</b>:時刻表・チラシ・請求書・予約表から、問いの答えになる所をすばやく見つけて押す(スキャニング)。</li><li><b>言いかえペア</b>:本文の言葉と、選択肢の言いかえ(put off=postpone など)をつなぐ。</li><li><b>スマホのやりとり</b>:速水のスマホに、依頼主・協力者・あやしい人物からのメッセージが LINE のように届きます。ところどころで速水の返信を選び、終わると TOEIC の形の問題(意図・詳細・推測・次に何をするか)。</li><li><b>供述の矛盾さがし</b>:証人や容疑者の供述書を、証拠の書類(記録簿・予定表・メールの記録)と照らし合わせて、うその発言を見つけます。うそだと思う発言を選んでから、食いちがう書類の所を押すと「異議あり!」(Part 7 のクロス・NOT・事実の照合の読み方)。</li><li><b>事件ファイル</b>:Part 6(長文の穴埋め)と Part 7(1つ〜3つの文書)を、本番と同じ形の設問で解く。答えると、根拠の文が黄色く「証拠」として光ります。目標時間(1分150語で読み、1問15秒で解くペース)より速く、全問正解で★3。</li></ul>'+
   '<h4>ステージ・手がかり・中ボス事件</h4><p>ランクごとに「ステージ」があり、それぞれに謎が1つあります(2箱はどこで消えたのか?など)。町の人の依頼を解くと<b>手がかり</b>が手に入り、推理ボードに集まります。🔑の<b>カギの手がかり</b>(地図の依頼に🔑の印)がそろうと、地図に<b>⚔ 中ボス事件</b>が現れます。全部の依頼を片づける必要はありません。中ボス事件は、複数の書類を読む問題と、集めた手がかりを使う「推理」の問い、少し難しい確認問題で、ゲーム★2以上・確認問題7割以上で合格すると、次のランクへ進みます(落ちたら、依頼か定期点検を1件こなしてから受け直し)。</p><p>見習い探偵(450点)→探偵助手(550点)→調査員(650点)→探偵(730点)→敏腕探偵(800点)→名探偵(860点)。名探偵になると「TOEIC模試」(40問・時間つき。35問以上・時間内で合格)。合格すると<b>900点の章</b>(伝説の探偵)がはじまり、上級の文法・読解の依頼と中ボス事件「ウォーターフロントの入札」のあと、「TOEIC模試 900」(40問・37問以上・時間内)に挑めます。結果には、正答率からのおおまかなリーディングの推定スコアが出ます(公式の換算ではありません)。</p>'+
-  '<h4>勉強の道具</h4><ul><li><b>単語帳</b>:TOEIC によく出る単語・熟語(約540語。上級語彙・900点の語彙の場面もある)を、レベルと場面ごとに例文つきで。今日の復習と、20語のドリル。</li><li><b>定期点検</b>:前に答えた確認問題が、間をあけて出てきます(正解するたびに 1→2→4→8→16→32日後)。</li><li><b>要点ノート</b>:集めた要点カードと「よく間違える問題」。</li><li><b>練習ラボ</b>:終えた依頼のゲームを何度でも。</li><li><b>腕だめし</b>:10問・20問・40問の模擬試験。</li><li><b>これまでの成績</b>:読む速さ(wpm)の記録のグラフ・覚えた単語の数・模試の推定スコア。</li></ul>'+
+  '<h4>勉強の道具</h4><ul><li><b>単語帳</b>:TOEIC によく出る単語・熟語(約540語。上級語彙・900点の語彙の場面もある)を、レベルと場面ごとに例文つきで。今日の復習と、20語のドリル。</li><li><b>定期点検</b>:前に答えた確認問題が、間をあけて出てきます(正解するたびに 1→2→4→8→16→32日後)。</li><li><b>要点ノート</b>:集めた要点カードと「よく間違える問題」。</li><li><b>練習ラボ</b>:終えた依頼のゲームを何度でも。</li><li><b>腕だめし</b>:10問・20問・40問の模擬試験と、<b>本番サイズの模試</b>(100問・75分。Part 5 30問・Part 6 16問・Part 7 54問。75分で自動で終わり、Part ごとにかかった時間と、Part 7 に入ったときの残り時間がわかる)。</li><li><b>設問の型のドリル</b>:NOT問題・文の挿入・品詞など、同じ型の問題だけを10問。答えるとすぐ正解と根拠が出ます。</li><li><b>これまでの成績</b>:読む速さ(wpm)の記録のグラフ・覚えた単語の数・模試の推定スコア・<b>設問の型ごとの正答率</b>(弱い順。型ごとのドリルへ)・本番サイズの模試の記録。</li></ul>'+
   '<h4>AIロボ「レキシー」</h4><p>英文の中の点線の単語を押すと、レキシーが意味と例文を言います(設定で点線を消すこともできます)。説明は、AI(Claude)が前もって書いてゲームに入れたものです(ネットにはつながりません)。TOEIC模試の最中はお休みです。</p>'+
   '<p class="tiny muted">英文・問題は、すべてこのゲームのために書いたものです(実際の試験問題ではありません)。TOEIC は ETS の登録商標です。このゲームは ETS および国際ビジネスコミュニケーション協会とは関係ありません。登場する町・会社・人物はすべて架空です。</p></div>';
 }
@@ -4923,13 +4966,14 @@ function curGame(){
   return null;
 }
 function liveOf(v){
+  if(v==='full')return fxLive();
   if(v==='mission')return !!(ui.ms&&(ui.ms.ph==='game'&&!ui.ms.g.end||ui.ms.ph==='quiz'));
   if(v==='labp')return !!(ui.lab&&!ui.lab.g.end);
   if(v==='review')return !!(ui.rv&&ui.rv.i<ui.rv.list.length);
   if(v==='exam')return !!(ui.ex&&!ui.ex.done);
   return false;
 }
-function pausedLabel(){var v=ui.paused;
+function pausedLabel(){var v=ui.paused;if(v==='full'&&ui.fx)return fxPausedLabel();
   if(v==='mission'&&ui.ms)return '依頼「'+MISSION[ui.ms.id].t+'」の続きへ';
   if(v==='labp'&&ui.lab)return '練習「'+MISSION[ui.lab.id].t+'」の続きへ';
   if(v==='review'&&ui.rv)return (ui.rv.weak?'解き直し':'定期点検')+'の続きへ('+(ui.rv.i+1)+'/'+ui.rv.list.length+')';
@@ -4937,6 +4981,7 @@ function pausedLabel(){var v=ui.paused;
   return '続きへ';}
 function leave(){
   var v=ui.view;
+  if(v==='full')return fxLeave();
   if(v==='wdrill'){ui.wd=null;return true;}
   if(v==='mission'||v==='review'||v==='exam'||v==='labp'){
     if(liveOf(v)){
@@ -4950,12 +4995,12 @@ function leave(){
 function dropPaused(){
   if(!ui.paused)return true;
   if(!confirm('中断中の「'+pausedLabel().replace(/の続きへ.*$/,'')+'」があります。取りやめて新しく始めますか?'))return false;
-  if(ui.paused==='mission')ui.ms=null;if(ui.paused==='labp')ui.lab=null;
+  if(ui.paused==='full')ui.fx=null;if(ui.paused==='mission')ui.ms=null;if(ui.paused==='labp')ui.lab=null;
   ui.paused=null;return true;
 }
 /* --- AIロボ「レキシー」:英単語の意味と例文を言う(説明は単語帳 WORDS に前もって入れてある) ---
    英文の中の単語は、大文字・小文字を区別せず、単語の区切りで当てる(current の中の rent には当たらない) */
-function robOK(){if(!s||ui.view==='title'||ui.view==='setup')return false;if(ui.view==='exam'&&ui.ex&&!ui.ex.done&&ui.ex.kind!=='mock')return false;return true;}
+function robOK(){if(ui.view==='full'&&ui.fx&&ui.fx.mode==='full'&&!ui.fx.done&&ui.fx.ph==='test')return false;if(!s||ui.view==='title'||ui.view==='setup')return false;if(ui.view==='exam'&&ui.ex&&!ui.ex.done&&ui.ex.kind!=='mock')return false;return true;}
 var GMAP={}, GRE=null, GLOSS=[];
 function buildGloss(){
   var keys=[];
@@ -5008,6 +5053,7 @@ function render(){
   else if(v==='review')h=renderReview();
   else if(v==='examset')h=renderExamSetup();
   else if(v==='exam')h=renderExam();
+  else if(v==='full')h=renderFull();
   else if(v==='board')h=hubPage(renderBoard());
   else if(v==='note')h=hubPage(renderNote());
   else if(v==='words')h=hubPage(renderWords());
@@ -5023,6 +5069,7 @@ function render(){
   if(robOK()){var ctx=termsIn(app.textContent),hdr=app.querySelector('header.top');var hb=hdr&&hdr.querySelector('.hdbtns');if(hb)hb.insertAdjacentHTML('afterbegin',robBtn());else if(hdr)hdr.insertAdjacentHTML('beforeend',robBtn());else app.insertAdjacentHTML('beforeend',robBtn());if(ui.rob)app.insertAdjacentHTML('beforeend',robPanel(ctx));}
   if(ui.welcome&&s&&ui.view==='map'){var hw=app.querySelector('header.top');if(hw)hw.insertAdjacentHTML('afterend','<div class="welcome" role="note">'+facText(greetHtml())+'<div class="welx"><button class="btn sm primary" data-act="welcomex">はい、はじめます</button></div></div>');}
   if(v==='exam'&&ui.ex&&!ui.ex.done){tick();timerId=setInterval(tick,1000);}
+  if(v==='full'&&ui.fx&&!ui.fx.done&&ui.fx.ph==='test'&&ui.fx.mode==='full'){timerId=setInterval(fxTick,1000);}
   var gs=curGame();
   if(gs&&!gs.end&&GAMES[gameKey()].tick&&!raf){lastT=0;raf=requestAnimationFrame(frame);}
   fitOffice();
@@ -5071,6 +5118,7 @@ document.addEventListener('click',function(e){
   if(b.getAttribute('data-act')==='gspd'&&e.detail!==0&&Date.now()-_spdT<1500)return;
   var a=b.getAttribute('data-act'), v=b.getAttribute('data-v');if(hubAct(a,v))return;
   if(e.detail===0&&b.tagName==='BUTTON')ui.focus='[data-act="'+a+'"]'+(v!=null?'[data-v="'+v.replace(/"/g,'\\"')+'"]':'');
+  if(fxAct(a,v))return;   /* 2026-12-10 本番サイズの模試・型のドリル */
   var gs=curGame();
   if(gs&&/^g/.test(a)){if(gs.end)return;GAMES[gameKey()].act(gs,a,v);if(gs.end)afterGame();else render();return;}
   switch(a){
@@ -5094,7 +5142,7 @@ document.addEventListener('click',function(e){
     case 'wkdrill':{if(!leave()||!dropPaused())return;startWDrill(wkList().slice(0,20),'弱点の単語ドリル');break;}
     case 'qdrill':{if(!leave()||!dropPaused())return;startQDrill(v);break;}
     case 'pdrill':{if(!leave()||!dropPaused())return;startPDrill(v);break;}
-    case 'resume':{var pv=ui.paused;if(!pv)return;ui.paused=null;if(pv==='exam'&&ui.ex&&ui.ex.pauseAt){ui.ex.start+=Date.now()-ui.ex.pauseAt;ui.ex.pauseAt=null;}go(pv);break;}
+    case 'resume':{var pv=ui.paused;if(!pv)return;ui.paused=null;if(pv==='full')fxResume();if(pv==='exam'&&ui.ex&&ui.ex.pauseAt){ui.ex.start+=Date.now()-ui.ex.pauseAt;ui.ex.pauseAt=null;}go(pv);break;}
     case 'rules':ui.rules=!ui.rules;render();break;
     case 'robopen':ui.rob=!ui.rob;render();break;
     case 'robclose':ui.rob=false;ui.robTerm=null;render();break;
@@ -5172,6 +5220,354 @@ document.addEventListener('keydown',function(e){if(storyKey(e))return;if(hubKey(
     else if(k==='Enter'&&!st.show&&st.pick!=null){e.preventDefault();judgeQ();}
   }
 });
+
+/* ============================================================
+   2026-12-10 依頼主の依頼:①本番サイズの模試(100問・75分) ②設問の型ごとの成績と、弱い型のドリル ⑤供述の矛盾さがし
+   日本語版と English 版で同じ部品。画面の言葉は LG(日本語, 英語) で切りかえる(LANG_EN だけが版でちがう)
+   ============================================================ */
+var LANG_EN=false;
+function LG(ja,en){return LANG_EN?en:ja;}
+
+/* ---------- ② 設問の型(TOEIC の問題集でよく使う分け方)---------- */
+var QT=[
+ {id:'pos',    p:5, ja:'品詞',                      en:'Parts of speech'},
+ {id:'verb',   p:5, ja:'動詞の形(時制・態・一致)',     en:'Verb forms (tense, voice)'},
+ {id:'conj',   p:5, ja:'前置詞・接続詞',               en:'Prepositions & conjunctions'},
+ {id:'pron',   p:5, ja:'代名詞・関係詞',               en:'Pronouns & relatives'},
+ {id:'vocab',  p:5, ja:'語彙',                       en:'Vocabulary'},
+ {id:'idiom',  p:5, ja:'熟語・語法',                   en:'Idioms & usage'},
+ {id:'p6w',    p:6, ja:'Part 6 の語句',               en:'Part 6: words & phrases'},
+ {id:'p6s',    p:6, ja:'Part 6 の文を選ぶ',            en:'Part 6: choosing a sentence'},
+ {id:'purpose',p:7, ja:'目的・主題',                   en:'Purpose & main topic'},
+ {id:'detail', p:7, ja:'詳細',                       en:'Details'},
+ {id:'fact',   p:7, ja:'事実の照合(indicated・true)',  en:'Fact check (indicated / true)'},
+ {id:'infer',  p:7, ja:'推測(suggested・most likely)', en:'Inference (suggested / most likely)'},
+ {id:'not',    p:7, ja:'NOT問題',                    en:'NOT questions'},
+ {id:'syn',    p:7, ja:'同じ意味の語',                 en:'Closest in meaning'},
+ {id:'intent', p:7, ja:'意図(〜と書いたのはなぜ)',      en:'Writer\'s intention'},
+ {id:'insert', p:7, ja:'文の挿入',                    en:'Sentence insertion'},
+ {id:'cross',  p:7, ja:'クロス(2〜3つの文書)',          en:'Cross-reference (2–3 texts)'}
+];
+var QTM={};QT.forEach(function(t){QTM[t.id]=t;});
+function qtName(id){var t=QTM[id];return t?LG(t.ja,t.en):String(id);}
+var QT_PRON='i me my mine myself you your yours yourself yourselves he him his himself she her hers herself it its itself we us our ours ourselves they them their theirs themselves who whom whose which that what whoever whomever whatever whichever one ones oneself those these this other others another each every either neither none anyone anybody anything someone somebody something everyone everybody everything nobody nothing all both'.split(' ');
+var QT_CONJ='although though despite because since while during unless until till by as so if whether once whereas even provided providing given considering regarding concerning following throughout through within without among amid between beyond toward towards upon onto into against about above below over under beside besides except instead however therefore moreover furthermore nevertheless nonetheless otherwise meanwhile consequently accordingly hence thus also yet but and or nor for with of to from at in on after before prior per via like unlike rather than now that order spite case addition according due owing thanks behalf regardless soon long well not only still then when where whenever wherever how why'.split(' ');
+var QT_IDIOM=['vp','vp2','vc','vc2','vi1','vi2','i2','i4','wk1','wk4','a4'];
+function qtWords(x){return String(x).toLowerCase().replace(/[^a-z\s'-]/g,' ').trim().split(/\s+/);}
+function qtIn(S,x){return qtWords(x).every(function(w){return S.indexOf(w)>=0;});}
+function qtLcp(a){if(!a.length)return '';var p=a[0];a.forEach(function(x){while(p&&x.indexOf(p)!==0)p=p.slice(0,-1);});return p;}
+/* Part 5 の型:選択肢の形で見分ける(代名詞 → 前置詞・接続詞 → 同じ語のなかま(品詞・動詞の形)→ 熟語 → 語彙) */
+function p5Type(q,c,set){
+  if(set==='vm1')return 'syn';
+  var L=c.map(function(x){return String(x).toLowerCase().trim();}),PC=QT_PRON.concat(QT_CONJ);
+  var allP=L.every(function(x){return qtIn(QT_PRON,x);}),allC=L.every(function(x){return qtIn(QT_CONJ,x);});
+  if(allP||(!allC&&L.every(function(x){return qtIn(PC,x);})&&L.some(function(x){return qtIn(QT_PRON,x);})))return 'pron';
+  if(allC)return 'conj';
+  if(L.every(function(x){return /^(is|are|was|were|am|be|been|being|has|have|had|having|do|does|did|will|would)\b/.test(x);}))return 'verb';
+  var lt=L.map(function(x){var w=qtWords(x);return w[w.length-1]||'';}),st=qtLcp(lt),mn=Math.min.apply(null,lt.map(function(x){return x.length;})),mx=Math.max.apply(null,lt.map(function(x){return x.length;}));
+  if(st.length>=5||(st.length>=4&&mn<=6)||(st.length>=3&&mx<=5)){
+    if(L.some(function(x){return /\s/.test(x)&&/\b(has|have|had|will|would|be|been|being|was|were|is|are|to|should|could|can|may|might|must)\b/.test(x);}))return 'verb';
+    if(lt.some(function(x){return /(tion|sion|ment|ness|ity|ive|ous|able|ible|ful|ance|ence|ancy|ency|al|ic|ly|ant|ent|ist|ism|ure)$/.test(x);}))return 'pos';
+    return 'verb';}
+  if(QT_IDIOM.indexOf(set)>=0||L.some(function(x){return /\s/.test(x);}))return 'idiom';
+  return 'vocab';
+}
+/* Part 6・7 の型:設問の決まった言い方で見分ける。クロス=根拠が2つ以上の文書にまたがる */
+function docEvMap(docs){var M={};(docs||[]).forEach(function(d,i){JSON.stringify(d).replace(/\{\{([\w-]+)\|/g,function(m,id){M[id]=i;return m;});});return M;}
+function p7Type(q,docs,isP6){
+  var t=String(q.q||'');
+  if(q.ins||/In which of the positions/i.test(t))return 'insert';
+  if(isP6||q.bl){return (q.c||[]).every(function(x){return String(x).split(/\s+/).length>=5;})?'p6s':'p6w';}
+  if(/closest in meaning/i.test(t))return 'syn';
+  if(/\bNOT\b/.test(t))return 'not';
+  if(/when .{1,60}\b(writes|wrote|says|said)\b/i.test(t))return 'intent';
+  if(docs&&docs.length>1&&q.ev){var M=docEvMap(docs),D={};(Array.isArray(q.ev)?q.ev:[q.ev]).forEach(function(e){if(M[e]!=null)D[M[e]]=1;});if(Object.keys(D).length>1)return 'cross';}
+  if(/purpose|main(ly)? (topic|about|discuss)|why (was|is|did|does) .{0,50}(written|sent|send|write|contact|post)|What is the .{0,30}(mainly )?about|What is being (announced|advertised|discussed)/i.test(t))return 'purpose';
+  if(/suggested|implied|imply|infer|most likely|probably/i.test(t))return 'infer';
+  if(/indicated|true|stated|mentioned/i.test(t))return 'fact';
+  return 'detail';
+}
+function qsType(q){if(!q)return null;if(q.doc)return p7Type({q:q.q},[q.doc]);return p5Type(q.q,q.c.map(function(x){return x[0];}),q.ch==='para'?'vp':'');}
+/* 型ごとの記録 s.qt[型]={n,ok,h:最近20問の 1/0} */
+function qtRec(t,ok){if(!s||!t)return;s.qt=s.qt||{};var r=s.qt[t]||(s.qt[t]={n:0,ok:0,h:''});r.n++;if(ok)r.ok++;r.h=(r.h+(ok?'1':'0')).slice(-20);}
+function qtRate(t){var r=s&&s.qt&&s.qt[t];if(!r||!r.h.length)return null;return r.h.split('').filter(function(x){return x==='1';}).length/r.h.length;}
+function qtWeak(){return QT.filter(function(t){var r=s.qt&&s.qt[t.id];return r&&r.h.length>=5&&qtRate(t.id)<.7;}).sort(function(a,b){return qtRate(a.id)-qtRate(b.id);});}
+
+/* ---------- 問題を同じ形にそろえる(Part 5 のセット・事件ファイル・スマホのやりとり・確認問題)---------- */
+function fileMid(kind,k){var o=null;Object.keys(MISSION).forEach(function(id){var m=MISSION[id];if(!o&&m.lv&&((kind==='f'&&m.lv.f===k)||(kind==='c'&&m.lv.c===k)))o=m;});return o;}
+function spoilOK(m){return !m||!(m.boss||m.ch==='boss')||!!(s&&s.ms[m.id]);}   // 解いていない中ボス・決戦の書類は、模試・ドリルに出さない(話のネタばれを防ぐ)
+function fxP5(set,i){var r=P5SETS[set][i],c=[r[1]].concat(r[2]);return {src:'p5',key:set+':'+i,q:r[0],c:c,a:0,ex:r[3],exJa:r[4]||r[3],type:p5Type(r[0],c,set),part:set==='vm1'?7:5};}
+function fxFileItems(k){var F=FILES[k];return F.qs.map(function(q,i){return {src:'file',key:k+':'+i,q:q.q,c:q.c.slice(),a:q.a,ex:q.ex,exJa:q.exJa||q.ex,ev:q.ev,bl:q.bl,ins:q.ins,type:p7Type(q,F.docs,!!q.bl),part:q.bl?6:7};});}
+function chatDoc(k){var C=CHATS[k],p=[];C.msgs.forEach(function(m){var who=m.f==='me'?'Saguru Hayami':(C.m[m.f]||{n:'?'}).n,x=m.pick?m.pick.c[m.pick.a]:(m.x||'');if(m.photo)x='[Photo: '+m.photo+']'+(x?' '+x:'');p.push('{{'+m.id+'|'+who+' ('+m.t+'): '+x+'}}');});
+  return {k:C.group?'Online chat discussion':'Text-message chain',p:p};}
+function fxChatItems(k){var C=CHATS[k],D=chatDoc(k);return C.qs.map(function(q,i){return {src:'chat',key:k+':'+i,q:q.q,c:q.c.slice(),a:q.a,ex:q.ex,exJa:q.exJa||q.ex,ev:q.ev,type:p7Type(q,[D]),part:7};});}
+function fxQS(id){var q=QS[id];return {src:'qs',key:id,qid:id,q:q.q,c:q.c.map(function(x){return x[0];}),a:0,ex:String(q.c[0][1]).replace(/^(正解。?|Correct\.\s*)/,'')+(q.p?' '+q.p:''),exJa:String(q.c[0][2]||q.c[0][1]).replace(/^正解。?/,'')+' '+(q.pJa||q.p||''),type:qsType(q),part:q.doc?7:5};}
+function fxOrder(it){var n=it.c.length,a=[];for(var i=0;i<n;i++)a.push(i);return it.ins?a:shuf(a);}
+
+/* ---------- ① 本番サイズの模試:Part 5 30問・Part 6 16問(4文書)・Part 7 54問(1つの文書 29問・2〜3つの文書 25問)、75分 ---------- */
+var FX_LIMIT=75*60, FX_TARGET={5:600,6:480,7:3420}, FX_P7LEFT=55*60;
+function fxBuild(){
+  var pages=[];
+  /* Part 5:文法の型 15問+語彙・熟語 15問(本番に近い割合) */
+  var all=[];Object.keys(P5SETS).forEach(function(set){if(set==='vm1'||/^wk/.test(set))return;P5SETS[set].forEach(function(r,i){all.push(fxP5(set,i));});});
+  var isV=function(x){return x.type==='vocab'||x.type==='idiom';},G=shuf(all.filter(function(x){return !isV(x);})),V=shuf(all.filter(isV));
+  var p5=G.slice(0,15);p5=shuf(p5.concat(V.slice(0,30-p5.length)));
+  for(var i=0;i<p5.length;i+=5)pages.push({part:5,docs:[],items:p5.slice(i,i+5)});
+  /* Part 6:空所4つの文書を4つ */
+  shuf(Object.keys(FILES).filter(function(k){var F=FILES[k];return F.docs.length===1&&F.qs.filter(function(q){return q.bl;}).length>=4&&spoilOK(fileMid('f',k));})).slice(0,4)
+    .forEach(function(k){pages.push({part:6,docs:FILES[k].docs,items:fxFileItems(k).filter(function(x){return x.bl;}).slice(0,4)});});
+  /* Part 7 1つの文書:事件ファイル・スマホのやりとりから、1つの文書につき2〜4問で29問 */
+  var sg=[];
+  Object.keys(FILES).forEach(function(k){var F=FILES[k];if(F.docs.length!==1||F.qs.some(function(q){return q.bl;})||!spoilOK(fileMid('f',k)))return;sg.push({docs:F.docs,items:fxFileItems(k)});});
+  Object.keys(CHATS).forEach(function(k){if(!spoilOK(fileMid('c',k)))return;sg.push({docs:[chatDoc(k)],items:fxChatItems(k)});});
+  var need=29;
+  shuf(sg).forEach(function(g){if(need<=0)return;var k=Math.min(4,g.items.length,need);if(need-k===1&&k>2)k--;
+    var idx=shuf(g.items.map(function(_,j){return j;})).slice(0,k).sort(function(a,b){return a-b;});need-=k;pages.push({part:7,docs:g.docs,items:idx.map(function(j){return g.items[j];})});});
+  if(need>0)shuf(QLIST.filter(function(id){return QS[id].doc&&spoilOK(MISSION[QS[id].mid]);})).slice(0,need).forEach(function(id){pages.push({part:7,docs:[QS[id].doc],items:[fxQS(id)]});});
+  /* Part 7 2〜3つの文書:ダブル2つ+トリプル3つ(各5問) */
+  var mk=function(n){return shuf(Object.keys(FILES).filter(function(k){var F=FILES[k];return F.docs.length===n&&!F.qs.some(function(q){return q.bl;})&&spoilOK(fileMid('f',k));}));};
+  var dbl=mk(2).slice(0,2),tri=mk(3).slice(0,5-Math.min(2,mk(2).length));
+  dbl.concat(tri).forEach(function(k){pages.push({part:7,m:1,docs:FILES[k].docs,items:fxFileItems(k).slice(0,5)});});
+  return pages;
+}
+function fxStart(mode,pages,type){
+  var items=[],ord=[];pages.forEach(function(P,pi){P.first=items.length;P.items.forEach(function(it){it.pg=pi;items.push(it);ord.push(fxOrder(it));});});
+  ui.fx={mode:mode,type:type||null,pages:pages,items:items,ord:ord,ans:{},show:{},pg:0,pt:pages.map(function(){return 0;}),ph:mode==='full'?'intro':'test',start:null,enter:Date.now(),p7left:null,done:false};
+  ui.view='full';render();window.scrollTo(0,0);
+}
+function fxLeft(){var fx=ui.fx;if(!fx||!fx.start)return FX_LIMIT;return FX_LIMIT-Math.floor(((fx.pauseAt||Date.now())-fx.start)/1000);}
+function fxAcc(){var fx=ui.fx;if(!fx||fx.ph!=='test'||fx.pauseAt)return;var now=Date.now();fx.pt[fx.pg]+=(now-fx.enter)/1000;fx.enter=now;}
+function fxGo(pg){var fx=ui.fx;fxAcc();fx.pg=Math.max(0,Math.min(fx.pages.length-1,pg));fx.enter=Date.now();
+  if(fx.mode==='full'&&fx.p7left==null&&fx.pages[fx.pg].part===7)fx.p7left=fxLeft();
+  render();window.scrollTo(0,0);var cl=document.querySelector('.fxwrap .cleft');if(cl)cl.scrollTop=0;}
+function fxPartTime(p){var fx=ui.fx,t=0;fx.pages.forEach(function(P,i){if(P.part===p)t+=fx.pt[i];});if(!fx.done&&fx.ph==='test'&&!fx.pauseAt&&fx.pages[fx.pg].part===p)t+=(Date.now()-fx.enter)/1000;return t;}
+function fxTick(){var fx=ui.fx;if(!fx||fx.done||fx.ph!=='test'||fx.mode!=='full')return;var left=fxLeft(),el=document.getElementById('fxtimer');
+  if(left<=0){fxFinish(true);render();window.scrollTo(0,0);return;}
+  if(el){el.textContent=LG('残り ','Left ')+mmss(left);el.className='timer'+(left<300?' warn':'');}
+  var pe=document.getElementById('fxpace'),P=fx.pages[fx.pg];if(pe)pe.innerHTML=fxPaceText(P.part);
+  if(left===300&&!fx.warned){fx.warned=1;toast(LG('残り5分です','5 minutes left'));}}
+function fxPaceText(p){var u=fxPartTime(p),tg=FX_TARGET[p];return 'Part '+p+LG(':使った時間 ',': time used ')+'<b class="'+(u>tg?'ng':'')+'">'+mmss(u)+'</b>'+LG(' ・ 目安 ',' · target ')+mmss(tg);}
+function fxFinish(timeUp){var fx=ui.fx;if(fx.done)return;fxAcc();fx.done=true;fx.timeUp=!!timeUp;fx.time=fx.mode==='full'?Math.min(FX_LIMIT,Math.round((Date.now()-fx.start)/1000)):0;
+  var ok=0;fx.items.forEach(function(it,i){var a=fx.ans[i];if(a==null)return;var r=fx.ord[i][a]===it.a;if(r)ok++;
+    if(fx.mode==='full'){if(it.src==='qs')record(it.qid,r,'exam');else qtRec(it.type,r);}});
+  fx.ok=ok;fx.un=fx.items.length-Object.keys(fx.ans).length;
+  if(fx.mode==='full'){fx.est=estR(ok,fx.items.length);fx.exp=Math.round(ok*2*perkExp());s.exp+=fx.exp;s.day++;if(s.promoWait>0)s.promoWait--;
+    s.exams.push({k:'full',n:fx.items.length,ok:ok,day:s.day,t:fx.time,est:fx.est,p5:Math.round(fxPartTime(5)),p6:Math.round(fxPartTime(6)),p7:Math.round(fxPartTime(7)),p7l:fx.p7left,un:fx.un});}
+  else{fx.exp=Math.round(ok*3*perkExp());s.exp+=fx.exp;}
+  save();}
+/* 答えを選ぶ。ドリルは答えるとすぐ正解と説明・根拠が出る */
+function fxAnswer(i,pos){var fx=ui.fx,it=fx.items[i];if(!it||fx.done||fx.show[i])return;fx.ans[i]=pos;
+  if(fx.mode==='drill'){fx.show[i]=true;var r=fx.ord[i][pos]===it.a;if(it.src==='qs')record(it.qid,r,'review');else qtRec(it.type,r);save();}}
+function fxBlanks(P,fx,showAll){var bl={};P.items.forEach(function(it,j){if(!it.bl)return;var i=P.first+j,a=fx.ans[i];if(a==null&&!showAll)return;var ci=a==null?it.a:fx.ord[i][a],t=it.c[ci];
+  bl[it.bl]={t:t.length<48?t:'('+it.bl+') '+t.slice(0,40)+'…',cls:showAll||fx.show[i]?(a!=null&&ci===it.a?'ok':'ng'):'now'};});return bl;}
+function fxEv(P,fx,all){var ev={};P.items.forEach(function(it,j){if(all||fx.show[P.first+j])(Array.isArray(it.ev)?it.ev:it.ev?[it.ev]:[]).forEach(function(e){ev[e]=true;});});return ev;}
+function fxQHtml(fx,i,show){var it=fx.items[i],ord=fx.ord[i],pick=fx.ans[i],o='';
+  o+='<div class="qcard fxq" id="fxq'+i+'"><div class="qhead"><span class="num">'+(fx.mode==='full'?(101+i)+'.':LG('問','Q')+(i+1)+' / '+fx.items.length)+'</span>'+(it.bl?'<span>'+LG('空所','Blank')+' ('+it.bl+')</span>':'')+(show?'<span class="tag" style="background:#5A6A7A">'+esc(qtName(it.type))+'</span>':'')+'</div>';
+  if(!it.bl)o+=it.part===5?'<div class="qtext en">'+qText(it.q)+'</div>':'<div class="qtoe">'+esc(it.q)+'</div>';
+  o+='<div class="tchs" role="group" aria-label="'+LG('選択肢','Choices')+'">'+ord.map(function(ci,pos){var cls='tch';if(show){if(ci===it.a)cls+=' right';else if(pick===pos)cls+=' wrong';}else if(pick===pos)cls+=' sel';
+    return '<button class="'+cls+'" data-act="fxa" data-v="'+i+':'+pos+'"'+(show?' disabled':'')+' aria-pressed="'+(pick===pos)+'"><span class="lb">'+TLB[pos]+'</span><span>'+esc(it.c[ci])+'</span></button>';}).join('')+'</div>';
+  if(show){var ok=pick!=null&&ord[pick]===it.a;o+='<div class="exbox'+(ok?'':' ng')+'"><b class="'+(ok?'ok':'ng')+'">'+(ok?LG('○ 正解','○ Correct'):pick==null?LG('未解答 ・ 正解は ','Not answered · Answer: ')+TLB[ord.indexOf(it.a)]:LG('× 正解は ','× Answer: ')+TLB[ord.indexOf(it.a)])+'</b> '+esc(it.ex)+(it.ev?'<span class="tr">'+LG('本文の黄色い「証拠」の文が根拠です。','The highlighted evidence in the text is the key.')+'</span>':'')+'</div>';}
+  return o+'</div>';}
+function fxPageHtml(fx,pi,showAll){var P=fx.pages[pi],qs='';
+  P.items.forEach(function(it,j){var i=P.first+j;qs+=fxQHtml(fx,i,showAll||!!fx.show[i]);});
+  if(!P.docs.length)return '<div class="fxp5">'+qs+'</div>';
+  var o={ev:fxEv(P,fx,showAll),bl:fxBlanks(P,fx,showAll)},docs=P.docs.map(function(d,k){return docHtml(d,o,P.docs.length>1?LG('文書','Text ')+(k+1):'');}).join('');
+  return '<div class="cgrid"><div class="cleft"><div class="docs">'+docs+'</div></div><div class="cright">'+qs+'</div></div>';}
+function fxPartLabel(P){return 'Part '+P.part+(P.part===7?(P.m?LG(' ・ 2〜3つの文書',' · Multiple texts'):LG(' ・ 1つの文書',' · Single text')):'');}
+function fxSetupHtml(){
+  var wk=qtWeak().slice(0,3);
+  return '<div class="fxbox"><b>'+LG('📝 本番サイズの模試(100問・75分)','📝 Full-length mock test (100 questions, 75 min)')+'</b><p class="small" style="margin:4px 0">'+LG('本番と同じ並びと時間です:Part 5 30問 → Part 6 16問(4文書)→ Part 7 54問(1つの文書29問・2〜3つの文書25問)。75分で自動で終わります。Part ごとにかかった時間と、Part 7 に入ったときの残り時間がわかります。','Same order and time as the real test: Part 5 (30) → Part 6 (16, four texts) → Part 7 (54: 29 single-text, 25 multiple-text). It ends automatically at 75 minutes. You will see the time used in each part and the time left when you reached Part 7.')+'</p><button class="btn primary" data-act="fxfull">'+LG('本番サイズで受ける','Take the full-length test')+'</button></div>'+
+    '<div class="fxbox"><b>'+LG('🎯 設問の型のドリル(10問)','🎯 Question-type drills (10 questions)')+'</b><p class="small" style="margin:4px 0">'+LG('同じ型の問題だけを10問。答えるとすぐ正解と根拠が出ます。','Ten questions of one type, with the answer and evidence shown right away.')+(wk.length?LG(' 今の弱い型:',' Your weak types: ')+wk.map(function(t){return qtName(t.id);}).join(LG('・',', ')):'')+'</p><div class="tabs">'+(wk.length?wk:QT.filter(function(t){return ['not','infer','insert','cross','pos','conj'].indexOf(t.id)>=0;})).map(function(t){return '<button data-act="fxdrill" data-v="'+t.id+'">'+esc(qtName(t.id))+'</button>';}).join('')+'<button data-act="stage" data-v="more">'+LG('すべての型と成績 ▶','All types & records ▶')+'</button></div></div>';}
+function renderFull(){var fx=ui.fx,o=topBar();
+  if(fx.done)return o+fxResult();
+  if(fx.ph==='intro')return o+'<div class="result"><div class="qcard"><h3 style="color:var(--blue)">'+LG('本番サイズの模試(リーディング 100問・75分)','Full-length mock test (Reading: 100 questions, 75 minutes)')+'</h3>'+
+    '<table class="bych"><thead><tr><th>Part</th><th>'+LG('問題','Questions')+'</th><th>'+LG('時間の目安','Time target')+'</th></tr></thead><tbody><tr><td>Part 5 '+LG('短文の穴埋め','Incomplete sentences')+'</td><td class="n">101–130</td><td class="n">'+LG('10分(1問20秒)','10 min (20 sec each)')+'</td></tr><tr><td>Part 6 '+LG('長文の穴埋め','Text completion')+'</td><td class="n">131–146</td><td class="n">'+LG('8分(1文書2分)','8 min (2 min per text)')+'</td></tr><tr><td>Part 7 '+LG('読解','Reading comprehension')+'</td><td class="n">147–200</td><td class="n">'+LG('57分(55分は残して Part 7 へ)','57 min (reach Part 7 with 55 min left)')+'</td></tr></tbody></table>'+
+    '<ul class="small"><li>'+LG('75分たつと自動で答案を出します。最後まで行けなかった問題は「未解答」(本番なら最後にまとめて塗る問題)として数えます。','The test is submitted automatically after 75 minutes. Questions you did not reach count as unanswered (the ones you would fill in at random on the real test).')+'</li><li>'+LG('答え合わせは最後にまとめて。上の番号でいつでも前の問題にもどれます。','All answers are checked at the end. Use the numbers at the top to go back at any time.')+'</li><li>'+LG('本番と同じく、テスト中はレキシーと単語の点線はお休みです。中断すると時計は止まります(練習用)。','As on the real test, Lexie and the dotted words are off during the test. If you stop, the clock pauses (practice only).')+'</li></ul>'+
+    '<div class="qfoot"><button class="btn" data-act="map">'+LG('もどる','Back')+'</button><span class="sp"></span><button class="btn primary" data-act="fxgo">'+LG('はじめる(75分)','Start (75 min)')+'</button></div></div></div>';
+  var P=fx.pages[fx.pg],full=fx.mode==='full';
+  var nav='<div class="qnav fxnav" aria-label="'+LG('問題の一覧','Question list')+'">'+fx.items.map(function(it,i){var sh=fx.show[i],r=sh&&fx.ord[i][fx.ans[i]]===it.a;return (full&&(i===30||i===46)?'<span class="fxsep"></span>':'')+'<button data-act="fxpg" data-v="'+it.pg+'" class="'+(it.pg===fx.pg?'now ':'')+(sh?(r?'ok':'ng'):fx.ans[i]!=null?'done':'')+'">'+(full?101+i:i+1)+'</button>';}).join('')+'</div>';
+  var head='<div class="exhead"><h3 style="color:var(--blue)">'+(full?LG('本番サイズの模試','Full-length mock test'):LG('型のドリル:','Type drill: ')+esc(qtName(fx.type)))+'</h3>'+(full?'<span class="timer" id="fxtimer">'+LG('残り ','Left ')+mmss(fxLeft())+'</span><span class="small muted" id="fxpace">'+fxPaceText(P.part)+'</span>':'<span class="small muted">'+Object.keys(fx.show).length+' / '+fx.items.length+'</span>')+'</div>';
+  var last=fx.pg>=fx.pages.length-1,cnt=Object.keys(fx.ans).length,foot;
+  if(full)foot='<div class="qfoot"><button class="btn" data-act="fxprev"'+(fx.pg?'':' disabled')+'>'+LG('前へ','Back')+'</button><button class="btn" data-act="fxnext"'+(last?' disabled':'')+'>'+LG('次へ','Next')+'</button><span class="sp"></span><button class="btn primary" data-act="fxend">'+LG('答案を出す','Submit')+'('+cnt+'/'+fx.items.length+')</button></div>';
+  else{var shown=P.items.every(function(_,j){return fx.show[P.first+j];});foot='<div class="qfoot"><span class="sp"></span><button class="btn primary" data-act="'+(last?'fxend':'fxnext')+'"'+(shown?'':' disabled')+'>'+(last?LG('結果を見る','See results'):LG('次の問題へ','Next question'))+'</button></div>';}
+  if(!wideScreen())nav='<details class="fxnavd"><summary>'+LG('問題の一覧','Question list')+'('+cnt+'/'+fx.items.length+')</summary>'+nav+'</details>';
+  return o+'<div class="result fxwrap" style="max-width:1180px">'+head+nav+'<div class="fxpart">'+esc(fxPartLabel(P))+'</div>'+fxPageHtml(fx,fx.pg,false)+foot+'</div>';}
+function fxAdvice(fx){var a=[],t5=fxPartTime(5),t6=fxPartTime(6);
+  if(fx.un)a.push(fx.timeUp?LG('時間切れで、'+fx.un+'問が未解答だったわ。本番なら、最後にまとめて塗る問題よ。','Time ran out with '+fx.un+' questions unanswered. On the real test, you would have to guess those.'):LG(fx.un+'問を答えずに出したわね。本番では、空欄はかならず何かで埋めること。',' You left '+fx.un+' questions blank. On the real test, never leave an answer empty.'));
+  if(t5>FX_TARGET[5]+120)a.push(LG('Part 5 に'+mmss(t5)+'かかったわ。目安は10分。迷った問題は20秒で見切りをつけて、Part 7 に時間を残しなさい。','Part 5 took you '+mmss(t5)+'. The target is 10 minutes. Give up on a hard one after 20 seconds and save time for Part 7.'));
+  if(t6>FX_TARGET[6]+120)a.push(LG('Part 6 は'+mmss(t6)+'。文書を全部訳さず、空所の前後と流れだけで決めなさい。','Part 6 took '+mmss(t6)+'. Don\'t translate whole texts; decide from the words around each blank and the flow.'));
+  if(fx.p7left!=null&&fx.p7left<FX_P7LEFT)a.push(LG('Part 7 に入ったとき、残りは'+mmss(fx.p7left)+'。55分は残したいわ。','You reached Part 7 with '+mmss(fx.p7left)+' left. Aim for at least 55 minutes.'));
+  if(fx.p7left==null)a.push(LG('Part 7 までたどり着けなかったわ。Part 5・6 のペースを上げることが先よ。','You never reached Part 7. Speeding up Parts 5 and 6 comes first.'));
+  if(!a.length)a.push(LG('時間の配り方は合格よ。あとは正答率。まちがえた型を、型のドリルでつぶしなさい。','Your time management passed. Now work on accuracy: clear out your weak types with the type drills.'));
+  return a.join(' ');}
+function fxTypeRows(fx){var by={};fx.items.forEach(function(it,i){var b=by[it.type]=by[it.type]||{n:0,ok:0};b.n++;if(fx.ans[i]!=null&&fx.ord[i][fx.ans[i]]===it.a)b.ok++;});
+  return QT.filter(function(t){return by[t.id];}).sort(function(a,b){return by[a.id].ok/by[a.id].n-by[b.id].ok/by[b.id].n;}).map(function(t){var b=by[t.id];return '<tr><td>'+(/^Part/.test(qtName(t.id))?'':'Part '+t.p+' ')+esc(qtName(t.id))+'</td><td class="n">'+b.ok+' / '+b.n+'</td><td class="n">'+Math.round(b.ok/b.n*100)+'%</td><td>'+(b.ok<b.n?'<button class="btn sm" data-act="fxdrill" data-v="'+t.id+'">'+LG('ドリル','Drill')+'</button>':'')+'</td></tr>';}).join('');}
+function fxResult(){var fx=ui.fx,full=fx.mode==='full',n=fx.items.length,o='<div class="result fxwrap" style="max-width:1180px"><div class="qcard">';
+  if(full){
+    var parts=[5,6,7].map(function(p){var q=0,ok=0;fx.items.forEach(function(it,i){if(it.part!==p)return;q++;if(fx.ans[i]!=null&&fx.ord[i][fx.ans[i]]===it.a)ok++;});var u=fxPartTime(p),tg=FX_TARGET[p];
+      return '<tr><td>Part '+p+'</td><td class="n">'+ok+' / '+q+'</td><td class="n'+(u>tg+60?' ng':'')+'">'+mmss(u)+'</td><td class="n">'+mmss(tg)+'</td><td class="n">'+(Math.abs(u-tg)<1?'±':u>tg?'+':'−')+mmss(Math.abs(u-tg))+'</td></tr>';}).join('');
+    o+='<div class="exhead"><h3 style="color:var(--blue)">'+LG('本番サイズの模試の結果','Full-length mock test: results')+'</h3><span class="pass '+(fx.timeUp?'ng':'ok')+'">'+(fx.timeUp?LG('時間切れ','Time up'):LG('時間内に提出','Submitted in time'))+'</span></div>'+
+      '<div class="exhead"><div class="score"><b>'+fx.ok+'</b><span>'+LG('問 / ',' / ')+n+LG('問','')+'</span></div><div class="gain"><div>'+LG('かかった時間','Time')+'<b>'+mmss(fx.time)+'</b></div><div>'+LG('未解答','Unanswered')+'<b>'+fx.un+'</b></div><div>'+LG('Part 7 に入ったときの残り','Time left at Part 7')+'<b class="'+(fx.p7left!=null&&fx.p7left>=FX_P7LEFT?'ok':'ng')+'">'+(fx.p7left==null?'—':mmss(fx.p7left))+'</b></div>'+(fx.exp?'<div>'+LG('経験値','EXP')+'<b>+'+fx.exp+'</b></div>':'')+'</div></div>'+
+      '<div class="estbox"><div><div class="lab">'+LG('リーディングの推定','Estimated Reading')+'</div><b>'+fx.est+'</b> <span class="small">/ 495'+LG('点','')+'</span></div><div><div class="lab">'+LG('トータルの目安(×2)','Total (×2)')+'</div><b style="font-size:24px">'+Math.min(990,fx.est*2)+'</b></div><div class="small muted" style="flex:1;min-width:200px">'+LG('目標 860点 = リーディング 430点(100問中およそ87問)が目安。このゲームの問題の正答率からのおおまかな目安です(公式の換算ではありません)。','Target 860 ≈ Reading 430 (about 87 of 100). A rough estimate from this game\'s questions, not an official conversion.')+'</div></div>'+
+      '<table class="bych"><thead><tr><th>Part</th><th>'+LG('正解','Correct')+'</th><th>'+LG('使った時間','Time used')+'</th><th>'+LG('目安','Target')+'</th><th>'+LG('差','Diff.')+'</th></tr></thead><tbody>'+parts+'</tbody></table>';
+  }else o+='<div class="exhead"><h3 style="color:var(--blue)">'+LG('型のドリルの結果:','Type drill results: ')+esc(qtName(fx.type))+'</h3></div><div class="exhead"><div class="score"><b>'+fx.ok+'</b><span>'+LG('問 / ',' / ')+n+LG('問','')+'</span></div><div class="gain"><div>'+LG('この型の正答率(最近20問)','This type (last 20)')+'<b>'+(qtRate(fx.type)==null?'—':Math.round(qtRate(fx.type)*100)+'%')+'</b></div>'+(fx.exp?'<div>'+LG('経験値','EXP')+'<b>+'+fx.exp+'</b></div>':'')+'</div></div>'+(QT_TIP[fx.type]?'<p class="small" style="margin:0"><b>'+LG('この型のコツ','Tip for this type')+'</b> '+esc(LG(QT_TIP[fx.type][0],QT_TIP[fx.type][1]))+'</p>':'');
+  o+='<div class="senmu" style="box-shadow:none">'+face('finch',null,{happy:fx.ok>=n*.87})+'<div><div class="who">'+LG('フィンチ所長','Ms. Finch')+'</div><p>'+esc(full?fxAdvice(fx):fx.ok===n?LG('全問正解。この型は、もう本番でも落とさないわね。','All correct. You won\'t miss this type on the real test.'):LG('まちがえた問題は、説明の根拠の文をもう一度読むこと。型ごとに、見るべき場所は決まっているの。','Reread the evidence for the ones you missed. Each type has its own place to look.'))+'</p></div></div>';
+  if(full)o+='<div class="small"><b>'+LG('設問の型ごとの正解','Correct answers by question type')+'</b>'+LG('(弱い順)',' (weakest first)')+'</div><table class="bych"><tbody>'+fxTypeRows(fx)+'</tbody></table>';
+  o+='<div class="qfoot"><button class="btn" data-act="stage" data-v="more">'+LG('成績を見る','Records')+'</button>'+(full?'<button class="btn" data-act="fxfull">'+LG('もう一度(新しい100問)','Again (new 100 questions)')+'</button>':'<button class="btn" data-act="fxdrill" data-v="'+fx.type+'">'+LG('もう10問','10 more')+'</button>')+'<span class="sp"></span><button class="btn primary" data-act="map">'+uIco()+LG('町の地図へ','Back to the map')+'</button></div></div>';
+  o+='<h3 style="color:var(--blue);font-size:15px">'+LG('答え合わせ(ページごと)','Answer review (by page)')+'</h3>';
+  fx.pages.forEach(function(P,pi){var ok=0;P.items.forEach(function(it,j){var i=P.first+j;if(fx.ans[i]!=null&&fx.ord[i][fx.ans[i]]===it.a)ok++;});
+    o+='<details class="rv"><summary><b class="'+(ok===P.items.length?'ok':'ng')+'">'+ok+'/'+P.items.length+'</b> '+esc(fxPartLabel(P))+' ・ '+(full?(101+P.first)+'–'+(101+P.first+P.items.length-1):LG('問','Q')+(P.first+1))+(P.docs[0]&&P.docs[0].k?' <span class="muted">'+esc(P.docs.map(function(d){return d.k;}).join(' / '))+'</span>':'')+'</summary>'+fxPageHtml(fx,pi,true)+'</details>';});
+  return o+'</div>';}
+/* 型ごとのコツ(ドリルの結果に出す) */
+var QT_TIP={
+ pos:['空所の前後だけ見る。冠詞のあと=名詞、be動詞のあと=形容詞、動詞を説明=副詞。全文は訳さない。','Look only around the blank: after an article → noun; after "be" → adjective; describing a verb → adverb.'],
+ verb:['主語の数(一致)・時を表す言葉(時制)・目的語の有無(態)の3つを順に見る。','Check three things in order: subject (agreement), time words (tense), object or not (voice).'],
+ conj:['空所のあとが「文(主語+動詞)」なら接続詞、「名詞」なら前置詞。although / despite が定番。','Clause after the blank → conjunction; noun after it → preposition (although vs. despite).'],
+ pron:['だれ・何を指すかを決めてから、格(主格・所有格・目的格・再帰)を選ぶ。関係詞は先行詞が人か物か。','Decide who/what it refers to, then the case. For relatives, check whether the antecedent is a person or a thing.'],
+ vocab:['空所の前後の語と組む語(コロケーション)をさがす。意味が近い語は、文の中の組み合わせで決める。','Find the word that collocates with the words around the blank.'],
+ idiom:['熟語は前置詞まで1つのかたまりで覚える(comply with・adjacent to・contingent on)。','Learn idioms with their preposition as one unit (comply with, adjacent to).'],
+ p6w:['空所の文だけでなく、前後の文の時制・流れで決まる。代名詞や接続副詞は前の文を見る。','Tense and flow come from the sentences before and after, not just the blank\'s sentence.'],
+ p6s:['入れる文の中の代名詞・つなぎの言葉(This・Also・However)が、前の文とつながるかを確かめる。','Check whether the pronouns and linking words in the choice connect to the sentence before.'],
+ purpose:['目的は最初の段落にあることが多い。I am writing to … / We are pleased to announce … をさがす。','The purpose is usually in the first paragraph: "I am writing to…", "We are pleased to announce…".'],
+ detail:['設問の固有名詞・数字を本文でさがし、その文と選択肢の言いかえを照らす。','Scan for the names and numbers in the question, then match the paraphrase.'],
+ fact:['選択肢を1つずつ本文と照らす。本文にない情報(言いすぎ)の選択肢は消す。','Check each choice against the text; drop choices that say more than the text does.'],
+ infer:['本文に直接は書いていないが、根拠の文から言えること。言いすぎの選択肢に注意。','Not stated directly, but supported by a specific sentence. Beware of choices that go too far.'],
+ not:['4つのうち3つは本文にある。見つけた選択肢を消していき、残った1つが答え。','Three choices are in the text. Cross them off; the one left is the answer.'],
+ syn:['辞書の意味ではなく、文の中の意味で選ぶ。選択肢を空所に入れて読んでみる。','Choose the meaning in context, not the first dictionary meaning. Try each choice in the sentence.'],
+ intent:['引用された文の直前のメッセージへの返事として読む。','Read the quoted line as a reply to the message right before it.'],
+ insert:['入れる文の This・These・also・however が指すものを、[1]〜[4] の直前の文でさがす。','Find what "This", "These", "also" or "however" in the sentence refers to, just before each position.'],
+ cross:['設問の条件(日付・名前・金額)を文書1で見つけ、その答えを文書2・3で照らす。','Find the condition in one text, then look up the answer in another.']
+};
+/* ドリル:その型の問題を全部集め、10問を選ぶ */
+function fxDrillPool(type){var pool=[];
+  Object.keys(P5SETS).forEach(function(set){P5SETS[set].forEach(function(r,i){var it=fxP5(set,i);if(it.type===type)pool.push({part:it.part,docs:[],items:[it]});});});
+  Object.keys(FILES).forEach(function(k){if(!spoilOK(fileMid('f',k)))return;var F=FILES[k];fxFileItems(k).forEach(function(it){if(it.type===type)pool.push({part:it.part,m:F.docs.length>1?1:0,docs:F.docs,items:[it]});});});
+  Object.keys(CHATS).forEach(function(k){if(!spoilOK(fileMid('c',k)))return;var D=chatDoc(k);fxChatItems(k).forEach(function(it){if(it.type===type)pool.push({part:7,docs:[D],items:[it]});});});
+  QLIST.forEach(function(id){var q=QS[id];if(!spoilOK(MISSION[q.mid]))return;var it=fxQS(id);if(it.type===type)pool.push({part:it.part,docs:q.doc?[q.doc]:[],items:[it]});});
+  return pool;}
+function fxDrill(type){var pool=fxDrillPool(type);if(!pool.length){toast(LG('この型の問題はまだありません','No questions of this type yet'));return;}fxStart('drill',shuf(pool).slice(0,10),type);}
+/* 成績のタブ:型ごとの正答率・本番サイズの模試の記録 */
+function fxStatsHtml(){var rows=QT.map(function(t){var r=s.qt&&s.qt[t.id],rt=qtRate(t.id);
+    return {t:t,r:r,rt:rt,h:'<tr><td><span class="tag" style="background:'+(t.p===5?'#1F7A47':t.p===6?'#0F7C8C':'#5A6A7A')+'">P'+t.p+'</span> '+esc(qtName(t.id))+'</td><td class="fxbarc">'+(rt==null?'<span class="muted">—</span>':'<span class="fxbar"><i style="width:'+Math.round(rt*100)+'%;background:'+(rt<.7?'var(--red)':rt<.87?'var(--orange)':'var(--green)')+'"></i></span> '+Math.round(rt*100)+'%')+'</td><td class="n">'+(r?r.n:0)+'</td><td><button class="btn sm" data-act="fxdrill" data-v="'+t.id+'">'+LG('ドリル','Drill')+'</button></td></tr>'};});
+  rows.sort(function(a,b){var x=a.rt==null||a.r.h.length<3?2:a.rt,y=b.rt==null||b.r.h.length<3?2:b.rt;return x-y;});
+  var ex=(s.exams||[]).filter(function(e){return e.k==='full';}).slice(-5).reverse();
+  return '<div class="fxst"><div class="small" style="margin-top:12px"><b>'+LG('設問の型ごとの正答率','Accuracy by question type')+'</b>'+LG('(最近20問。弱い順。赤=7割未満)',' (last 20 answers, weakest first; red = under 70%)')+'</div>'+
+    '<table class="bych fxqt"><thead><tr><th>'+LG('型','Type')+'</th><th>'+LG('正答率','Accuracy')+'</th><th>'+LG('答えた数','Answered')+'</th><th></th></tr></thead><tbody>'+rows.map(function(x){return x.h;}).join('')+'</tbody></table>'+
+    '<div class="tiny muted">'+LG('依頼のゲーム・確認問題・定期点検・模試で答えた問題を、TOEIC の設問の型に分けて数えています。「ドリル」でその型だけを10問。','Counts every answer from cases, reviews and mock tests by TOEIC question type. "Drill" gives ten questions of that type.')+'</div>'+
+    (ex.length?'<div class="small" style="margin-top:10px"><b>'+LG('本番サイズの模試の記録','Full-length mock test history')+'</b></div><table class="bych"><thead><tr><th>'+LG('日付','Date')+'</th><th>'+LG('正解','Correct')+'</th><th>'+LG('推定','Est.')+'</th><th>P5 / P6 / P7</th><th>'+LG('P7 の残り','Left at P7')+'</th><th>'+LG('未解答','Blank')+'</th></tr></thead><tbody>'+ex.map(function(e){return '<tr><td>'+esc(dateStr(e.day))+'</td><td class="n">'+e.ok+'/'+e.n+'</td><td class="n">'+e.est+'</td><td class="n">'+mmss(e.p5)+' / '+mmss(e.p6)+' / '+mmss(e.p7)+'</td><td class="n">'+(e.p7l==null?'—':mmss(e.p7l))+'</td><td class="n">'+e.un+'</td></tr>';}).join('')+'</tbody></table>':'')+
+    '<div class="tbtns" style="margin-top:8px"><button class="btn sm primary" data-act="fxfull">'+LG('📝 本番サイズの模試(100問・75分)','📝 Full-length mock test (100 Q, 75 min)')+'</button></div></div>';}
+function fxAdvBtn(){var w=qtWeak()[0];return w?'<button class="abtn org" data-act="fxdrill" data-v="'+w.id+'">'+LG('弱い型のドリル:','Weak-type drill: ')+esc(qtName(w.id))+'</button>':'';}
+/* 中断と再開(時計は止まる) */
+function fxLive(){var fx=ui.fx;return !!(fx&&!fx.done&&fx.ph==='test');}
+function fxLeave(){var fx=ui.fx;if(fxLive()){fxAcc();if(fx.mode==='full')fx.pauseAt=Date.now();ui.paused='full';toast(LG('中断しました。「▶ 続きへ」で再開できます','Paused. Use "▶ Resume" to continue.'));}else{ui.fx=null;if(ui.paused==='full')ui.paused=null;}return true;}
+function fxResume(){var fx=ui.fx;if(!fx)return;if(fx.pauseAt){fx.start+=Date.now()-fx.pauseAt;fx.pauseAt=null;}fx.enter=Date.now();}
+function fxPausedLabel(){var fx=ui.fx;return fx.mode==='full'?LG('本番サイズの模試の続きへ(','Resume the full-length test (')+Object.keys(fx.ans).length+'/'+fx.items.length+')':LG('型のドリルの続きへ','Resume the type drill');}
+/* 操作(クリックの入口から呼ぶ。扱ったら true) */
+function fxAct(a,v){
+  if(a==='fxfull'){if(!leave()||!dropPaused())return true;fxStart('full',fxBuild());return true;}
+  if(a==='fxdrill'){if(!leave()||!dropPaused())return true;fxDrill(v);return true;}
+  var fx=ui.fx;if(!/^fx/.test(a)||!fx)return false;
+  if(a==='fxgo'){fx.ph='test';fx.start=Date.now();fx.enter=Date.now();render();window.scrollTo(0,0);return true;}
+  if(a==='fxa'){var p=String(v).split(':');fxAnswer(+p[0],+p[1]);var y=window.scrollY,cl=document.querySelector('.fxwrap .cleft'),ct=cl?cl.scrollTop:0;render();window.scrollTo(0,y);cl=document.querySelector('.fxwrap .cleft');if(cl)cl.scrollTop=ct;return true;}
+  if(a==='fxpg'){fxGo(+v);return true;}
+  if(a==='fxnext'){if(fx.mode==='drill'&&fx.pg>=fx.pages.length-1){fxFinish(false);render();window.scrollTo(0,0);return true;}fxGo(fx.pg+1);return true;}
+  if(a==='fxprev'){fxGo(fx.pg-1);return true;}
+  if(a==='fxend'){var left=fx.items.length-Object.keys(fx.ans).length;if(fx.mode==='full'&&left&&!confirm(LG('まだ'+left+'問が未解答です。答案を出しますか?',left+' questions are still unanswered. Submit anyway?')))return true;fxFinish(false);render();window.scrollTo(0,0);return true;}
+  return false;}
+/* English 版:レキシーの日本語ヘルプ(ドリルで答えた問題の日本語の解説) */
+function fxJa(){var fx=ui.fx;if(!fx)return '';if(fx.mode==='full'&&!fx.done)return '';
+  var P=fx.pages[fx.pg],L=fx.done?fx.items.map(function(_,i){return i;}).filter(function(i){return fx.ans[i]==null||fx.ord[i][fx.ans[i]]!==fx.items[i].a;}).slice(0,20):P.items.map(function(_,j){return P.first+j;}).filter(function(i){return fx.show[i];});
+  if(!L.length)return '<p class="small">'+(fx.done?'全問正解です。':'答えたあとに、日本語で解説しますね。')+'</p>';
+  return '<p class="small"><b>'+(fx.done?'まちがえた問題の日本語の解説':'日本語の解説')+'</b></p><ol class="small" style="margin:4px 0 0;padding-left:20px">'+L.map(function(i){var it=fx.items[i];return '<li>'+(fx.mode==='full'?(101+i)+'. ':'')+'<span class="en">'+esc(it.c[it.a])+'</span><br>'+esc(it.exJa||'')+'</li>';}).join('')+'</ol>';}
+
+/* ---------- ⑤ 供述の矛盾さがし(2026-12-10)----------
+   LIES[id]={sp:{n:名前, r:{ja,en}:肩書き, o:見た目}, st:{k:書類の種類, h:[[見出し,中身]]}, s:[{x:英文, ja:訳, lie:[食いちがう証拠の id…](うそのとき), ex:{ja,en}:うその説明, tx:{ja,en}:書類と合う発言の説明}],
+             docs:[証拠の書類(docHtml の形。{{id|文}} が押せる所)], tr:日本語のあらすじ}
+   うそだと思う発言を選び、食いちがう証拠の所を押す=「異議あり!」。書類と合う発言を選んだり、ちがう所を押すとライフが減る */
+var LIES={
+gate:{tr:'集積所の門の係ゲーリー・ホルトの証言(3月30日)。うそ:①コンテナは午後9時ごろ着いた(港は6時40分に引きわたし、門は6時52分に入った)②封印は着いたとき切れていた(港の記録は Intact、開けられたのは運送会社の集積所)③10時に門を閉めたあと朝まで車は出入りしていない(11時56分に白いトラックが夜勤の監督のカードキーで入り、12時7分に出た)。本当:勤務時間・6時以降は翌朝の配達・翌朝のサイン。',
+ sp:{n:'Gary Holt',r:{ja:'クレイン社 集積所の門の係',en:'Gate clerk, Crane Logistics depot'},o:{hair:'#6a4a2a',hs:'crew',suit:'#7a6a4a',shirt:'#e8e0c8',cap:'#3a5a3a'}},
+ st:{k:'Witness Statement',h:[['Name','Gary Holt, Gate Clerk (2:00–10:00 P.M. shift)'],['Taken by','Officer L. Ramirez'],['Date','March 30']]},
+ s:[{x:'I work at the depot gate from 2:00 to 10:00 P.M., Monday through Friday.',ja:'私は月曜から金曜まで、午後2時から10時まで集積所の門で働いています。',tx:{ja:'門の記録簿でも、ホルトは2時すぎから10時前まで記録をつけている。食いちがわない。',en:'The gate log shows Holt making entries from just after 2:00 until just before 10:00. Nothing contradicts it.'}},
+  {x:'Container HHX-1176 did not reach our gate until around 9:00 P.M. on March 24.',ja:'コンテナ HHX-1176 がうちの門に着いたのは、3月24日の午後9時ごろになってからです。',lie:['p3','g1'],ex:{ja:'港の記録では午後6時40分に引きわたし、門の記録簿では6時52分に入っている。9時ごろではない。',en:'The port released it at 6:40 p.m., and the gate log shows it entering at 6:52 P.M. — not around 9:00.'}},
+  {x:'The seal was already broken when the container arrived, so the crates may have gone missing at the port.',ja:'着いたときにはもう封印が切れていたので、木箱は港でなくなったのかもしれません。',lie:['p2','r2'],ex:{ja:'港の記録の封印は Intact(無傷)。マシンワークスの報告でも、開けられたのは運送会社の集積所。港ではない。',en:'The port record lists the seal as Intact, and Machine Works reports the container was opened at the carrier\'s depot — not at the port.'}},
+  {x:'Because it came in after 6:00 P.M., it stayed at the depot overnight and went out the next morning.',ja:'午後6時より後に入ったので、一晩集積所に置かれ、次の朝に出ました。',tx:{ja:'港の決まり「午後6時以降の引きわたしは翌営業日の配達」と、3月25日の朝の受け取りに合う。',en:'This matches the port rule (releases after 6:00 p.m. are delivered the next business day) and the delivery on the morning of March 25.'}},
+  {x:'I locked the gate at 10:00, and it stayed locked all night. No vehicle came in or went out until morning.',ja:'10時に門にかぎをかけ、朝までかかったままでした。朝まで車は1台も出入りしていません。',lie:['g2','g2b','g2c','g2d','g3','g3b','g3c'],ex:{ja:'記録簿では、夜11時56分に社名のない白いトラックが夜勤の監督のカードキーで入り、12時7分に出ている。',en:'The gate log shows an unmarked white truck entering at 11:56 P.M. on the night supervisor\'s key card and leaving at 12:07 A.M.'}},
+  {x:'Machine Works signed for the delivery the following morning.',ja:'マシンワークスは、次の朝に荷物を受け取ってサインしました。',tx:{ja:'受け取りの報告は3月25日午前9時40分、受け取りは B. オルティス。合っている。',en:'The receiving report is dated March 25, 9:40 a.m., received by B. Ortiz. It matches.'}}],
+ docs:[{k:'Record',t:'Port of Harbor Hill — Unloading Record',p:[{tb:[['Date','Container','Seal condition','Crates','Released to','Time released'],['Mar 24','HHX-1176','{{p2|Intact}}','{{p1|12}}','Crane Logistics (Dock Road depot)','{{p3|6:40 p.m.}}']]},'{{p4|Containers released after 6:00 p.m. are delivered on the next business day.}}']},
+  {k:'Log',t:'Crane Logistics, Dock Road Depot — Gate Log (March 24)',p:[{tb:[['Time','In / Out','Vehicle','Gate opened by'],['2:05 P.M.','In','Crane truck #4','G. Holt'],['{{g1|6:52 P.M.}}','In','Crane truck #2 (container HHX-1176)','G. Holt'],['9:55 P.M.','—','Gate locked for the night','G. Holt'],['{{g2|11:56 P.M.}}','{{g2b|In}}','{{g2c|White box truck, no company markings}}','{{g2d|Key card: Night Supervisor}}'],['{{g3|12:07 A.M.}}','{{g3b|Out}}','{{g3c|Same white box truck}}','Key card: Night Supervisor']]}]},
+  {k:'Report',t:'Harbor Hill Machine Works — Receiving Report',p:[{tb:[['Date','Carrier','Container','Crates received','Received by','Time'],['{{r1|Mar 25}}','Crane Logistics','HHX-1176','10','{{r3|B. Ortiz}}','{{r4|9:40 a.m.}}']]},'{{r2|Seal: not present — container was opened at the carrier\'s depot before delivery.}}']}]},
+hooper:{tr:'夜勤の監督デール・フーパーの任意の事情聴取(4月28日)。うそ:①3月23日の週は勤務していない(夜勤の表はフーパー)②ラッキーズで借りたことはない(3月23日 LP-200、免許証のコピー)③夜勤のだれでも7番区画を開けられる(かぎを持つのは勤務中の監督だけ)④アカウントは夜勤みんなで共有(個人用・共有は禁止)。本当:6年(書類になし)・グラントと1週ずつ交代・黄色いラベルは監督が扱う。',
+ sp:{n:'Dale Hooper',r:{ja:'クレイン社 集積所の夜勤の監督',en:'Night supervisor, Crane Logistics depot'},o:{hair:'#3a3028',hs:'crew',suit:'#4a4a3a',shirt:'#d8d8c8'}},
+ st:{k:'Voluntary Statement',h:[['Name','Dale Hooper'],['Taken by','Officer L. Ramirez'],['Date','April 28']]},
+ s:[{x:'I have worked as a night supervisor at the Dock Road depot for six years.',ja:'私は Dock Road の集積所で、6年間、夜勤の監督をしています。',tx:{ja:'勤めた年数は、どの書類にも書かれていない。食いちがう書類はない。',en:'No document gives his length of service, so nothing contradicts it.'}},
+  {x:'Lisa Grant and I take turns — she works one week, and I work the next.',ja:'リサ・グラントと私は交代です。彼女が1週、次の週は私。',tx:{ja:'夜勤の表は1週ずつ交代になっている。合っている。',en:'The schedule shows them alternating week by week. It matches.'}},
+  {x:'I was not even on duty the week of March 23. Lisa had the night shift that week.',ja:'3月23日の週、私は勤務すらしていません。その週の夜勤はリサでした。',lie:['h1','h1b'],ex:{ja:'夜勤の表では、3月23日の週の監督はデール・フーパー。リサ・グラントは3月30日の週。',en:'The schedule lists Dale Hooper for the week of March 23. Lisa Grant had the week of March 30.'}},
+  {x:'I have never rented anything from Lucky\'s Hardware.',ja:'ラッキーズ・ハードウェアで何かを借りたことは、一度もありません。',lie:['k1','k2','k3'],ex:{ja:'ラッキーズの記録では、3月23日に LP-200 をデール・フーパーが借り、運転免許証のコピーも残っている。',en:'Lucky\'s record shows Dale Hooper renting the LP-200 on March 23, with a copy of his driver\'s license on file.'}},
+  {x:'Yellow SPECIAL ORDER crates are handled by the night supervisor. That is company policy.',ja:'黄色い SPECIAL ORDER の木箱は、夜勤の監督が扱います。会社の決まりです。',tx:{ja:'社内の決まりのとおり。うそをつく人も、本当のことをまぜて話す。',en:'This is exactly what the company rules say. Liars mix in true statements, too.'}},
+  {x:'Anybody on the night crew can open Bay 7. The key hangs by the door.',ja:'7番区画は、夜勤のだれでも開けられます。かぎはドアのそばにかかっています。',lie:['h3'],ex:{ja:'夜勤の表の注:7番区画のかぎを持つのは、勤務中の夜勤の監督だけ。',en:'The schedule note says only the night supervisor on duty holds the key to Bay 7.'}},
+  {x:'My delivery app account is shared by the whole night crew, so anyone could have sent that message.',ja:'配送アプリのアカウントは夜勤のみんなで共有しています。だから、あのメッセージはだれでも送れました。',lie:['a2','a3'],ex:{ja:'社内の決まり:アカウントは1人ずつの個人用(名の頭文字+姓)で、共有は認められていない。',en:'Company rules: each employee has a personal account (first initial + last name), and sharing is not permitted.'}}],
+ docs:[{k:'Schedule',t:'Dock Road Depot — Night Supervisor Schedule',p:[{tb:[['Week of','Night supervisor'],['{{h1|March 23}}','{{h1b|Dale Hooper}}'],['March 30','Lisa Grant'],['April 6','Dale Hooper'],['April 13','Lisa Grant'],['April 20','Dale Hooper'],['April 27','Lisa Grant'],['May 4','Dale Hooper']]},'{{h3|Only the night supervisor on duty holds the key to Bay 7.}}']},
+  {k:'Record',t:'Lucky\'s Hardware — Rentals: LP-200 Label Printer',p:[{tb:[['Date out','Returned','Customer','ID'],['{{k1|Mar 23, 7:45 P.M.}}','Mar 25, 8:10 A.M.','{{k2|Dale Hooper}}','{{k3|Driver\'s license (copy on file)}}']]}]},
+  {k:'Memo',t:'Crane Logistics — Rules for Depot Staff (extract)',p:['{{a1|Crates with yellow SPECIAL ORDER labels are handled only by the night supervisor and are not listed on regular delivery slips.}}','{{a2|Every employee is issued a personal delivery app account (first initial + last name, e.g., vcrane).}} {{a3|Sharing accounts or passwords is not permitted.}}']}]},
+price:{tr:'調達課のオーウェン・プライスの供述書(5月28日)。うそ:①そのあと金庫は翌朝まで閉じたまま(4時22分にプライスの職員証で開いた)②4時15分に歯医者へ帰った(4時22分の金庫・4時31分のメール・4時40分の電話)③市の書類を個人アドレスに送らない(4時31分 BV_summary.pdf を個人へ)④ハーバー・ポイントとはだれとも連絡していない(4時40分に内線3307から代表番号へ6分)。本当:3時15分に受け取ってすぐ金庫へ(3時16分)・出し直しは締め切り前で規則上は有効(4時58分)。',
+ sp:{n:'Owen Price',r:{ja:'市役所 調達課の職員',en:'Purchasing officer, City of Harbor Hill'},o:{hair:'#8a7a6a',hs:'crew',suit:'#3a3a4a',shirt:'#f0f0f0',glass:true}},
+ st:{k:'Written Statement',h:[['From','Owen Price, Purchasing Office'],['To','Deputy Mayor Vance'],['Date','May 28']]},
+ s:[{x:'On May 27, I received Bayview Construction\'s sealed bid at 3:15 P.M. and placed it in the bid safe right away.',ja:'5月27日の午後3時15分に、ベイビュー建設の封をした入札を受け取り、すぐ入札用の金庫に入れました。',tx:{ja:'金庫の記録は3時16分にプライスが入れた(Deposit)。3時15分の受け取りと合う。',en:'The safe log shows Price making a deposit at 3:16 P.M., which fits the 3:15 P.M. delivery.'}},
+  {x:'After that, the safe remained closed until the public opening the next morning.',ja:'そのあと金庫は、翌朝の公開の開札まで閉じたままでした。',lie:['s2','s2b','s2c'],ex:{ja:'金庫の記録では、4時22分にプライスの職員証(3307)で開けられている(何も入れていない)。',en:'The safe log shows it was opened at 4:22 P.M. with Price\'s badge (3307), with no deposit.'}},
+  {x:'I left the office at 4:15 P.M. for a dental appointment.',ja:'私は午後4時15分に、歯医者の予約のため事務所を出ました。',lie:['s2','s2b','s2c','m1','m2','c1'],ex:{ja:'4時22分に彼の職員証で金庫が開き、4時31分に彼がメールを送り、4時40分に彼の内線から電話がかかっている。4時15分に帰ったのなら、どれもできない。',en:'His badge opened the safe at 4:22, he sent an e-mail at 4:31, and his extension placed a call at 4:40. He could not have done any of that if he had left at 4:15.'}},
+  {x:'I never send city documents to my personal e-mail address.',ja:'市の書類を、自分の個人のメールアドレスに送ることは決してありません。',lie:['m1','m2','m3','m4'],ex:{ja:'メールの記録:4時31分、O. プライスから o.price.home@…(個人)へ、添付 BV_summary.pdf(ベイビューの要約)。',en:'Mail log: at 4:31 P.M., O. Price sent BV_summary.pdf (a Bayview summary) to o.price.home@mailbox.net — his personal address.'}},
+  {x:'I had no contact with anyone at Harbor Point Developers that day.',ja:'その日、ハーバー・ポイント社のだれとも連絡を取っていません。',lie:['c1','c2','c3'],ex:{ja:'電話の記録:4時40分、内線3307(プライス)からハーバー・ポイント社の代表番号へ6分の通話。',en:'Phone log: at 4:40 P.M., extension 3307 (Price) called Harbor Point Developers\' main line for six minutes.'}},
+  {x:'Harbor Point\'s revised bid arrived before the 5:00 P.M. deadline, so the rules allowed it.',ja:'ハーバー・ポイントの出し直しの入札は、午後5時の締め切りの前に届いたので、規則上は認められます。',tx:{ja:'金庫の記録で4時58分に受け付け。締め切り前の出し直しは規則で認められている。これは本当。',en:'The safe log records it at 4:58 P.M., and the rules allow resubmission before the deadline. This one is true.'}}],
+ docs:[{k:'Log',t:'Purchasing Office — Bid Safe Access Log (May 27)',p:[{tb:[['Time','Action','Badge'],['{{s1|3:16 P.M.}}','{{s1b|Deposit — Bayview Construction}}','O. Price (3307)'],['{{s2|4:22 P.M.}}','{{s2b|Opened — no deposit}}','{{s2c|O. Price (3307)}}'],['4:58 P.M.','{{s3|Deposit — Harbor Point Developers (revised bid)}}','G. Lowe (3102)']]},'{{s4|Bids may be withdrawn and resubmitted prior to the 5:00 P.M. deadline on May 27.}}']},
+  {k:'E-mail record',t:'Purchasing Office — Outgoing Mail Log (extract)',p:[{tb:[['Sent','From','To','Attachment'],['{{m1|May 27, 4:31 P.M.}}','{{m2|O. Price}}','{{m3|o.price.home@mailbox.net (personal)}}','{{m4|BV_summary.pdf}}']]}]},
+  {k:'Phone log',t:'City Hall — Outgoing Calls, Extension 3307 (May 27)',p:[{tb:[['Time','Number dialed','Length'],['{{c1|4:40 P.M.}}','{{c2|555-0148 (Harbor Point Developers, main line)}}','{{c3|6 min.}}']]},'Extension 3307 is assigned to O. Price, Purchasing Office.']}]}
+};
+function lieN(L){return L.s.filter(function(x){return x.lie;}).length;}
+/* 証拠の書類:{{id|…}} を押せる所にする(単語の点線は出さない。押したときに点線のほうへ行かないように) */
+function lieDocs(st){var L=st.L,ev={};Object.keys(st.found).forEach(function(i){ev[st.found[i]]=true;});var t0=s&&s.terms;if(s)s.terms=false;
+  var h=L.docs.map(function(d,k){return docHtml(d,{ev:ev},LG('証拠','Evidence ')+(k+1));}).join('');if(s)s.terms=t0;
+  if(st.end)return h;
+  return h.replace(/<span class="ev( on)?" data-ev="([\w-]+)">/g,function(m,on,id){return '<span class="ev'+(on||'')+' lev mk" data-act="ge" data-v="'+id+'" role="button" tabindex="0">';});}
+function lieStatement(st,all){var L=st.L,sp=L.sp;
+  var o='<div class="qcard liest"><div class="lie-sp">'+bust(sp.o,sp.n)+'<div><b>'+esc(sp.n)+'</b><i>'+esc(LG(sp.r.ja,sp.r.en))+'</i></div></div><div class="lie-k en">'+esc(L.st.k)+'</div><div class="lie-h en">'+L.st.h.map(function(r){return '<div><b>'+esc(r[0])+':</b> '+esc(r[1])+'</div>';}).join('')+'</div><ol class="lie-list">';
+  L.s.forEach(function(x,i){var f=st.found[i]!=null||(all&&x.lie),c=st.clear[i]||(all&&!x.lie),cls='lie-s en'+(st.sel===i?' sel':'')+(f?' found':'')+(c?' clear':'');
+    o+='<li><button class="'+cls+'" data-act="gs" data-v="'+i+'"'+(f||c||all?' disabled':'')+' aria-pressed="'+(st.sel===i)+'"><span class="n">'+(i+1)+'</span><span class="x">'+esc(x.x)+(all&&!LANG_EN?'<span class="lie-ja">'+esc(x.ja)+'</span>':'')+'</span>'+(f?'<span class="stamp">'+LG('うそ','LIE')+'</span>':c?'<span class="stamp">'+LG('書類と一致','Consistent')+'</span>':'')+'</button></li>';});
+  return o+'</ol></div>';}
+GAMES.lie={
+  n:LG('供述の矛盾さがし','Spot the Lie'), d:LG('証人や容疑者の供述書を、証拠の書類と照らし合わせて、うその発言を見つける(Part 7 のクロス・NOT・事実の照合の読み方)','Compare a statement with the evidence and object to every lie (the reading skills for Part 7 cross-reference, NOT and fact-check questions)'),
+  rules:function(lv){var L=LIES[lv.L];return LG([L.sp.n+' の供述書と、証拠の書類があります。供述の中に、書類と食いちがう「うそ」が '+lieN(L)+'つあります。','①うそだと思う発言を選ぶ(1〜'+L.s.length+'のキーでも)→ ②証拠の書類の、食いちがう所(点線の枠)を押すと「異議あり!」。','書類と合っている発言を選んだり、関係のない所を押したりするとライフが1つ減ります。本当のこともまざっています。時間制限はありません。','ミスなし★3、1回★2、2回以上★1。ライフが0で失敗。'],
+    ['You have '+L.sp.n+'\'s statement and the evidence. The statement contains '+lieN(L)+' lies that the documents contradict.','① Choose a statement you think is a lie (or press 1–'+L.s.length+'). ② Click the part of the evidence (dotted boxes) that contradicts it: "Objection!"','Choosing a statement that matches the evidence, or clicking an unrelated part, costs one life. Some statements are true. There is no time limit.','No mistakes ★3, one ★2, two or more ★1. Zero lives = failed.']);},
+  init:function(lv){var L=LIES[lv.L];return {lv:lv,L:L,sel:null,found:{},clear:{},lives:3+extraLife(),max:3+extraLife(),miss:0,need:lieN(L),fb:null,obj:null,slow:slowMode()};},
+  view:function(st){var o='<div class="cgrid liegrid'+(st.sel!=null?' lie-wait':'')+'"><div class="cleft"><div class="docs">'+lieDocs(st)+'</div></div><div class="cright">'+lieStatement(st,false);
+    if(st.obj!=null)o+='<div class="objection pop" aria-hidden="true">'+LG('異議あり!','OBJECTION!')+'</div>';
+    o+=st.fb?'<div class="exbox'+(st.fb.ok?'':' ng')+'" role="status">'+st.fb.h+'</div>':'<div class="exbox" role="status">'+(st.sel!=null?LG('発言 '+(st.sel+1)+' を選びました。証拠の書類で、食いちがう所(点線の枠)を押してください。','Statement '+(st.sel+1)+' selected. Now click the part of the evidence that contradicts it.'):LG('うそだと思う発言を選んでください。','Choose a statement you think is a lie.'))+'</div>';
+    return o+'</div></div>';},
+  chips:function(st){return chip(LG('ライフ','Lives'),hearts(st.lives,st.max))+chip(LG('うそ','Lies'),Object.keys(st.found).length+'/'+st.need);},
+  act:function(st,a,v){var L=st.L;
+    if(a==='gs'){var i=+v;if(st.found[i]!=null||st.clear[i])return;st.sel=st.sel===i?null:i;st.fb=null;st.obj=null;return;}
+    if(a!=='ge')return;
+    if(st.sel==null){st.fb={ok:0,h:LG('先に、供述書から「うそだ」と思う発言を選んでください。','First choose the statement you think is a lie.')};st.obj=null;return;}
+    var S=L.s[st.sel],i2=st.sel;st.sel=null;st.obj=null;
+    if(S.lie&&S.lie.indexOf(v)>=0){st.found[i2]=v;st.obj=i2;st.fb={ok:1,h:'<b class="ok">'+LG('異議あり! 発言 '+(i2+1)+' はうそ。','Objection! Statement '+(i2+1)+' is a lie.')+'</b> '+esc(LG(S.ex.ja,S.ex.en))};
+      if(Object.keys(st.found).length>=st.need)this.fin(st);return;}
+    st.miss++;st.lives--;
+    if(S.lie)st.fb={ok:0,h:'<b class="ng">'+LG('× その所は、発言 '+(i2+1)+' と食いちがっていません。','× That part does not contradict statement '+(i2+1)+'.')+'</b> '+LG('発言の中の時刻・数・人・「never」「anybody」などの言い切りを、書類のどこで確かめられるか考えましょう。','Look for where the times, numbers, people or strong words like "never" and "anybody" can be checked.')};
+    else{st.clear[i2]=true;st.fb={ok:0,h:'<b class="ng">'+LG('× 発言 '+(i2+1)+' は、書類と合っています。','× Statement '+(i2+1)+' is consistent with the evidence.')+'</b> '+esc(LG(S.tx.ja,S.tx.en))};}
+    if(st.lives<=0)this.fin(st);},
+  fin:function(st){var f=Object.keys(st.found).length;st.end={stars:st.lives<=0?0:lifeStars(st),score:f*150+Math.max(0,st.lives)*50,lines:[LG('見つけたうそ ','Lies found ')+f+' / '+st.need+LG(' ・ ミス ',' · mistakes ')+st.miss,LG('ミスなし★3、1回★2、2回以上★1。ライフが0で失敗','No mistakes ★3, one ★2, two or more ★1. Zero lives = failed')]};},
+  key:function(st,k){if(/^[1-9]$/.test(k)&&+k<=st.L.s.length){this.act(st,'gs',+k-1);return true;}},
+  endx:function(st){var L=st.L,ev={};L.s.forEach(function(x){if(x.lie)ev[x.lie[0]]=true;});var t0=s&&s.terms;if(s)s.terms=false;var docs=L.docs.map(function(d,k){return docHtml(d,{ev:ev},LG('証拠','Evidence ')+(k+1));}).join('');if(s)s.terms=t0;
+    return '<details class="rv"><summary>'+LG('供述書と証拠をもう一度(うその説明つき)','Review the statement and evidence (with explanations)')+'</summary><div class="cgrid" style="margin-top:6px"><div class="cleft"><div class="docs">'+docs+'</div></div><div class="cright">'+lieStatement(Object.assign({},st,{sel:null}),true)+
+      '<ol class="small lie-exl">'+L.s.map(function(x){return '<li><b class="'+(x.lie?'ng':'ok')+'">'+(x.lie?LG('うそ','Lie'):LG('本当','True'))+'</b> '+esc(LG((x.lie?x.ex:x.tx).ja,(x.lie?x.ex:x.tx).en))+'</li>';}).join('')+'</ol>'+(!LANG_EN&&L.tr?'<p class="small" style="margin:8px 0 0"><b>あらすじ</b> '+esc(L.tr)+'</p>':'')+'</div></div></details>';},
+  ja:function(st){var L=st.L,I=L.s.map(function(_,i){return i;}).filter(function(i){return st.end||st.found[i]!=null||st.clear[i];});
+    var h='<p class="small">うそだと思う発言を選んでから、証拠の書類の点線の枠を押してください。時刻・数・人の名前・never / anybody のような言い切りが、書類と照らすところです。</p>';
+    if(!I.length)return h;
+    return h+'<p class="small"><b>わかった発言の日本語</b></p><ol class="small" style="margin:4px 0 0;padding-left:20px">'+I.map(function(i){var x=L.s[i];return '<li value="'+(i+1)+'">'+esc(x.ja)+'<br><span class="muted">'+(x.lie?'うそ:'+esc(x.ex.ja):'本当:'+esc(x.tx.ja))+'</span></li>';}).join('')+'</ol>'+(st.end?'<p class="small"><b>あらすじ</b> '+esc(L.tr)+'</p>':'');}
+};
+
+/* テスト用 */
+window.__fx={build:fxBuild,start:fxStart,act:fxAct,drillPool:fxDrillPool,QT:QT,p5Type:p5Type,p7Type:p7Type,LIES:LIES,finish:fxFinish,ui:function(){return ui.fx;}};
 
 /* テスト用の入口(自動テストから使う) */
 window.__toeic={
