@@ -883,7 +883,7 @@ function save(){if(!s)return;try{localStorage.setItem(SKEY,JSON.stringify(s));}c
 function loadSave(){try{var t=localStorage.getItem(SKEY);if(!t){t=localStorage.getItem(SKEY_OLD);if(t)localStorage.setItem(SKEY,t);}return t?JSON.parse(t):null;}catch(e){return null;}}
 /* wd=単語帳の復習の記録 {単語:{n,ok,box,due}}、wpm=速読の記録 [{d,wpm,ok}]、terms=英文の中の単語に点線(押すとロボが意味を言う) */
 function defState(){return {v:1,srsReal:1,qtFix1:1,name:'You',look:'m',rank:0,exp:0,fee:0,feeTotal:0,hint:3,day:0,ms:{},qs:{},hi:{},furn:{},exams:[],promoTry:0,promoWait:0,boss:{},cleared:false,clearDay:null,slow:false,log:[],wd:{},wpm:[],terms:true,nb:[],obs:{}};}
-function newGame(name,look){s=defState();s.name=name;s.look=look;save();fxSnapClear();}
+function newGame(name,look){s=defState();s.name=name;s.look=look;save();fxSnapClear();exSnapClear();}
 function migrate(o){if(!o.srsReal)srsToReal(o);if(!o.qtFix1){if(o.qt&&o.qt.syn&&o.daily)delete o.qt.syn;o.qtFix1=1;}   /* 2026-12-11 毎日の Part 5 が「同義語」と数えられていた記録を1回だけ消す */
   var d=defState();Object.keys(d).forEach(function(k){if(o[k]==null)o[k]=d[k];});if(o.cleared9&&o.rank===6)o.rank=7;return o;}   // 2026-12-10 900点を終えた記録は最終章へ
 function unlocked(ch){return CH[ch].rank<=s.rank;}
@@ -1583,12 +1583,13 @@ var LANG_TO={file:'eigo_toeic.html',key:'machikoba_toeic_save',names:[['You','�
 function langBtn(){return '<button class="hdbtn hlang" data-act="lang" title="日本語に切りかえる (Switch to Japanese)" aria-label="日本語に切りかえる (Switch to Japanese)">JP</button>';}
 function uIco(){return kitIco('uturn');}   // 町の地図へ戻るボタンの、矢印つきのUターンの絵
 function switchLang(){
-  var keepFx=fxSnapLive();if(keepFx)fxSnapSave(true);   /* 2026-12-11 本番サイズの模試は、もう一方の版で続きから */
-  if((['mission','review','exam','labp','wdrill'].indexOf(ui.view)>=0||(ui.view==='full'&&fxLive()&&!keepFx)||(ui.paused&&!(ui.paused==='full'&&keepFx)))&&!confirm('このケースの途中です。言語を切りかえると、このケースは最初からになります。切りかえますか? (You are in the middle of a case. Switching the language restarts it.)'))return;
+  var keepFx=fxSnapLive();if(keepFx)fxSnapSave(true);var keepEx=exSnapLive();if(keepEx)exSnapSave(true);   /* 2026-12-11 本番サイズの模試は、もう一方の版で続きから */
+  if((['mission','review','labp','wdrill'].indexOf(ui.view)>=0||(ui.view==='full'&&fxLive()&&!keepFx)||(ui.paused&&!(ui.paused==='full'&&keepFx)&&!(ui.paused==='exam'&&keepEx)))&&!confirm('このケースの途中です。言語を切りかえると、このケースは最初からになります。切りかえますか? (You are in the middle of a case. Switching the language restarts it.)'))return;
   var src=s||loadSave();
   try{if(src){var o=JSON.parse(JSON.stringify(src));LANG_TO.names.forEach(function(n){if(o.name===n[0])o.name=n[1];});
     var nw=JSON.stringify(o),old=localStorage.getItem(LANG_TO.key);if(old&&old!==nw)localStorage.setItem(LANG_TO.key+'_bak',old);localStorage.setItem(LANG_TO.key,nw);}}catch(e){}
-  if(keepFx){try{var sn=localStorage.getItem(fxSnapKey());if(sn)localStorage.setItem(LANG_TO.key+'_fx',sn);}catch(e){}}
+  if(keepFx){try{var sn=localStorage.getItem(fxSnapKey());if(sn){localStorage.setItem(LANG_TO.key+'_fx',sn);localStorage.removeItem(fxSnapKey());}}catch(e){}}   /* 2026-12-12 もとの版には残さない */
+  if(keepEx){try{var se=localStorage.getItem(exSnapKey());if(se){localStorage.setItem(LANG_TO.key+'_ex',se);localStorage.removeItem(exSnapKey());}}catch(e){}}
   window.__nav=1;location.href=LANG_TO.file+(src||LANG_TO.file==='eigo_toeic.html'?'?go=cont':'');}
 function hubPageOn(v){return (typeof HUB_PAGES!=='undefined'?HUB_PAGES:[]).some(function(p){return p[0]===v;});}
 /* 依頼の最中などは、上のバーの左に町の地図へ戻るUターンの絵のボタン(メイン画面と、タブの画面では出さない) */
@@ -5434,7 +5435,7 @@ function startExam(kind,n,scope){
   var list=pickQs(n,chs,kind==='promo');
   ui.view='exam';
   ui.ex={kind:kind,list:list,i:0,ans:{},order:{},start:Date.now(),limit:list.reduce(function(a,id){return a+qSec(id);},0),done:false};
-  list.forEach(function(id){ui.ex.order[id]=shuffle(QS[id].c.length);});
+  exSnapClear();list.forEach(function(id){ui.ex.order[id]=shuffle(QS[id].c.length);});
   render();
 }
 function examTitle(k){if(k==='final9')return 'TOEIC Practice Test 900 (Reading)';return k==='promo'?'Promotion Exam':k==='final'?'TOEIC Practice Test (Reading)':'Mock Exam';}
@@ -5458,7 +5459,7 @@ function renderExam(){
   return o+'<div class="result" style="max-width:960px"><div class="exhead"><h3 style="color:var(--blue)">'+examTitle(ex.kind)+'</h3><span class="timer" id="timer">--:--</span><span class="small muted">'+ex.list.length+' questions'+(ex.kind==='promo'?' · pass with '+PROMO_PASS+' or more':ex.kind==='final9'?' · Pass: '+FINAL9_PASS+' or more, within the time':ex.kind==='final'?' · pass with '+FINAL_PASS+' or more, in time':'')+'</span>'+kbHint()+'</div>'+nav+b+'</div>';
 }
 function finishExam(){
-  var ex=ui.ex;ex.done=true;ex.time=Math.round((Date.now()-ex.start)/1000);
+  var ex=ui.ex;ex.done=true;exSnapClear();ex.time=Math.round((Date.now()-ex.start)/1000);
   var ok=0;ex.list.forEach(function(id){var r=ex.ans[id]!=null&&ex.order[id][ex.ans[id]]===0;if(r)ok++;if(ex.ans[id]!=null)record(id,r,'exam');});
   ex.ok=ok;ex.score=Math.round(ok/ex.list.length*100);ex.est=estR(ok,ex.list.length);ex.inTime=ex.time<=ex.limit;
   ex.pass=ex.kind==='promo'?ok>=PROMO_PASS:ex.kind==='final'?(ok>=FINAL_PASS&&ex.inTime):ex.kind==='final9'?(ok>=FINAL9_PASS&&ex.inTime):ex.score>=70;
@@ -5570,7 +5571,7 @@ function helpBody(){
   '<h4>📓 Notebook → Obsidian</h4><p>When you meet a word or phrase you don\'t know, select it with your mouse and press "📓 Add," or press "📓" in Lexie\'s panel or the Word Book. In the Notebook tab you can type the Japanese meaning, then press "Send to Obsidian": the Obsidian app adds a table of your words to the note <b>英語学習/TOEIC/TOEIC_フィンチ単語メモ</b> in your vault (you can change the vault and note in the Notebook tab). "Copy as Markdown" and "Download .md" also work without Obsidian.</p>'+
   '<h4>Stages, clues, and boss cases</h4><p>Each rank is a stage with its own mystery (where did the two crates disappear, and so on). Solving townspeople\'s cases earns <b>clues</b> for your Clue Board. When you have all the 🔑 <b>key clues</b> (cases marked 🔑 on the map), a <b>⚔ boss case</b> appears on the map — you don\'t have to close every case. A boss case combines multi-document reading, deduction questions that use your clues, and harder review questions. Pass with ★2 or more in the game and 70% of the review questions to reach the next rank (if you fail, finish one more case or checkup and try again).</p><p>Apprentice Detective (450) → Detective Assistant (550) → Investigator (650) → Detective (730) → Ace Detective (800) → Master Detective (860). As Master Detective you can take the TOEIC practice test (40 timed questions; pass with 35 or more, in time). Pass it to open <b>the 900 chapter</b> (Legendary Detective): advanced grammar and reading cases, the boss case \"The Waterfront Bid,\" and then the TOEIC Practice Test 900 (40 questions, 37 or more, in time). Pass it to open <b>the last case, \"That Contract, One More Time\"</b>: reread the English contract Hayami misread two years ago, and find the trap in the same customer\'s renewal draft (four Contract Reading cases and a final case). Results include a rough estimated reading score based on your accuracy (not an official conversion).</p>'+
   '<h4>Side stories</h4><p>Apart from the main mystery, there are three small stories about the townspeople (<b>Leo\'s Scholarship, Dottie\'s Food Truck and Nora\'s Decision</b>, three episodes each). They appear on the map with a 📘 mark, one episode at a time (new episodes appear as your rank rises). They give no clues, but they let you read documents common in Parts 6 and 7: announcements, essays, notices, job ads, offer letters and chats. Finish the last episode to unlock a story scene. Check your progress on the Clue Board.</p>'+
-  '<h4>Study tools</h4><ul><li><b>📅 Today\'s 10-minute menu</b>: 10 review words, 10 Part 5 questions and one reading (about 10 minutes in all). The reading is a slash-reading passage or a Part 7 document you haven\'t read yet. It counts real days: finish all three to extend your streak. Open it with 📅 in the advice panel.</li><li><b>📄 Part 7 reading</b>: read a document to the end at your own pace and press "Done reading" to get your reading speed (wpm), then answer the questions with the document in view. Start it from the practice-test screen or your Record. Passages you have read before show as gray dots in your speed record and are left out of your average and best, so rereading doesn\'t make you look faster.</li><li><b>📕 Mistake notebook</b>: every Part 5, 6 and 7 question you miss (in cases, chats and mock tests) comes back one real day later. Get it right and it returns in 2, then 4 days; three correct answers in a row and it graduates. Open it from the advice panel, the daily menu or your Record.</li><li><b>📓 Notebook review</b>: the words you saved to your Notebook come back as flash cards at growing intervals (from the Word Book tab or the Notebook). New Notebook words are also mixed into the daily 10-minute word review.</li><li><b>Word Book</b>: '+WORDS.length+' TOEIC words and phrases by level and scene (including advanced and 900-level sets), with English definitions and examples. Today\'s review and 20-word drills.</li><li><b>Checkups</b>: review questions you answered before come back at growing intervals (1 → 2 → 4 → 8 → 16 → 32 real days).</li><li><b>Notes</b>: your key-points cards and "Often missed" questions.</li><li><b>Practice Lab</b>: replay the games from closed cases.</li><li><b>Mock exams</b>: 10, 20, or 40 questions, and a <b>full-length mock test</b> (100 questions, 75 minutes: Part 5 30, Part 6 16, Part 7 54). It ends automatically at 75 minutes and shows the time you used in each part and the time left when you reached Part 7. Questions you haven\'t seen come first, and the results also show your score on first-time questions. On a computer, press 1–4 (or A–D) to answer, ↑↓ to pick a question and ← → to change pages (also in drills, mistake review and practice tests). If you close the page mid-test, it waits for you as a paused test next time (time away is not counted).</li><li><b>Question-type drills</b>: ten questions of one type only (NOT questions, sentence insertion, parts of speech, and more), with the answer and evidence shown right away.</li><li><b>Record</b>: a chart of your reading speed (wpm), words learned, practice-test estimates, <b>accuracy by question type</b> (weakest first, with a drill for each type), and your full-length test history.</li><li><b>Back up / restore your save</b>: at the bottom of Record & settings. Save your progress to a file or a code, and load it if your progress is lost or when you switch devices (Safari on an iPhone may erase a site\'s data if you don\'t open it for about a week).</li></ul>'+
+  '<h4>Study tools</h4><ul><li><b>📅 Today\'s 10-minute menu</b>: 10 review words, 10 Part 5 questions and one reading (about 10 minutes in all). The reading is a slash-reading passage or a Part 7 document you haven\'t read yet. It counts real days: finish all three to extend your streak. Open it with 📅 in the advice panel.</li><li><b>📄 Part 7 reading</b>: read a document to the end at your own pace and press "Done reading" to get your reading speed (wpm), then answer the questions with the document in view. Start it from the practice-test screen or your Record. Passages you have read before show as gray dots in your speed record and are left out of your average and best, so rereading doesn\'t make you look faster.</li><li><b>📕 Mistake notebook</b>: every Part 5, 6 and 7 question you miss (in cases, chats and mock tests) comes back one real day later. Get it right and it returns in 2, then 4 days; three correct answers in a row and it graduates. Open it from the advice panel, the daily menu or your Record.</li><li><b>📓 Notebook review</b>: the words you saved to your Notebook come back as flash cards at growing intervals (from the Word Book tab or the Notebook). New Notebook words are also mixed into the daily 10-minute word review.</li><li><b>Word Book</b>: '+WORDS.length+' TOEIC words and phrases by level and scene (including advanced and 900-level sets), with English definitions and examples. Today\'s review and 20-word drills.</li><li><b>Checkups</b>: review questions you answered before come back at growing intervals (1 → 2 → 4 → 8 → 16 → 32 real days).</li><li><b>Notes</b>: your key-points cards and "Often missed" questions.</li><li><b>Practice Lab</b>: replay the games from closed cases.</li><li><b>Mock exams</b>: 10, 20, or 40 questions, and a <b>full-length mock test</b> (100 questions, 75 minutes: Part 5 30, Part 6 16, Part 7 54). It ends automatically at 75 minutes and shows the time you used in each part and the time left when you reached Part 7. Questions you haven\'t seen come first, and the results also show your score on first-time questions. On a computer, press 1–4 (or A–D) to answer, ↑↓ to pick a question and ← → to change pages (also in drills, mistake review, practice tests and checkups). If you close the page mid-test, it waits for you as a paused test next time (time away is not counted; the same goes for practice tests, but the clock keeps running for promotion exams and TOEIC mock exams). Documents from chapters you haven\'t reached are never used in tests, drills or daily reading.</li><li><b>Question-type drills</b>: ten questions of one type only (NOT questions, sentence insertion, parts of speech, and more), with the answer and evidence shown right away.</li><li><b>Record</b>: a chart of your reading speed (wpm), words learned, practice-test estimates, <b>accuracy by question type</b> (weakest first, with a drill for each type), and your full-length test history.</li><li><b>Back up / restore your save</b>: at the bottom of Record & settings. Save your progress to a file or a code, and load it if your progress is lost or when you switch devices (Safari on an iPhone may erase a site\'s data if you don\'t open it for about a week).</li></ul>'+
   '<p class="tiny muted">All English texts and questions were written for this game (they are not real test questions). Lexie\'s explanations were written in advance by an AI (Claude) and built into the game (it does not go online). Lexie takes a break during the practice tests. TOEIC is a registered trademark of ETS. This game is not affiliated with ETS or IIBC. All towns, companies, and people are fictional.</p></div>';
 }
 function renderHelp(){return (s?topBar():'')+'<div class="wide"><h2 style="color:var(--blue);font-size:20px">How to Play</h2>'+helpBody()+'<div class="qfoot"><button class="btn primary" data-act="'+(s?'map':'title')+'">Back</button></div></div>';}
@@ -5604,17 +5605,17 @@ function leave(){
   if(v==='wdrill'){ui.wd=null;return true;}
   if(v==='mission'||v==='review'||v==='exam'||v==='labp'){
     if(liveOf(v)){
-      if(v==='exam'&&ui.ex.kind!=='mock'){if(!confirm('If you stop the '+examTitle(ui.ex.kind)+' now, you will have to start over (your answers will not be saved). Stop anyway?'))return false;ui.ex=null;return true;}
-      ui.paused=v;if(v==='exam')ui.ex.pauseAt=Date.now();
+      if(v==='exam'&&ui.ex.kind!=='mock'){if(!confirm('If you stop the '+examTitle(ui.ex.kind)+' now, you will have to start over (your answers will not be saved). Stop anyway?'))return false;ui.ex=null;exSnapClear();return true;}
+      ui.paused=v;if(v==='exam'){ui.ex.pauseAt=Date.now();exSnapSave();}
       toast('Paused. Press "▶ Continue" to resume.');
-    }else{if(v==='mission')ui.ms=null;if(v==='review')ui.rv=null;if(v==='exam')ui.ex=null;if(v==='labp')ui.lab=null;if(ui.paused===v)ui.paused=null;}
+    }else{if(v==='mission')ui.ms=null;if(v==='review')ui.rv=null;if(v==='exam'){ui.ex=null;exSnapClear();}if(v==='labp')ui.lab=null;if(ui.paused===v)ui.paused=null;}
   }
   return true;
 }
 function dropPaused(){
   if(!ui.paused)return true;
   if(!confirm('You have something paused ('+pausedLabel().replace(/^Continue /,'')+'). Drop it and start something new?'))return false;
-  if(ui.paused==='full'){ui.fx=null;fxSnapClear();}if(ui.paused==='mission')ui.ms=null;if(ui.paused==='labp')ui.lab=null;
+  if(ui.paused==='full'){ui.fx=null;fxSnapClear();}if(ui.paused==='exam'){ui.ex=null;exSnapClear();}if(ui.paused==='mission')ui.ms=null;if(ui.paused==='labp')ui.lab=null;
   ui.paused=null;return true;
 }
 /* --- AIロボ「レキシー」:英単語の意味と例文を言う(説明は単語帳 WORDS に前もって入れてある) ---
@@ -5842,7 +5843,7 @@ document.addEventListener('click',function(e){
     case 'lang':switchLang();break;
     case 'start':heroStart();break;
     case 'tnew':{if(loadSave()&&!confirm('Start a new game? Your saved game will be replaced.'))return;s=null;ui={view:'setup'};render();window.scrollTo(0,0);break;}
-    case 'tcont':{var sv0=loadSave();if(!sv0)return;s=migrate(sv0);ui={view:'map'};fxRestore();render();window.scrollTo(0,0);break;}
+    case 'tcont':{var sv0=loadSave();if(!sv0)return;s=migrate(sv0);ui={view:'map'};fxRestore();exRestore();render();window.scrollTo(0,0);break;}
     case 'welcomex':ui.welcome=false;render();break;
     case 'help':go('help');break;
     case 'map':if(!leave())return;go('map');break;
@@ -5935,7 +5936,7 @@ document.addEventListener('keydown',function(e){if(storyKey(e))return;if(hubKey(
   if(t&&t.classList&&t.classList.contains('mk')&&(k==='Enter'||k===' ')){e.preventDefault();t.dispatchEvent(new MouseEvent('click',{bubbles:true}));return;}
   if(t&&t.classList&&t.classList.contains('term')&&(k==='Enter'||k===' ')){e.preventDefault();t.click();return;}
   if(k==='Escape'&&ui.rob){ui.rob=false;render();return;}
-  if(!e.ctrlKey&&!e.metaKey&&!e.altKey&&!(t&&/^(INPUT|SELECT|TEXTAREA)$/.test(t.tagName))&&!(t&&t.tagName==='BUTTON'&&(k===' '||k==='Enter'))&&(fxKey(k)||exKey(k))){e.preventDefault();return;}   /* 2026-12-11 ⑥ 模試・腕だめしをキーボードで */
+  if(!e.ctrlKey&&!e.metaKey&&!e.altKey&&!(t&&/^(INPUT|SELECT|TEXTAREA)$/.test(t.tagName))&&!(t&&t.tagName==='BUTTON'&&(k===' '||k==='Enter'))&&(fxKey(k)||exKey(k)||rvKey(k))){e.preventDefault();return;}   /* 2026-12-11 ⑥ 模試・腕だめしをキーボードで */
   var gs=curGame();
   if(gs&&!gs.end&&!e.ctrlKey&&!e.metaKey&&!e.altKey){
     var G=GAMES[gameKey()];
@@ -6027,7 +6028,7 @@ function qtWeak(){return QT.filter(function(t){var r=s.qt&&s.qt[t.id];return r&&
 
 /* ---------- 問題を同じ形にそろえる(Part 5 のセット・事件ファイル・スマホのやりとり・確認問題)---------- */
 function fileMid(kind,k){var o=null;Object.keys(MISSION).forEach(function(id){var m=MISSION[id];if(!o&&m.lv&&((kind==='f'&&m.lv.f===k)||(kind==='c'&&m.lv.c===k)))o=m;});return o;}
-function spoilOK(m){return !m||!(m.boss||m.ch==='boss'||(CH[m.ch]&&CH[m.ch].rank>=7))||!!(s&&s.ms[m.id]);}   // 解いていない中ボス・決戦の書類は、模試・ドリルに出さない(話のネタばれを防ぐ)
+function spoilOK(m){if(!m||(s&&s.ms[m.id]))return true;if(m.boss||m.ch==='boss'||(CH[m.ch]&&CH[m.ch].rank>=7))return false;return !CH[m.ch]||!s||unlocked(m.ch);}   /* 2026-12-12 まだ遊べない章の依頼も出さない */   // 解いていない中ボス・決戦の書類は、模試・ドリルに出さない(話のネタばれを防ぐ)
 function fxP5(set,i){var r=P5SETS[set][i],c=[r[1]].concat(r[2]);return {src:'p5',key:set+':'+i,q:r[0],c:c,a:0,ex:r[3],exJa:r[4]||r[3],type:p5Type(r[0],c,set),part:set==='vm1'?7:5};}
 function fxFileItems(k){var F=FILES[k];return F.qs.map(function(q,i){return {src:'file',key:k+':'+i,q:q.q,c:q.c.slice(),a:q.a,ex:q.ex,exJa:q.exJa||q.ex,ev:q.ev,bl:q.bl,ins:q.ins,type:p7Type(q,F.docs,!!q.bl),part:q.bl?6:7};});}
 function chatDoc(k){var C=CHATS[k],p=[];C.msgs.forEach(function(m){var who=m.f==='me'?'Saguru Hayami':(C.m[m.f]||{n:'?'}).n,x=m.pick?m.pick.c[m.pick.a]:(m.x||'');if(m.photo)x='[Photo: '+m.photo+']'+(x?' '+x:'');p.push('{{'+m.id+'|'+who+' ('+m.t+'): '+x+'}}');});
@@ -6047,26 +6048,31 @@ function fxBuild(){
   for(var i=0;i<p5.length;i+=5)pages.push({part:5,docs:[],items:p5.slice(i,i+5)});
   /* Part 6:空所4つの文書を4つ */
   var p6=Object.keys(FILES).filter(function(k){var F=FILES[k];return F.docs.length===1&&F.qs.filter(function(q){return q.bl;}).length>=4&&spoilOK(fileMid('f',k));}).map(function(k){return {docs:FILES[k].docs,items:fxFileItems(k).filter(function(x){return x.bl;}).slice(0,4)};})
-    .concat(P6BANK.map(function(B){return {docs:B.docs,items:fxP6Items(B)};}));   /* 2026-12-10 Part 6 の文書をふやした(P6BANK) */
-  snSort(p6,function(g){return snFresh(g.items);}).slice(0,4).forEach(function(g){pages.push({part:6,docs:g.docs,items:g.items});});
+    .concat(P6BANK.map(function(B){return {docs:B.docs,items:fxP6Items(B),bank:1};}));   /* 2026-12-10 Part 6 の文書をふやした(P6BANK) */
+  snSort(p6,function(g){var f=snFresh(g.items);return f+(g.bank&&f?100:0);}).slice(0,4).forEach(function(g){pages.push({part:6,docs:g.docs,items:g.items});});
   /* Part 7 1つの文書:事件ファイル・スマホのやりとりから、1つの文書につき2〜4問で29問 */
   var sg=[];
   Object.keys(FILES).forEach(function(k){var F=FILES[k];if(F.docs.length!==1||F.qs.some(function(q){return q.bl;})||!spoilOK(fileMid('f',k)))return;sg.push({docs:F.docs,items:fxFileItems(k)});});
   Object.keys(CHATS).forEach(function(k){if(!spoilOK(fileMid('c',k)))return;sg.push({docs:[chatDoc(k)],items:fxChatItems(k)});});
-  FXBANK.forEach(function(B){sg.push({docs:B.docs,items:fxBankItems(B)});});
+  FXBANK.forEach(function(B){sg.push({docs:B.docs,items:fxBankItems(B),bank:1});});
   var need=29;
-  snSort(sg,function(g){return snFresh(g.items);}).forEach(function(g){if(need<=0)return;var k=Math.min(4,g.items.length,need);if(need-k===1&&k>2)k--;
-    var idx=shuf(g.items.map(function(_,j){return j;})).slice(0,k).sort(function(a,b){return a-b;});need-=k;pages.push({part:7,docs:g.docs,items:idx.map(function(j){return g.items[j];})});});
-  if(need>0)shuf(QLIST.filter(function(id){return QS[id].doc&&spoilOK(MISSION[QS[id].mid]);})).slice(0,need).forEach(function(id){pages.push({part:7,docs:[QS[id].doc],items:[fxQS(id)]});});
+  var sgo=snSort(sg,function(g){var f=snFresh(g.items);return f+(g.bank&&f?100:0);});sgo.forEach(function(g){   /* 模試用の書類を先に */
+   if(need<=0)return;var k=Math.min(4,g.items.length,need);if(need-k===1&&k>2)k--;
+    var idx=shuf(g.items.map(function(_,j){return j;})).slice(0,k).sort(function(a,b){return a-b;});need-=k;g.used=1;pages.push({part:7,docs:g.docs,items:idx.map(function(j){return g.items[j];})});});
+  var usedQ={};if(need>0)shuf(QLIST.filter(function(id){return QS[id].doc&&spoilOK(MISSION[QS[id].mid]);})).slice(0,need).forEach(function(id){usedQ[id]=1;pages.push({part:7,docs:[QS[id].doc],items:[fxQS(id)]});});
   /* Part 7 2〜3つの文書:ダブル2つ+トリプル3つ(各5問) */
   var mk=function(n){return snSort(Object.keys(FILES).filter(function(k){var F=FILES[k];return F.docs.length===n&&!F.qs.some(function(q){return q.bl;})&&spoilOK(fileMid('f',k));}),function(k){return snFresh(fxFileItems(k));});};
   var dbl=mk(2).slice(0,2),tri=mk(3).slice(0,5-Math.min(2,mk(2).length));
   dbl.concat(tri).forEach(function(k){pages.push({part:7,m:1,docs:FILES[k].docs,items:fxFileItems(k).slice(0,5)});});
+  /* 2026-12-12 「2〜3つの文書」が足りないとき(まだ遊べない章の書類は使わないため)は、残りの1つの文書の問題で補う */
+  var mq=0;pages.forEach(function(P){if(P.part===7&&P.m)mq+=P.items.length;});var lack=25-mq;
+  sgo.forEach(function(g){if(lack<=0||g.used)return;var k=Math.min(4,g.items.length,lack);g.used=1;lack-=k;pages.push({part:7,docs:g.docs,items:g.items.slice(0,k)});});
+  if(lack>0)shuf(QLIST.filter(function(id){return QS[id].doc&&!usedQ[id]&&spoilOK(MISSION[QS[id].mid]);})).slice(0,lack).forEach(function(id){pages.push({part:7,docs:[QS[id].doc],items:[fxQS(id)]});});
   return pages;
 }
 function fxStart(mode,pages,type,opt){
   var items=[],ord=[];pages.forEach(function(P,pi){P.first=items.length;P.items.forEach(function(it){it.pg=pi;items.push(it);ord.push(fxOrder(it));});});
-  ui.fx={mode:mode,type:type||null,pages:pages,items:items,ord:ord,ans:{},show:{},pg:0,pt:pages.map(function(){return 0;}),ph:mode==='full'?'intro':'test',start:null,enter:Date.now(),p7left:null,done:false};if(opt)Object.keys(opt).forEach(function(k){ui.fx[k]=opt[k];});if(mode==='full')items.forEach(function(it){var k=mkKey(it);it.fresh=!!k&&!snSeen(k);});
+  ui.fx={mode:mode,type:type||null,pages:pages,items:items,ord:ord,ans:{},show:{},pg:0,pt:pages.map(function(){return 0;}),ph:mode==='full'?'intro':'test',start:null,enter:Date.now(),p7left:null,done:false};if(opt)Object.keys(opt).forEach(function(k){ui.fx[k]=opt[k];});if(mode==='full')items.forEach(function(it){var k=mkKey(it);it.fresh=!!k&&!snSeen(k);});if(mode==='full')ui.fx.tid=Date.now().toString(36)+Math.random().toString(36).slice(2,6);
   ui.view='full';render();window.scrollTo(0,0);
 }
 function fxLeft(){var fx=ui.fx;if(!fx||!fx.start)return FX_LIMIT;return FX_LIMIT-Math.floor(((fx.pauseAt||Date.now())-fx.start)/1000);}
@@ -6087,7 +6093,7 @@ function fxFinish(timeUp){var fx=ui.fx;if(fx.done)return;fxAcc();fx.done=true;fx
     if(fx.mode==='full'){if(it.src==='qs')record(it.qid,r,'exam');else qtRec(it.type,r);snMark(mkKey(it));if(!r)mkAdd(mkKey(it));}});
   fx.ok=ok;fx.un=fx.items.length-Object.keys(fx.ans).length;
   if(fx.mode==='full'){fxSnapClear();var fo=0,fn=0;fx.items.forEach(function(it,i){if(!it.fresh)return;fn++;if(fx.ans[i]!=null&&fx.ord[i][fx.ans[i]]===it.a)fo++;});fx.fr=[fo,fn];fx.est=estR(ok,fx.items.length);fx.exp=Math.round(ok*2*perkExp());s.exp+=fx.exp;s.day++;if(s.promoWait>0)s.promoWait--;
-    s.exams.push({k:'full',n:fx.items.length,ok:ok,day:s.day,t:fx.time,est:fx.est,p5:Math.round(fxPartTime(5)),p6:Math.round(fxPartTime(6)),p7:Math.round(fxPartTime(7)),p7l:fx.p7left,un:fx.un,fr:fx.fr});}
+    s.exams.push({k:'full',n:fx.items.length,ok:ok,day:s.day,t:fx.time,est:fx.est,p5:Math.round(fxPartTime(5)),p6:Math.round(fxPartTime(6)),p7:Math.round(fxPartTime(7)),p7l:fx.p7left,un:fx.un,fr:fx.fr,tid:fx.tid||null});}
   else{fx.exp=Math.round(ok*3*perkExp());s.exp+=fx.exp;}
   if(fx.mode==='read'){fx.re=rdSeen(fx.rdKey);if(!fx.skip&&fx.wpm)addWpm(fx.wpm,ok>=Math.ceil(fx.items.length*.7),'p7',fx.re);rdMark(fx.rdKey);}if(fx.daily)dailyDone(fx.daily);   /* 2026-12-10 Part 7 を読む・毎日の10分 */
   save();}
@@ -6121,7 +6127,7 @@ function renderFull(){var fx=ui.fx,o=topBar();
   if(fx.mode==='read'&&fx.ph==='read')return o+rdReadHtml(fx);
   if(fx.ph==='intro')return o+'<div class="result"><div class="qcard"><h3 style="color:var(--blue)">'+LG('本番サイズの模試(リーディング 100問・75分)','Full-length mock test (Reading: 100 questions, 75 minutes)')+'</h3>'+
     '<table class="bych"><thead><tr><th>Part</th><th>'+LG('問題','Questions')+'</th><th>'+LG('時間の目安','Time target')+'</th></tr></thead><tbody><tr><td>Part 5 '+LG('短文の穴埋め','Incomplete sentences')+'</td><td class="n">101–130</td><td class="n">'+LG('10分(1問20秒)','10 min (20 sec each)')+'</td></tr><tr><td>Part 6 '+LG('長文の穴埋め','Text completion')+'</td><td class="n">131–146</td><td class="n">'+LG('8分(1文書2分)','8 min (2 min per text)')+'</td></tr><tr><td>Part 7 '+LG('読解','Reading comprehension')+'</td><td class="n">147–200</td><td class="n">'+LG('57分(55分は残して Part 7 へ)','57 min (reach Part 7 with 55 min left)')+'</td></tr></tbody></table>'+
-    '<ul class="small"><li>'+LG('75分たつと自動で答案を出します。最後まで行けなかった問題は「未解答」(本番なら最後にまとめて塗る問題)として数えます。','The test is submitted automatically after 75 minutes. Questions you did not reach count as unanswered (the ones you would fill in at random on the real test).')+'</li><li>'+LG('答え合わせは最後にまとめて。上の番号でいつでも前の問題にもどれます。','All answers are checked at the end. Use the numbers at the top to go back at any time.')+'</li><li>'+LG('本番と同じく、テスト中はレキシーと単語の点線はお休みです。中断すると時計は止まります(練習用)。','As on the real test, Lexie and the dotted words are off during the test. If you stop, the clock pauses (practice only).')+'</li></ul>'+
+    (fx.items.length<100?'<p class="small" style="color:#B04A00;margin:6px 0">'+LG('いまは '+fx.items.length+'問です。まだ遊べない章の依頼の書類は使わないため、Part 7 が少なめです(依頼を進めると100問になります)。','This test has '+fx.items.length+' questions for now: documents from chapters you haven\'t reached are not used, so Part 7 is shorter. It grows to 100 as you progress.')+'</p>':'')+'<ul class="small"><li>'+LG('75分たつと自動で答案を出します。最後まで行けなかった問題は「未解答」(本番なら最後にまとめて塗る問題)として数えます。','The test is submitted automatically after 75 minutes. Questions you did not reach count as unanswered (the ones you would fill in at random on the real test).')+'</li><li>'+LG('答え合わせは最後にまとめて。上の番号でいつでも前の問題にもどれます。','All answers are checked at the end. Use the numbers at the top to go back at any time.')+'</li><li>'+LG('本番と同じく、テスト中はレキシーと単語の点線はお休みです。中断すると時計は止まります(練習用)。','As on the real test, Lexie and the dotted words are off during the test. If you stop, the clock pauses (practice only).')+'</li></ul>'+
     '<div class="qfoot"><button class="btn" data-act="map">'+LG('もどる','Back')+'</button><span class="sp"></span><button class="btn primary" data-act="fxgo">'+LG('はじめる(75分)','Start (75 min)')+'</button></div></div></div>';
   var P=fx.pages[fx.pg],full=fx.mode==='full';
   var nav='<div class="qnav fxnav" aria-label="'+LG('問題の一覧','Question list')+'">'+fx.items.map(function(it,i){var sh=fx.show[i],r=sh&&fx.ord[i][fx.ans[i]]===it.a;return (full&&(i===30||i===46)?'<span class="fxsep"></span>':'')+'<button data-act="fxpg" data-v="'+it.pg+'" class="'+(it.pg===fx.pg?'now ':'')+(sh?(r?'ok':'ng'):fx.ans[i]!=null?'done':'')+'">'+(full?101+i:i+1)+'</button>';}).join('')+'</div>';
@@ -6184,7 +6190,7 @@ var FXBANK=[
  qs:[{q:'What is NOT mentioned as a change during the renovation?',c:['The reading room will be in a different place.','Self-checkout machines cannot be used.','Story time will be held outdoors.','The library will close earlier each day.'],a:3,ev:['a1','a3','a4'],ex:{ja:'閲覧室の移動・セルフ貸出機が使えない・おはなし会は公園で、は書かれている。閉館が早まるとは書かれていない。',en:'The moved reading room, the unavailable self-checkout machines and the outdoor story time are all mentioned. Closing earlier is not.'}},
   {s:'When it reopens, the floor will have more seating and brighter lighting.',ins:1,ex:{ja:'it・the floor=改装で閉まる2階。「2階を改装のため閉める」の直後 [1]。',en:'"It" and "the floor" refer to the second floor, which is closing for renovation → [1].'}},
   {q:'Where can patrons return books during the renovation?',c:['At the main desk','At Waterfront Park','In the community room','At the self-checkout machines'],a:0,ev:'a2',ex:{ja:'Books may still be borrowed and returned at the main desk → 受付(メインデスク)。',en:'"Books may still be borrowed and returned at the main desk as usual."'}}]},
-{k:'bk2',docs:[{k:'E-mail',h:[['From','Priya Patel, Seaview Hotel'],['To','Marcus Lee'],['Date','June 30'],['Subject','Your reservation']],p:['Dear Mr. Lee,','Thank you for choosing the Seaview Hotel. {{b1|This e-mail confirms your reservation for a double room from July 8 to July 11.}} [1]','{{b2|Your rate includes breakfast in our Harbor Café and free use of the fitness center.}} [2] {{b3|Parking is available in our garage for $15 per night.}} [3]','{{b4|If you need to cancel, please do so at least 48 hours before your arrival to avoid a one-night charge.}} [4]','Sincerely,\nPriya Patel, Front Office Manager']}],
+{k:'bk2',docs:[{k:'E-mail',h:[['From','Daniel Kwan, Seaview Hotel'],['To','Marcus Lee'],['Date','June 30'],['Subject','Your reservation']],p:['Dear Mr. Lee,','Thank you for choosing the Seaview Hotel. {{b1|This e-mail confirms your reservation for a double room from July 8 to July 11.}} [1]','{{b2|Your rate includes breakfast in our Harbor Café and free use of the fitness center.}} [2] {{b3|Parking is available in our garage for $15 per night.}} [3]','{{b4|If you need to cancel, please do so at least 48 hours before your arrival to avoid a one-night charge.}} [4]','Sincerely,\nDaniel Kwan, Front Office Manager']}],
  qs:[{q:'What is NOT included in Mr. Lee\'s rate?',c:['Breakfast','Use of the fitness center','Parking','A double room'],a:2,ev:['b1','b2','b3'],ex:{ja:'朝食とジムは料金にふくまれる。駐車場は1泊15ドルの別料金。',en:'Breakfast and the fitness center are included. Parking costs $15 a night, so it is extra.'}},
   {s:'Please note that the pool will be closed for cleaning on July 9.',ins:2,ev:'b2',ex:{ja:'ホテルの設備(朝食・ジム)の話の直後 [2] に、プールの休み(設備の注意)が続く。',en:'It continues the information about the hotel\'s facilities (breakfast, fitness center) → [2].'}},
   {q:'What will most likely happen if Mr. Lee cancels on July 7?',c:['He will be charged for one night.','He will receive a free breakfast.','His room will be upgraded.','He will get a parking discount.'],a:0,ev:'b4',ex:{ja:'到着(7月8日)の48時間前を過ぎた取り消し → 1泊分の料金がかかる。',en:'July 7 is less than 48 hours before the July 8 arrival, so a one-night charge applies.'}}]},
@@ -6538,7 +6544,7 @@ function svParse(t){var o;try{o=JSON.parse(String(t||'').trim());}catch(e){retur
 function svLoad(t){var o=svParse(t);if(!o){alert(LG('セーブとして読めませんでした。書き出したファイル、またはコードをそのまま使ってください。','This could not be read as a save. Please use the file or code exactly as it was backed up.'));return false;}
   if(!confirm(LG('今のセーブを、読み込んだセーブ(ランク '+(o.rank+1)+'・解決した依頼 '+Object.keys(o.ms).length+'件)で置きかえます。よろしいですか?(今のセーブは、念のため1つだけ取っておきます)','Replace your current save with this one (rank '+(o.rank+1)+', '+Object.keys(o.ms).length+' cases solved)? Your current save will be kept once, just in case.')))return false;
   try{var cur=localStorage.getItem(SKEY);if(cur)localStorage.setItem(SKEY+'_bak',cur);}catch(e){}
-  s=migrate(o);save();fxSnapClear();ui={view:'map'};render();window.scrollTo(0,0);toast(LG('セーブを読み込みました','Your save has been loaded'));return true;}
+  s=migrate(o);save();fxSnapClear();exSnapClear();ui={view:'map'};render();window.scrollTo(0,0);toast(LG('セーブを読み込みました','Your save has been loaded'));return true;}
 function svAct(a,v){
   if(a==='jmp'){jumpTo(v);return true;}   /* 2026-12-10 ⑨ */
   if(a==='svexp'){var b=new Blob([svText()],{type:'application/json'}),u=URL.createObjectURL(b),el=document.createElement('a');el.href=u;el.download=(LANG_EN?'finch_detective_save_':'eigo_tantei_save_')+svDate().replace(/-/g,'')+'.json';document.body.appendChild(el);el.click();el.remove();setTimeout(function(){URL.revokeObjectURL(u);},4000);svMark();toast(LG('セーブをファイルに書き出しました','Save file downloaded'));render();return true;}
@@ -6570,7 +6576,7 @@ function rdSlashM(p){return MISSIONS.filter(function(m){return m.g==='slash'&&m.
 function rdLen(k){var S=rdSrc(k);return S?S.docs.reduce(function(a,d){return a+docWords(d);},0):0;}
 /* 読む練習に使える書類(空所のない事件ファイルで、物語で解いたもの+模試用の書類)。maxW で長すぎるものを外す */
 function rdPool(maxW){var o=[];
-  Object.keys(FILES).forEach(function(k){var F=FILES[k];if(F.qs.some(function(q){return q.bl;})||!spoilOK(fileMid('f',k)))return;if(maxW&&fileWords(F)>maxW)return;o.push('f:'+k);});
+  Object.keys(FILES).forEach(function(k){var F=FILES[k];if(F.qs.some(function(q){return q.bl;})||!rdOK(fileMid('f',k)))return;if(maxW&&fileWords(F)>maxW)return;o.push('f:'+k);});
   FXBANK.forEach(function(B){if(maxW&&B.docs.reduce(function(a,d){return a+docWords(d);},0)>maxW)return;o.push('b:'+B.k);});return o;}
 function rdPick(L){var M=rdMap(),sc=function(k){return (M[k]?M[k].n:0)+Math.random()*.5;},b=null,bv=1e9;L.forEach(function(k){var v=sc(k);if(v<bv){bv=v;b=k;}});return b;}
 function rdNext(){return rdPick(rdPool());}
@@ -6621,7 +6627,7 @@ function rdmkMoreBtn(fx){if(fx.mode==='mk'){var n=mkDue().length;return n?'<butt
   return fx.daily?'<button class="btn primary" data-act="daily">'+LG('今日のメニューへ','Back to today\'s menu')+'</button>':'<button class="btn" data-act="rdgo">'+LG('次の書類を読む','Read another document')+'</button>';}
 function rdmkSetupHtml(){return '<div class="fxbox"><b>'+LG('📄 Part 7 の書類を読む・📕 まちがい帳','📄 Part 7 reading · 📕 Mistake notebook')+'</b><p class="small" style="margin:4px 0">'+LG('まだ読んでいない書類を、自分のペースで読んで wpm を測り、設問に答えます。まちがえた問題は、まちがい帳に入って間をあけて出てきます。','Read a document you haven\'t read yet at your own pace, measure your wpm, then answer the questions. Questions you miss go into your mistake notebook and come back at intervals.')+'</p><div class="tabs"><button data-act="rdgo">📄 '+LG('書類を読む','Read a document')+'</button><button data-act="mkgo"'+(mkDue().length?'':' disabled')+'>📕 '+LG('まちがい帳('+mkDue().length+')','Mistakes ('+mkDue().length+')')+'</button></div></div>';}
 /* 毎日の10分メニューの「読む」:速読の文と Part 7 の書類から、まだ読んでいない文を選ぶ(その日のうちは同じ文) */
-function dailyRdPool(){var o=MISSIONS.filter(function(m){return m.g==='slash'&&unlocked(m.ch);}).map(function(m){return 's:'+m.lv.p;});return o.concat(rdPool(450));}
+function dailyRdPool(){var o=MISSIONS.filter(function(m){return m.g==='slash'&&!!s.ms[m.id];}).map(function(m){return 's:'+m.lv.p;});return o.concat(rdPool(450));}
 function dailyRead(){var D=dailyState();if(D.rkd!==D.date||!D.rk||!(D.rk.indexOf('s:')===0?rdSlashM(D.rk.slice(2)):rdSrc(D.rk))){D.rk=rdPick(dailyRdPool())||('s:'+dailySlash().lv.p);D.rkd=D.date;}return D.rk;}
 /* ---------- 2026-12-10 ④ Part 6 の文書をふやす(模試・型のドリル・まちがい帳で使う。依頼主の依頼)----------
    P6BANK=[{k, docs:[文書(docHtml の形。[[1]]〜[[4]] が空所)], qs:[{bl:空所の番号, c:[選択肢], a:正解の番号, ex:{ja,en}}]}]。
@@ -6637,7 +6643,7 @@ var P6BANK=[
   {bl:2,c:['We understand that this may be inconvenient for our regular swimmers.','The pool will stay open longer than usual during these two weeks.','Because of this, all swimming lessons have been canceled for the summer.','Members will be charged a small fee during the closure.'],a:0,ex:{ja:'休みの話 →「ご不便をおかけします」→ 次の文の「無料で2週間のばす」というおわびにつながる。いつもより長く開く・レッスンは中止・料金をとる、は前後の文と合わない。',en:'After the closure comes an apology, and then the two free weeks. Staying open longer, canceled lessons or a fee all contradict the notice.'}},
   {bl:3,c:['In addition','However','For example','Otherwise'],a:0,ex:{ja:'無料で2週間のばす、に加えて、レッスンは高校のプールへ → 追加の In addition。反対(However)や例(For example)ではない。',en:'Moving the lessons is another arrangement on top of the free weeks, so "In addition." It is not a contrast or an example.'}},
   {bl:4,c:['please contact','contacting','contacted','to contact'],a:0,ex:{ja:'For more information, のあとは命令文 → please contact(〜に連絡してください)。',en:'After "For more information," the sentence is an instruction: please contact the front desk.'}}]},
-{k:'p6c',docs:[{k:'Memo',h:[['To','All Seaview Hotel staff'],['From','Priya Patel, Manager'],['Re','New uniforms']],p:['Starting next month, all front-desk and restaurant staff will be [[1]] to wear the new hotel uniforms. Each employee will receive two shirts and a jacket free of charge. [[2]]','Staff members should pick up their uniforms from the laundry room between 9 A.M. and 5 P.M. on weekdays. Please be sure to try them on [[3]] the end of this month so that any sizes can be exchanged.','If you have questions, speak with your [[4]] supervisor.']}],
+{k:'p6c',docs:[{k:'Memo',h:[['To','All Seaview Hotel staff'],['From','Human Resources, Seaview Hotel'],['Re','New uniforms']],p:['Starting next month, all front-desk and restaurant staff will be [[1]] to wear the new hotel uniforms. Each employee will receive two shirts and a jacket free of charge. [[2]]','Staff members should pick up their uniforms from the laundry room between 9 A.M. and 5 P.M. on weekdays. Please be sure to try them on [[3]] the end of this month so that any sizes can be exchanged.','If you have questions, speak with your [[4]] supervisor.']}],
  qs:[{bl:1,c:['required','requiring','requirement','require'],a:0,ex:{ja:'be required to do=〜しなければならない(受け身)。',en:'"Be required to do" = must do (passive).'}},
   {bl:2,c:['Additional items may be purchased at a discount.','Employees will have to pay for their first two shirts and jacket.','The new uniforms will be worn only by kitchen staff.','The laundry room will be closed on weekdays next month.'],a:0,ex:{ja:'「シャツ2枚と上着は無料」のあと →「それ以上は割引で買える」がつながる。最初の分は有料・台所の係だけ・平日は閉まる、は前後の文と合わない。',en:'After "two shirts and a jacket free of charge," extra items at a discount fits. Paying for the first items, kitchen staff only or a closed laundry room all contradict the memo.'}},
   {bl:3,c:['before','since','while','unless'],a:0,ex:{ja:'うしろが名詞(the end of this month)→ 前置詞 before(〜より前に)。while・unless は接続詞で、うしろに文が来る。',en:'A noun phrase follows, so we need a preposition: before the end of this month. "While" and "unless" need a clause.'}},
@@ -6681,7 +6687,8 @@ function snFresh(items){return items.filter(function(it){return !snSeen(mkKey(it
 /* まだ解いていない物を先に(同じなら、まぜた順のまま) */
 function snSort(L,f){return shuf(L).map(function(x,i){return [x,f(x),i];}).sort(function(a,b){return (b[1]-a[1])||(a[2]-b[2]);}).map(function(x){return x[0];});}
 /* 2026-12-10 ⑨ スマホで事件ファイルを解きやすく(依頼主の依頼):描いたあとに、はみ出す表へ「横に動かせます」の目印、せまい画面では「設問へ↓/書類へ↑」のボタン */
-function postRender(){
+function postRender(){if(ui.view==='exam'&&exSnapLive())exSnapSave();   /* 2026-12-12 腕だめしの途中を保存 */
+
   document.querySelectorAll('.doc .dtwrap').forEach(function(w){var on=w.scrollWidth>w.clientWidth+2,h=w.nextElementSibling;w.classList.toggle('scr',on);if(on&&!(h&&h.classList.contains('scrhint')))w.insertAdjacentHTML('afterend','<div class="scrhint">'+LG('← 表は横に動かせます →','← Scroll the table sideways →')+'</div>');});
   if((window.innerWidth||1000)>900)return;
   document.querySelectorAll('.cgrid:not(.liegrid)').forEach(function(g){var L=g.querySelector('.cleft'),R=g.querySelector('.cright');if(!L||!R||L.querySelector('.jmpb'))return;
@@ -6690,10 +6697,10 @@ function postRender(){
 function jumpTo(v){var ev=v==='d'&&document.querySelector('.cgrid .cleft .ev.on'),t=v==='q'?document.querySelector('.cgrid .cright'):(ev||document.querySelector('.cgrid .cleft'));
   if(t)t.scrollIntoView({behavior:reduced()?'auto':'smooth',block:ev?'center':'start'});}
 /* 2026-12-10 途中の依頼・模試をうっかり消さない(依頼主の依頼):トップへもどる前に確かめる。本番サイズの模試の途中は、ページを離れる前にブラウザが確かめる */
-function topLeaveOK(){var keep=fxSnapLive();if(keep)fxSnapSave(true);   /* 2026-12-11 本番サイズの模試は保存して、次に開いたとき続きから */
-  var live=(liveOf(ui.view)&&!(ui.view==='full'&&keep))||(!!ui.paused&&!(ui.paused==='full'&&keep));if(!live)return true;
+function topLeaveOK(){var keep=fxSnapLive();if(keep)fxSnapSave(true);var keepEx=exSnapLive();if(keepEx)exSnapSave(true);   /* 2026-12-11 本番サイズの模試は保存して、次に開いたとき続きから */
+  var live=(liveOf(ui.view)&&!(ui.view==='full'&&keep)&&!(ui.view==='exam'&&keepEx))||(!!ui.paused&&!(ui.paused==='full'&&keep)&&!(ui.paused==='exam'&&keepEx));if(!live)return true;
   return confirm(LG('途中の依頼・模試があります。トップへもどると、続きは消えます(中断の記録は、このページを開いている間だけです)。もどりますか?','You have a case or test in progress. If you go back to the top page, it will be lost (a paused game is kept only while this page is open). Go back anyway?'));}
-window.addEventListener('beforeunload',function(e){if(window.__nav)return;var fx=ui&&ui.fx;if(fx&&fx.mode==='full'&&!fx.done&&fx.ph==='test'){e.preventDefault();e.returnValue='';}});
+window.addEventListener('beforeunload',function(e){if(window.__nav)return;var fx=ui&&ui.fx;if((fx&&fx.mode==='full'&&!fx.done&&fx.ph==='test')||exSnapLive()){e.preventDefault();e.returnValue='';}});
 /* 2026-12-11 Part 5 で、同じ問題文が別のセットにもある問題は、まぜて出すとき1つだけにする(模試・毎日の10問・型のドリル) */
 var P5DUP=null;
 function p5Stem(r){return String(r[0]).toLowerCase().replace(/\s+/g,' ').trim();}
@@ -6738,19 +6745,40 @@ function fxItemFromKey(k){var p=String(k).split(':');if(p[0]==='qs')return QS[p[
 function fxDocsOf(k){var p=String(k).split(':');if(p[0]==='qs')return QS[p[1]]&&QS[p[1]].doc?[QS[p[1]].doc]:[];var P=mkPage(k);return P?P.docs:[];}
 function fxSnapClear(){try{localStorage.removeItem(fxSnapKey());}catch(e){}}
 function fxSnapSave(pause){if(!fxSnapLive())return;var fx=ui.fx;fxAcc();
-  var snap={v:1,saved:Date.now(),start:fx.start,pauseAt:fx.pauseAt||(pause?Date.now():null),pg:fx.pg,pt:fx.pt,p7left:fx.p7left,warned:fx.warned||0,ans:fx.ans,ord:fx.ord,
+  var snap={v:1,tid:fx.tid||null,saved:Date.now(),start:fx.start,pauseAt:fx.pauseAt||(pause?Date.now():null),pg:fx.pg,pt:fx.pt,p7left:fx.p7left,warned:fx.warned||0,ans:fx.ans,ord:fx.ord,
     fr:fx.items.map(function(it){return it.fresh?1:0;}),pages:fx.pages.map(function(P){return {part:P.part,m:P.m||0,k:P.items.map(fxItemKey)};})};
   if(snap.pages.some(function(P){return P.k.some(function(k){return !k;});}))return;   // もとにもどせない問題があるときは保存しない
   try{localStorage.setItem(fxSnapKey(),JSON.stringify(snap));}catch(e){}}
-function fxRestore(){var t=null;try{t=JSON.parse(localStorage.getItem(fxSnapKey())||'null');}catch(e){t=null;}if(!t||t.v!==1||!t.pages||!t.start)return false;
+function fxRestore(){var t=null;try{t=JSON.parse(localStorage.getItem(fxSnapKey())||'null');}catch(e){t=null;}if(!t||t.v!==1||!t.pages||!t.start)return false;if(t.tid&&(s.exams||[]).some(function(e){return e.tid===t.tid;})){fxSnapClear();return false;}   /* 答案を出した模試は戻さない */
   var pages=[],bad=false;t.pages.forEach(function(P){var its=P.k.map(fxItemFromKey);if(!its.length||its.some(function(x){return !x;})){bad=true;return;}pages.push({part:P.part,m:P.m,docs:fxDocsOf(P.k[0]),items:its});});
   var items=[];if(!bad)pages.forEach(function(P,pi){P.first=items.length;P.items.forEach(function(it){it.pg=pi;it.fresh=!!(t.fr&&t.fr[items.length]);items.push(it);});});
   if(bad||!items.length||!t.ord||t.ord.length!==items.length){fxSnapClear();return false;}
-  ui.fx={mode:'full',type:null,pages:pages,items:items,ord:t.ord,ans:t.ans||{},show:{},pg:Math.min(t.pg||0,pages.length-1),pt:t.pt||pages.map(function(){return 0;}),ph:'test',start:t.start,enter:Date.now(),p7left:t.p7left,warned:t.warned||0,done:false,pauseAt:t.pauseAt||t.saved};
+  ui.fx={mode:'full',tid:t.tid||null,type:null,pages:pages,items:items,ord:t.ord,ans:t.ans||{},show:{},pg:Math.min(t.pg||0,pages.length-1),pt:t.pt||pages.map(function(){return 0;}),ph:'test',start:t.start,enter:Date.now(),p7left:t.p7left,warned:t.warned||0,done:false,pauseAt:t.pauseAt||t.saved};
   ui.paused='full';return true;}
-window.addEventListener('pagehide',function(){if(fxSnapLive())fxSnapSave(true);});
+window.addEventListener('pagehide',function(){if(window.__nav)return;if(fxSnapLive())fxSnapSave(true);});   /* ゲームの中から移るときは、移る前に保存ずみ */
+/* ---------- 2026-12-12 4回目の精査の直し(依頼主の依頼)----------
+   ③ 40問の腕だめしの途中も保存(SKEY+'_ex')。練習の腕だめし(mock)は中断として戻す(離れた時間は数えない)。
+      昇格審査・TOEIC模試は中断できない決まりなので、時計は止めずに戻す(離れていた間も時間が進む)。
+   ④ 定期点検もキーボードで(1〜4・A〜D で選び、Enter で答える・次へ) */
+function exSnapKey(){return SKEY+'_ex';}
+function exSnapLive(){var ex=ui&&ui.ex;return !!(ex&&!ex.done&&ex.list&&ex.list.length);}
+function exSnapClear(){try{localStorage.removeItem(exSnapKey());}catch(e){}}
+function exSnapSave(pause){if(!exSnapLive())return;var ex=ui.ex,mock=ex.kind==='mock';
+  var t={v:1,saved:Date.now(),kind:ex.kind,list:ex.list,i:ex.i,ans:ex.ans,order:ex.order,start:ex.start,limit:ex.limit,pauseAt:mock?(ex.pauseAt||(pause?Date.now():null)):null};
+  try{localStorage.setItem(exSnapKey(),JSON.stringify(t));}catch(e){}}
+function exRestore(){if(ui.paused)return false;var t=null;try{t=JSON.parse(localStorage.getItem(exSnapKey())||'null');}catch(e){t=null;}if(!t)return false;
+  if(t.v!==1||!t.list||!t.list.length||!t.order||t.list.some(function(id){return !QS[id]||!t.order[id];})){exSnapClear();return false;}
+  var mock=t.kind==='mock';ui.ex={kind:t.kind,list:t.list,i:Math.min(t.i||0,t.list.length-1),ans:t.ans||{},order:t.order,start:t.start,limit:t.limit,done:false,pauseAt:mock?(t.pauseAt||t.saved):null};
+  ui.paused='exam';return true;}
+window.addEventListener('pagehide',function(){if(window.__nav)return;if(exSnapLive())exSnapSave(true);});
+function rvKey(k){var rv=ui.rv;if(ui.view!=='review'||!rv||rv.i>=rv.list.length||!rv.st)return false;var st=rv.st,n=keyPick(k);
+  if(n>=0){if(!st.show&&n<st.order.length&&!(st.cut&&st.cut.indexOf(n)>=0)){st.pick=n;render();}return true;}
+  if(k==='Enter'){var b=document.querySelector(st.show?'[data-act="rnext"]':'[data-act="rjudge"]');if(b&&!b.disabled)b.click();return true;}
+  return false;}
+/* ② 毎日の読む練習・Part 7 の書類を読む:物語の書類は解決ずみの依頼だけ */
+function rdOK(m){return !m||!!(s&&s.ms[m.id]);}
 /* テスト用の入口(自動テストから使う) */
-window.__toeic={introHook:function(m){return introHook(m);},fxRestore:function(){return fxRestore();},fxSnapKey:function(){return fxSnapKey();},p5Dup:function(a,b){return p5Dup(a,b);},P6BANK:P6BANK,snSeen:function(k){return snSeen(k);},fxBuild:function(){return window.__fx.build();},rdStart:function(k,d){rdStart(k,d);},rdNext:function(){return rdNext();},rdSeen:function(k){return rdSeen(k);},rdPool:function(m){return rdPool(m);},mkStart:function(){mkStart();},mkAdd:function(k){mkAdd(k);},mkDue:function(){return mkDue();},mkAll:function(){return mkAll();},dailyRead:function(){return dailyRead();},wpmAvg:function(n){return wpmAvg(n);},svParse:function(t){return svParse(t);},rDay:rDay,migrate:function(o){return migrate(o);},wRecord:function(w,ok){wRecord(w,ok);},
+window.__toeic={introHook:function(m){return introHook(m);},exRestore:function(){return exRestore();},exSnapKey:function(){return exSnapKey();},fxRestore:function(){return fxRestore();},fxSnapKey:function(){return fxSnapKey();},p5Dup:function(a,b){return p5Dup(a,b);},P6BANK:P6BANK,snSeen:function(k){return snSeen(k);},fxBuild:function(){return window.__fx.build();},rdStart:function(k,d){rdStart(k,d);},rdNext:function(){return rdNext();},rdSeen:function(k){return rdSeen(k);},rdPool:function(m){return rdPool(m);},mkStart:function(){mkStart();},mkAdd:function(k){mkAdd(k);},mkDue:function(){return mkDue();},mkAll:function(){return mkAll();},dailyRead:function(){return dailyRead();},wpmAvg:function(n){return wpmAvg(n);},svParse:function(t){return svParse(t);},rDay:rDay,migrate:function(o){return migrate(o);},wRecord:function(w,ok){wRecord(w,ok);},
   helpBody:function(){return helpBody();},
   get s(){return s;}, ui:function(){return ui;}, LECT:LECT, IC:IC, EVENTS:EVENTS, officeIso:function(){return officeIso();}, GAMES:GAMES, MISSIONS:MISSIONS, MISSION:MISSION, QS:QS, QLIST:QLIST, CHAPTERS:CHAPTERS, RANKS:RANKS, CAST:CAST, WORDS:WORDS, WMAP:WMAP, GLOSS:GLOSS, GMAP:GMAP,
   H:{nbMd:function(l,h){return nbMd(l,h);},nbAdd:function(w,c){return nbAdd(w,c);},nbObsidian:function(){return nbObsidian();},P5SETS:P5SETS,SPEED:SPEED,HUNT:HUNT,PAIRS:PAIRS,FILES:FILES,huntRows:huntRows,fileTarget:fileTarget,fileWords:fileWords,docWords:docWords,estR:estR,facEn:facEn,TOWN_BLD:TOWN_BLD,HOME:HOME,FURN:FURN},
@@ -6771,7 +6799,7 @@ window.__toeic={introHook:function(m){return introHook(m);},fxRestore:function()
 buildGloss();
 /* ?go=new=はじめから・?go=cont=つづきから(前の入口のなごり。ふつうはタイトル画面から) */
 try{(function(){var q=location.search,g=(q.match(/[?&]go=(\w+)/)||[])[1]||(/[?&]new=1/.test(q)?'new1':'');if(!g)return;history.replaceState(null,'',location.pathname);var sv=loadSave();
-  if(g==='cont'&&sv){s=migrate(sv);ui.view='map';fxRestore();return;}
+  if(g==='cont'&&sv){s=migrate(sv);ui.view='map';fxRestore();exRestore();return;}
   if(g==='new'||g==='cont'||!sv)heroStart();})();}catch(e){}
 render();
 try{if(s&&s.rank>=7&&!storySeen('ch10')&&!ui.overlay&&ui.view==='map')storyOpen('ch10','map');}catch(e){}   // 2026-12-10 前の記録で最終章に入ったとき
