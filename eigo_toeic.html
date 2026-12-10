@@ -725,6 +725,7 @@ details.hmore[open]>summary{margin-bottom:8px}
 .dstreak{display:flex;gap:10px;flex-wrap:wrap}.dstreak>div{border:1px solid var(--line2);border-radius:8px;padding:6px 14px;background:var(--bg2);display:flex;align-items:baseline;gap:4px}.dstreak b{font-size:26px;color:var(--orange)}.dstreak span{font-size:12px;color:var(--sub)}
 .dcal{display:flex;gap:4px;flex-wrap:wrap;margin:6px 0}.dcal span{display:flex;flex-direction:column;align-items:center;gap:2px;width:30px}.dcal i{display:block;width:18px;height:18px;border-radius:50%;border:2px solid var(--line2);background:#fff}.dcal span.on i{background:var(--orange);border-color:var(--orange)}.dcal span.today i{box-shadow:0 0 0 2px rgba(0,94,173,.35)}.dcal b{font-size:10px;color:var(--sub);font-weight:600}
 .dlist{display:flex;flex-direction:column;gap:8px;margin-top:6px}.ditem{display:flex;gap:10px;align-items:center;border:1px solid var(--line2);border-radius:8px;padding:8px 12px;background:#fff}.ditem>div{flex:1}.ditem.done{background:var(--greenbg);border-color:#A8D5B8}.dno{flex:none;width:28px;height:28px;border-radius:50%;display:flex;align-items:center;justify-content:center;font-weight:800;background:var(--blue);color:#fff}.ditem.done .dno{background:var(--green)}
+.nbbox{border:1px solid var(--line2);border-left:4px solid #6A4AB0;border-radius:8px;padding:8px 12px;background:#F7F4FC;margin-bottom:10px}
 </style>
 </head>
 <body>
@@ -5028,7 +5029,7 @@ function renderWords(){
   var rows=L.map(function(w){var r=s.wd[w.w];return '<div class="wrow'+(r&&r.box>=3?' m':'')+'"><span class="bx">'+(r?'復習 '+(r.box>=3?'◎':'○'.repeat(r.box+1))+(r.due<=s.day?' ・ <b class="ng">今日</b>':''):'まだ')+'</span><b>'+esc(w.w)+'</b>'+wkTag(w.w)+'<span class="pos">'+esc(POS[w.p]||w.p)+'</span><div>'+esc(w.m)+'</div><span class="ex">'+esc(w.e)+'</span><span class="small muted">'+esc(w.j)+'</span>'+(WEAKMAP[w.w]?'<span class="small wkhook">覚え方:'+esc(WEAKMAP[w.w].h)+'</span>':'')+'</div>';}).join('');
   return o+'<div class="wide"><h2 style="color:var(--blue);font-size:20px">単語帳</h2><p class="small muted" style="margin:0">TOEIC によく出る単語・熟語 '+WORDS.length+'語。単語フラッシュで答えた単語は「復習」に入り、正解するたびに 1→2→4→8→16→32日後と、間をあけて出てきます。◎(3回以上つづけて正解)で「覚えた」に数えます。いま覚えた単語 <b>'+wMastered()+'語</b>。</p>'+
     '<div class="exhead">'+(due.length?'<button class="btn primary" data-act="wdue">今日の復習 '+due.length+'語</button>':'<span class="small ok">今日の復習はありません</span>')+'<button class="btn" data-act="wdrill" data-v="'+lv+(dk?':'+dk:'')+'">'+esc(WLV[lv])+(dk?'・'+esc(WDK[dk]||dk):'')+'から20語のドリル</button><span class="small muted">ドリルは英語→意味と、意味→英語が交互に出ます。まちがえた語・まだの語から先に出ます。</span></div>'+
-    wkBox()+'<div class="qdr"><b class="small">単語・熟語の問題(Part 5 の形・1回10問・1問20秒)</b><div class="gbtns" style="justify-content:flex-start">'+P5VOCAB.filter(function(x){return !x.wk;}).map(function(x){return '<button class="btn sm" data-act="qdrill" data-v="'+x.id+'">'+esc(x.n)+' <span class="tiny muted">'+P5SETS[x.id].length+'問</span></button>';}).join('')+'</div>'+'<b class="small" style="display:block;margin-top:8px">熟語の照合(言いかえのペアをつなぐ・5組×3ラウンド)</b><div class="gbtns" style="justify-content:flex-start">'+PVOCAB.filter(function(x){return !x.wk;}).map(function(x){return '<button class="btn sm" data-act="pdrill" data-v="'+x.id+'">'+esc(x.n)+' <span class="tiny muted">'+PAIRS[x.id].length*5+'組</span></button>';}).join('')+'</div>'+'</div>'+
+    nbReviewBox()+wkBox()+'<div class="qdr"><b class="small">単語・熟語の問題(Part 5 の形・1回10問・1問20秒)</b><div class="gbtns" style="justify-content:flex-start">'+P5VOCAB.filter(function(x){return !x.wk;}).map(function(x){return '<button class="btn sm" data-act="qdrill" data-v="'+x.id+'">'+esc(x.n)+' <span class="tiny muted">'+P5SETS[x.id].length+'問</span></button>';}).join('')+'</div>'+'<b class="small" style="display:block;margin-top:8px">熟語の照合(言いかえのペアをつなぐ・5組×3ラウンド)</b><div class="gbtns" style="justify-content:flex-start">'+PVOCAB.filter(function(x){return !x.wk;}).map(function(x){return '<button class="btn sm" data-act="pdrill" data-v="'+x.id+'">'+esc(x.n)+' <span class="tiny muted">'+PAIRS[x.id].length*5+'組</span></button>';}).join('')+'</div>'+'</div>'+
     tabs+sub+'<div class="wlist">'+(rows||'<p class="muted">この場面の単語はありません。</p>')+'</div></div>';
 }
 /* 単語・熟語の Part 5 問題(1回10問・1問20秒)。2026-12-08 */
@@ -5061,7 +5062,7 @@ function helpBody(){
   '<h4>ミニゲーム</h4><ul><li><b>単語フラッシュ</b>:英単語を見て意味を(または意味を見て英語を)4つから選ぶ。答えた単語は単語帳に入り、間をあけて復習に出ます。</li><li><b>スラッシュ速読</b>:依頼の最初の画面の「はじめる」の左で速さ(5段階のアンテナ)を選ぶと、「はじめる」ですぐ読みはじめます。英文が意味のかたまりごとに光って進み、読み終えた所はぼやけて戻れません(返り読みを防ぐ)。速さは1分あたりの語数(wpm)で、100から160まで上がります。最後に「前から順に読む訳」が出ます。じっくりモードでは自分のペースで読み、自分の wpm を測れます。</li><li><b>Part 5 ラッシュ</b>:短い文の空所に入る語を、1問20秒で選ぶ(品詞・時制・態・代名詞・接続詞・関係詞・準動詞・句動詞・コロケーション)。</li><li><b>証拠さがし</b>:時刻表・チラシ・請求書・予約表から、問いの答えになる所をすばやく見つけて押す(スキャニング)。</li><li><b>言いかえペア</b>:本文の言葉と、選択肢の言いかえ(put off=postpone など)をつなぐ。</li><li><b>スマホのやりとり</b>:速水のスマホに、依頼主・協力者・あやしい人物からのメッセージが LINE のように届きます。ところどころで速水の返信を選び、終わると TOEIC の形の問題(意図・詳細・推測・次に何をするか)。</li><li><b>供述の矛盾さがし</b>:証人や容疑者の供述書を、証拠の書類(記録簿・予定表・メールの記録)と照らし合わせて、うその発言を見つけます。うそだと思う発言を選んでから、食いちがう書類の所を押すと「異議あり!」(Part 7 のクロス・NOT・事実の照合の読み方)。</li><li><b>事件ファイル</b>:Part 6(長文の穴埋め)と Part 7(1つ〜3つの文書)を、本番と同じ形の設問で解く。答えると、根拠の文が黄色く「証拠」として光ります。目標時間(1分150語で読み、1問15秒で解くペース)より速く、全問正解で★3。</li></ul>'+
   '<h4>ステージ・手がかり・中ボス事件</h4><p>ランクごとに「ステージ」があり、それぞれに謎が1つあります(2箱はどこで消えたのか?など)。町の人の依頼を解くと<b>手がかり</b>が手に入り、推理ボードに集まります。🔑の<b>カギの手がかり</b>(地図の依頼に🔑の印)がそろうと、地図に<b>⚔ 中ボス事件</b>が現れます。全部の依頼を片づける必要はありません。中ボス事件は、複数の書類を読む問題と、集めた手がかりを使う「推理」の問い、少し難しい確認問題で、ゲーム★2以上・確認問題7割以上で合格すると、次のランクへ進みます(落ちたら、依頼か定期点検を1件こなしてから受け直し)。</p><p>見習い探偵(450点)→探偵助手(550点)→調査員(650点)→探偵(730点)→敏腕探偵(800点)→名探偵(860点)。名探偵になると「TOEIC模試」(40問・時間つき。35問以上・時間内で合格)。合格すると<b>900点の章</b>(伝説の探偵)がはじまり、上級の文法・読解の依頼と中ボス事件「ウォーターフロントの入札」のあと、「TOEIC模試 900」(40問・37問以上・時間内)に挑めます。合格すると<b>最終章「あの契約書をもう一度」</b>:2年前に速水が読みちがえた英語の契約書を読み直し、同じ相手から届いた更新の案のわなを見つけます(契約書の読解の依頼4件と、最後の事件)。結果には、正答率からのおおまかなリーディングの推定スコアが出ます(公式の換算ではありません)。</p>'+
   '<h4>サイドストーリー</h4><p>本編の謎とは別に、町の人の小さな物語が3つあります(<b>レオの奨学金・ドッティのフードトラック・ノラの決断</b>、各3話)。地図に📘の印で出て、1話ずつ順番に進みます(ランクが上がると次の話が出ます)。手がかりはありませんが、募集要項・作文・お知らせ・求人・採用通知・チャットなど、Part 6・7 によく出る文書が読めます。最後の話を解くと、ストーリーの場面が見られます。推理ボードで進み具合を確かめられます。</p>'+
-  '<h4>勉強の道具</h4><ul><li><b>📅 今日の10分メニュー</b>:単語の復習10語・Part 5 を10問・速読1本の3つ(合わせて約10分)。本当の日付で数え、3つ終えると「連続◯日」がのびます。アドバイスの欄の📅から。</li><li><b>単語帳</b>:TOEIC によく出る単語・熟語(約540語。上級語彙・900点の語彙の場面もある)を、レベルと場面ごとに例文つきで。今日の復習と、20語のドリル。</li><li><b>定期点検</b>:前に答えた確認問題が、間をあけて出てきます(正解するたびに 1→2→4→8→16→32日後)。</li><li><b>要点ノート</b>:集めた要点カードと「よく間違える問題」。</li><li><b>練習ラボ</b>:終えた依頼のゲームを何度でも。</li><li><b>腕だめし</b>:10問・20問・40問の模擬試験と、<b>本番サイズの模試</b>(100問・75分。Part 5 30問・Part 6 16問・Part 7 54問。75分で自動で終わり、Part ごとにかかった時間と、Part 7 に入ったときの残り時間がわかる)。</li><li><b>設問の型のドリル</b>:NOT問題・文の挿入・品詞など、同じ型の問題だけを10問。答えるとすぐ正解と根拠が出ます。</li><li><b>これまでの成績</b>:読む速さ(wpm)の記録のグラフ・覚えた単語の数・模試の推定スコア・<b>設問の型ごとの正答率</b>(弱い順。型ごとのドリルへ)・本番サイズの模試の記録。</li></ul>'+
+  '<h4>勉強の道具</h4><ul><li><b>📅 今日の10分メニュー</b>:単語の復習10語・Part 5 を10問・速読1本の3つ(合わせて約10分)。本当の日付で数え、3つ終えると「連続◯日」がのびます。アドバイスの欄の📅から。</li><li><b>📓 単語メモの復習</b>:単語フラッシュの結果で「登録」した語(わからなかった語・まぐれの語)を、単語帳のタブから単語フラッシュで間をあけて復習します。まだの語は、今日の10分メニューの単語にもまざります。</li><li><b>単語帳</b>:TOEIC によく出る単語・熟語(約540語。上級語彙・900点の語彙の場面もある)を、レベルと場面ごとに例文つきで。今日の復習と、20語のドリル。</li><li><b>定期点検</b>:前に答えた確認問題が、間をあけて出てきます(正解するたびに 1→2→4→8→16→32日後)。</li><li><b>要点ノート</b>:集めた要点カードと「よく間違える問題」。</li><li><b>練習ラボ</b>:終えた依頼のゲームを何度でも。</li><li><b>腕だめし</b>:10問・20問・40問の模擬試験と、<b>本番サイズの模試</b>(100問・75分。Part 5 30問・Part 6 16問・Part 7 54問。75分で自動で終わり、Part ごとにかかった時間と、Part 7 に入ったときの残り時間がわかる)。</li><li><b>設問の型のドリル</b>:NOT問題・文の挿入・品詞など、同じ型の問題だけを10問。答えるとすぐ正解と根拠が出ます。</li><li><b>これまでの成績</b>:読む速さ(wpm)の記録のグラフ・覚えた単語の数・模試の推定スコア・<b>設問の型ごとの正答率</b>(弱い順。型ごとのドリルへ)・本番サイズの模試の記録。</li></ul>'+
   '<h4>AIロボ「レキシー」</h4><p>英文の中の点線の単語を押すと、レキシーが意味と例文を言います(設定で点線を消すこともできます)。説明は、AI(Claude)が前もって書いてゲームに入れたものです(ネットにはつながりません)。TOEIC模試の最中はお休みです。</p>'+
   '<p class="tiny muted">英文・問題は、すべてこのゲームのために書いたものです(実際の試験問題ではありません)。TOEIC は ETS の登録商標です。このゲームは ETS および国際ビジネスコミュニケーション協会とは関係ありません。登場する町・会社・人物はすべて架空です。</p></div>';
 }
@@ -5651,6 +5652,7 @@ function fxResume(){var fx=ui.fx;if(!fx)return;if(fx.pauseAt){fx.start+=Date.now
 function fxPausedLabel(){var fx=ui.fx;return fx.mode==='full'?LG('本番サイズの模試の続きへ(','Resume the full-length test (')+Object.keys(fx.ans).length+'/'+fx.items.length+')':LG('型のドリルの続きへ','Resume the type drill');}
 /* 操作(クリックの入口から呼ぶ。扱ったら true) */
 function fxAct(a,v){
+  if(a==='nbrev'){if(!leave()||!dropPaused())return true;nbReviewStart();return true;}   /* 2026-12-10 単語メモの復習 */
   if(a==='daily'){if(!leave())return true;go('daily');return true;}   /* 2026-12-10 毎日の10分メニュー */
   if(a==='dgo'){if(!leave()||!dropPaused())return true;dailyStart(v);return true;}
   if(a==='mspd'){slashSpd(v);render();return true;}   /* 2026-12-10 速読の最初の画面の速さ */
@@ -5798,12 +5800,12 @@ window.__fx.SIDE=SIDE_ARCS;
 function dStr(d){d=d||new Date();return d.getFullYear()+'-'+('0'+(d.getMonth()+1)).slice(-2)+'-'+('0'+d.getDate()).slice(-2);}
 function dAdd(str,n){var p=str.split('-'),d=new Date(+p[0],+p[1]-1,+p[2]);d.setDate(d.getDate()+n);return dStr(d);}
 function dailyState(){var D=s.daily=s.daily||{streak:0,best:0,last:null,hist:[]};var t=dStr();if(D.date!==t){D.date=t;D.done={};}if(D.last&&D.last!==t&&D.last!==dAdd(t,-1))D.streak=0;return D;}
-var DAILY=[{k:'w',ja:'単語の復習',en:'Word review',dja:'今日の復習の単語(なければ弱点・まだの単語)を10語',den:'10 words: today\'s review words (or weak and new words)',min:2},
+var DAILY=[{k:'w',ja:'単語の復習',en:'Word review',dja:'今日の復習の単語・単語メモの語(なければ弱点・まだの単語)を10語',den:'10 words: today\'s review words and Notebook words (or weak and new words)',min:2},
  {k:'p',ja:'Part 5 を10問',en:'10 Part 5 questions',dja:'文法と語彙をまぜた10問(1問20秒)',den:'A mix of grammar and vocabulary (20 seconds each)',min:4},
  {k:'r',ja:'速読1本',en:'One speed read',dja:'スラッシュ速読を1本(解放ずみの文から、日がわり)',den:'One slash-reading passage (changes daily, from unlocked ones)',min:4}];
 function dailyLeft(){var D=dailyState();return DAILY.filter(function(x){return !D.done[x.k];}).length;}
 function dailyWords(){var seen={},o=[];function add(w){if(o.length<10&&WMAP[w]&&!seen[w]){seen[w]=1;o.push(w);}}
-  shuf(wDue()).forEach(add);(typeof wkList==='function'?wkList():[]).slice(0,6).forEach(add);shuf(WORDS.filter(function(w){return !s.wd[w.w]&&w.dk!=='poly';}).map(function(w){return w.w;})).forEach(add);return o;}
+  shuf(wDue()).forEach(add);(s.nb||[]).map(nbWord).filter(function(w){return w&&!w.nb&&nbDue(w);}).forEach(function(w){add(w.w);});(typeof wkList==='function'?wkList():[]).slice(0,6).forEach(add);shuf(WORDS.filter(function(w){return !s.wd[w.w]&&w.dk!=='poly';}).map(function(w){return w.w;})).forEach(add);return o;}
 function dailyP5(){var rows=[];Object.keys(P5SETS).forEach(function(set){if(set==='vm1'||/^wk/.test(set))return;P5SETS[set].forEach(function(r){rows.push(r);});});
   return shuf(rows).slice(0,10).map(function(r){var o=shuf([r[1]].concat(r[2]));return {r:r,opts:o,ai:o.indexOf(r[1])};});}
 function dailySlash(){var L=MISSIONS.filter(function(m){return m.g==='slash'&&unlocked(m.ch);});if(!L.length)L=MISSIONS.filter(function(m){return m.g==='slash';});
@@ -5837,6 +5839,31 @@ function slashSpd(v){var ms=ui.ms;if(!ms)return;var st=slashPre(),old=GAMES.slas
 function slashIntroHtml(m){if(m.g!=='slash'||slowMode())return '';var ms=ui.ms;
   return '<div class="slpre">'+(ms.self?'':GAMES.slash.spdBar(slashPre()).replace(/data-act="gspd"/g,'data-act="mspd"'))+'<label class="small" style="display:flex;gap:6px;align-items:center"><input type="checkbox" data-f="mself"'+(ms.self?' checked':'')+'> '+LG('自分のペースで読む(wpm を測る)','Read at my own pace (measure my wpm)')+'</label></div>';}
 function slashGo(ms){var m=MISSION[ms.id];if(!m||m.g!=='slash'||!ms.g)return;if(ms.spdW)ms.g.wsp=ms.spdW;if(ms.self)ms.g.self=true;GAMES.slash.act(ms.g,'gstart');}
+
+/* ---------- 単語メモの復習(2026-12-10 依頼主の依頼)----------
+   s.nb(単語フラッシュの結果で登録した語・English 版の Notebook の語)を、単語フラッシュで間をあけて復習する。
+   単語帳にある語は単語帳の記録(s.wd)をそのまま使う。単語帳にない語は、意味(日本語・英語の意味)があれば、その場でカードにする(記録は s.wd に同じ形で残る) */
+function nbWord(e){var k=String(e.w||'').toLowerCase(),g=WMAP[e.w]||WMAP[k];if(!g&&typeof gKey==='function'){var x=gKey(e.w);if(x&&WMAP[x[0]])g=WMAP[x[0]];}if(g)return g;
+  var m=String(e.ja||'').trim(),d=String(e.def||'').trim();if(LANG_EN?!(d||m):!m)return null;
+  return {w:e.w,p:/\s/.test(e.w)?'ph':'',m:m||d,d:d||m,e:e.ex||'',j:'',lv:2,dk:'nb',nb:1};}
+function nbDue(w){var r=s.wd[w.w];return !r||r.due<=s.day;}
+function nbReviewList(){var seen={},L=[];(s.nb||[]).forEach(function(e){var w=nbWord(e);if(w&&!seen[w.w]){seen[w.w]=1;L.push(w);}});
+  var sc=function(w){var r=s.wd[w.w];return !r?0:nbDue(w)?(r.box===0?1:2):3+(r.due-s.day)/100;};
+  return shuf(L).sort(function(a,b){return sc(a)-sc(b);});}
+function nbItems(L){return L.map(function(w,i){var mode=i%2?'je':'ej';
+  var others=shuf(WORDS.filter(function(o){return o.w!==w.w&&o.m!==w.m&&(!o.d||o.d!==w.d)&&!wSyn(o.w,w.w)&&(o.lv===w.lv||o.dk===w.dk);})).slice(0,3);
+  if(others.length<3)others=others.concat(shuf(WORDS.filter(function(o){return o.w!==w.w&&others.indexOf(o)<0;})).slice(0,3-others.length));
+  var opts=shuf([w].concat(others));return {w:w,mode:mode,opts:opts,ai:opts.indexOf(w)};});}
+function nbReviewStart(){var L=nbReviewList().slice(0,15);if(!L.length){toast(LG('復習できる単語メモの語がありません','No Notebook words to review yet'));return;}
+  var m={who:'leo',t:LG('単語メモの復習','Notebook review'),g:'flash',lv:{list:[],sec:9,mode:'mix'}},g=GAMES.flash.init(JSON.parse(JSON.stringify(m.lv)));g.items=nbItems(L);
+  ui.wd={m:m,g:g,nbr:1};ui.view='wdrill';ui.rules=false;render();window.scrollTo(0,0);}
+function nbReviewBox(){var N=s.nb||[];
+  if(!N.length)return '<div class="nbbox"><b>📓 '+LG('単語メモの復習','Notebook review')+'</b><p class="small muted" style="margin:2px 0 0">'+LG('単語フラッシュの結果で「登録」した語(わからなかった語・まぐれの語)が、ここで間をあけて復習に出ます。まだ単語メモに語がありません。','Words you add to your Notebook (from Lexie, the Word Book, selected text, or flash-card results) come back here for spaced review. Your Notebook is empty so far.')+'</p></div>';
+  var ok=nbReviewList(),due=ok.filter(nbDue).length,got=ok.filter(function(w){var r=s.wd[w.w];return r&&r.box>=3;}).length,noM=N.length-ok.length;
+  return '<div class="nbbox"><div><b>📓 '+LG('単語メモの復習','Notebook review')+'</b> <span class="small muted">'+LG('メモ '+N.length+'語 ・ 今日の復習 '+due+'語 ・ 覚えた '+got+'語','Notebook: '+N.length+' · due now: '+due+' · learned: '+got)+'</span></div>'+
+    '<p class="small muted" style="margin:2px 0 6px">'+LG('自分で登録した、わからなかった語・まぐれの語を、単語フラッシュで間をあけて復習します(正解するたびに 1→2→4→8…日後)。まだ答えていない語・今日の復習の語から、1回15語まで。','Review the words you saved yourself with flash cards, at growing intervals (1 → 2 → 4 → 8 … days after each correct answer). New and due words come first, up to 15 at a time.')+
+    (noM?' '+LG('意味が空の語('+noM+'語)は出ません(English 版の Notebook で意味を入れられます)。','Words without a meaning ('+noM+') are skipped — type a meaning in the Notebook to include them.'):'')+'</p>'+
+    '<button class="btn sm primary" data-act="nbrev"'+(ok.length?'':' disabled')+'>'+LG('単語メモを復習する('+Math.min(15,ok.length)+'語)','Review my Notebook ('+Math.min(15,ok.length)+' words)')+'</button></div>';}
 
 /* テスト用の入口(自動テストから使う) */
 window.__toeic={
