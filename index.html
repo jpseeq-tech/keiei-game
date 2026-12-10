@@ -1144,7 +1144,7 @@ function helpTabs(){
 function gamesHtml(){var h=HERO.toeic,hasJ=!!heroSave(h),hasE=!!lsJson(h.saveEn);
   return '<div class="ov" data-act="gamesx"><div class="ow" role="dialog" aria-modal="true" aria-labelledby="gs-h"><div class="ph"><span class="en">SELECT A GAME</span><span class="pn" id="gs-h">✈️ ゲームを選ぶ</span><button class="xbtn" data-act="gamesx" aria-label="閉じる">×</button></div><div class="pbody"><div class="gsel">'+
     '<section class="gcard"><div class="gct">'+ICON_FAC.replace('stroke="#fff"','stroke="#005EAD"')+'<b>経営ゲーム</b></div><p>入口は3つ:下町の5人(物語)・診断士の7科目(まとめ)・関東の物流(物流の仕事)。いま開いているゲームです。</p><div class="gos"><button class="go" data-act="gamesx">このまま遊ぶ</button><button class="go sub" data-act="zone" data-v="logi">関東の物流へ</button></div></section>'+
-    '<section class="gcard"><div class="gct">'+bust(h.o,'速水 探の顔')+'<div><b>まちの英語探偵</b><div class="tiny">～ハーバーヒル事件簿～ / Finch Detective Agency</div></div></div><p>アメリカの港町の探偵事務所で、英語の書類と音声を証拠に事件を解き、TOEIC 860点をめざす(速水 探)。</p>'+
+    '<section class="gcard"><div class="gct">'+bust(h.o,'速水 探の顔')+'<div><b>まちの英語探偵</b><div class="tiny">～ハーバーヒル事件簿～ / Finch Detective Agency</div></div></div><p>アメリカの港町の探偵事務所で、英語の書類やメッセージを証拠に事件を解き、TOEIC 860点をめざす(速水 探)。</p>'+
       '<div class="glab">日本語版(説明は日本語)</div><div class="gos"><button class="go'+(hasJ?' sub':'')+'" data-act="playnew" data-v="toeic">はじめから</button><button class="go'+(hasJ?'':' sub')+'" data-act="playcont" data-v="toeic"'+(hasJ?'':' disabled')+'>つづきから</button></div>'+
       '<div class="glab">English 版(画面はすべて英語。日本語は AIロボのレキシーに聞く)</div><div class="gos"><button class="go sub" data-act="playen" data-v="toeic">English'+(hasE?'(つづきから)':'(はじめから)')+' ▶</button></div></section>'+
     '</div></div></div></div>';}
