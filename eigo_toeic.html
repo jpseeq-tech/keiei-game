@@ -722,6 +722,9 @@ details.hmore[open]>summary{margin-bottom:8px}
 @media (max-width:900px){.liegrid .cright{order:-1}}
 .lie-exl{margin:8px 0 0;padding-left:20px}.lie-exl li{margin:3px 0}
 .sdarc{display:flex;gap:10px;align-items:flex-start;margin-top:10px}.sdarc .portrait{width:44px;height:44px;flex:none}.sdarc ol{margin:4px 0 0;padding-left:20px}.sideban{border-color:#2E8B57}
+.ihook{display:flex;gap:10px;align-items:flex-start;background:#FFF9E8;border:1px solid #E8D9A8;border-left:4px solid #C8A040;border-radius:6px;padding:10px 12px;margin:10px 0 6px}.ihook p{margin:0;flex:1;font-size:15px;line-height:1.7;color:#3A3020}
+.ibtn{flex:none;border:1.5px solid var(--blue);border-radius:14px;background:#fff;color:var(--blue);font:inherit;font-size:13px;font-weight:800;padding:2px 10px;cursor:pointer;white-space:nowrap}.ibtn[aria-expanded="true"]{background:var(--blue);color:#fff}.ibtn:focus-visible{outline:2px solid var(--blue);outline-offset:2px}
+.irules{background:#F7F9FC;border:1px solid #D6DEEA;border-radius:6px;padding:8px 12px;margin:0 0 8px}   /* 2026-12-10 ⓘ の中の遊び方 */
 .slpre{display:flex;flex-wrap:wrap;gap:10px;align-items:center}.slpre .spd{margin-top:0}
 .dstreak{display:flex;gap:10px;flex-wrap:wrap}.dstreak>div{border:1px solid var(--line2);border-radius:8px;padding:6px 14px;background:var(--bg2);display:flex;align-items:baseline;gap:4px}.dstreak b{font-size:26px;color:var(--orange)}.dstreak span{font-size:12px;color:var(--sub)}
 .dcal{display:flex;gap:4px;flex-wrap:wrap;margin:6px 0}.dcal span{display:flex;flex-direction:column;align-items:center;gap:2px;width:30px}.dcal i{display:block;width:18px;height:18px;border-radius:50%;border:2px solid var(--line2);background:#fff}.dcal span.on i{background:var(--orange);border-color:var(--orange)}.dcal span.today i{box-shadow:0 0 0 2px rgba(0,94,173,.35)}.dcal b{font-size:10px;color:var(--sub);font-weight:600}
@@ -4803,7 +4806,7 @@ function qBlock(st,head){
 function newQState(qid,mode){var q=QS[qid];return {id:qid,order:shuffle(q.c.length),pick:null,cut:[],show:false,mode:mode||'ans'};}
 
 /* --- ミッション:話 → ゲーム → 確認問題 → まとめ --- */
-function startMission(id){ui.view='mission';ui.ms={id:id,ph:'intro',g:null,qi:-1,st:null,res:[],gst:0,free:s.furn.kohai?1:0};
+function startMission(id){ui.view='mission';ui.rules=false;ui.ms={id:id,ph:'intro',g:null,qi:-1,st:null,res:[],gst:0,free:s.furn.kohai?1:0};
   if(s.skipSeen&&s.ms[id]){ui.ms.ph='game';ui.ms.skip=1;ui.rules=false;ui.ms.g=newGameState(MISSION[id]);toast('レキシーが話をとばしました(解決ずみの依頼)');}   /* 2026-12-08 解決ずみの依頼は、レキシーの設定で話をとばす */
   render();}
 function clientPanel(m,mood){var c=CAST[m.who];
@@ -4815,7 +4818,7 @@ function renderMission(){
   var ms=ui.ms, m=MISSION[ms.id], o=topBar();
   if(ms.ph==='intro'){
     var best=s.ms[m.id];
-    return o+'<div class="casewrap">'+clientPanel(m)+'<div class="qcard"><h3 style="color:var(--blue)">'+(m.boss?'⚔ 中ボス事件':'事件ファイル No.'+caseNo(m))+':'+esc(GAMES[m.g].n)+'</h3><p class="small muted" style="margin:0">'+esc(GAMES[m.g].d)+(best?' ・ これまでの最高 '+stars(best.st).replace('class="stars"','class="stars" style="font-size:16px"'):'')+'</p>'+rulesHtml(m.g,m.lv)+missionBanner(m)+
+    return o+'<div class="casewrap">'+clientPanel(m)+'<div class="qcard"><h3 style="color:var(--blue)">'+(m.boss?'⚔ 中ボス事件':'事件ファイル No.'+caseNo(m))+':'+esc(GAMES[m.g].n)+'</h3>'+(best?'<p class="small muted" style="margin:0">これまでの最高 '+stars(best.st).replace('class="stars"','class="stars" style="font-size:16px"')+'</p>':'')+introRulesHtml(m)+missionBanner(m)+
       '<label class="small" style="display:flex;gap:8px;align-items:center"><input type="checkbox" data-f="slow"'+(s.slow?' checked':'')+(reduced()?' disabled checked':'')+'> じっくりモード(時間制限なし)</label>'+
       (best?robSkipBar():'')+'<div class="qfoot"><button class="btn" data-act="map">あとにする</button>'+(s.autoDone?'<button class="btn" data-act="mauto" title="テストプレイ:この依頼を解決したことにする(★3・確認問題ぜんぶ正解)">スキップ</button>':'')+'<span class="sp"></span>'+slashIntroHtml(m)+'<button class="btn primary" data-act="mstart">はじめる</button></div></div></div>';
   }
@@ -5139,13 +5142,14 @@ function robBtn(){return '<button class="robbtn hdbtn" data-act="robopen" aria-e
 function robPanel(ctx){
   var t=ui.robTerm&&GMAP[ui.robTerm.toLowerCase()], o='<aside class="robpanel" role="dialog" aria-label="AIロボ レキシーの単語の説明">';
   o+='<div class="robhead">'+robotSvg()+'<div><b>AIロボ レキシー</b><div class="tiny muted">英単語の意味と例文を言います</div></div><button class="btn sm ghost" data-act="robclose" aria-label="閉じる">×</button></div>';
+  /* 2026-12-10 スキップの設定はレキシーの欄のいちばん上(依頼主の依頼) */
+  if(s)o+='<label class="small robskipset"><input type="checkbox" data-f="skipseen"'+(s.skipSeen?' checked':'')+'> <span>ピポッ。<b>解決ずみの町の人の依頼は、話をとばして</b>すぐゲームから始めます(何度も遊ぶとき用)</span></label>';
+  if(s)o+='<label class="small robskipset robauto"><input type="checkbox" data-f="autodone"'+(s.autoDone?' checked':'')+'> <span><b>テストプレイ</b>:依頼の画面の「あとにする」の横に<b>「スキップ」ボタン</b>を出します。押すと、その依頼を解決したことにします(★3・確認問題ぜんぶ正解あつかい。後半を試すとき用)</span></label>';
   if(t){var r=s.wd[t[0]];o+='<div class="tdef"><div class="tterm"><span class="en" style="font-size:19px;color:#1F6E60;margin:0">'+esc(t[0])+'</span><span>('+esc(t[1])+')</span></div><p>'+esc(t[2])+'</p>'+(t[3]?'<p class="tex"><span class="en">'+esc(t[3])+'</span><br>'+esc(t[5]||'')+'</p>':'')+(WEAKMAP[t[0]]?'<p class="small wkhook"><b>あなたの覚え方</b>(TOEICトレーナー・まちがえた回数 最多'+WEAKMAP[t[0]].n+'回):'+esc(WEAKMAP[t[0]].h)+'</p>':'')+'</div>'+
     '<div class="small muted">'+(r?'単語帳の復習:'+(r.box>=3?'覚えた◎':'復習中(正解 '+r.ok+'/'+r.n+')'):'まだ単語フラッシュで答えていない単語です。')+'</div>';}
   else o+='<div class="robsay">ピポッ。わからない英単語はありますか? 英文の中の<span class="term">点線の単語</span>を押すか、下から選んでください。</div>';
   if(ctx.length)o+='<div class="small"><b>この画面に出てくる単語</b></div><div class="tlist">'+termChips(ctx.slice(0,40))+'</div>';
   o+='<label class="small" for="rob-q"><b>単語をさがす</b>(全'+GLOSS.length+'語。英語でも日本語でも)</label><input id="rob-q" class="robq" placeholder="例:invoice、延期" autocomplete="off" value="'+esc(ui.robQ||'')+'"><div class="tlist" id="rob-list">'+termChips(termSearch(ui.robQ))+'</div>';
-  if(s)o+='<label class="small robskipset"><input type="checkbox" data-f="skipseen"'+(s.skipSeen?' checked':'')+'> <span>ピポッ。<b>解決ずみの町の人の依頼は、話をとばして</b>すぐゲームから始めます(何度も遊ぶとき用)</span></label>';
-  if(s)o+='<label class="small robskipset robauto"><input type="checkbox" data-f="autodone"'+(s.autoDone?' checked':'')+'> <span><b>テストプレイ</b>:依頼の画面の「あとにする」の横に<b>「スキップ」ボタン</b>を出します。押すと、その依頼を解決したことにします(★3・確認問題ぜんぶ正解あつかい。後半を試すとき用)</span></label>';
   o+='<div class="tiny muted">レキシーの説明は、AI(Claude)が前もって書いてゲームに入れたものです(ネットにはつながりません)。</div></aside>';
   return o;
 }
@@ -5866,8 +5870,35 @@ function nbReviewBox(){var N=s.nb||[];
     (noM?' '+LG('意味が空の語('+noM+'語)は出ません(English 版の Notebook で意味を入れられます)。','Words without a meaning ('+noM+') are skipped — type a meaning in the Notebook to include them.'):'')+'</p>'+
     '<button class="btn sm primary" data-act="nbrev"'+(ok.length?'':' disabled')+'>'+LG('単語メモを復習する('+Math.min(15,ok.length)+'語)','Review my Notebook ('+Math.min(15,ok.length)+' words)')+'</button></div>';}
 
+/* 2026-12-10 依頼の最初の画面の短い紹介(読みたくなる一言)。くわしい遊び方は ⓘ の中(introRulesHtml) */
+function introHook(m){var lv=m.lv||{},g=m.g,P,F,L,n,ks;
+  if(g==='slash'&&(P=SPEED[lv.p])){n=P.ch.map(function(c){return c[0];}).join(' ').split(/\s+/).filter(Boolean).length;
+    return LG('📄 '+P.k+'「'+(P.t||P.k)+'」、'+n+'語。黄色く光る所を前から順に追って、一度も戻らずに読みきれるか。読み終えたら、本文を見ずに '+P.qs.length+'問。',
+      '📄 '+P.k+' "'+(P.t||P.k)+'", '+n+' words. Follow the glowing chunks from start to finish: can you get through it without ever looking back? Then '+P.qs.length+' questions, with the text gone.');}
+  if(g==='file'&&(F=FILES[lv.f])){ks=facEnText(F.docs.map(function(d){return d.k+(F.docs.length===1&&d.t?LG('「'+d.t+'」',' "'+d.t+'"'):'');}).join(LG('・',', ')));n=F.qs.length;
+    if(F.docs.length===1&&F.docs.some(function(d){return (d.p||[]).some(function(x){return /\[\[\d+\]\]/.test(x);});}))
+      return LG('📁 '+ks+'。ところどころが空所になっていて、かんじんな所が読めません。前後の流れを手がかりに '+n+'か所を埋めて、書類をよみがえらせよう。',
+        '📁 '+ks+'. Key parts have gone blank, right where it matters. Use the flow of the text to fill in all '+n+' gaps and bring the document back.');
+    return LG('📁 証拠の書類 '+F.docs.length+'通:'+ks+'。このどこかに、事件の答えにつながる一文がかくれています。設問は '+n+'問。答えの根拠になる一文を見つけて、証拠をつかもう。',
+      '📁 '+F.docs.length+' piece'+(F.docs.length>1?'s':'')+' of evidence: '+ks+'. Somewhere in '+(F.docs.length>1?'them':'it')+' is the sentence that cracks the case. '+n+' questions: find the line that proves each answer.');}
+  if(g==='lie'&&(L=LIES[lv.L]))return LG('⚖️ '+L.sp.n+' の供述に、うそが '+lieN(L)+'つまざっています。証拠の書類とくらべて食いちがいを突きとめ、「異議あり!」と言えるか。',
+      '⚖️ '+L.sp.n+'\'s statement hides '+lieN(L)+' lie'+(lieN(L)>1?'s':'')+'. Check it against the evidence, pin down the contradiction, and call "Objection!"');
+  if(g==='p5'&&P5SETS[lv.set]){n=Math.min(lv.n||999,P5SETS[lv.set].length);
+    return LG('✏️ 書類の空所が '+n+'か所。空所の前後だけを見て、ぱっと見抜けるか。本番の Part 5 と同じペースの勝負です。',
+      '✏️ '+n+' blanks in the paperwork. Can you spot each answer from just the words around the blank? Same pace as the real Part 5.');}
+  if(g==='flash')return LG('🃏 この依頼のカギになる単語が '+(lv.n||10)+'語。見た瞬間に意味が浮かぶか。まちがえた語は、単語帳があとで出してくれます。',
+      '🃏 '+(lv.n||10)+' key words for this case. Does the meaning come to you the moment you see each one? Any you miss come back later in your word book.');
+  if(g==='pair')return LG('🎭 本文の言葉は、選択肢では別の言い方に変装して出てきます。同じ意味の組を見破って、つなげよう。',
+      '🎭 Words in the text show up in the answer choices in disguise. See through each disguise and match the pairs.');
+  if(g==='hunt')return LG('🔎 書類の中に、答えがかくれています。全部は読まずに、問いのキーワードを手がかりにすばやく見つけ出そう。',
+      '🔎 The answers are hiding in the document. Don\'t read it all: use the key words in each question to track them down fast.');
+  if(g==='chat')return LG('📱 速水のスマホに、次々とメッセージが届きます。だれが何を言ったかを追いながら、返事も自分で選ぼう。',
+      '📱 Messages keep arriving on Hayami\'s phone. Keep track of who said what, and choose the replies yourself.');
+  return GAMES[g]?GAMES[g].d:'';}
+function introRulesHtml(m){return '<div class="ihook"><p>'+esc(introHook(m))+'</p><button class="ibtn" data-act="rules" aria-expanded="'+!!ui.rules+'" title="'+LG('遊び方','How to play')+'">ⓘ <span>'+LG('遊び方','How to play')+'</span></button></div>'+
+  (ui.rules?'<div class="irules"><p class="small muted" style="margin:0">'+esc(GAMES[m.g].d)+'</p>'+rulesHtml(m.g,m.lv)+'</div>':'');}
 /* テスト用の入口(自動テストから使う) */
-window.__toeic={
+window.__toeic={introHook:function(m){return introHook(m);},
   helpBody:function(){return helpBody();},
   get s(){return s;}, ui:function(){return ui;}, LECT:LECT, IC:IC, EVENTS:EVENTS, officeIso:function(){return officeIso();}, GAMES:GAMES, MISSIONS:MISSIONS, MISSION:MISSION, QS:QS, QLIST:QLIST, CHAPTERS:CHAPTERS, RANKS:RANKS, CAST:CAST, WORDS:WORDS, WMAP:WMAP, GLOSS:GLOSS, GMAP:GMAP,
   H:{P5SETS:P5SETS,SPEED:SPEED,HUNT:HUNT,PAIRS:PAIRS,FILES:FILES,huntRows:huntRows,fileTarget:fileTarget,fileWords:fileWords,docWords:docWords,estR:estR,facEn:facEn,TOWN_BLD:TOWN_BLD,HOME:HOME,FURN:FURN},
