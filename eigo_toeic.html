@@ -721,6 +721,10 @@ details.hmore[open]>summary{margin-bottom:8px}
 @media (max-width:900px){.liegrid .cright{order:-1}}
 .lie-exl{margin:8px 0 0;padding-left:20px}.lie-exl li{margin:3px 0}
 .sdarc{display:flex;gap:10px;align-items:flex-start;margin-top:10px}.sdarc .portrait{width:44px;height:44px;flex:none}.sdarc ol{margin:4px 0 0;padding-left:20px}.sideban{border-color:#2E8B57}
+.slpre{display:flex;flex-wrap:wrap;gap:10px;align-items:center}.slpre .spd{margin-top:0}
+.dstreak{display:flex;gap:10px;flex-wrap:wrap}.dstreak>div{border:1px solid var(--line2);border-radius:8px;padding:6px 14px;background:var(--bg2);display:flex;align-items:baseline;gap:4px}.dstreak b{font-size:26px;color:var(--orange)}.dstreak span{font-size:12px;color:var(--sub)}
+.dcal{display:flex;gap:4px;flex-wrap:wrap;margin:6px 0}.dcal span{display:flex;flex-direction:column;align-items:center;gap:2px;width:30px}.dcal i{display:block;width:18px;height:18px;border-radius:50%;border:2px solid var(--line2);background:#fff}.dcal span.on i{background:var(--orange);border-color:var(--orange)}.dcal span.today i{box-shadow:0 0 0 2px rgba(0,94,173,.35)}.dcal b{font-size:10px;color:var(--sub);font-weight:600}
+.dlist{display:flex;flex-direction:column;gap:8px;margin-top:6px}.ditem{display:flex;gap:10px;align-items:center;border:1px solid var(--line2);border-radius:8px;padding:8px 12px;background:#fff}.ditem>div{flex:1}.ditem.done{background:var(--greenbg);border-color:#A8D5B8}.dno{flex:none;width:28px;height:28px;border-radius:50%;display:flex;align-items:center;justify-content:center;font-weight:800;background:var(--blue);color:#fff}.ditem.done .dno{background:var(--green)}
 </style>
 </head>
 <body>
@@ -4486,7 +4490,7 @@ function renderMap(){
     lect=lectHtml({ch:CH[L.ch],deck:LECT[L.ch],i:L.i,who:LECT_WHO,whoN:'フィンチ所長',last:tm?'<button class="btn sm" data-act="mis" data-v="'+tm.id+'">この分野の依頼を受ける</button>':''});}
   var b='';
   if(ui.paused)b+='<button class="abtn org" data-act="resume">▶ 再開:'+esc(pausedLabel())+'</button>';
-  b+=evAdvBtn()+bossAdvBtn()+fxAdvBtn();
+  b+=dailyAdvBtn()+evAdvBtn()+bossAdvBtn()+fxAdvBtn();
   if(s.rank>=5)b+='<button class="abtn red" data-act="final">TOEIC模試に挑む'+(s.cleared?'(合格ずみ)':'')+'</button>';
   if(s.rank>=6&&bossDoneId('x6'))b+='<button class="abtn red" data-act="final9">TOEIC模試 900に挑む'+(s.cleared9?'(合格ずみ)':'')+'</button>';
   if(wd.length)b+='<button class="abtn org" data-act="wdue">単語の復習 '+wd.length+'語</button>';
@@ -4811,7 +4815,7 @@ function renderMission(){
     var best=s.ms[m.id];
     return o+'<div class="casewrap">'+clientPanel(m)+'<div class="qcard"><h3 style="color:var(--blue)">'+(m.boss?'⚔ 中ボス事件':'事件ファイル No.'+caseNo(m))+':'+esc(GAMES[m.g].n)+'</h3><p class="small muted" style="margin:0">'+esc(GAMES[m.g].d)+(best?' ・ これまでの最高 '+stars(best.st).replace('class="stars"','class="stars" style="font-size:16px"'):'')+'</p>'+rulesHtml(m.g,m.lv)+missionBanner(m)+
       '<label class="small" style="display:flex;gap:8px;align-items:center"><input type="checkbox" data-f="slow"'+(s.slow?' checked':'')+(reduced()?' disabled checked':'')+'> じっくりモード(時間制限なし)</label>'+
-      (best?robSkipBar():'')+'<div class="qfoot"><button class="btn" data-act="map">あとにする</button>'+(s.autoDone?'<button class="btn" data-act="mauto" title="テストプレイ:この依頼を解決したことにする(★3・確認問題ぜんぶ正解)">スキップ</button>':'')+'<span class="sp"></span><button class="btn primary" data-act="mstart">はじめる</button></div></div></div>';
+      (best?robSkipBar():'')+'<div class="qfoot"><button class="btn" data-act="map">あとにする</button>'+(s.autoDone?'<button class="btn" data-act="mauto" title="テストプレイ:この依頼を解決したことにする(★3・確認問題ぜんぶ正解)">スキップ</button>':'')+'<span class="sp"></span>'+slashIntroHtml(m)+'<button class="btn primary" data-act="mstart">はじめる</button></div></div></div>';
   }
   if(ms.ph==='game')return o+gameScreen(ms.g,m,'m');
   if(ms.ph==='quiz'){
@@ -4838,7 +4842,7 @@ function gameScreen(gs,m,from){
   if(gs.end){
     var e=gs.end;
     o+=(m.g==='file'||m.g==='chat'||m.g==='lie'?'':fbHtml(gs))+'<div class="pop" style="text-align:center;display:flex;flex-direction:column;gap:8px;align-items:center;padding:8px 0"><div class="big1">'+(e.stars?(from==='w'?'ドリル完了!':'事件解決!'):'失敗……')+'</div>'+stars(e.stars)+'<div class="small">'+e.lines.map(esc).join('<br>')+'</div><div class="small muted">点数 '+e.score+(from==='l'&&s.hi[m.id]?' ・ ハイスコア '+s.hi[m.id]:'')+'</div>';
-    if(from==='m')o+='<div class="gbtns">'+(e.stars?'<button class="btn" data-act="mretry">もう一度(★をねらう)</button><button class="btn primary" data-act="mquiz">'+(m.qs.length?'確認問題へ':'まとめへ')+'</button>':'<button class="btn" data-act="map">いったんやめる</button><button class="btn primary" data-act="mretry">もう一度</button>')+'</div>';
+    if(from==='d')o+=dailyEndBtns();else if(from==='m')o+='<div class="gbtns">'+(e.stars?'<button class="btn" data-act="mretry">もう一度(★をねらう)</button><button class="btn primary" data-act="mquiz">'+(m.qs.length?'確認問題へ':'まとめへ')+'</button>':'<button class="btn" data-act="map">いったんやめる</button><button class="btn primary" data-act="mretry">もう一度</button>')+'</div>';
     else if(from==='w')o+='<div class="gbtns"><button class="btn" data-act="words">単語帳にもどる</button>'+(m.g==='p5'?'<button class="btn primary" data-act="qdrill" data-v="'+m.lv.set+'">もう10問</button>':m.g==='pair'?'<button class="btn primary" data-act="pdrill" data-v="'+m.lv.set+'">もう一度(別の組)</button>':'')+((!m.g||m.g==='flash')&&wDue().length?'<button class="btn primary" data-act="wdue">復習の単語をもう一度</button>':'')+'</div>';
     else o+='<div class="gbtns"><button class="btn" data-act="lab">ラボにもどる</button><button class="btn primary" data-act="labgo" data-v="'+m.id+'">もう一度</button></div>';
     o+='</div>'+(G.endx?G.endx(gs):'');
@@ -5032,7 +5036,7 @@ function wkBox(){var n=WEAK.filter(function(x){return WMAP[x[0]];}).length;retur
 function startQDrill(set){var M=P5VOCAB.filter(function(x){return x.id===set;})[0];if(!M||!P5SETS[set])return;ui.wd={m:{who:'leo',t:M.n,g:'p5',lv:{set:set,sec:20,n:10}},g:null};ui.wd.g=GAMES.p5.init(JSON.parse(JSON.stringify(ui.wd.m.lv)));ui.view='wdrill';ui.rules=false;render();window.scrollTo(0,0);}
 function startPDrill(set){var M=PVOCAB.filter(function(x){return x.id===set;})[0];if(!M||!PAIRS[set])return;ui.wd={m:{who:'leo',t:M.n,g:'pair',lv:{set:set,sec:45,n:3}},g:null};ui.wd.g=GAMES.pair.init(JSON.parse(JSON.stringify(ui.wd.m.lv)));ui.view='wdrill';ui.rules=false;render();window.scrollTo(0,0);}
 function startWDrill(list,title){if(!list.length)return;ui.wd={m:{who:'leo',t:title,g:'flash',lv:{list:list,sec:9,mode:'mix'}},g:null};ui.wd.g=GAMES.flash.init(JSON.parse(JSON.stringify(ui.wd.m.lv)));ui.view='wdrill';ui.rules=false;render();window.scrollTo(0,0);}
-function renderWDrill(){return topBar()+gameScreen(ui.wd.g,ui.wd.m,'w');}
+function renderWDrill(){return topBar()+gameScreen(ui.wd.g,ui.wd.m,ui.wd.daily?'d':'w');}
 function renderLab(){
   var o=topBar()+'<div class="wide"><h2 style="color:var(--blue);font-size:20px">練習ラボ</h2><p class="small muted" style="margin:0">終えた依頼のゲームを、何度でも遊べます。速読はじっくりモードにすると、自分のペースで読んで wpm を測れます。★が前より増えると、ふえた★の分だけ経験値(1つ10)が入ります。</p>';
   CHAPTERS.forEach(function(c){
@@ -5054,10 +5058,10 @@ function helpBody(){
   '<h4>どんなゲーム?</h4><p>町工場(町田製作所)の海外営業の見習い・速水 探(はやみ さぐる)になって、アメリカの港町ハーバーヒルの「フィンチ探偵事務所」に弟子入りします。町の人の依頼を、英語の書類(メール・お知らせ・広告・記事・予定表)を「証拠」として読んで解きます。中身は TOEIC L&R のリーディング(Part 5・6・7)そのもので、目標は TOEIC 860点です。長文を速く読むための速読と、単語・熟語の復習に力を入れています。</p>'+
   '<h4>メイン画面</h4><p>「下町の地図」(ハーバーヒル)と「フィンチ探偵事務所(オフィス)」をタブで切りかえます。地図で「!」の出ている人を押すと依頼を受けます。オフィスでは、フィンチ所長を押すと講義、AIロボのレキシーを押すと単語の説明。右上はフィンチ所長のアドバイス(中ボス事件・単語の復習・定期点検・模擬試験のボタンもここ)。タブの「🧩 推理ボード」で、集めた手がかりと謎を確かめられます。<b>備品をそろえると、オフィスでイベントが起き、ふだんの依頼とは別の「★特別依頼」が来ます</b>。</p>'+
   '<h4>1日の流れ</h4><ul><li>依頼人の話と遊び方を読んで、ミニゲームに挑みます。うまくいくと★1〜3。★0は失敗(何度でもやり直せます)。</li><li>ゲームのあとは「本番ではこう出る」確認問題(Part 5・Part 7 形式の4択・2問)。答えると、選択肢ごとの解説とフィンチ所長のひとことが出ます。</li><li>最後に要点カードが手に入り、経験値と報酬(ドル)がもらえます。依頼1件で1日進みます。</li></ul>'+
-  '<h4>ミニゲーム</h4><ul><li><b>単語フラッシュ</b>:英単語を見て意味を(または意味を見て英語を)4つから選ぶ。答えた単語は単語帳に入り、間をあけて復習に出ます。</li><li><b>スラッシュ速読</b>:英文が意味のかたまりごとに光って進み、読み終えた所はぼやけて戻れません(返り読みを防ぐ)。速さは1分あたりの語数(wpm)で、100から160まで上がります。最後に「前から順に読む訳」が出ます。じっくりモードでは自分のペースで読み、自分の wpm を測れます。</li><li><b>Part 5 ラッシュ</b>:短い文の空所に入る語を、1問20秒で選ぶ(品詞・時制・態・代名詞・接続詞・関係詞・準動詞・句動詞・コロケーション)。</li><li><b>証拠さがし</b>:時刻表・チラシ・請求書・予約表から、問いの答えになる所をすばやく見つけて押す(スキャニング)。</li><li><b>言いかえペア</b>:本文の言葉と、選択肢の言いかえ(put off=postpone など)をつなぐ。</li><li><b>スマホのやりとり</b>:速水のスマホに、依頼主・協力者・あやしい人物からのメッセージが LINE のように届きます。ところどころで速水の返信を選び、終わると TOEIC の形の問題(意図・詳細・推測・次に何をするか)。</li><li><b>供述の矛盾さがし</b>:証人や容疑者の供述書を、証拠の書類(記録簿・予定表・メールの記録)と照らし合わせて、うその発言を見つけます。うそだと思う発言を選んでから、食いちがう書類の所を押すと「異議あり!」(Part 7 のクロス・NOT・事実の照合の読み方)。</li><li><b>事件ファイル</b>:Part 6(長文の穴埋め)と Part 7(1つ〜3つの文書)を、本番と同じ形の設問で解く。答えると、根拠の文が黄色く「証拠」として光ります。目標時間(1分150語で読み、1問15秒で解くペース)より速く、全問正解で★3。</li></ul>'+
+  '<h4>ミニゲーム</h4><ul><li><b>単語フラッシュ</b>:英単語を見て意味を(または意味を見て英語を)4つから選ぶ。答えた単語は単語帳に入り、間をあけて復習に出ます。</li><li><b>スラッシュ速読</b>:依頼の最初の画面の「はじめる」の左で速さ(5段階のアンテナ)を選ぶと、「はじめる」ですぐ読みはじめます。英文が意味のかたまりごとに光って進み、読み終えた所はぼやけて戻れません(返り読みを防ぐ)。速さは1分あたりの語数(wpm)で、100から160まで上がります。最後に「前から順に読む訳」が出ます。じっくりモードでは自分のペースで読み、自分の wpm を測れます。</li><li><b>Part 5 ラッシュ</b>:短い文の空所に入る語を、1問20秒で選ぶ(品詞・時制・態・代名詞・接続詞・関係詞・準動詞・句動詞・コロケーション)。</li><li><b>証拠さがし</b>:時刻表・チラシ・請求書・予約表から、問いの答えになる所をすばやく見つけて押す(スキャニング)。</li><li><b>言いかえペア</b>:本文の言葉と、選択肢の言いかえ(put off=postpone など)をつなぐ。</li><li><b>スマホのやりとり</b>:速水のスマホに、依頼主・協力者・あやしい人物からのメッセージが LINE のように届きます。ところどころで速水の返信を選び、終わると TOEIC の形の問題(意図・詳細・推測・次に何をするか)。</li><li><b>供述の矛盾さがし</b>:証人や容疑者の供述書を、証拠の書類(記録簿・予定表・メールの記録)と照らし合わせて、うその発言を見つけます。うそだと思う発言を選んでから、食いちがう書類の所を押すと「異議あり!」(Part 7 のクロス・NOT・事実の照合の読み方)。</li><li><b>事件ファイル</b>:Part 6(長文の穴埋め)と Part 7(1つ〜3つの文書)を、本番と同じ形の設問で解く。答えると、根拠の文が黄色く「証拠」として光ります。目標時間(1分150語で読み、1問15秒で解くペース)より速く、全問正解で★3。</li></ul>'+
   '<h4>ステージ・手がかり・中ボス事件</h4><p>ランクごとに「ステージ」があり、それぞれに謎が1つあります(2箱はどこで消えたのか?など)。町の人の依頼を解くと<b>手がかり</b>が手に入り、推理ボードに集まります。🔑の<b>カギの手がかり</b>(地図の依頼に🔑の印)がそろうと、地図に<b>⚔ 中ボス事件</b>が現れます。全部の依頼を片づける必要はありません。中ボス事件は、複数の書類を読む問題と、集めた手がかりを使う「推理」の問い、少し難しい確認問題で、ゲーム★2以上・確認問題7割以上で合格すると、次のランクへ進みます(落ちたら、依頼か定期点検を1件こなしてから受け直し)。</p><p>見習い探偵(450点)→探偵助手(550点)→調査員(650点)→探偵(730点)→敏腕探偵(800点)→名探偵(860点)。名探偵になると「TOEIC模試」(40問・時間つき。35問以上・時間内で合格)。合格すると<b>900点の章</b>(伝説の探偵)がはじまり、上級の文法・読解の依頼と中ボス事件「ウォーターフロントの入札」のあと、「TOEIC模試 900」(40問・37問以上・時間内)に挑めます。合格すると<b>最終章「あの契約書をもう一度」</b>:2年前に速水が読みちがえた英語の契約書を読み直し、同じ相手から届いた更新の案のわなを見つけます(契約書の読解の依頼4件と、最後の事件)。結果には、正答率からのおおまかなリーディングの推定スコアが出ます(公式の換算ではありません)。</p>'+
   '<h4>サイドストーリー</h4><p>本編の謎とは別に、町の人の小さな物語が3つあります(<b>レオの奨学金・ドッティのフードトラック・ノラの決断</b>、各3話)。地図に📘の印で出て、1話ずつ順番に進みます(ランクが上がると次の話が出ます)。手がかりはありませんが、募集要項・作文・お知らせ・求人・採用通知・チャットなど、Part 6・7 によく出る文書が読めます。最後の話を解くと、ストーリーの場面が見られます。推理ボードで進み具合を確かめられます。</p>'+
-  '<h4>勉強の道具</h4><ul><li><b>単語帳</b>:TOEIC によく出る単語・熟語(約540語。上級語彙・900点の語彙の場面もある)を、レベルと場面ごとに例文つきで。今日の復習と、20語のドリル。</li><li><b>定期点検</b>:前に答えた確認問題が、間をあけて出てきます(正解するたびに 1→2→4→8→16→32日後)。</li><li><b>要点ノート</b>:集めた要点カードと「よく間違える問題」。</li><li><b>練習ラボ</b>:終えた依頼のゲームを何度でも。</li><li><b>腕だめし</b>:10問・20問・40問の模擬試験と、<b>本番サイズの模試</b>(100問・75分。Part 5 30問・Part 6 16問・Part 7 54問。75分で自動で終わり、Part ごとにかかった時間と、Part 7 に入ったときの残り時間がわかる)。</li><li><b>設問の型のドリル</b>:NOT問題・文の挿入・品詞など、同じ型の問題だけを10問。答えるとすぐ正解と根拠が出ます。</li><li><b>これまでの成績</b>:読む速さ(wpm)の記録のグラフ・覚えた単語の数・模試の推定スコア・<b>設問の型ごとの正答率</b>(弱い順。型ごとのドリルへ)・本番サイズの模試の記録。</li></ul>'+
+  '<h4>勉強の道具</h4><ul><li><b>📅 今日の10分メニュー</b>:単語の復習10語・Part 5 を10問・速読1本の3つ(合わせて約10分)。本当の日付で数え、3つ終えると「連続◯日」がのびます。アドバイスの欄の📅から。</li><li><b>単語帳</b>:TOEIC によく出る単語・熟語(約540語。上級語彙・900点の語彙の場面もある)を、レベルと場面ごとに例文つきで。今日の復習と、20語のドリル。</li><li><b>定期点検</b>:前に答えた確認問題が、間をあけて出てきます(正解するたびに 1→2→4→8→16→32日後)。</li><li><b>要点ノート</b>:集めた要点カードと「よく間違える問題」。</li><li><b>練習ラボ</b>:終えた依頼のゲームを何度でも。</li><li><b>腕だめし</b>:10問・20問・40問の模擬試験と、<b>本番サイズの模試</b>(100問・75分。Part 5 30問・Part 6 16問・Part 7 54問。75分で自動で終わり、Part ごとにかかった時間と、Part 7 に入ったときの残り時間がわかる)。</li><li><b>設問の型のドリル</b>:NOT問題・文の挿入・品詞など、同じ型の問題だけを10問。答えるとすぐ正解と根拠が出ます。</li><li><b>これまでの成績</b>:読む速さ(wpm)の記録のグラフ・覚えた単語の数・模試の推定スコア・<b>設問の型ごとの正答率</b>(弱い順。型ごとのドリルへ)・本番サイズの模試の記録。</li></ul>'+
   '<h4>AIロボ「レキシー」</h4><p>英文の中の点線の単語を押すと、レキシーが意味と例文を言います(設定で点線を消すこともできます)。説明は、AI(Claude)が前もって書いてゲームに入れたものです(ネットにはつながりません)。TOEIC模試の最中はお休みです。</p>'+
   '<p class="tiny muted">英文・問題は、すべてこのゲームのために書いたものです(実際の試験問題ではありません)。TOEIC は ETS の登録商標です。このゲームは ETS および国際ビジネスコミュニケーション協会とは関係ありません。登場する町・会社・人物はすべて架空です。</p></div>';
 }
@@ -5161,6 +5165,7 @@ function render(){
   else if(v==='examset')h=renderExamSetup();
   else if(v==='exam')h=renderExam();
   else if(v==='full')h=renderFull();
+  else if(v==='daily')h=renderDaily();
   else if(v==='board')h=hubPage(renderBoard());
   else if(v==='note')h=hubPage(renderNote());
   else if(v==='words')h=hubPage(renderWords());
@@ -5201,6 +5206,7 @@ function afterGame(){
     if(ui.view==='labp'){var id=ui.lab.id,r=s.ms[id];if(gs.end.score>(s.hi[id]||0))s.hi[id]=gs.end.score;
       if(r&&gs.end.stars>r.st){var add=Math.round((gs.end.stars-r.st)*10*perkExp());s.exp+=add;r.st=gs.end.stars;toast('★が増えた! 経験値 +'+add);}
       save();}
+    if(ui.view==='wdrill'&&ui.wd&&ui.wd.daily)dailyDone(ui.wd.daily);
     if(ui.view==='wdrill'){var ad=Math.round(gs.ok*1*perkExp());if(ad){s.exp+=ad;toast('単語ドリル 経験値 +'+ad);}save();}
   }
   render();
@@ -5258,7 +5264,7 @@ document.addEventListener('click',function(e){
     case 'mis':{var m0=MISSION[v];if(!m0)return;if(!leave()||!dropPaused())return;startMission(v);window.scrollTo(0,0);break;}
     case 'mauto':{var msA=ui.ms;if(!msA||!s.autoDone)return;autoMission(msA.id);render();window.scrollTo(0,0);break;}
     case 'mskip':{var ms0=ui.ms;if(!ms0)return;ms0.skip=1;ms0.ph='game';ui.rules=false;ms0.g=newGameState(MISSION[ms0.id]);render();window.scrollTo(0,0);break;}
-    case 'mstart':{var ms=ui.ms;ms.ph='game';ui.rules=false;ms.g=newGameState(MISSION[ms.id]);render();window.scrollTo(0,0);break;}
+    case 'mstart':{var ms=ui.ms;ms.ph='game';ui.rules=false;ms.g=newGameState(MISSION[ms.id]);slashGo(ms);render();window.scrollTo(0,0);break;}
     case 'mretry':{var ms2=ui.ms;ms2.ph='game';ms2.g=newGameState(MISSION[ms2.id]);render();window.scrollTo(0,0);break;}
     case 'mquiz':{var ms3=ui.ms,m3=MISSION[ms3.id];ms3.gst=ms3.g.end.stars;ui.storyOpen=false;
       if(m3.qs.length){ms3.ph='quiz';ms3.qi=0;ms3.st=newQState(m3.qs[0].id,'ans');ui.focus='.qcard .qtext';}else{finishMission();}
@@ -5298,6 +5304,7 @@ document.addEventListener('change',function(e){
   if(f==='slow'){if(!s)return;s.slow=!!el.checked;save();render();return;}
   if(f==='autodone'){if(!s)return;s.autoDone=!!el.checked;save();toast(s.autoDone?'テストプレイ:依頼をレキシーに任せられます':'テストプレイをやめました');render();return;}
   if(f==='skipseen'){if(!s)return;s.skipSeen=!!el.checked;save();toast(s.skipSeen?'解決ずみの依頼は、話をとばします':'依頼の話をまた見せます');render();return;}
+  if(f==='mself'){if(ui.ms){ui.ms.self=!!el.checked;render();}return;}   /* 2026-12-10 */
   if(f==='terms'){if(!s)return;s.terms=!!el.checked;save();render();return;}
   if(f==='fpick'){var fg=curGame();if(fg&&fg.pick){fg.pick[el.getAttribute('data-v')]=!!el.checked;var fn=fpickN(fg),fb=document.getElementById('fsend'),fc=document.getElementById('fcopy'),fs=document.getElementById('fsend-n');if(fs)fs.textContent=fn;if(fb)fb.disabled=!fn;if(fc)fc.disabled=!fn;var rw=el.closest('.wrow');if(rw)rw.classList.toggle('pk',!!el.checked);}return;}
   var gs=curGame();if(gs&&!gs.end&&GAMES[gameKey()].change){if(GAMES[gameKey()].change(gs,el))render();}
@@ -5321,6 +5328,7 @@ document.addEventListener('keydown',function(e){if(storyKey(e))return;if(hubKey(
     return;
   }
   if(t&&(t.tagName==='INPUT'||t.tagName==='SELECT'))return;
+  if(ui.view==='mission'&&ui.ms&&ui.ms.ph==='intro'&&MISSION[ui.ms.id].g==='slash'&&!slowMode()&&!ui.ms.self&&(k==='ArrowUp'||k==='ArrowDown')){e.preventDefault();slashSpd(k==='ArrowUp'?'up':'down');render();return;}   /* 2026-12-10 */
   if(ui.view==='mission'&&ui.ms&&ui.ms.ph==='quiz'){
     var st=ui.ms.st;
     if(!st.show&&/^[1-4]$/.test(k)&&st.cut.indexOf(+k-1)<0){st.pick=+k-1;render();}
@@ -5643,6 +5651,9 @@ function fxResume(){var fx=ui.fx;if(!fx)return;if(fx.pauseAt){fx.start+=Date.now
 function fxPausedLabel(){var fx=ui.fx;return fx.mode==='full'?LG('本番サイズの模試の続きへ(','Resume the full-length test (')+Object.keys(fx.ans).length+'/'+fx.items.length+')':LG('型のドリルの続きへ','Resume the type drill');}
 /* 操作(クリックの入口から呼ぶ。扱ったら true) */
 function fxAct(a,v){
+  if(a==='daily'){if(!leave())return true;go('daily');return true;}   /* 2026-12-10 毎日の10分メニュー */
+  if(a==='dgo'){if(!leave()||!dropPaused())return true;dailyStart(v);return true;}
+  if(a==='mspd'){slashSpd(v);render();return true;}   /* 2026-12-10 速読の最初の画面の速さ */
   if(a==='fxfull'){if(!leave()||!dropPaused())return true;fxStart('full',fxBuild());return true;}
   if(a==='fxdrill'){if(!leave()||!dropPaused())return true;fxDrill(v);return true;}
   var fx=ui.fx;if(!/^fx/.test(a)||!fx)return false;
@@ -5781,6 +5792,51 @@ function sideShelf(){var h='<section class="stagebox"><h3>📘 '+LG('サイド�
       return '<li>'+(ok?'✓ '+esc(m.t):open?esc(m.t)+' <span class="muted">'+LG('(地図に出ています)','(on the map)')+'</span>':'<span class="muted">??? '+(prevOK?LG('(Lv'+(CH[m.ch].rank+1)+' から)','(from Lv'+(CH[m.ch].rank+1)+')'):LG('(前の話のあと)','(after the previous episode)'))+'</span>')+'</li>';}).join('')+'</ol></div></div>';});
   return h+'</section>';}
 window.__fx.SIDE=SIDE_ARCS;
+
+/* ---------- 毎日の10分メニュー(2026-12-10 依頼主の依頼)----------
+   本当の日付で数える。今日の3つ:①単語の復習10語 ②Part 5 を10問 ③速読1本。3つ終えると「連続◯日」。s.daily={date,done:{w,p,r},streak,best,last,hist:[日付]} */
+function dStr(d){d=d||new Date();return d.getFullYear()+'-'+('0'+(d.getMonth()+1)).slice(-2)+'-'+('0'+d.getDate()).slice(-2);}
+function dAdd(str,n){var p=str.split('-'),d=new Date(+p[0],+p[1]-1,+p[2]);d.setDate(d.getDate()+n);return dStr(d);}
+function dailyState(){var D=s.daily=s.daily||{streak:0,best:0,last:null,hist:[]};var t=dStr();if(D.date!==t){D.date=t;D.done={};}if(D.last&&D.last!==t&&D.last!==dAdd(t,-1))D.streak=0;return D;}
+var DAILY=[{k:'w',ja:'単語の復習',en:'Word review',dja:'今日の復習の単語(なければ弱点・まだの単語)を10語',den:'10 words: today\'s review words (or weak and new words)',min:2},
+ {k:'p',ja:'Part 5 を10問',en:'10 Part 5 questions',dja:'文法と語彙をまぜた10問(1問20秒)',den:'A mix of grammar and vocabulary (20 seconds each)',min:4},
+ {k:'r',ja:'速読1本',en:'One speed read',dja:'スラッシュ速読を1本(解放ずみの文から、日がわり)',den:'One slash-reading passage (changes daily, from unlocked ones)',min:4}];
+function dailyLeft(){var D=dailyState();return DAILY.filter(function(x){return !D.done[x.k];}).length;}
+function dailyWords(){var seen={},o=[];function add(w){if(o.length<10&&WMAP[w]&&!seen[w]){seen[w]=1;o.push(w);}}
+  shuf(wDue()).forEach(add);(typeof wkList==='function'?wkList():[]).slice(0,6).forEach(add);shuf(WORDS.filter(function(w){return !s.wd[w.w]&&w.dk!=='poly';}).map(function(w){return w.w;})).forEach(add);return o;}
+function dailyP5(){var rows=[];Object.keys(P5SETS).forEach(function(set){if(set==='vm1'||/^wk/.test(set))return;P5SETS[set].forEach(function(r){rows.push(r);});});
+  return shuf(rows).slice(0,10).map(function(r){var o=shuf([r[1]].concat(r[2]));return {r:r,opts:o,ai:o.indexOf(r[1])};});}
+function dailySlash(){var L=MISSIONS.filter(function(m){return m.g==='slash'&&unlocked(m.ch);});if(!L.length)L=MISSIONS.filter(function(m){return m.g==='slash';});
+  var n=Math.floor(new Date(dStr()+'T00:00:00').getTime()/864e5);return L[n%L.length];}
+function dailyStart(k){var D=dailyState(),m,g;
+  if(k==='w'){var L=dailyWords();if(!L.length)return;m={who:'leo',t:LG('今日の10分:単語の復習','Today\'s 10 minutes: word review'),g:'flash',lv:{list:L,sec:9,mode:'mix'}};g=GAMES.flash.init(JSON.parse(JSON.stringify(m.lv)));}
+  else if(k==='p'){m={who:'ellis',t:LG('今日の10分:Part 5 を10問','Today\'s 10 minutes: 10 Part 5 questions'),g:'p5',lv:{set:Object.keys(P5SETS)[0],sec:20,n:10}};g=GAMES.p5.init(JSON.parse(JSON.stringify(m.lv)));g.items=dailyP5();}
+  else if(k==='r'){var sm=dailySlash();m={who:sm.who,t:LG('今日の10分:速読「','Today\'s 10 minutes: speed read "')+sm.t+LG('」','"'),g:'slash',lv:JSON.parse(JSON.stringify(sm.lv))};g=GAMES.slash.init(JSON.parse(JSON.stringify(m.lv)));}
+  else return;
+  ui.wd={m:m,g:g,daily:k};ui.view='wdrill';ui.rules=false;render();window.scrollTo(0,0);}
+/* ゲームが終わったら(★0でも、最後までやれば「やった」に数える) */
+function dailyDone(k){var D=dailyState();if(D.done[k])return;D.done[k]=1;
+  if(!dailyLeft()){var t=D.date;D.streak=D.last===dAdd(t,-1)?D.streak+1:D.last===t?D.streak:1;D.last=t;D.best=Math.max(D.best||0,D.streak);D.hist=(D.hist||[]).filter(function(x){return x!==t;}).concat([t]).slice(-120);
+    toast(LG('今日の10分メニュー完了! 連続 '+D.streak+'日','Today\'s 10-minute menu done! '+D.streak+'-day streak'));}
+  save();}
+function dailyEndBtns(){return '<div class="gbtns"><button class="btn primary" data-act="daily">'+LG('今日のメニューへ','Back to today\'s menu')+'</button></div>';}
+function dailyAdvBtn(){if(!s)return '';var n=dailyLeft();return n?'<button class="abtn org" data-act="daily">📅 '+LG('今日の10分メニュー(のこり'+n+')','Today\'s 10-minute menu ('+n+' left)')+'</button>':'<button class="abtn" data-act="daily">📅 '+LG('今日の10分:完了 ・ 連続 '+dailyState().streak+'日','Today\'s 10 minutes: done · '+dailyState().streak+'-day streak')+'</button>';}
+function dailyCal(){var D=dailyState(),t=D.date,o='<div class="dcal" aria-label="'+LG('最近14日','Last 14 days')+'">';for(var i=13;i>=0;i--){var d=dAdd(t,-i),on=(D.hist||[]).indexOf(d)>=0,p=d.split('-');o+='<span class="'+(on?'on':'')+(i===0?' today':'')+'" title="'+d+'"><i></i><b>'+(+p[2])+'</b></span>';}return o+'</div>';}
+function renderDaily(){var D=dailyState(),left=dailyLeft();
+  var o='<div class="result" style="max-width:760px"><div class="qcard"><h3 style="color:var(--blue)">📅 '+LG('今日の10分メニュー','Today\'s 10-minute menu')+' <span class="small muted" style="font-weight:400">'+esc(D.date)+'</span></h3>'+
+    '<div class="dstreak"><div><b>'+(D.last===D.date?D.streak:D.last===dAdd(D.date,-1)?D.streak:0)+'</b><span>'+LG('日 連続','-day streak')+'</span></div><div><b>'+(D.best||0)+'</b><span>'+LG('日 最長','-day best')+'</span></div><div><b>'+((D.hist||[]).length)+'</b><span>'+LG('日 これまで','days in all')+'</span></div></div>'+dailyCal()+
+    '<p class="small muted" style="margin:4px 0">'+LG('毎日少しずつが、いちばん身につく近道。3つ終えると「連続」が1日のびます(本当の日付で数えます。日付が変わると新しいメニュー)。','A little every day is the fastest way to learn. Finish all three to extend your streak (counted by the real date; a new menu every day).')+'</p><div class="dlist">';
+  DAILY.forEach(function(x,i){var done=!!D.done[x.k];o+='<div class="ditem'+(done?' done':'')+'"><span class="dno">'+(done?'✓':(i+1))+'</span><div><b>'+esc(LG(x.ja,x.en))+'</b> <span class="small muted">'+LG('約'+x.min+'分','about '+x.min+' min')+'</span><div class="small muted">'+esc(LG(x.dja,x.den))+'</div></div><button class="btn'+(done?'':' primary')+'" data-act="dgo" data-v="'+x.k+'">'+(done?LG('もう一度','Again'):LG('はじめる','Start'))+'</button></div>';});
+  o+='</div>'+(left?'':'<div class="bossban sideban">🎉 '+LG('今日のメニューは完了! また明日。','Today\'s menu is complete! See you tomorrow.')+'</div>')+
+    '<div class="qfoot"><span class="sp"></span><button class="btn" data-act="map">'+uIco()+LG('町の地図へ','Back to the map')+'</button></div></div></div>';
+  return topBar()+o;}
+/* ---------- スラッシュ速読:依頼の最初の画面で速さを決め、「はじめる」ですぐ読みはじめる(2026-12-10 依頼主の依頼)---------- */
+function slashPre(){var ms=ui.ms,m=MISSION[ms.id];return {lv:m.lv,wsp:ms.spdW||null};}
+function slashSpd(v){var ms=ui.ms;if(!ms)return;var st=slashPre(),old=GAMES.slash.wpm(st),nw;
+  if(v==='up')nw=SPD_LV.filter(function(x){return x>old+.5;})[0];else if(v==='down')nw=SPD_LV.filter(function(x){return x<old-.5;}).pop();else nw=SPD_LV[(+v||0)-1];if(nw)ms.spdW=nw;}
+function slashIntroHtml(m){if(m.g!=='slash'||slowMode())return '';var ms=ui.ms;
+  return '<div class="slpre">'+(ms.self?'':GAMES.slash.spdBar(slashPre()).replace(/data-act="gspd"/g,'data-act="mspd"'))+'<label class="small" style="display:flex;gap:6px;align-items:center"><input type="checkbox" data-f="mself"'+(ms.self?' checked':'')+'> '+LG('自分のペースで読む(wpm を測る)','Read at my own pace (measure my wpm)')+'</label></div>';}
+function slashGo(ms){var m=MISSION[ms.id];if(!m||m.g!=='slash'||!ms.g)return;if(ms.spdW)ms.g.wsp=ms.spdW;if(ms.self)ms.g.self=true;GAMES.slash.act(ms.g,'gstart');}
 
 /* テスト用の入口(自動テストから使う) */
 window.__toeic={
