@@ -444,6 +444,7 @@ details.hmore[open]>summary{margin-bottom:8px}
 .btn svg.kico{width:17px;height:17px;vertical-align:-3px;margin-right:5px}
 .hdbtn.hlang{width:auto!important;min-width:36px;padding:0 8px!important;font-size:13px;font-weight:800;letter-spacing:.04em}
 @media (max-width:900px){.top{padding-right:10px!important}.top .hdbtns{margin-left:auto}}
+@media (max-width:560px){.top.tmain{display:grid;grid-template-columns:minmax(0,1fr) auto;column-gap:8px;row-gap:0;padding-top:6px;padding-bottom:6px}.top.tmain .office{grid-column:1;grid-row:1;font-size:15px;line-height:1.3}.top.tmain .date{grid-column:1;grid-row:2;font-size:12.5px;line-height:1.3;margin-left:0}.top.tmain .hdbtns{grid-column:2;grid-row:1/3}.top.tmain .resume{grid-column:1/-1;justify-self:start}body:has(.advov:not(.min) .abtn[data-act="resume"]) .top.tmain .resume{display:none}}   /* 2026-12-11 スマホのメイン画面(地図・オフィス)では、事務所の名前と日付を2行にして、右のボタンと同じ1段に(前はボタンが2段目に落ち、iPhone 13 で19〜52px はみ出した)。中断中の「▶ 続き」は、アドバイスにも同じボタンがあるときは上のバーに出さない */
 /* 地図の下の欄:日付・ランク・報酬・ヒント */
 /* 地図・オフィスの左下のレベルと経験値(2026-12-06)。報酬とヒントは i を押す/のせると出る */
 .hlv{position:absolute;left:10px;bottom:10px;z-index:4;display:flex;align-items:center;gap:8px;background:rgba(255,255,255,.95);border:1px solid var(--line2);border-radius:6px;padding:5px 8px;box-shadow:0 2px 8px rgba(10,10,10,.12);font-size:13px}
@@ -459,6 +460,8 @@ details.hmore[open]>summary{margin-bottom:8px}
 @media (max-width:900px){.sview>.hlv{display:none}.hlv.mob{display:flex;position:static;align-self:flex-start;margin:6px 8px 0;box-shadow:none}.hlv.mob .hpop{bottom:auto;top:calc(100% + 8px)}}   /* 2026-12-08 スマホでは舞台の下に出す(ロボと重なっていた) */
 @media (min-width:901px){.advov.lft{right:auto;left:10px}.pin.ontop{z-index:7}}   /* 2026-12-11 パソコンで右上のアドバイスが依頼主の「!」にかぶるときだけ、左上へよける(advDodge)。それでもかぶる札はアドバイスの上に */
 @media (max-width:560px){.advov{padding:8px 26px 8px 8px;gap:8px}.advov .portrait{width:36px;height:36px;flex:0 0 36px}.advov p{font-size:13px;line-height:1.5}.advov .abtns{margin-top:6px}}   /* 2026-12-11 スマホではアドバイスを小さめに(iPhone 13 で企業経営理論のメイン画面が9pxはみ出していた) */
+@media (max-width:560px){.advov{display:flow-root}.advov>.portrait{float:left;margin:0 8px 2px 0}.advov .abtns{clear:left;display:grid;grid-template-columns:repeat(auto-fit,minmax(130px,1fr));gap:5px}.advov .abtn{white-space:normal;padding:4px 9px}}   /* 2026-12-11 英語探偵だけ:スマホでは顔の絵を左上に置き、文とボタンを横いっぱいに。ボタンは2列(英語のボタンは長く1つずつ縦に並び、iPhone 13 で最大24pxはみ出した) */
+@media (max-width:560px){.advov.tight{padding-top:6px;padding-bottom:6px}.advov.tight .who{display:none}.advov.tight p{font-size:12.5px;line-height:1.45}.advov.tight .abtn{font-size:11.5px;line-height:1.25}.advov.tight .abtns{gap:4px;margin-top:4px}}   /* 2026-12-11 英語探偵だけ:それでもはみ出すときだけ、アドバイスを詰める(advTight) */
 .hinfo{position:relative;display:inline-flex}
 .hib{width:20px;height:20px;border-radius:50%;border:1.5px solid var(--blue);background:#fff;color:var(--blue);font:inherit;font-weight:900;font-style:italic;font-size:12px;line-height:16px;padding:0;cursor:pointer;font-family:Georgia,serif}
 .hib:hover,.hib:focus-visible{background:var(--blue);color:#fff;outline:none}
@@ -5275,7 +5278,7 @@ function qText(t){var h=esc(t).replace(/_{3,}/g,'<span class="bl" aria-label="bl
 function qKind(q){return (q.doc||q.docs)?'Part 7 style':/_{3,}/.test(q.q)?'Part 5 style':'';}
 function statusBits(){return '';}
 function topBar(){
-  return '<header class="top"><span class="office">Finch Detective Agency</span>'+hubTopBits()+
+  return '<header class="top'+(ui.view===MAIN_VIEW?' tmain':'')+'"><span class="office">Finch Detective Agency</span>'+hubTopBits()+
     (ui.paused&&ui.view!==ui.paused?'<button class="btn sm resume" data-act="resume">▶ '+esc(pausedLabel())+'</button>':'')+
     '<span class="sp"></span><span class="hdbtns">'+langBtn()+homeBtn()+'</span></header>';
 }
@@ -5793,7 +5796,7 @@ function render(){
   if(v==='full'&&ui.fx&&!ui.fx.done&&ui.fx.ph==='test'&&ui.fx.mode==='full'){timerId=setInterval(fxTick,1000);}
   var gs=curGame();
   if(gs&&!gs.end&&GAMES[gameKey()].tick&&!raf){lastT=0;raf=requestAnimationFrame(frame);}
-  fitOffice();
+  fitOffice();advTight();   // 事務所の絵の描き直し(fitOffice の中の render)のあとにも
   if(typeof postRender==='function')postRender();   /* 2026-12-10 ⑨ 表の目印・設問へ/書類へ */
   (function(){var pb=document.getElementById('ph-body'),g=curGame();if(!pb||!g||!g.C)return;var e=pb.querySelector('.ph-row.evnew');if(g.ph==='chat')pb.scrollTop=pb.scrollHeight;else if(e)e.scrollIntoView({block:'nearest'});else if(_pbTop!=null)pb.scrollTop=_pbTop;})();
   if(ui.focus){var el=document.querySelector(ui.focus);if(el){if(!el.hasAttribute('tabindex')&&!/^(BUTTON|INPUT|A|SELECT)$/.test(el.tagName))el.setAttribute('tabindex','-1');el.focus({preventScroll:true});}ui.focus=null;}
@@ -5826,7 +5829,10 @@ function advDodge(){var a=document.querySelector('.swrap>.advov'),sv=document.qu
   var cov=function(){var r=a.getBoundingClientRect();return P.filter(function(e){var q=e.getBoundingClientRect();return q.right>r.left&&q.left<r.right&&q.bottom>r.top&&q.top<r.bottom;});};
   var c0=cov();if(!c0.length)return;a.classList.add('lft');var c1=cov();if(c1.length>=c0.length){a.classList.remove('lft');c1=c0;}
   c1.forEach(function(e){e.classList.add('ontop');});}
-function fitOffice(){if(_fitBusy)return;fitStageH();pinSpread();advDodge();var sv=document.querySelector('.sview');if(!sv||!sv.querySelector('.oact'))return;if(Math.abs(sv.clientWidth-(window.__isoSW||0))>4){_fitBusy=true;try{render();}finally{_fitBusy=false;}}}
+/* 2026-12-11 英語探偵だけ:スマホのメイン画面が、それでも下にはみ出すときだけ、アドバイスを詰める(見出しを出さない・ボタンの字を少し小さく)。
+   定期点検・単語の復習などのボタンが一度に並ぶと、English 版は iPhone 13 で約30pxはみ出したため */
+function advTight(){var a=document.querySelector('.swrap>.advov');if(!a)return;a.classList.remove('tight');if(window.innerWidth>560||a.classList.contains('min'))return;if(document.documentElement.scrollHeight-window.innerHeight>0)a.classList.add('tight');}
+function fitOffice(){if(_fitBusy)return;fitStageH();pinSpread();advDodge();advTight();var sv=document.querySelector('.sview');if(!sv||!sv.querySelector('.oact'))return;if(Math.abs(sv.clientWidth-(window.__isoSW||0))>4){_fitBusy=true;try{render();}finally{_fitBusy=false;}}}
 window.addEventListener('resize',function(){clearTimeout(_fitT);_fitT=setTimeout(fitOffice,150);});
 function gameKey(){if(ui.view==='mission'&&ui.ms)return MISSION[ui.ms.id].g;if(ui.view==='labp'&&ui.lab)return MISSION[ui.lab.id].g;if(ui.view==='wdrill'&&ui.wd)return ui.wd.m.g||'flash';return null;}
 function frame(t){
