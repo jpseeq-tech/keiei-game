@@ -448,6 +448,8 @@ details.hmore[open]>summary{margin-bottom:8px}
 .robskipset{display:flex;gap:8px;align-items:flex-start;background:#EAF6F2;border-radius:6px;padding:6px 8px;margin:6px 0}
 .qdr{margin:8px 0 2px;padding:8px 10px;border:1px solid var(--line2);border-radius:8px;background:#F7FAFD}.qdr .gbtns{margin-top:4px;flex-wrap:wrap}
 @media (max-width:900px){.sview>.hlv{display:none}.hlv.mob{display:flex;position:static;align-self:flex-start;margin:6px 8px 0;box-shadow:none}.hlv.mob .hpop{bottom:auto;top:calc(100% + 8px)}}   /* 2026-12-08 スマホでは舞台の下に出す(ロボと重なっていた) */
+@media (min-width:901px){.advov.lft{right:auto;left:10px}.pin.ontop{z-index:7}}   /* 2026-12-11 パソコンで右上のアドバイスが依頼主の「!」にかぶるときだけ、左上へよける(advDodge)。それでもかぶる札はアドバイスの上に */
+@media (max-width:560px){.advov{padding:8px 26px 8px 8px;gap:8px}.advov .portrait{width:36px;height:36px;flex:0 0 36px}.advov p{font-size:13px;line-height:1.5}.advov .abtns{margin-top:6px}}   /* 2026-12-11 スマホではアドバイスを小さめに(iPhone 13 で企業経営理論のメイン画面が9pxはみ出していた) */
 .hinfo{position:relative;display:inline-flex}
 .hib{width:20px;height:20px;border-radius:50%;border:1.5px solid var(--blue);background:#fff;color:var(--blue);font:inherit;font-weight:900;font-style:italic;font-size:12px;line-height:16px;padding:0;cursor:pointer;font-family:Georgia,serif}
 .hib:hover,.hib:focus-visible{background:var(--blue);color:#fff;outline:none}
@@ -5221,7 +5223,28 @@ function fitStageH(){var sv=document.querySelector('.sview:not(.lv)'),de=documen
   if(window.innerWidth<=900){if(de.style.getPropertyValue('--svH'))de.style.removeProperty('--svH');return;}
   var top=sv.getBoundingClientRect().top+(window.scrollY||0),h=Math.max(300,Math.floor(window.innerHeight-top-16))+'px';
   if(de.style.getPropertyValue('--svH')!==h)de.style.setProperty('--svH',h);}
-function fitOffice(){if(_fitBusy)return;fitStageH();var sv=document.querySelector('.sview');if(!sv||!sv.querySelector('.oact'))return;if(Math.abs(sv.clientWidth-(window.__isoSW||0))>4){_fitBusy=true;try{render();}finally{_fitBusy=false;}}}
+/* 2026-12-11 地図の「!」の札どうしが重ならないよう、描いたあとに実際の位置を測って、重なった札を左右に分ける
+   (上下に少しだけ重なるときは、上の札を少し上へ)。舞台の大きさで重なり方が変わるので、fitOffice のたびに測り直す */
+function pinSpread(){var sv=document.querySelector('.sview:not(.lv)');if(!sv)return;var P=[].slice.call(sv.querySelectorAll('.pin'));if(P.length<2)return;
+  P.forEach(function(e){e.style.marginLeft=e.style.marginTop='';});
+  var S=sv.getBoundingClientRect(),R=P.map(function(e){var r=e.getBoundingClientRect();return {e:e,x:r.left,y:r.top,w:r.width,h:r.height,dx:0,dy:0};}).filter(function(r){return r.w>0;});
+  for(var it=0;it<60;it++){var mv=false;
+    for(var i=0;i<R.length;i++)for(var j=i+1;j<R.length;j++){var a=R[i],b=R[j],ax=a.x+a.dx,bx=b.x+b.dx,ay=a.y+a.dy,by=b.y+b.dy,
+        ox=Math.min(ax+a.w,bx+b.w)-Math.max(ax,bx),oy=Math.min(ay+a.h,by+b.h)-Math.max(ay,by);
+      if(ox<=0.1||oy<=0.1)continue;mv=true;var u=ay<=by?a:b;
+      if(oy<=Math.min(8,ox*0.5)&&u.dy-oy-1.5>=-16&&u.y+u.dy-oy-1.5>=S.top)u.dy-=oy+1.5;   // 上下に少しだけ重なる → 上の札を上へ
+      else{var s=(ox+1.5)/2;if(ax+a.w/2<=bx+b.w/2){a.dx-=s;b.dx+=s;}else{a.dx+=s;b.dx-=s;}}}   // ほかは左右に分ける
+    R.forEach(function(r){r.dx=Math.max(S.left+1-r.x,Math.min(S.right-1-r.w-r.x,r.dx));});   // 舞台の外へは出さない
+    if(!mv)break;}
+  R.forEach(function(r){if(Math.abs(r.dx)>=0.5)r.e.style.marginLeft=r.dx.toFixed(1)+'px';if(Math.abs(r.dy)>=0.5)r.e.style.marginTop=r.dy.toFixed(1)+'px';});}
+/* 2026-12-11 パソコンで、右上の上司のアドバイスが依頼主の「!」にかぶるときだけ、左上へよける(左上のほうがかぶりが少ないときだけ)。
+   それでもかぶる札は、アドバイスの上に出す(.pin.ontop。押せるように) */
+function advDodge(){var a=document.querySelector('.swrap>.advov'),sv=document.querySelector('.sview:not(.lv)');if(!a)return;a.classList.remove('lft');
+  var P=sv?[].slice.call(sv.querySelectorAll('.pin')):[];P.forEach(function(e){e.classList.remove('ontop');});if(window.innerWidth<=900||!P.length)return;
+  var cov=function(){var r=a.getBoundingClientRect();return P.filter(function(e){var q=e.getBoundingClientRect();return q.right>r.left&&q.left<r.right&&q.bottom>r.top&&q.top<r.bottom;});};
+  var c0=cov();if(!c0.length)return;a.classList.add('lft');var c1=cov();if(c1.length>=c0.length){a.classList.remove('lft');c1=c0;}
+  c1.forEach(function(e){e.classList.add('ontop');});}
+function fitOffice(){if(_fitBusy)return;fitStageH();pinSpread();advDodge();var sv=document.querySelector('.sview');if(!sv||!sv.querySelector('.oact'))return;if(Math.abs(sv.clientWidth-(window.__isoSW||0))>4){_fitBusy=true;try{render();}finally{_fitBusy=false;}}}
 window.addEventListener('resize',function(){clearTimeout(_fitT);_fitT=setTimeout(fitOffice,150);});
 function gameKey(){if(ui.view==='mission'&&ui.ms)return MISSION[ui.ms.id].g;if(ui.view==='labp'&&ui.lab)return MISSION[ui.lab.id].g;if(ui.view==='wdrill'&&ui.wd)return ui.wd.m.g||'flash';return null;}
 function frame(t){
