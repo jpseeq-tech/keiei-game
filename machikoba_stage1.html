@@ -3481,7 +3481,10 @@ function rand(a,b){return a+Math.random()*(b-a);}
 function pick(arr){return arr[Math.floor(Math.random()*arr.length)];}
 
 function save(){try{localStorage.setItem(SAVE_KEY,JSON.stringify(s));}catch(e){}}
-function loadSave(){try{var t=localStorage.getItem(SAVE_KEY);return t?JSON.parse(t):null;}catch(e){return null;}}
+function loadSave(){try{var t=localStorage.getItem(SAVE_KEY);if(!t)return null;var o=JSON.parse(t);
+  /* 2026-12-11 中身が空・壊れた記録({} や [] など)で白い画面にならないよう、ゲームの記録の形(月 m・現預金 cash・力 stats)でなければ「記録なし」とする。元の文字は控え(_bad)に残す */
+  if(!o||typeof o!=='object'||Array.isArray(o)||typeof o.m!=='number'||typeof o.cash!=='number'||!o.stats||typeof o.stats!=='object'){try{localStorage.setItem(SAVE_KEY+'_bad',t);}catch(e2){}return null;}
+  return o;}catch(e){return null;}}
 function clearSave(){try{localStorage.removeItem(SAVE_KEY);}catch(e){}}
 
 function cal(m){var t=s.startMonth-1+m;return {y:s.startYear+Math.floor(t/12), mo:t%12+1};}

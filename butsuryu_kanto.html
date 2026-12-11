@@ -96,6 +96,7 @@ header.top{display:flex;align-items:center;gap:14px;min-height:58px;padding:8px 
 .cards{display:grid;grid-template-columns:repeat(auto-fill,minmax(260px,1fr));gap:8px}
 .ncard{border:1px solid var(--line);border-radius:6px;padding:8px 10px;background:#FCFBF7;font-size:13px}.ncard ul{margin:4px 0 0;padding-left:18px}.ncard.lock{color:var(--sub);background:#F2F2F2}
 .ncard.big{font-size:14px;background:var(--orgbg);border-color:#EED6AC}
+.goro{margin:6px 0 2px;padding:6px 10px;background:#FFF8D6;border-left:4px solid #E0A800;border-radius:4px;font-size:12.5px;line-height:1.5}   /* 2026-12-11 カードの覚え方(企業経営理論と同じ) */
 .gain{display:flex;gap:8px;flex-wrap:wrap;margin:8px 0}.gain>div{flex:1;min-width:110px;border:1px solid var(--line);border-radius:6px;padding:6px 10px;font-size:12px;color:var(--sub);background:#fff}.gain b{display:block;font-size:18px;color:var(--ink)}
 .stt{border-collapse:collapse;width:100%;font-size:13px}.stt th,.stt td{border-bottom:1px solid var(--line);padding:5px 6px;text-align:left}
 .robohead{display:flex;gap:10px;align-items:center}.robo-px.big{width:34px;height:52px}
@@ -283,10 +284,10 @@ function robotSvg(cls){return '<svg class="robo-px'+(cls?' '+cls:'')+'" viewBox=
 var MISSIONS=[],MISSION={},QS={},QLIST=[];
 function addMissions(ch,list){list.forEach(function(m){m.ch=ch;MISSIONS.push(m);MISSION[m.id]=m;m.qids=m.qs.map(function(q,i){var id=m.id+'-'+(i+1);q.id=id;q.m=m.id;QS[id]=q;QLIST.push(id);return id;});});}
 var s=null, ui={view:'setup'};
-function defState(){return {v:1,rank:0,exp:0,day:1,ms:{},qs:{},exams:[],promoWait:0,cleared:false,clearDay:null,log:[],lect:{},boss:{},seen:{}};}
+function defState(){return {v:1,srsReal:1,rank:0,exp:0,day:1,ms:{},qs:{},exams:[],promoWait:0,cleared:false,clearDay:null,log:[],lect:{},boss:{},seen:{}};}
 function save(){try{localStorage.setItem(SKEY,JSON.stringify(s));}catch(e){}}
-function loadSave(){try{var j=localStorage.getItem(SKEY);return j?JSON.parse(j):null;}catch(e){return null;}}
-function migrate(o){var d=defState();Object.keys(d).forEach(function(k){if(o[k]==null)o[k]=d[k];});return o;}
+function loadSave(){try{var j=localStorage.getItem(SKEY);if(!j)return null;var o=JSON.parse(j);return o&&typeof o==='object'&&!Array.isArray(o)?o:null;}catch(e){return null;}}   // 2026-12-11 記録の形でなければ記録なし(文字だけの記録で白い画面になっていた)
+function migrate(o){if(!o.srsReal)srsToReal(o);var d=defState();Object.keys(d).forEach(function(k){if(o[k]==null)o[k]=d[k];});return o;}
 function newGame(){s=defState();save();}
 function goTop(){try{location.href='index.html?zone=logi';}catch(e){}}
 
@@ -294,7 +295,7 @@ function goTop(){try{location.href='index.html?zone=logi';}catch(e){}}
 function chOpen(ch){return s&&CH[ch].rank<=s.rank;}
 function openMissions(){return MISSIONS.filter(function(m){return chOpen(m.ch)&&!s.ms[m.id];});}
 function doneMissions(){return MISSIONS.filter(function(m){return s.ms[m.id];});}
-function dueList(){return Object.keys(s.qs).filter(function(id){return s.qs[id].due<=s.day;});}
+function dueList(){var t=rDay();return Object.keys(s.qs).filter(function(id){return s.qs[id].due<=t;});}
 function nextRank(){return RANKS[s.rank+1];}
 function promoReady(){return false;}   // 2026-12-10 昇格審査はやめて、大事な依頼(bossReady)でランクアップ
 function finalReady(){return s.rank===5&&!s.cleared&&MISSIONS.every(function(m){return CH[m.ch].rank!==5||s.ms[m.id];})&&s.promoWait<=0;}
@@ -372,6 +373,10 @@ var PROMO_N=10, PROMO_PASS=7;   // 昇格審査:10問で7問以上
 var FINAL_N=20, FINAL_PASS=15;  // 総合試験(物流部長 → CLO):20問で15問以上
 var SKEY='machikoba_butsuryu_save';
 var SRS=[1,2,4,8,16,32];        // 定期点検までの日数(箱の番号ごと)
+/* 2026-12-11 定期点検(再相談)の日数は本当の日付で数える(英語探偵と同じ。rDay=1970年1月1日からの、この端末の日付での日数)。ゲームの日付 s.day は物語の暦だけに使う */
+function rDay(){var d=new Date();return Math.floor((d.getTime()-d.getTimezoneOffset()*6e4)/864e5);}
+/* 前の記録の点検の日(ゲームの日付)を、本当の日付に直す(あと何日、をそのまま引きつぐ。卒業 1e9 はそのまま) */
+function srsToReal(o){var t=rDay(),d=o.day||0;if(o.qs&&typeof o.qs==='object')Object.keys(o.qs).forEach(function(k){var r=o.qs[k];if(r&&typeof r.due==='number'&&r.due<1e8)r.due=t+Math.max(0,r.due-d);});o.srsReal=1;return o;}
 
 /* ============================================================
    2. 依頼(ミッション)。addMissions(分野, [...])
@@ -1496,7 +1501,7 @@ function renderMap(){ui.tab=ui.tab||'map';var o=tabs();
    (done.length?'<details class="donebox"><summary>解決ずみの依頼('+done.length+')── もう一度遊べます</summary>'+done.map(missionCard).join('')+'</details>':'')+'</aside></div>';}
 
 /* --- 要点ノート・成績・用語 --- */
-function renderNote(){return '<div class="page"><h2>要点ノート</h2><p class="small muted">解決した依頼の要点カードがたまります。</p>'+'<section class="notech"><h3 style="border-color:#3A3A48">⚔ 大事な依頼</h3><div class="cards">'+BOSSES.map(function(b){return s.boss[b.id]?'<div class="ncard"><b>'+esc(b.card.t)+'</b><ul>'+b.card.b.map(function(x){return '<li>'+esc(x)+'</li>';}).join('')+'</ul></div>':'<div class="ncard lock">??? ── Lv'+(b.rank+1)+'の大事な依頼に合格すると読めます</div>';}).join('')+'</div></section>'+CHAPTERS.map(function(c){var ms=MISSIONS.filter(function(m){return m.ch===c.id;});return '<section class="notech"><h3 style="border-color:'+c.col+'">'+esc(c.n)+(chOpen(c.id)?'':' <span class="tiny muted">(Lv'+(c.rank+1)+'で開く)</span>')+'</h3><div class="cards">'+ms.map(function(m){return s.ms[m.id]?'<div class="ncard"><b>'+esc(m.card.t)+'</b><ul>'+m.card.b.map(function(x){return '<li>'+esc(x)+'</li>';}).join('')+'</ul></div>':'<div class="ncard lock">??? ── 依頼「'+(chOpen(c.id)?esc(m.t):'???')+'」を解くと読めます</div>';}).join('')+'</div></section>';}).join('')+'</div>';}
+function renderNote(){return '<div class="page"><h2>要点ノート</h2><p class="small muted">解決した依頼の要点カードがたまります。</p>'+'<section class="notech"><h3 style="border-color:#3A3A48">⚔ 大事な依頼</h3><div class="cards">'+BOSSES.map(function(b){return s.boss[b.id]?'<div class="ncard"><b>'+esc(b.card.t)+'</b><ul>'+b.card.b.map(function(x){return '<li>'+esc(x)+'</li>';}).join('')+'</ul>'+(b.card.m?'<div class="goro"><b>💡 覚え方</b> '+esc(b.card.m)+'</div>':'')+'</div>':'<div class="ncard lock">??? ── Lv'+(b.rank+1)+'の大事な依頼に合格すると読めます</div>';}).join('')+'</div></section>'+CHAPTERS.map(function(c){var ms=MISSIONS.filter(function(m){return m.ch===c.id;});return '<section class="notech"><h3 style="border-color:'+c.col+'">'+esc(c.n)+(chOpen(c.id)?'':' <span class="tiny muted">(Lv'+(c.rank+1)+'で開く)</span>')+'</h3><div class="cards">'+ms.map(function(m){return s.ms[m.id]?'<div class="ncard"><b>'+esc(m.card.t)+'</b><ul>'+m.card.b.map(function(x){return '<li>'+esc(x)+'</li>';}).join('')+'</ul>'+(m.card.m?'<div class="goro"><b>💡 覚え方</b> '+esc(m.card.m)+'</div>':'')+'</div>':'<div class="ncard lock">??? ── 依頼「'+(chOpen(c.id)?esc(m.t):'???')+'」を解くと読めます</div>';}).join('')+'</div></section>';}).join('')+'</div>';}
 function renderStat(){var o='<div class="page"><h2>成績</h2><div class="gain"><div>ランク<b>Lv'+(s.rank+1)+' '+esc(RANKS[s.rank].n)+'</b></div><div>依頼<b>'+doneMissions().length+' / '+MISSIONS.length+'</b></div><div>集めた★<b>'+starsTotal()+' / '+MISSIONS.length*3+'</b></div><div>確認問題の正答率<b>'+accuracy()+'%</b></div></div><h3>分野ごと</h3><table class="stt"><thead><tr><th>分野</th><th>依頼</th><th>★</th><th>正答率</th></tr></thead><tbody>';
   CHAPTERS.forEach(function(c){var ms=MISSIONS.filter(function(m){return m.ch===c.id;}),d=ms.filter(function(m){return s.ms[m.id];}).length,st=ms.reduce(function(a,m){return a+(s.ms[m.id]?s.ms[m.id].st:0);},0),n=0,ok=0;ms.forEach(function(m){m.qids.forEach(function(q){var r=s.qs[q];if(r){n+=r.n;ok+=r.ok;}});});
     o+='<tr><td>'+chTag(c.id)+'</td><td>'+d+' / '+ms.length+'</td><td>'+st+' / '+ms.length*3+'</td><td>'+(n?Math.round(ok/n*100)+'%':'—')+'</td></tr>';});
@@ -1522,12 +1527,12 @@ function renderMission(){var ms=ui.ms,m=MISSION[ms.id],c=CAST[m.who],o='';
     '<div class="gfoot">'+(st.show?'<button class="btn primary" data-act="qnext">'+(ms.qi<m.qs.length-1?'次の問題 ▶':'結果へ ▶')+'</button>':'<button class="btn primary" data-act="qjudge"'+(st.pick==null?' disabled':'')+'>答える</button>')+'</div></div>';return o;}
   if(ms.ph==='result'){var R=ms.result;o+='<div class="mwrap"><div class="mhead">'+chTag(m.ch)+'<h2>'+(R.boss&&!R.boss.pass?'もう一歩:':'依頼完了:')+esc(m.t)+'</h2>'+stars(R.gst)+'</div>'+(R.boss?'<div class="bossban '+(R.boss.pass?'ok':'ng')+'"><b>'+(R.boss.pass?'⚔ 合格!':'⚔ まだ合格ではありません')+'</b> '+(R.boss.pass?(R.boss.up?'「'+esc(RANKS[s.rank].n)+'」に上がりました。':'(合格ずみの依頼のやり直し)'):'ゲーム★2以上、かつ確認問題'+BOSS_PASS_Q+'問以上で合格。依頼か定期点検を1回こなしてから、もう一度挑めます。')+'</div>':'')+'<div class="say">'+face(m.who)+'<div><b>'+esc(c.n)+'</b><p>'+esc(R.boss?(R.boss.pass?m.win:'まだ合格とは言えない。どの幕と、どの問題でつまずいたかを見直して、もう一度来てくれ。要点ノートと講義が役に立つはずだ。'):R.good?thanks(m.who):'ありがとう。次はもっとうまくいくはずだ。要点カードを見直してくれ。')+'</p></div></div>'+
     '<div class="gain"><div>ゲーム<b>'+stars(R.gst)+'</b></div><div>確認問題<b>'+R.ok+' / '+m.qs.length+'</b></div><div>経験値<b>+'+R.exp+'</b></div></div>'+(R.lines&&R.lines.length?'<ul class="small rlines">'+R.lines.map(function(x){return '<li>'+esc(x)+'</li>';}).join('')+'</ul>':'')+(R.rep?'<p class="tiny muted">2回目からの経験値は、★がふえた分だけです。</p>':'')+
-    '<div class="ncard big"><b>要点カード:'+esc(m.card.t)+'</b><ul>'+m.card.b.map(function(x){return '<li>'+esc(x)+'</li>';}).join('')+'</ul></div>'+
+    '<div class="ncard big"><b>要点カード:'+esc(m.card.t)+'</b><ul>'+m.card.b.map(function(x){return '<li>'+esc(x)+'</li>';}).join('')+'</ul>'+(m.card.m?'<div class="goro"><b>💡 覚え方</b> '+esc(m.card.m)+'</div>':'')+'</div>'+
     '<div class="gfoot"><button class="btn primary" data-act="'+(storyPend()?'storynext':ui.rankup?'rankshow':'map')+'">'+(storyPend()||ui.rankup?'つづける ▶':'地図へ ▶')+'</button></div></div>';return o;}
   return o;}
 function thanks(w){return {kuramochi:'よし。現場は数字でしゃべる。いまのきみの数字は、悪くない。',todoroki:'助かったぜ。これで今日も、ちゃんと家に帰れる。',hanaoka:'ありがとうございます! 社内の会議で、そのまま使わせてもらいます。',shiomi:'正確です。数字が合うと、気持ちがいいですね。',tamura:'さすがっす! 現場のみんなにも教えときます!',oono:'ありがとう。冷凍庫の外で計算できて、助かりました。',mori:'ありがとうございます。導入の説明資料に入れます。',hatano:'完璧です。通関士の試験も受けてみたら?',naruse:'ありがとうございます。今日の便に間に合います。',kashiwagi:'ありがとうございます。配車がぐっと楽になります。'}[w]||'ありがとう!';}
 function afterGame(){var ms=ui.ms,m=MISSION[ms.id],gs=ms.gs;ms.gst=gs.end.stars;ms.lines=gs.end.lines;ms.ph='quiz';ms.qi=0;ms.ok=0;ms.st=newQ(m.qids[0]);ui.focus='.chs .ch';render();window.scrollTo(0,0);}
-function recordQ(id,ok){var r=s.qs[id]||{box:0,due:s.day,n:0,ok:0};r.n++;if(ok){r.ok++;r.box=Math.min(SRS.length-1,(r.box||0)+1);}else r.box=0;r.due=s.day+SRS[r.box];s.qs[id]=r;}
+function recordQ(id,ok){var r=s.qs[id]||{box:0,due:rDay(),n:0,ok:0};r.n++;if(ok){r.ok++;r.box=Math.min(SRS.length-1,(r.box||0)+1);}else r.box=0;r.due=rDay()+SRS[r.box];s.qs[id]=r;}   // 2026-12-11 本当の日付で
 function finishMission(){var ms=ui.ms,m=MISSION[ms.id],prev=s.ms[m.id],gst=ms.gst,ok=ms.ok,exp;
   if(!prev)exp=m.boss?gst*30+ok*20:gst*20+ok*15;else exp=Math.max(0,gst-prev.st)*20;
   var bres=null;if(m.boss){var pass=gst>=2&&ok>=BOSS_PASS_Q,first=pass&&!s.boss[m.id];bres={pass:pass,up:false};if(pass){if(first&&STORY_MAP[m.id])ui.storyQ=(ui.storyQ||[]).concat([m.id]);s.boss[m.id]=1;if(first&&s.rank===m.rank&&s.rank<5){s.rank++;ui.rankup=true;bres.up=true;}}}
@@ -1562,7 +1567,7 @@ function helpHtml(){return '<div class="overlay" role="dialog" aria-modal="true"
   '<li><b>大事な依頼とランク</b>:今のランクで開いた分野の依頼を全部片づけると、地図に「⚔ 大事な依頼」が出ます。3幕のゲーム(これまでのミニゲームを続けて解く)と確認問題5問で、ゲーム★2以上・確認問題4問以上なら合格。ランクが上がって新しい分野の依頼が来ます。新人 → 作業リーダー → 主任 → 副センター長 → センター長 → 物流部長。最後に総合試験(20問・15問以上)で物流統括管理者(CLO)。</li>'+
   '<li><b>ストーリー</b>:はじめから・大事な依頼に合格したあと・最後に、物語の場面が出ます(Enter・スペース・→で次へ、Escでスキップ)。地図の画面の「ストーリー」タブで見返せます。</li>'+
   '<li><b>講義</b>:地図の画面の「講義」タブ(または依頼のはじめの画面)で、分野ごとに現場の先輩が図で教えます(3〜4枚。はじめて受けると経験値 +10)。</li>'+
-  '<li><b>定期点検</b>:解いた確認問題が、忘れかけたころにもう一度出ます(正解するたびに間が長くなる)。</li>'+
+  '<li><b>定期点検</b>:解いた確認問題が、忘れかけたころにもう一度出ます(正解するたびに間が長くなる。本当の日付で数えます)。</li>'+
   '<li><b>要点ノート・用語ロボ</b>:解決した依頼の要点カードと、物流の言葉の説明(右上のロボ)。</li>'+
   '<li>記録はこのブラウザに自動で保存されます。右上の家のボタンで、経営ゲームのトップへもどります。</li></ol>'+
   '<p class="tiny muted">登場する会社・人物は架空です。地図は模式図、移動の時間はゲームの目安です。法令・制度は2026年12月時点の内容で、実際の仕事では最新の情報を確かめてください。</p><div class="gfoot"><button class="btn primary" data-act="helpx">とじる</button></div></div></div>';}
@@ -1629,7 +1634,50 @@ document.addEventListener('keydown',function(e){var k=e.key,t=e.target;if(storyK
   if(ui.view==='exam'&&ui.ex&&!ui.ex.done&&/^[1-4]$/.test(k)){act('xpick',String(+k-1));return;}});
 
 /* テスト用 */
-window.__logi={get s(){return s;},STORY:STORY,storyOpen:storyOpen,storySeen:storySeen,BOSSES:BOSSES,bossReady:bossReady,curBoss:curBoss,bossLeft:bossLeft,LECT:LECT,LECT_WHO:LECT_WHO,startLect:startLect,lectDone:lectDone,ui:function(){return ui;},MISSIONS:MISSIONS,MISSION:MISSION,QS:QS,GAMES:GAMES,PLACES:PLACES,CHAPTERS:CHAPTERS,RANKS:RANKS,CALC_GEN:CALC_GEN,GLOSS:GLOSS,
+/* 2026-12-11 精査10:要点カードの「覚え方」(語呂・対比・イメージ)。カードの下に「💡 覚え方」として出す(企業経営理論の運営管理の33枚と同じ形。トップのまとめにも写る) */
+var CARD_M={"n1":"入荷は「ASNで準備 → バースで降ろす → 検品 → 格納・ロケーション登録」。登録してはじめて在庫",
+ "n2":"差異は「写真と記録を残して保留・荷主に連絡」。あいまいなまま在庫にしない",
+ "n3":"荷姿は「ピース → ケース → パレット」。パレットの枚数は割り算を切り上げ。標準はT11(1.1m角)",
+ "h1":"固定=「覚えやすいが空きが出る」、フリー=「よく詰まるがWMSが必須」",
+ "h2":"よく出るA品は「出荷口の近く・ゴールデンゾーン(腰から肩)」。季節で見直す",
+ "h3":"FIFO=「先に入れたら先に出す」、FEFO=「期限の早いものから出す」(食品・医薬品)",
+ "k1":"放射の道路は「東名・中央・関越・東北・常磐・東関東」、環状は内から「首都高・外環・圏央道」",
+ "k2":"湾岸は「近いが高い」、圏央道ぞいは「広くてどこへも出やすい」",
+ "k3":"東京港=コンテナ日本一、成田=貿易額日本一(軽くて高い物)、羽田=国内線中心で都心に近い",
+ "p1":"ピッキングの時間の多くは「歩く時間」。一筆書きで回り、よく出る物は出荷場の近くへ",
+ "p2":"摘み取り=注文ごとに回る(DPS)、種まき=まとめて取って配る(DAS)",
+ "p3":"まとめて取れば「歩く距離が減る」、そのかわり「あとで仕分ける手間と場所」がいる",
+ "s1":"宅配のサイズは「3辺の合計」。大きすぎる箱は「空気を運ぶ」",
+ "s2":"出荷は「ピッキング → 検品 → 梱包 → 送り状 → 仕分け・積み込み」。締め時刻から逆算",
+ "s3":"運賃の重さは「実際の重さと容積重量の大きいほう」。航空は「÷6,000」、路線便は「1㎥=280kg」",
+ "y1":"重い荷だけ=重量勝ち、軽い荷だけ=容積勝ち。組み合わせると両方の上限に近づく",
+ "y2":"ルートは「時間指定の届け先から先に決める」。拘束は原則13時間以内",
+ "y3":"貸切=「1台まるごと」、路線便=「ターミナルで積みかえる小口」、宅配=「1個ずつ」",
+ "z1":"発注点=「1日の出荷×リードタイム+安全在庫」。欠品5%なら安全係数は約1.65",
+ "z2":"定量=「量が決まり、時期が動く」(C品)、定期=「時期が決まり、量が動く」(A品)。ダブルビンは「2つ目の箱で発注」",
+ "z3":"回転率は「出荷÷平均在庫」(高いほどよく動く)、回転日数は「平均在庫÷1日の出荷」(何日分か)",
+ "c1":"物流ABCは「活動ごとに、時間×1分あたりの費用」。1件あたりで比べる",
+ "c2":"KPIは「品質・生産性・コスト」の3つの箱。目標と比べて続けて見る",
+ "c3":"売上高物流コスト比率は「平均およそ5%前後」。内訳は輸送費が半分以上",
+ "l1":"ドライバーのルールは「13・11・4・30」:拘束13時間、休息11時間、連続運転4時間、中断30分",
+ "l2":"数字は「13(最大15)・11(下限9)・9・4・960」と、年3,300時間・月284時間",
+ "l3":"「2023年ガイドライン → 2024年上限960時間・法改正 → 2025年努力義務 → 2026年CLO選任」",
+ "i1":"輸入は「保税地域で待つ → 申告 → 納税 → 許可 → 引き取り」。海はB/L、空はAWB",
+ "i2":"EXW=売り手ラク、DDP=売り手ぜんぶ。FOBとCIFは「船に積んだら危険が移る」(CIFは運賃と保険も売り手)",
+ "i3":"航空=速い・高い・軽くて高価な物、海上=遅い・安い・重くてかさばる物",
+ "d1":"WMS=倉庫、TMS=輸配送。AGV=決まった道を走る、AMR=自分で道を考える",
+ "d2":"自動化の前に「データで見る → KPIを決める → 標準化 → 小さく試す」",
+ "d3":"減った時間=「台数×(前の荷待ち−後の荷待ち)」。拘束時間が減り、回れる件数がふえる",
+ "x1":"共同配送は「まとめて積んで、台数を減らす」。成功のカギは「時間・荷姿・情報をそろえる」",
+ "x2":"ECRSは「やめる → まとめる → 入れかえる → かんたんにする」の順",
+ "x3":"DC=在庫を持つ、TC=通過させる(クロスドック)、PC=加工する。3PL=物流をまるごと請け負う",
+ "B1":"大量入荷は「前日に準備(ASN・バース・人)→ 当日は予約順に降ろし、差異は止めてから格納」",
+ "B2":"セールは「重なりが多ければ種まき・締め時刻はトラックの出発から逆算・検品は梱包の前」",
+ "B3":"災害の前は「積めるだけ運ぶ(積載率)・安全とルールは守る・発注点を上げてBCP」",
+ "B4":"荷主と話すときは「物流ABCで見える化 → 荷待ち・積み方を見直す → 運賃はそのあと」",
+ "B5":"輸入案件は「流れ(外国貨物→許可→ドレージ)・条件(インコタームズ)・自動化は見える化のあと」"};
+Object.keys(CARD_M).forEach(function(id){var m=MISSION[id]||BOSSES.filter(function(b){return b.id===id;})[0];if(m&&m.card&&!m.card.m)m.card.m=CARD_M[id];});
+window.__logi={get s(){return s;},rDay:rDay,srsToReal:srsToReal,migrate:function(o){return migrate(o);},STORY:STORY,storyOpen:storyOpen,storySeen:storySeen,BOSSES:BOSSES,bossReady:bossReady,curBoss:curBoss,bossLeft:bossLeft,LECT:LECT,LECT_WHO:LECT_WHO,startLect:startLect,lectDone:lectDone,ui:function(){return ui;},MISSIONS:MISSIONS,MISSION:MISSION,QS:QS,GAMES:GAMES,PLACES:PLACES,CHAPTERS:CHAPTERS,RANKS:RANKS,CALC_GEN:CALC_GEN,GLOSS:GLOSS,
   newGame:function(){newGame();ui={view:'map',tab:'map'};render();},render:render,act:act,curGame:curGame,openMissions:openMissions,dueList:dueList,promoReady:promoReady,finalReady:finalReady,
   mapSvg:function(){return kantoMap({label:'関東の物流の地図(模式図)'});},topInfo:function(){return {ranks:RANKS.map(function(r){return r.n;}),chapters:CHAPTERS.map(function(c){return {id:c.id,n:c.n,col:c.col,d:c.d,rank:c.rank};}),missions:MISSIONS.length};},travelMin:travelMin,rtBest:rtBest,rtSim:rtSim,pkOpt:pkOpt,pkPt:pkPt,pkLen:pkLen,ldOpt:ldOpt,HOME:HOME,CH:CH,
   answerRight:function(){var st=ui.view==='review'?ui.rv.st:ui.ms.st;st.pick=st.order.indexOf(0);render();},

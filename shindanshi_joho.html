@@ -137,6 +137,7 @@ a.btn{text-decoration:none;display:inline-flex;align-items:center;justify-conten
 .gain>div{background:var(--bg2);border:1px solid var(--line);border-radius:6px;padding:6px 12px;font-size:12px;color:var(--sub);font-weight:700}
 .gain b{display:block;font-size:20px;color:var(--blue)}
 .kcard{border:1px solid var(--sky);border-left:5px solid var(--blue);border-radius:6px;background:#fff;padding:10px 14px}
+.goro{margin:6px 0 2px;padding:6px 10px;background:#FFF8D6;border-left:4px solid #E0A800;border-radius:4px;font-size:13px;line-height:1.5}   /* 2026-12-11 カードの覚え方(企業経営理論と同じ) */
 .kcard h4{margin:0 0 6px;font-size:15px;color:var(--blue)}
 .kcard ul{margin:0;padding-left:1.2em;font-size:14px}
 .kcard li{margin:2px 0}
@@ -498,6 +499,10 @@ table.cm td.g{background:var(--greenbg);font-weight:800}table.cm td.r{background
 .stabs button:hover,.stabs button:focus-visible{color:var(--blue);outline:none;text-decoration:underline}
 .stabs .shint{margin-left:auto;font-size:11px;color:var(--sub);padding:0 4px 6px}
 .sview{position:relative;width:100%;aspect-ratio:5/3}
+/* 2026-12-11 パソコン(幅901px以上)では、地図・オフィスの舞台(縦横5:3)を画面の高さに収める:幅を「使える高さ×5/3」までにして左に寄せる
+   (--svH は fitStageH が舞台の実際の位置から決める)。依頼主の「!」の札などは舞台の中の割合で置くので、ずれない。
+   地図は左に寄せ、右のすきま(薄い灰色)に上司のアドバイスが入る(中央に置くと、アドバイスが地図の右上の依頼主にかぶった) */
+@media (min-width:901px){.sview:not(.lv){width:min(100%,calc(var(--svH,560px)*5/3));margin:0 auto 0 0}.swrap{background:#F3F5F8}}
 .sview>svg{display:block;width:100%;height:100%}
 .sview>svg.pinppl{position:absolute;left:0;top:0;pointer-events:none}
 .sview.lv{aspect-ratio:auto;min-height:0}
@@ -724,6 +729,10 @@ function furnIcon(f){var lab=f.n+'の絵';
   var g=FURN_ICON[f.ic||f.id];if(!g)return '';
   return '<span class="ficon"><svg viewBox="0 0 48 48" role="img" aria-label="'+esc(lab)+'">'+g+'</svg></span>';}
 var SRS=[1,2,4,8,16,32];   // 定期点検(復習)までの日数(箱の番号ごと)
+/* 2026-12-11 定期点検(再相談)の日数は本当の日付で数える(英語探偵と同じ。rDay=1970年1月1日からの、この端末の日付での日数)。ゲームの日付 s.day は物語の暦だけに使う */
+function rDay(){var d=new Date();return Math.floor((d.getTime()-d.getTimezoneOffset()*6e4)/864e5);}
+/* 前の記録の点検の日(ゲームの日付)を、本当の日付に直す(あと何日、をそのまま引きつぐ。卒業 1e9 はそのまま) */
+function srsToReal(o){var t=rDay(),d=o.day||0;if(o.qs&&typeof o.qs==='object')Object.keys(o.qs).forEach(function(k){var r=o.qs[k];if(r&&typeof r.due==='number'&&r.due<1e8)r.due=t+Math.max(0,r.due-d);});o.srsReal=1;return o;}
 
 /* ============================================================
    3. 状態(localStorage に保存)
@@ -742,10 +751,10 @@ function meEnd(id,good){if(!heroOn())return '';var P=good?ME_END.good:ME_END.bad
 function meFin(){return heroOn()?meLine(ME_END.fin,{happy:true}):'';}
 var s=null, ui={view:'title'};
 function save(){if(!s)return;try{localStorage.setItem(SKEY,JSON.stringify(s));}catch(e){}}
-function loadSave(){try{var t=localStorage.getItem(SKEY);return t?JSON.parse(t):null;}catch(e){return null;}}
-function defState(){return {v:1,name:'あなた',look:'m',rank:0,exp:0,fee:0,feeTotal:0,hint:3,day:0,ms:{},qs:{},hi:{},furn:{},exams:[],promoTry:0,promoWait:0,cleared:false,clearDay:null,slow:false,log:[],noteAI:false};}
+function loadSave(){try{var t=localStorage.getItem(SKEY);if(!t)return null;var o=JSON.parse(t);return o&&typeof o==='object'&&!Array.isArray(o)?o:null;}catch(e){return null;}}   // 2026-12-11 記録の形(ふつうのオブジェクト)でなければ記録なし([] や文字だけの記録で保存できなくなるのを防ぐ)
+function defState(){return {v:1,srsReal:1,name:'あなた',look:'m',rank:0,exp:0,fee:0,feeTotal:0,hint:3,day:0,ms:{},qs:{},hi:{},furn:{},exams:[],promoTry:0,promoWait:0,cleared:false,clearDay:null,slow:false,log:[],noteAI:false};}
 function newGame(name,look){s=defState();s.name=name;s.look=look;save();}
-function migrate(o){var d=defState();Object.keys(d).forEach(function(k){if(o[k]==null)o[k]=d[k];});return o;}
+function migrate(o){if(!o.srsReal)srsToReal(o);var d=defState();Object.keys(d).forEach(function(k){if(o[k]==null)o[k]=d[k];});return o;}
 function unlocked(ch){return CH[ch].rank<=s.rank;}
 function myLook(){if(s&&s.look==='hero')return Object.assign({},HERO.o);return s&&s.look==='f'?{fem:true,hs:'bob',hair:'#3a2a20',suit:'#3868b8',shirt:'#f8f8f8',badge:true,glass:true}:{hair:'#282828',hs:'messy',suit:'#3868b8',shirt:'#f8f8f8',badge:true};}
 /* 時間制限をゆるめる「じっくりモード」(動きを減らす設定のときも自動で) */
@@ -759,14 +768,14 @@ function dateStr(d){d=d==null?s.day:d;var w=Math.floor(d/5),m=Math.floor(w/4),y=
 
 /* 確認問題の記録と定期点検(間をあけた復習)。経営法務と同じしくみ */
 function qbox(id){var r=s.qs[id];return r?r.box:-1;}
-function dueList(){var o=[];Object.keys(s.qs).forEach(function(id){var r=s.qs[id];if(QS[id]&&r.due<=s.day)o.push(id);});o.sort(function(a,b){return (s.qs[a].box-s.qs[b].box)||(s.qs[a].due-s.qs[b].due);});return o;}
+function dueList(){var o=[],t=rDay();Object.keys(s.qs).forEach(function(id){var r=s.qs[id];if(QS[id]&&r.due<=t)o.push(id);});o.sort(function(a,b){return (s.qs[a].box-s.qs[b].box)||(s.qs[a].due-s.qs[b].due);});return o;}
 function record(id,ok,mode){
   var r=s.qs[id]||(s.qs[id]={n:0,ok:0,box:0,due:0,last:null});
   r.n++;if(ok)r.ok++;r.last=ok?1:0;
   if(mode==='learn'&&r.n===1){r.box=ok?1:0;}
   else if(ok){if(r.box===SRS.length-1)r.grad=1;r.box=Math.min(r.box+1,SRS.length-1);}
   else{r.box=0;r.grad=0;}
-  r.due=r.grad?1e9:s.day+SRS[r.box];
+  r.due=r.grad?1e9:rDay()+SRS[r.box];
 }
 function perkExp(){return s.furn.books?1.1:1;}
 function perkFee(){return 1+(s.furn.coffee?.1:0)+(s.furn.rack?.2:0);}
@@ -1318,7 +1327,7 @@ function isoRoom(cfg){
   var VW=320,VH=192, sv0=document.querySelector('.sview'), sw=sv0&&sv0.clientWidth>100?sv0.clientWidth:(window.innerWidth>900?Math.max(600,window.innerWidth-400):window.innerWidth-20), PXU=sw/VW, lines='', btns='';
   var L=(cfg.acts||[]).filter(Boolean).map(function(a){var p=P(a.x,a.y,a.z||0),top=a.edge?a.edge==='top':p[1]<VH*.5;return {a:a,top:top,w:oactW(a.label)/PXU};});
   window.__isoSW=sw;   // 2026-12-11 描いたときの舞台の幅。実際の幅とちがえば描き直す(fitOffice)
-  var ADV=window.innerWidth>900?Math.min(VW*.45,(HUB_ADV_W+24)/PXU):0;   // 上の札は、右上の上司のアドバイス(パソコンだけ舞台の中)の下に入れない
+  var wr0=sv0&&sv0.parentNode,band=window.innerWidth>900&&wr0?Math.max(0,wr0.clientWidth-sw):0,ADV=window.innerWidth>900?Math.min(VW*.45,Math.max(0,HUB_ADV_W+24-band)/PXU):0;   // 上の札は、右上の上司のアドバイス(パソコンだけ舞台の中)の下に入れない
   function rowW(tp){return L.filter(function(l){return l.top===tp;}).reduce(function(t,l){return t+l.w+3;},3)+(tp?ADV:0);}
   for(var g2=0;g2<L.length;g2++){var big=null;[true,false].forEach(function(tp){if(big||rowW(tp)<=VW)return;
     var cand=L.filter(function(l){return l.top===tp&&!l.a.edge;}).sort(function(a,b){return b.w-a.w;});
@@ -1576,10 +1585,12 @@ function pastList(ids){var P=typeof PASTQ!=='undefined'?PASTQ:{},L=[];(ids||[]).
 function pastOf(mid){var P=typeof PASTQ!=='undefined'?PASTQ:{};return Object.keys(P).filter(function(k){return k.slice(0,k.lastIndexOf('-'))===mid;});}
 function pastFull(L){return L.map(function(r){var p=r.split('-');return pastYN(p[0])+' 第'+p[1]+'問';}).join('、');}
 /* 問題の見出しの横の札(「過去問 R8・R6」)。押すと(のせると)、年度と問題の番号が出る */
-function pastBadge(ids){var L=pastList(ids);if(!L.length)return '';var ys=[];L.forEach(function(r){var y=r.split('-')[0];if(ys.indexOf(y)<0)ys.push(y);});
-  return '<span class="pastq" tabindex="0" title="'+esc('本試験に似た問題:'+pastFull(L))+'"><b>過去問</b> '+esc(ys.join('・').replace(/再/g,'再試'))+'<span class="pastpop" role="tooltip">本試験に似た問題が出ています<br>'+esc(pastFull(L))+'</span></span>';}
+/* 2026-12-11 科目のちがう過去問(企業経営理論の外伝の運営管理の問題)には、科目名を添える。各外伝に pastSubj(問題idの配列) があれば使う */
+function pastSj(ids){return typeof pastSubj==='function'?(pastSubj(ids)||''):'';}
+function pastBadge(ids){var L=pastList(ids);if(!L.length)return '';var sj=pastSj(ids),ys=[];L.forEach(function(r){var y=r.split('-')[0];if(ys.indexOf(y)<0)ys.push(y);});
+  return '<span class="pastq" tabindex="0" title="'+esc('本試験'+sj+'に似た問題:'+pastFull(L))+'"><b>過去問</b> '+esc(ys.join('・').replace(/再/g,'再試'))+'<span class="pastpop" role="tooltip">本試験'+esc(sj)+'に似た問題が出ています<br>'+esc(pastFull(L))+'</span></span>';}
 /* 要点ノートのカードの下の行 */
-function pastLine(mid){var L=pastList(pastOf(mid));return L.length?'<div class="pastl"><b>本試験に似た問題</b> '+esc(pastFull(L))+'</div>':'';}
+function pastLine(mid){var ids=pastOf(mid),L=pastList(ids);return L.length?'<div class="pastl"><b>本試験'+esc(pastSj(ids))+'に似た問題</b> '+esc(pastFull(L))+'</div>':'';}
 /* --- 備品のイベントと特別依頼(2026-12-06 依頼主の方針) ---
    各外伝の EVENTS=[{id, need:[備品id], t:イベント名, who:依頼主, story:[文], boss:上司のひとこと, req:{t:題, story:依頼の文, chs:[分野], n:問題数, fee, exp}, thanks:終わりのひとこと}]、EV_BOSS=[上司の人物id, 名前]
    順に進む:前のイベントの特別依頼を終え、次のイベントの備品(need)がそろうと、イベントの場面が出て、特別依頼が地図に★で出る。
@@ -1641,7 +1652,12 @@ function evAct(a,v){
 /* オフィスの札は舞台の幅で置き場所を決めるので、実際の幅が見積もりとちがうとき・画面の大きさが変わったときは描き直す
    (2026-12-11 英語探偵 2026-12-08 の直しを写した。各外伝の render の最後で fitOffice() を呼ぶ) */
 var _fitBusy=false,_fitT=null;
-function fitOffice(){if(_fitBusy)return;var sv=document.querySelector('.sview');if(!sv||!sv.querySelector('.oact'))return;if(Math.abs(sv.clientWidth-(window.__isoSW||0))>4){_fitBusy=true;try{render();}finally{_fitBusy=false;}}}
+/* 2026-12-11 パソコンで舞台が画面の下にはみ出さないよう、舞台の上のはしの位置から使える高さを測って --svH に入れる(スマホは横幅いっぱいのまま) */
+function fitStageH(){var sv=document.querySelector('.sview:not(.lv)'),de=document.documentElement;if(!sv)return;
+  if(window.innerWidth<=900){if(de.style.getPropertyValue('--svH'))de.style.removeProperty('--svH');return;}
+  var top=sv.getBoundingClientRect().top+(window.scrollY||0),h=Math.max(300,Math.floor(window.innerHeight-top-16))+'px';
+  if(de.style.getPropertyValue('--svH')!==h)de.style.setProperty('--svH',h);}
+function fitOffice(){if(_fitBusy)return;fitStageH();var sv=document.querySelector('.sview');if(!sv||!sv.querySelector('.oact'))return;if(Math.abs(sv.clientWidth-(window.__isoSW||0))>4){_fitBusy=true;try{render();}finally{_fitBusy=false;}}}
 window.addEventListener('resize',function(){clearTimeout(_fitT);_fitT=setTimeout(fitOffice,150);});
 /* ===== 外伝共通のメイン画面の部品 ここまで ===== */
 
@@ -3870,7 +3886,7 @@ function missionResult(){
 function cardHtml(m,lock){
   if(lock)return '<div class="kcard lock"><h4>🔒 '+esc(m.t)+'</h4><div class="small">まだ受けていない依頼です('+esc(CAST[m.who].n)+')</div></div>';
   var best=s.ms[m.id];
-  return '<div class="kcard"><h4>'+chTag(m.ch)+esc(m.card.t)+(best?' <span class="cleared">'+'★'.repeat(best.st)+'</span>':'')+'</h4><ul>'+m.card.b.map(function(x){return '<li>'+markTerms(esc(x))+'</li>';}).join('')+'</ul>'+pastLine(m.id)+'<div class="src">ミッション「'+esc(m.t)+'」('+esc(CAST[m.who].n)+')・'+esc(GAMES[m.g].n)+'</div></div>';
+  return '<div class="kcard"><h4>'+chTag(m.ch)+esc(m.card.t)+(best?' <span class="cleared">'+'★'.repeat(best.st)+'</span>':'')+'</h4><ul>'+m.card.b.map(function(x){return '<li>'+markTerms(esc(x))+'</li>';}).join('')+'</ul>'+(m.card.m?'<div class="goro"><b>💡 覚え方</b> '+esc(m.card.m)+'</div>':'')+pastLine(m.id)+'<div class="src">ミッション「'+esc(m.t)+'」('+esc(CAST[m.who].n)+')・'+esc(GAMES[m.g].n)+'</div></div>';
 }
 function finishMission(){
   var ms=ui.ms, m=MISSION[ms.id], prev=s.ms[m.id], gst=ms.gst, ok=ms.res.filter(Boolean).length, ng=ms.res.length-ok, exp, fee, rep=!!prev;
@@ -4023,7 +4039,7 @@ function helpBody(){
   '<h4>メイン画面</h4><p>左は「下町の地図」と「アオキラボ(オフィス)」をタブで切りかえます。オフィスは斜め上から見た絵で、青木さんを押すと講義、AIロボを押すと用語の説明。右上は青木さんのアドバイス(昇格審査・定期点検・模擬試験のボタンもここ)、その下が分野ごとの習熟度です。地図は、住居地域(黄緑)・商業地域(桃色)・準工業地域(薄紫)・工業地域(水色)に色分けしてあり、車や船、町の人が行き来します。あなたの職場は光っていて、押すとオフィスの中を見られます。<b>備品をそろえると、オフィスでイベントが起き、ふだんの依頼とは別の「★特別依頼」が来ます</b>(備品の画面に、そろえる物が出ます。特別依頼は確認問題で、6割の正解で報酬と経験値)。</p><h4>1日の流れ</h4><ul><li>メイン画面の下町の地図で、「!」の出ている人(依頼主)を押して依頼を受けます。先に、右の「分野ごとの習熟度」の「講義」で、青木さんに絵のスライドで教わることもできます(受けなくても依頼に進めます)。</li><li>依頼人の話と遊び方を読んで、ミニゲームに挑みます。うまくいくと★1〜3。★0は失敗(何度でもやり直せます)。</li><li>ゲームのあとは「本試験ではこう出る」確認問題(4択・2問)。答えると、選択肢ごとの解説と青木さんのひとことが出ます。</li><li>最後に要点カードが手に入り、経験値と報酬がもらえます。依頼1件で1日進みます。</li></ul>'+
   '<h4>ミニゲーム</h4><ul><li><b>ビットスイッチ</b>:8個のスイッチで2進数・16進数・2の補数・論理演算。</li><li><b>パケット仕分け</b>:IPアドレス・サブネット・ポート番号・プライベートアドレスを見て、出口を選ぶ。</li><li><b>鍵の手紙</b>:共通鍵・公開鍵・秘密鍵・認証局の鍵を選んで、手紙を安全に届ける。</li><li><b>サイバー防衛戦</b>:攻めてくる攻撃に、効く対策カードを出す。</li><li><b>SQLの注文票・データの整理整頓</b>:SQLを組み立てる、表を正規化する、E-R図の関係を見ぬく。</li><li><b>テストの達人・工程表</b>:境界値でテスト、V字モデル、クリティカルパスとクラッシング。</li><li><b>止まらない工場</b>:稼働率(直列・並列・MTBF/MTTR)とRAID。</li><li><b>データ分析とAI</b>:迷惑メールフィルタのしきい値、相関係数、過学習。</li><li><b>仕分けラッシュ</b>:用語や例を、正しい箱へすばやく仕分ける。</li></ul>'+
   '<h4>ランクと昇格審査</h4><p>経験値がたまり、今受けられる依頼をすべて終えると「昇格審査」(10問・6問以上で合格)。ランクが上がると、新しい分野の依頼が来ます。Lv7で本試験(25問・60分・60点で合格)。</p>'+
-  '<h4>勉強の道具</h4><ul><li><b>定期点検</b>:前に答えた確認問題が、間をあけて出てきます(正解するたびに 1→2→4→8→16→32日後)。</li><li><b>要点ノート</b>:集めた要点カードと「よく間違える問題」。</li><li><b>練習ラボ</b>:終えた依頼のゲームを何度でも。ハイスコアに挑戦。</li><li><b>腕だめし</b>:10問・25問の模擬試験。分野をしぼることもできます。</li><li><b>備品</b>:報酬で、時間がのびるデュアルモニターや、ライフが増えるUPSなどを買えます。</li></ul>'+
+  '<h4>勉強の道具</h4><ul><li><b>定期点検</b>:前に答えた確認問題が、間をあけて出てきます(正解するたびに、本当の日付で 1→2→4→8→16→32日後)。</li><li><b>要点ノート</b>:集めた要点カードと「よく間違える問題」。</li><li><b>練習ラボ</b>:終えた依頼のゲームを何度でも。ハイスコアに挑戦。</li><li><b>腕だめし</b>:10問・25問の模擬試験。分野をしぼることもできます。</li><li><b>備品</b>:報酬で、時間がのびるデュアルモニターや、ライフが増えるUPSなどを買えます。</li></ul>'+
   '<h4>AIロボ「ビット」</h4><p>文の中の点線の言葉を押すと、右上にロボのビットが出て、やさしく説明します。「AIロボに聞く」からは言葉の検索もできます。ビットの説明は、AI(Claude)が前もって書いてゲームに入れたものです(ネットにはつながりません)。昇格審査・本試験の最中はお休みです。</p>'+
   '<h4>中断と再開・じっくりモード</h4><p>ゲームや確認問題の途中でほかの画面に移っても、「▶ 続きへ」で再開できます(昇格審査・本試験は中断するとやり直し)。時間制限が苦手なら、メイン画面の右下「これまでの成績・設定」の「じっくりモード」をオンに。パケットや攻撃が止まって待つようになります。キーボードでは、数字キーで出口やカードを選べます。</p>'+
   '<p class="tiny muted">内容は2026年12月時点の一般的な知識にもとづきます。登場する会社・人物はすべて架空です。</p></div>';
@@ -4268,8 +4284,64 @@ document.addEventListener('keydown',function(e){if(hubKey(e))return;
 });
 
 /* テスト用の入口(自動テストから使う) */
+/* 2026-12-11 精査10:要点カードの「覚え方」(語呂・対比・イメージ)。カードの下に「💡 覚え方」として出す(企業経営理論の運営管理の33枚と同じ形。トップのまとめにも写る) */
+var CARD_M={"k1":"2進数の重みは「1・2・4・8・16・32・64・128」と倍々。8ビットで256通り",
+ "k2":"2進数の4けたが16進数の1けた。A=10、F=15、FF=255",
+ "k3":"5大装置は「入・出・記・演・制」。電源を切ると消える=主記憶、消えない=補助記憶",
+ "k4":"2の補数は「ひっくり返して1を足す」。8ビットで−128〜+127",
+ "k5":"OS(土台)→ミドルウェア(共通の道具)→アプリ(仕事の道具)の3階建て",
+ "k6":"AND=両方そろえば1(マスクで残す)、OR=どちらかで1、XOR=ちがうと1(2回で元どおり)",
+ "n1":"IPv4は「32ビット・8ビット×4」、IPv6は「128ビット・16ビット×8」。/24はネットワーク部が24ビット",
+ "n2":"ホスト数は「2のホスト部乗−2」(全部0と全部1は使えない)。/24は254台、/26は62台",
+ "n3":"「HTTP80・HTTPS443・SMTP25・POP110・IMAP143・DNS53・SSH22」。DMZ=公開サーバの別の区画",
+ "n4":"「10・172.16・192.168」はプライベート。NAPTは1つの番号をポートで分け合う。DNS=名前→番号",
+ "n5":"TCP/IPは4階層(アプリ・トランスポート・インターネット・NI)、OSIは7階層(物・デ・ネ・ト・セ・プ・ア)",
+ "n6":"/25=128、/26=192、/27=224、/28=240。プレフィックスが1つ増えると、区画の大きさは半分",
+ "a1":"共通鍵は「速いが渡し方が難しい」。鍵の数は n(n−1)÷2、公開鍵なら 2n",
+ "a2":"秘密に送るなら「相手の公開鍵でかけて、相手の秘密鍵でとく」",
+ "a3":"署名は「自分の秘密鍵で書き、相手は自分の公開鍵で確かめる」。ハッシュは「元に戻せない指紋」",
+ "a4":"認証局(CA)=公開鍵の「身分証明書」の発行所。取り消しはCRL・OCSPで確かめる",
+ "a5":"ハイブリッド暗号は「中身は共通鍵、その鍵は公開鍵で包む」。HTTPS=HTTP+TLS(443)",
+ "d1":"SELECTの順は「何を(列)・どこから(表)・どれを(条件)」。選択=行をしぼる、射影=列をしぼる",
+ "d2":"WHEREは「まとめる前」、HAVINGは「まとめた後」。DESC=大きい順",
+ "d3":"主キー=「重複なし・空なし」、外部キー=「よその主キーを指す」。ONを忘れると直積",
+ "d4":"第1=くり返しをなくす、第2=主キーの一部で決まる項目を分ける、第3=主キー以外で決まる項目を分ける",
+ "d5":"伝票は「受注・顧客・商品・受注明細」の4表に。明細の主キーは「受注番号+商品番号」",
+ "d6":"多対多は「まん中に連関エンティティをはさんで、1対多を2つ」に",
+ "d7":"ACIDは「全部か無か・決まりを守る・じゃましない・消えない」",
+ "s1":"総当たり→ロック、フィッシング→教育、ランサムウェア→切りはなしたバックアップ、脆弱性→パッチ",
+ "s2":"SQLインジェクション→プレースホルダ、XSS→エスケープ、CSRF→トークン",
+ "s3":"CIAは「機密性=見せない・完全性=変えさせない・可用性=止めない」",
+ "s4":"リスク対応は「やめる(回避)・減らす(低減)・渡す(移転)・受け入れる(保有)」",
+ "s5":"ビジネスメール詐欺は「別の経路(電話)で確かめる」。ゼロデイは「パッチがまだない」",
+ "v1":"境界値は「境目の両側」(1〜99なら0・1・99・100)。無効なクラスもためす",
+ "v2":"網羅の強さは「命令 < 分岐」。分岐網羅は真と偽の両方を通す",
+ "v3":"V字は「左で決めたことを右で確かめる」。スタブ=下の代役、ドライバ=上の代役",
+ "v4":"ウォーターフォール=滝のように一方通行、アジャイル=短く何度も、スパイラル=リスクを見ながらくるくる",
+ "v5":"ホワイト=中を見る、ブラック=仕様だけ。回帰=直したところ以外が壊れていないか",
+ "p1":"最早は「前から・最大」、最遅は「後ろから・最小」。クリティカルパス=余裕ゼロのいちばん長い道",
+ "p2":"クラッシング=「お金で縮める」(クリティカルパスの安い作業から)、ファストトラッキング=「重ねて縮める」",
+ "p3":"ダミーは「日数ゼロの点線(順序だけ)」。ガントチャートは「予定と実績は見やすく、前後関係は見にくい」",
+ "p4":"SV=EV−PV(遅れ)、CV=EV−AC(予算)。どちらも「EVから引く」。マイナスは悪いしるし",
+ "r1":"直列は「掛ける」(0.9×0.9=0.81)、並列は「1−こわれる確率の積」(0.99)",
+ "r2":"稼働率=MTBF÷(MTBF+MTTR)。フェールセーフ=安全に止まる、フェールソフト=弱っても動く",
+ "r3":"RAID0=速いが守りなし、1=鏡、5=パリティ1つ(1台まで)、6=パリティ2つ(2台まで)",
+ "r4":"「I(基盤)→P(実行環境)→S(アプリ)」の順に、借りる範囲が広がる",
+ "i1":"適合率=「当てたつもりのうち本当に当たり」、再現率=「本当の当たりのうち当てられた」",
+ "i2":"相関は「−1〜1」。相関があっても因果とは限らない(アイスと水の事故は、どちらも夏に増える)",
+ "i3":"過学習=「練習問題だけ満点」。テストデータで汎化性能をはかる",
+ "i4":"教師あり=正解つき、教師なし=正解なし(クラスタリング)、強化=ごほうびで学ぶ",
+ "m1":"請負=「完成」を約束、準委任=「作業」を約束、派遣=「派遣先が指示」。請負で直接指示すると偽装請負",
+ "m2":"調達は「RFI(情報をちょうだい)→RFP(提案をちょうだい)」。SLA=サービスの数字の約束",
+ "m3":"ERP=社内の統合、SCM=取引先までの流れ、CRM=お客との関係、SFA=営業の支援",
+ "m4":"SEO=自然な順位、リスティング=検索語に連動する広告、アフィリエイト=成果報酬",
+ "x1":"多層防御は「入口・内部・出口」の3重の守り。CSIRT=事故対応チーム",
+ "x2":"「秘密に送るなら相手の鍵、署名するなら自分の鍵」(開けるのは、それと対になる鍵)",
+ "x3":"スイッチは「MAC」、ルータは「IP」を見て運ぶ。MACは48ビット、IPv4は32ビット"};
+Object.keys(CARD_M).forEach(function(id){var m=MISSION[id];if(m&&m.card&&!m.card.m)m.card.m=CARD_M[id];});
 window.__joho={
   helpBody:function(){return helpBody();},
+  rDay:rDay, srsToReal:srsToReal, migrate:function(o){return migrate(o);},
   get s(){return s;}, ui:function(){return ui;}, LECT:LECT, IC:IC, EVENTS:EVENTS, officeIso:function(){return officeIso();}, GAMES:GAMES, MISSIONS:MISSIONS, MISSION:MISSION, QS:QS, QLIST:QLIST, PASTQ:PASTQ, CHAPTERS:CHAPTERS, RANKS:RANKS, CAST:CAST, DECKS:DECKS, GLOSS:GLOSS, GMAP:GMAP,
   newGame:function(n,l){newGame(n||'テスト',l||'m');ui={view:'map'};render();},
   render:render, dueList:dueList, mastery:mastery, todayMissions:todayMissions, canPromo:canPromo, curGame:curGame,

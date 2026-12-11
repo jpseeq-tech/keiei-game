@@ -137,6 +137,7 @@ a.btn{text-decoration:none;display:inline-flex;align-items:center;justify-conten
 .gain>div{background:var(--bg2);border:1px solid var(--line);border-radius:6px;padding:6px 12px;font-size:12px;color:var(--sub);font-weight:700}
 .gain b{display:block;font-size:20px;color:var(--blue)}
 .kcard{border:1px solid var(--sky);border-left:5px solid var(--blue);border-radius:6px;background:#fff;padding:10px 14px}
+.goro{margin:6px 0 2px;padding:6px 10px;background:#FFF8D6;border-left:4px solid #E0A800;border-radius:4px;font-size:13px;line-height:1.5}   /* 2026-12-11 カードの覚え方(企業経営理論と同じ) */
 .kcard h4{margin:0 0 6px;font-size:15px;color:var(--blue)}
 .kcard ul{margin:0;padding-left:1.2em;font-size:14px}
 .kcard li{margin:2px 0}
@@ -437,6 +438,10 @@ table.payoff th.cnr{font-size:12px;color:var(--sub)}
 .stabs button:hover,.stabs button:focus-visible{color:var(--blue);outline:none;text-decoration:underline}
 .stabs .shint{margin-left:auto;font-size:11px;color:var(--sub);padding:0 4px 6px}
 .sview{position:relative;width:100%;aspect-ratio:5/3}
+/* 2026-12-11 パソコン(幅901px以上)では、地図・オフィスの舞台(縦横5:3)を画面の高さに収める:幅を「使える高さ×5/3」までにして左に寄せる
+   (--svH は fitStageH が舞台の実際の位置から決める)。依頼主の「!」の札などは舞台の中の割合で置くので、ずれない。
+   地図は左に寄せ、右のすきま(薄い灰色)に上司のアドバイスが入る(中央に置くと、アドバイスが地図の右上の依頼主にかぶった) */
+@media (min-width:901px){.sview:not(.lv){width:min(100%,calc(var(--svH,560px)*5/3));margin:0 auto 0 0}.swrap{background:#F3F5F8}}
 .sview>svg{display:block;width:100%;height:100%}
 .sview>svg.pinppl{position:absolute;left:0;top:0;pointer-events:none}
 .sview.lv{aspect-ratio:auto;min-height:0}
@@ -678,6 +683,10 @@ function furnIcon(f){var lab=f.n+'の絵';
   var g=FURN_ICON[f.ic||f.id];if(!g)return '';
   return '<span class="ficon"><svg viewBox="0 0 48 48" role="img" aria-label="'+esc(lab)+'">'+g+'</svg></span>';}
 var SRS=[1,2,4,8,16,32];   // 定期点検(復習)までの日数(箱の番号ごと)
+/* 2026-12-11 定期点検(再相談)の日数は本当の日付で数える(英語探偵と同じ。rDay=1970年1月1日からの、この端末の日付での日数)。ゲームの日付 s.day は物語の暦だけに使う */
+function rDay(){var d=new Date();return Math.floor((d.getTime()-d.getTimezoneOffset()*6e4)/864e5);}
+/* 前の記録の点検の日(ゲームの日付)を、本当の日付に直す(あと何日、をそのまま引きつぐ。卒業 1e9 はそのまま) */
+function srsToReal(o){var t=rDay(),d=o.day||0;if(o.qs&&typeof o.qs==='object')Object.keys(o.qs).forEach(function(k){var r=o.qs[k];if(r&&typeof r.due==='number'&&r.due<1e8)r.due=t+Math.max(0,r.due-d);});o.srsReal=1;return o;}
 
 /* ============================================================
    3. 状態(localStorage に保存)
@@ -696,10 +705,10 @@ function meEnd(id,good){if(!heroOn())return '';var P=good?ME_END.good:ME_END.bad
 function meFin(){return heroOn()?meLine(ME_END.fin,{happy:true}):'';}
 var s=null, ui={view:'title'};
 function save(){if(!s)return;try{localStorage.setItem(SKEY,JSON.stringify(s));}catch(e){}}
-function loadSave(){try{var t=localStorage.getItem(SKEY);return t?JSON.parse(t):null;}catch(e){return null;}}
-function defState(){return {v:1,name:'あなた',look:'m',rank:0,exp:0,fee:0,feeTotal:0,hint:3,day:0,ms:{},qs:{},hi:{},furn:{},exams:[],promoTry:0,promoWait:0,cleared:false,clearDay:null,slow:false,log:[]};}
+function loadSave(){try{var t=localStorage.getItem(SKEY);if(!t)return null;var o=JSON.parse(t);return o&&typeof o==='object'&&!Array.isArray(o)?o:null;}catch(e){return null;}}   // 2026-12-11 記録の形(ふつうのオブジェクト)でなければ記録なし([] や文字だけの記録で保存できなくなるのを防ぐ)
+function defState(){return {v:1,srsReal:1,name:'あなた',look:'m',rank:0,exp:0,fee:0,feeTotal:0,hint:3,day:0,ms:{},qs:{},hi:{},furn:{},exams:[],promoTry:0,promoWait:0,cleared:false,clearDay:null,slow:false,log:[]};}
 function newGame(name,look){s=defState();s.name=name;s.look=look;save();}
-function migrate(o){var d=defState();Object.keys(d).forEach(function(k){if(o[k]==null)o[k]=d[k];});return o;}
+function migrate(o){if(!o.srsReal)srsToReal(o);var d=defState();Object.keys(d).forEach(function(k){if(o[k]==null)o[k]=d[k];});return o;}
 function unlocked(ch){return CH[ch].rank<=s.rank;}
 function myLook(){if(s&&s.look==='hero')return Object.assign({},HERO.o);return s&&s.look==='f'?{fem:true,hs:'bob',hair:'#3a2a20',suit:'#2A4A7A',shirt:'#f8f8f8',badge:true,pearl:true}:{hair:'#282828',hs:'part',suit:'#2A4A7A',shirt:'#f8f8f8',tie:'#2A8C7A',badge:true};}
 /* 時間制限をゆるめる「じっくりモード」(動きを減らす設定のときも自動で) */
@@ -713,14 +722,14 @@ function dateStr(d){d=d==null?s.day:d;var w=Math.floor(d/5),m=Math.floor(w/4),y=
 
 /* 確認問題の記録と定期点検(間をあけた復習)。経営法務と同じしくみ */
 function qbox(id){var r=s.qs[id];return r?r.box:-1;}
-function dueList(){var o=[];Object.keys(s.qs).forEach(function(id){var r=s.qs[id];if(QS[id]&&r.due<=s.day)o.push(id);});o.sort(function(a,b){return (s.qs[a].box-s.qs[b].box)||(s.qs[a].due-s.qs[b].due);});return o;}
+function dueList(){var o=[],t=rDay();Object.keys(s.qs).forEach(function(id){var r=s.qs[id];if(QS[id]&&r.due<=t)o.push(id);});o.sort(function(a,b){return (s.qs[a].box-s.qs[b].box)||(s.qs[a].due-s.qs[b].due);});return o;}
 function record(id,ok,mode){
   var r=s.qs[id]||(s.qs[id]={n:0,ok:0,box:0,due:0,last:null});
   r.n++;if(ok)r.ok++;r.last=ok?1:0;
   if(mode==='learn'&&r.n===1){r.box=ok?1:0;}
   else if(ok){if(r.box===SRS.length-1)r.grad=1;r.box=Math.min(r.box+1,SRS.length-1);}
   else{r.box=0;r.grad=0;}
-  r.due=r.grad?1e9:s.day+SRS[r.box];
+  r.due=r.grad?1e9:rDay()+SRS[r.box];
 }
 function perkExp(){return s.furn.books?1.1:1;}
 function perkFee(){return 1+(s.furn.coffee?.1:0)+(s.furn.monitor?.2:0);}
@@ -1273,7 +1282,7 @@ function isoRoom(cfg){
   var VW=320,VH=192, sv0=document.querySelector('.sview'), sw=sv0&&sv0.clientWidth>100?sv0.clientWidth:(window.innerWidth>900?Math.max(600,window.innerWidth-400):window.innerWidth-20), PXU=sw/VW, lines='', btns='';
   var L=(cfg.acts||[]).filter(Boolean).map(function(a){var p=P(a.x,a.y,a.z||0),top=a.edge?a.edge==='top':p[1]<VH*.5;return {a:a,top:top,w:oactW(a.label)/PXU};});
   window.__isoSW=sw;   // 2026-12-11 描いたときの舞台の幅。実際の幅とちがえば描き直す(fitOffice)
-  var ADV=window.innerWidth>900?Math.min(VW*.45,(HUB_ADV_W+24)/PXU):0;   // 上の札は、右上の上司のアドバイス(パソコンだけ舞台の中)の下に入れない
+  var wr0=sv0&&sv0.parentNode,band=window.innerWidth>900&&wr0?Math.max(0,wr0.clientWidth-sw):0,ADV=window.innerWidth>900?Math.min(VW*.45,Math.max(0,HUB_ADV_W+24-band)/PXU):0;   // 上の札は、右上の上司のアドバイス(パソコンだけ舞台の中)の下に入れない
   function rowW(tp){return L.filter(function(l){return l.top===tp;}).reduce(function(t,l){return t+l.w+3;},3)+(tp?ADV:0);}
   for(var g2=0;g2<L.length;g2++){var big=null;[true,false].forEach(function(tp){if(big||rowW(tp)<=VW)return;
     var cand=L.filter(function(l){return l.top===tp&&!l.a.edge;}).sort(function(a,b){return b.w-a.w;});
@@ -1531,10 +1540,12 @@ function pastList(ids){var P=typeof PASTQ!=='undefined'?PASTQ:{},L=[];(ids||[]).
 function pastOf(mid){var P=typeof PASTQ!=='undefined'?PASTQ:{};return Object.keys(P).filter(function(k){return k.slice(0,k.lastIndexOf('-'))===mid;});}
 function pastFull(L){return L.map(function(r){var p=r.split('-');return pastYN(p[0])+' 第'+p[1]+'問';}).join('、');}
 /* 問題の見出しの横の札(「過去問 R8・R6」)。押すと(のせると)、年度と問題の番号が出る */
-function pastBadge(ids){var L=pastList(ids);if(!L.length)return '';var ys=[];L.forEach(function(r){var y=r.split('-')[0];if(ys.indexOf(y)<0)ys.push(y);});
-  return '<span class="pastq" tabindex="0" title="'+esc('本試験に似た問題:'+pastFull(L))+'"><b>過去問</b> '+esc(ys.join('・').replace(/再/g,'再試'))+'<span class="pastpop" role="tooltip">本試験に似た問題が出ています<br>'+esc(pastFull(L))+'</span></span>';}
+/* 2026-12-11 科目のちがう過去問(企業経営理論の外伝の運営管理の問題)には、科目名を添える。各外伝に pastSubj(問題idの配列) があれば使う */
+function pastSj(ids){return typeof pastSubj==='function'?(pastSubj(ids)||''):'';}
+function pastBadge(ids){var L=pastList(ids);if(!L.length)return '';var sj=pastSj(ids),ys=[];L.forEach(function(r){var y=r.split('-')[0];if(ys.indexOf(y)<0)ys.push(y);});
+  return '<span class="pastq" tabindex="0" title="'+esc('本試験'+sj+'に似た問題:'+pastFull(L))+'"><b>過去問</b> '+esc(ys.join('・').replace(/再/g,'再試'))+'<span class="pastpop" role="tooltip">本試験'+esc(sj)+'に似た問題が出ています<br>'+esc(pastFull(L))+'</span></span>';}
 /* 要点ノートのカードの下の行 */
-function pastLine(mid){var L=pastList(pastOf(mid));return L.length?'<div class="pastl"><b>本試験に似た問題</b> '+esc(pastFull(L))+'</div>':'';}
+function pastLine(mid){var ids=pastOf(mid),L=pastList(ids);return L.length?'<div class="pastl"><b>本試験'+esc(pastSj(ids))+'に似た問題</b> '+esc(pastFull(L))+'</div>':'';}
 /* --- 備品のイベントと特別依頼(2026-12-06 依頼主の方針) ---
    各外伝の EVENTS=[{id, need:[備品id], t:イベント名, who:依頼主, story:[文], boss:上司のひとこと, req:{t:題, story:依頼の文, chs:[分野], n:問題数, fee, exp}, thanks:終わりのひとこと}]、EV_BOSS=[上司の人物id, 名前]
    順に進む:前のイベントの特別依頼を終え、次のイベントの備品(need)がそろうと、イベントの場面が出て、特別依頼が地図に★で出る。
@@ -1596,7 +1607,12 @@ function evAct(a,v){
 /* オフィスの札は舞台の幅で置き場所を決めるので、実際の幅が見積もりとちがうとき・画面の大きさが変わったときは描き直す
    (2026-12-11 英語探偵 2026-12-08 の直しを写した。各外伝の render の最後で fitOffice() を呼ぶ) */
 var _fitBusy=false,_fitT=null;
-function fitOffice(){if(_fitBusy)return;var sv=document.querySelector('.sview');if(!sv||!sv.querySelector('.oact'))return;if(Math.abs(sv.clientWidth-(window.__isoSW||0))>4){_fitBusy=true;try{render();}finally{_fitBusy=false;}}}
+/* 2026-12-11 パソコンで舞台が画面の下にはみ出さないよう、舞台の上のはしの位置から使える高さを測って --svH に入れる(スマホは横幅いっぱいのまま) */
+function fitStageH(){var sv=document.querySelector('.sview:not(.lv)'),de=document.documentElement;if(!sv)return;
+  if(window.innerWidth<=900){if(de.style.getPropertyValue('--svH'))de.style.removeProperty('--svH');return;}
+  var top=sv.getBoundingClientRect().top+(window.scrollY||0),h=Math.max(300,Math.floor(window.innerHeight-top-16))+'px';
+  if(de.style.getPropertyValue('--svH')!==h)de.style.setProperty('--svH',h);}
+function fitOffice(){if(_fitBusy)return;fitStageH();var sv=document.querySelector('.sview');if(!sv||!sv.querySelector('.oact'))return;if(Math.abs(sv.clientWidth-(window.__isoSW||0))>4){_fitBusy=true;try{render();}finally{_fitBusy=false;}}}
 window.addEventListener('resize',function(){clearTimeout(_fitT);_fitT=setTimeout(fitOffice,150);});
 /* ===== 外伝共通のメイン画面の部品 ここまで ===== */
 
@@ -3910,7 +3926,7 @@ function missionResult(){
 function cardHtml(m,lock){
   if(lock)return '<div class="kcard lock"><h4>🔒 '+esc(m.t)+'</h4><div class="small">まだ受けていない依頼です('+esc(CAST[m.who].n)+')</div></div>';
   var best=s.ms[m.id];
-  return '<div class="kcard"><h4>'+chTag(m.ch)+esc(m.card.t)+(best?' <span class="cleared">'+'★'.repeat(best.st)+'</span>':'')+'</h4><ul>'+m.card.b.map(function(x){return '<li>'+markTerms(esc(x))+'</li>';}).join('')+'</ul>'+pastLine(m.id)+'<div class="src">ミッション「'+esc(m.t)+'」('+esc(CAST[m.who].n)+')・'+esc(GAMES[m.g].n)+'</div></div>';
+  return '<div class="kcard"><h4>'+chTag(m.ch)+esc(m.card.t)+(best?' <span class="cleared">'+'★'.repeat(best.st)+'</span>':'')+'</h4><ul>'+m.card.b.map(function(x){return '<li>'+markTerms(esc(x))+'</li>';}).join('')+'</ul>'+(m.card.m?'<div class="goro"><b>💡 覚え方</b> '+esc(m.card.m)+'</div>':'')+pastLine(m.id)+'<div class="src">ミッション「'+esc(m.t)+'」('+esc(CAST[m.who].n)+')・'+esc(GAMES[m.g].n)+'</div></div>';
 }
 function finishMission(){
   var ms=ui.ms, m=MISSION[ms.id], prev=s.ms[m.id], gst=ms.gst, ok=ms.res.filter(Boolean).length, ng=ms.res.length-ok, exp, fee, rep=!!prev;
@@ -4063,7 +4079,7 @@ function helpBody(){
   '<h4>メイン画面</h4><p>左は「下町の地図」と「融資課(オフィス)」をタブで切りかえます。オフィスは斜め上から見た絵で、大森さんを押すと講義、AIロボを押すと用語の説明。右上は大森さんのアドバイス(昇格審査・定期点検・模擬試験のボタンもここ)、その下が分野ごとの習熟度です。地図は、住居地域(黄緑)・商業地域(桃色)・準工業地域(薄紫)・工業地域(水色)に色分けしてあり、車や船、町の人が行き来します。あなたの職場は光っていて、押すとオフィスの中を見られます。<b>備品をそろえると、オフィスでイベントが起き、ふだんの依頼とは別の「★特別依頼」が来ます</b>(備品の画面に、そろえる物が出ます。特別依頼は確認問題で、6割の正解で報酬と経験値)。</p><h4>1日の流れ</h4><ul><li>メイン画面の下町の地図で、「!」の出ている人(依頼主)を押して依頼を受けます。先に、右の「分野ごとの習熟度」の「講義」で、大森さんに絵のスライドで教わることもできます(受けなくても依頼に進めます)。</li><li>依頼人の話と遊び方を読んで、ミニゲームに挑みます。うまくいくと★1〜3。★0は失敗(何度でもやり直せます)。</li><li>ゲームのあとは「本試験ではこう出る」確認問題(4択・2問)。答えると、選択肢ごとの解説と大森さんのひとことが出ます。</li><li>最後に要点カードが手に入り、経験値と報酬がもらえます。依頼1件で1日進みます。</li></ul>'+
   '<h4>ミニゲーム</h4><ul><li><b>日銀ニュースの助言</b>:利上げ・円安・原油高などのニュースから、波及の道すじを組み立て、お客さまごとに追い風か向かい風かを判断して助言する。</li><li><b>曲線シフト</b>:需要と供給・貨幣市場・IS-LM・AD-AS・為替・労働・ソローモデル・マンデル=フレミングの曲線を動かし、結果を読む。</li><li><b>余剰のぬり分け</b>:税・規制・関税・独占のグラフで、消費者余剰・生産者余剰・税収・死荷重をぬり分ける。</li><li><b>信用創造</b>:銀行として預金を受け入れ、準備預金を残して貸し出す。</li><li><b>乗数の波及</b>:公共事業や減税の額を決め、45度線で景気の谷を埋める。</li><li><b>工場の判断・値付けと弾力性</b>:費用曲線で生産量や休業を決める。値段を試して売上が最大の値段を探す。豊作のときの出荷量を決める。</li><li><b>無差別曲線・ゲーム理論・比較優位</b>:最適な買い方、ライバル銀行との読み合い、得意なものへの特化。</li><li><b>計算ラッシュ・仕分けラッシュ</b>:乗数・デフレーター・弾力性などの計算と、用語の仕分け。</li><li><b>日銀シミュレーター</b>:四半期ごとに政策金利を決め、物価目標2%と景気の安定をめざす。</li></ul>'+
   '<h4>ランクと昇格審査</h4><p>経験値がたまり、今受けられる依頼をすべて終えると「昇格審査」(10問・6問以上で合格)。ランクが上がると、新しい分野の依頼が来ます。Lv7で本試験(25問・60分・60点で合格)。</p>'+
-  '<h4>勉強の道具</h4><ul><li><b>定期点検</b>:前に答えた確認問題が、間をあけて出てきます(正解するたびに 1→2→4→8→16→32日後)。</li><li><b>要点ノート</b>:集めた要点カードと「よく間違える問題」。</li><li><b>練習ラボ</b>:終えた依頼のゲームを何度でも。ハイスコアに挑戦。</li><li><b>腕だめし</b>:10問・25問の模擬試験。分野をしぼることもできます。</li><li><b>備品</b>:報酬で、時間がのびる経済新聞や、ライフが増える金融電卓などを買えます。</li></ul>'+
+  '<h4>勉強の道具</h4><ul><li><b>定期点検</b>:前に答えた確認問題が、間をあけて出てきます(正解するたびに、本当の日付で 1→2→4→8→16→32日後)。</li><li><b>要点ノート</b>:集めた要点カードと「よく間違える問題」。</li><li><b>練習ラボ</b>:終えた依頼のゲームを何度でも。ハイスコアに挑戦。</li><li><b>腕だめし</b>:10問・25問の模擬試験。分野をしぼることもできます。</li><li><b>備品</b>:報酬で、時間がのびる経済新聞や、ライフが増える金融電卓などを買えます。</li></ul>'+
   '<h4>AIロボ「エコ」</h4><p>文の中の点線の言葉を押すと、右上にロボのエコが出て、やさしく説明します。「AIロボに聞く」からは言葉の検索もできます。エコの説明は、AI(Claude)が前もって書いてゲームに入れたものです(ネットにはつながりません)。昇格審査・本試験の最中はお休みです。</p>'+
   '<h4>中断と再開・じっくりモード</h4><p>ゲームや確認問題の途中でほかの画面に移っても、「▶ 続きへ」で再開できます(昇格審査・本試験は中断するとやり直し)。時間制限が苦手なら、メイン画面の右下「これまでの成績・設定」の「じっくりモード」をオンに。キーボードでは、数字キーで選択肢を選べます。</p>'+
   '<p class="tiny muted">内容は2026年12月時点の一般的な知識にもとづきます。登場する銀行・会社・人物はすべて架空です。</p></div>';
@@ -4308,8 +4324,71 @@ document.addEventListener('keydown',function(e){if(hubKey(e))return;
 });
 
 /* テスト用の入口(自動テストから使う) */
+/* 2026-12-11 精査10:要点カードの「覚え方」(語呂・対比・イメージ)。カードの下に「💡 覚え方」として出す(企業経営理論の運営管理の33枚と同じ形。トップのまとめにも写る) */
+var CARD_M={"g1":"GDPは「国内・1年・新しく生まれた付加価値」。中古・土地・株・年金は入らない(帰属家賃と自家消費は例外で入る)",
+ "g2":"付加価値=「売上−仕入れ」。中間品まで足すと二重計算",
+ "g3":"デフレーター=「名目÷実質×100」。実質成長率≒名目−物価上昇率",
+ "g4":"「Y=C+I+G+X−M」。家計の住宅は投資(I)、輸入は引く",
+ "g5":"先行=「求人・機械受注・住宅着工・株価」、遅行=「失業率・法人税・CPI」。作るのは内閣府(短観は日銀)",
+ "g6":"外需のニュースは「何が・どの道すじで・どれくらい」の3段で読む",
+ "j1":"値段が動く=曲線の上を移動、値段以外が動く=曲線ごとシフト",
+ "j2":"豊作貧乏は「非弾力的だから、たくさんとれると値崩れ」。売上は弾力性1で最大",
+ "j3":"弾力的(>1)なら値下げ、非弾力的(<1)なら値上げで売上が増える",
+ "j4":"代替財=「ビールとハイボール(片方が高いと、もう片方へ)」、補完財=「ビールと枝豆(いっしょに減る)」",
+ "j5":"弾力性=「数量の変化率÷価格の変化率」(変化率は変化前の値で割る)。所得弾力性は上級財が正、下級財が負",
+ "m1":"信用乗数=「1÷預金準備率」(10%なら10倍)。信用創造=預金の合計−最初の預金",
+ "m2":"貨幣乗数は「(c+1)÷(c+r)」。現金で持つ割合 c が大きいほど、乗数は小さい",
+ "m3":"買いオペ=「買ってお金を配る」緩和、売りオペ=「売ってお金を吸い取る」引き締め。準備率は1991年から変えていない",
+ "m4":"利上げは「借りる人に向かい風、預ける人に追い風」。変動金利の借入から先に効く",
+ "m5":"貨幣の供給↑で利子率↓、需要↑で利子率↑。下がりきって効かない=流動性のわな",
+ "y1":"消費者余剰=「払ってもいい額−払った額」、生産者余剰=「受け取った額−売ってもいい額」",
+ "y2":"税の負担は「逃げにくい(弾力性の小さい)側が重い」。死荷重は「だれの得にもならない三角形」",
+ "y3":"関税は「国内の作り手と政府が得、消費者がそれ以上に損」。死荷重は三角形2つ",
+ "y4":"外部不経済=作りすぎ→ピグー税、外部経済=少なすぎ→補助金。公共財は「みんなで使えて、払わない人も除けない」",
+ "y5":"契約の「前」の情報の差=逆選択、「後」の行動=モラルハザード。示す=シグナリング、見分ける=スクリーニング",
+ "y6":"最低賃金は「価格の下限」。均衡より高いと「労働の売れ残り=失業」",
+ "k1":"政府支出乗数=「1÷(1−c)」(c=0.8なら5倍)。デフレギャップ=所得の差×(1−c)",
+ "k2":"租税乗数は「政府支出乗数−1」(c÷(1−c))。均衡予算乗数は「1」",
+ "k3":"乗数の公式は「1÷(1−c)・c÷(1−c)・1」の3点セット。輸入があると分母に m を足す",
+ "k4":"ケインズ=今年の所得、モディリアーニ=一生(ライフサイクル)、フリードマン=いつもの所得(恒常)、デューゼンベリー=過去とまわり(相対)",
+ "k5":"公共事業は「受注→所得→消費」と波のように広がる。消費税の前は駆け込み、後は反動減",
+ "h1":"最適点は「無差別曲線と予算線が接する所」(限界代替率=値段の比)。無差別曲線どうしは交わらない",
+ "h2":"値下げの効果=「代替効果(必ず増える)+所得効果(上級財は増、下級財は減)」",
+ "h3":"所得弾力性「1より大=ぜいたく品、0〜1=必需品、マイナス=下級財」",
+ "h4":"賃金↑で「代替効果は働く、所得効果は休む」。所得効果が勝つと後方屈折",
+ "i1":"IS=財の市場(右下がり)、LM=お金の市場(右上がり)。財政はIS、金融はLMを動かす",
+ "i2":"財政だけ→利子率↑で投資が押し出される(クラウディングアウト)。金融緩和と組めば打ち消せる",
+ "i3":"流動性のわな(LM水平)と、投資が利子率に反応しない(IS垂直)なら「金融は無効、財政が効く」。LM垂直なら逆",
+ "i4":"金融緩和は「金利↓→投資↑」(LMが右へ)。金利がゼロ近くなら量的緩和・フォワードガイダンスで補う",
+ "i5":"古典派=価格がすぐ調整(セイの法則)、ケインズ=需要が足りない(財政)、マネタリスト=お金の量(k%ルール)、合理的期待=予想された政策は効かない",
+ "c1":"完全競争の企業は「価格=MC」で生産量を決める。供給曲線はMCのうちAVCの最低点より上",
+ "c2":"損益分岐点=ACの最低点、操業停止点=AVCの最低点。その間は「赤字でも続ける」",
+ "c3":"「価格がAVCを上回れば続ける、下回れば休む」。長期ではACを下回ると退出",
+ "c4":"サンクコストは「忘れる」、機会費用は「数える」。規模の経済=たくさんで安く、範囲の経済=いっしょで安く",
+ "x1":"ドルを買う人が多いと円安、ドルを売る人が多いと円高",
+ "x2":"円安=輸出とインバウンドに追い風、円高=輸入に追い風。為替予約で今のうちにレートを決める",
+ "x3":"経常収支は「貿易・サービス・第一次所得・第二次所得」の4つ。今の日本の稼ぎ頭は第一次所得収支",
+ "x4":"「変動は金融、固定は財政」(資本移動が完全な小国で、効く政策)",
+ "x5":"比較優位は「あきらめる量(機会費用)が小さいもの」。何でも得意な国も、比較優位に特化して交換すれば両国が得",
+ "x6":"購買力平価は「同じ品物は同じ値段」から決まるレート。実質金利≒名目金利−予想インフレ率(フィッシャー)",
+ "s1":"独占は「MR=MC」で量を決め、値段は需要曲線から高めにつける。需要が直線ならMRの傾きは2倍",
+ "s2":"ナッシュ均衡=「相手がそのままなら、自分も変えたくない」。囚人のジレンマ=各自の得が全体の損に",
+ "s3":"くり返すと協調が続きやすい。しっぺ返し=「最初は協力、あとは相手の前回のまね」",
+ "s4":"後ろ向き帰納法=「最後の手番から逆算」。自分が損をする脅しは信用されない(カラ脅し)",
+ "s5":"売り手が「多数・同じ品=完全競争、多数・差別化=独占的競争、少数=寡占、1社=独占」",
+ "b1":"AD右=需要のインフレ(物価↑GDP↑)、AS左=費用のインフレ(物価↑GDP↓=スタグフレーション)",
+ "b2":"摩擦的+構造的=自然失業率。需要不足失業は政策で減らせる。長期のフィリップス曲線は垂直",
+ "b3":"成長率=「資本の寄与+労働の寄与+TFP(残り)」。失業率の分母は労働力人口(働く意思のない人は入らない)",
+ "b4":"日銀の目標は「物価2%」。景気が弱ければ利下げ、過熱なら利上げ。効果は遅れて出る",
+ "b5":"ソローモデルは「sf(k)=(n+δ)k の所に落ち着く」。長く続く成長は技術進歩(TFP)から",
+ "b6":"インフレは「借りた人が得、預けた人が損」、デフレはその逆",
+ "z1":"危機のときは「早く大きく利下げ」。ゼロ金利で止まったら量的緩和とフォワードガイダンス",
+ "z2":"供給ショックは「物価↑と景気↓のトレードオフ」。一時的なら過剰に反応しない",
+ "z3":"ニュースは「何が動いた→どの道すじで→だれにどう効く→具体的な助言」の4段"};
+Object.keys(CARD_M).forEach(function(id){var m=MISSION[id];if(m&&m.card&&!m.card.m)m.card.m=CARD_M[id];});
 window.__keizai={
   helpBody:function(){return helpBody();},
+  rDay:rDay, srsToReal:srsToReal, migrate:function(o){return migrate(o);},
   get s(){return s;}, ui:function(){return ui;}, LECT:LECT, IC:IC, EVENTS:EVENTS, officeIso:function(){return officeIso();}, GAMES:GAMES, MISSIONS:MISSIONS, MISSION:MISSION, QS:QS, QLIST:QLIST, PASTQ:PASTQ, CHAPTERS:CHAPTERS, RANKS:RANKS, RANKS_HERO:RANKS_HERO, CAST:CAST, DECKS:DECKS, GLOSS:GLOSS, GMAP:GMAP,
   newGame:function(n,l){newGame(n||'テスト',l||'m');ui={view:'map'};render();},
   render:render, dueList:dueList, mastery:mastery, todayMissions:todayMissions, canPromo:canPromo, curGame:curGame,

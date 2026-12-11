@@ -459,6 +459,12 @@ button.ccell:hover,button.ccell:focus-visible{border-color:var(--blue);outline:n
 .lnchart{max-width:520px;width:100%;display:block;margin:6px auto}
 .goro{margin:6px 0 2px;padding:6px 10px;background:#FFF8D6;border-left:4px solid #E0A800;border-radius:4px;font-size:13px;line-height:1.5}
 .mhead{font-size:12px;font-weight:800;color:var(--sub,#46505e);margin:8px 0 2px;letter-spacing:.04em}
+/* 2026-12-11 習熟度のタブの科目の切りかえ(企業経営理論/運営管理)。20行あって、スマホでもパソコンでも1画面に入らなかった */
+.msw{display:flex;gap:6px;flex-wrap:wrap;margin:2px 0 8px}
+.msw button{font:inherit;font-size:12px;font-weight:800;padding:5px 10px;border-radius:6px;border:1px solid var(--line2);background:#fff;color:#46505e;cursor:pointer}
+.msw button.on{background:var(--blue);border-color:var(--blue);color:#fff}
+.msw button:focus-visible{outline:3px solid var(--blue);outline-offset:2px}
+.mwip{font-size:12px;color:var(--dim);line-height:1.5;margin-top:3px}
 .tsep{align-self:center;font-size:12px;font-weight:800;color:var(--sub,#46505e);margin-left:6px}
 .calcfig{max-width:720px;margin:4px auto;background:#fff;border:1px solid var(--line);border-radius:8px}
 .calcfig svg.il,svg.il.lnchart{width:100%;height:auto;display:block}
@@ -480,6 +486,10 @@ button.ccell:hover,button.ccell:focus-visible{border-color:var(--blue);outline:n
 .stabs button:hover,.stabs button:focus-visible{color:var(--blue);outline:none;text-decoration:underline}
 .stabs .shint{margin-left:auto;font-size:11px;color:var(--sub);padding:0 4px 6px}
 .sview{position:relative;width:100%;aspect-ratio:5/3}
+/* 2026-12-11 パソコン(幅901px以上)では、地図・オフィスの舞台(縦横5:3)を画面の高さに収める:幅を「使える高さ×5/3」までにして左に寄せる
+   (--svH は fitStageH が舞台の実際の位置から決める)。依頼主の「!」の札などは舞台の中の割合で置くので、ずれない。
+   地図は左に寄せ、右のすきま(薄い灰色)に上司のアドバイスが入る(中央に置くと、アドバイスが地図の右上の依頼主にかぶった) */
+@media (min-width:901px){.sview:not(.lv){width:min(100%,calc(var(--svH,560px)*5/3));margin:0 auto 0 0}.swrap{background:#F3F5F8}}
 .sview>svg{display:block;width:100%;height:100%}
 .sview>svg.pinppl{position:absolute;left:0;top:0;pointer-events:none}
 .sview.lv{aspect-ratio:auto;min-height:0}
@@ -722,6 +732,10 @@ function furnIcon(f){var lab=f.n+'の絵';
   var g=FURN_ICON[f.ic||f.id];if(!g)return '';
   return '<span class="ficon"><svg viewBox="0 0 48 48" role="img" aria-label="'+esc(lab)+'">'+g+'</svg></span>';}
 var SRS=[1,2,4,8,16,32];   // 定期点検(復習)までの日数(箱の番号ごと)
+/* 2026-12-11 定期点検(再相談)の日数は本当の日付で数える(英語探偵と同じ。rDay=1970年1月1日からの、この端末の日付での日数)。ゲームの日付 s.day は物語の暦だけに使う */
+function rDay(){var d=new Date();return Math.floor((d.getTime()-d.getTimezoneOffset()*6e4)/864e5);}
+/* 前の記録の点検の日(ゲームの日付)を、本当の日付に直す(あと何日、をそのまま引きつぐ。卒業 1e9 はそのまま) */
+function srsToReal(o){var t=rDay(),d=o.day||0;if(o.qs&&typeof o.qs==='object')Object.keys(o.qs).forEach(function(k){var r=o.qs[k];if(r&&typeof r.due==='number'&&r.due<1e8)r.due=t+Math.max(0,r.due-d);});o.srsReal=1;return o;}
 
 /* ============================================================
    3. 状態(localStorage に保存)
@@ -740,10 +754,10 @@ function meEnd(id,good){if(!heroOn())return '';var P=good?ME_END.good:ME_END.bad
 function meFin(){return heroOn()?meLine(ME_END.fin,{happy:true}):'';}
 var s=null, ui={view:'title'};
 function save(){if(!s)return;try{localStorage.setItem(SKEY,JSON.stringify(s));}catch(e){}}
-function loadSave(){try{var t=localStorage.getItem(SKEY);return t?JSON.parse(t):null;}catch(e){return null;}}
-function defState(){return {v:1,name:'あなた',look:'m',rank:0,exp:0,fee:0,feeTotal:0,hint:3,day:0,ms:{},qs:{},hi:{},furn:{},exams:[],promoTry:0,promoWait:0,cleared:false,clearDay:null,slow:false,log:[]};}
+function loadSave(){try{var t=localStorage.getItem(SKEY);if(!t)return null;var o=JSON.parse(t);return o&&typeof o==='object'&&!Array.isArray(o)?o:null;}catch(e){return null;}}   // 2026-12-11 記録の形(ふつうのオブジェクト)でなければ記録なし([] や文字だけの記録で保存できなくなるのを防ぐ)
+function defState(){return {v:1,srsReal:1,name:'あなた',look:'m',rank:0,exp:0,fee:0,feeTotal:0,hint:3,day:0,ms:{},qs:{},hi:{},furn:{},exams:[],promoTry:0,promoWait:0,cleared:false,clearDay:null,slow:false,log:[]};}
 function newGame(name,look){s=defState();s.name=name;s.look=look;save();}
-function migrate(o){var d=defState();Object.keys(d).forEach(function(k){if(o[k]==null)o[k]=d[k];});return o;}
+function migrate(o){if(!o.srsReal)srsToReal(o);var d=defState();Object.keys(d).forEach(function(k){if(o[k]==null)o[k]=d[k];});return o;}
 function unlocked(ch){return CH[ch].rank<=s.rank;}
 function myLook(){if(s&&s.look==='hero')return Object.assign({},HERO.o);return s&&s.look==='f'?{fem:true,hs:'bob',hair:'#3a2a20',suit:'#3a3a48',shirt:'#f8f8f8',badge:true,pearl:true}:{hair:'#282828',hs:'part',suit:'#3a3a48',shirt:'#f8f8f8',tie:'#A0601A',badge:true};}
 /* 時間制限をゆるめる「じっくりモード」(動きを減らす設定のときも自動で) */
@@ -757,14 +771,14 @@ function dateStr(d){d=d==null?s.day:d;var w=Math.floor(d/5),m=Math.floor(w/4),y=
 
 /* 確認問題の記録と定期点検(間をあけた復習)。経営法務と同じしくみ */
 function qbox(id){var r=s.qs[id];return r?r.box:-1;}
-function dueList(){var o=[];Object.keys(s.qs).forEach(function(id){var r=s.qs[id];if(QS[id]&&r.due<=s.day)o.push(id);});o.sort(function(a,b){return (s.qs[a].box-s.qs[b].box)||(s.qs[a].due-s.qs[b].due);});return o;}
+function dueList(){var o=[],t=rDay();Object.keys(s.qs).forEach(function(id){var r=s.qs[id];if(QS[id]&&r.due<=t)o.push(id);});o.sort(function(a,b){return (s.qs[a].box-s.qs[b].box)||(s.qs[a].due-s.qs[b].due);});return o;}
 function record(id,ok,mode){
   var r=s.qs[id]||(s.qs[id]={n:0,ok:0,box:0,due:0,last:null});
   r.n++;if(ok)r.ok++;r.last=ok?1:0;
   if(mode==='learn'&&r.n===1){r.box=ok?1:0;}
   else if(ok){if(r.box===SRS.length-1)r.grad=1;r.box=Math.min(r.box+1,SRS.length-1);}
   else{r.box=0;r.grad=0;}
-  r.due=r.grad?1e9:s.day+SRS[r.box];
+  r.due=r.grad?1e9:rDay()+SRS[r.box];
 }
 function perkExp(){return s.furn.books?1.1:1;}
 function perkFee(){return 1+(s.furn.coffee?.1:0)+(s.furn.monitor?.2:0);}
@@ -1317,7 +1331,7 @@ function isoRoom(cfg){
   var VW=320,VH=192, sv0=document.querySelector('.sview'), sw=sv0&&sv0.clientWidth>100?sv0.clientWidth:(window.innerWidth>900?Math.max(600,window.innerWidth-400):window.innerWidth-20), PXU=sw/VW, lines='', btns='';
   var L=(cfg.acts||[]).filter(Boolean).map(function(a){var p=P(a.x,a.y,a.z||0),top=a.edge?a.edge==='top':p[1]<VH*.5;return {a:a,top:top,w:oactW(a.label)/PXU};});
   window.__isoSW=sw;   // 2026-12-11 描いたときの舞台の幅。実際の幅とちがえば描き直す(fitOffice)
-  var ADV=window.innerWidth>900?Math.min(VW*.45,(HUB_ADV_W+24)/PXU):0;   // 上の札は、右上の上司のアドバイス(パソコンだけ舞台の中)の下に入れない
+  var wr0=sv0&&sv0.parentNode,band=window.innerWidth>900&&wr0?Math.max(0,wr0.clientWidth-sw):0,ADV=window.innerWidth>900?Math.min(VW*.45,Math.max(0,HUB_ADV_W+24-band)/PXU):0;   // 上の札は、右上の上司のアドバイス(パソコンだけ舞台の中)の下に入れない
   function rowW(tp){return L.filter(function(l){return l.top===tp;}).reduce(function(t,l){return t+l.w+3;},3)+(tp?ADV:0);}
   for(var g2=0;g2<L.length;g2++){var big=null;[true,false].forEach(function(tp){if(big||rowW(tp)<=VW)return;
     var cand=L.filter(function(l){return l.top===tp&&!l.a.edge;}).sort(function(a,b){return b.w-a.w;});
@@ -1575,10 +1589,12 @@ function pastList(ids){var P=typeof PASTQ!=='undefined'?PASTQ:{},L=[];(ids||[]).
 function pastOf(mid){var P=typeof PASTQ!=='undefined'?PASTQ:{};return Object.keys(P).filter(function(k){return k.slice(0,k.lastIndexOf('-'))===mid;});}
 function pastFull(L){return L.map(function(r){var p=r.split('-');return pastYN(p[0])+' 第'+p[1]+'問';}).join('、');}
 /* 問題の見出しの横の札(「過去問 R8・R6」)。押すと(のせると)、年度と問題の番号が出る */
-function pastBadge(ids){var L=pastList(ids);if(!L.length)return '';var ys=[];L.forEach(function(r){var y=r.split('-')[0];if(ys.indexOf(y)<0)ys.push(y);});
-  return '<span class="pastq" tabindex="0" title="'+esc('本試験に似た問題:'+pastFull(L))+'"><b>過去問</b> '+esc(ys.join('・').replace(/再/g,'再試'))+'<span class="pastpop" role="tooltip">本試験に似た問題が出ています<br>'+esc(pastFull(L))+'</span></span>';}
+/* 2026-12-11 科目のちがう過去問(企業経営理論の外伝の運営管理の問題)には、科目名を添える。各外伝に pastSubj(問題idの配列) があれば使う */
+function pastSj(ids){return typeof pastSubj==='function'?(pastSubj(ids)||''):'';}
+function pastBadge(ids){var L=pastList(ids);if(!L.length)return '';var sj=pastSj(ids),ys=[];L.forEach(function(r){var y=r.split('-')[0];if(ys.indexOf(y)<0)ys.push(y);});
+  return '<span class="pastq" tabindex="0" title="'+esc('本試験'+sj+'に似た問題:'+pastFull(L))+'"><b>過去問</b> '+esc(ys.join('・').replace(/再/g,'再試'))+'<span class="pastpop" role="tooltip">本試験'+esc(sj)+'に似た問題が出ています<br>'+esc(pastFull(L))+'</span></span>';}
 /* 要点ノートのカードの下の行 */
-function pastLine(mid){var L=pastList(pastOf(mid));return L.length?'<div class="pastl"><b>本試験に似た問題</b> '+esc(pastFull(L))+'</div>':'';}
+function pastLine(mid){var ids=pastOf(mid),L=pastList(ids);return L.length?'<div class="pastl"><b>本試験'+esc(pastSj(ids))+'に似た問題</b> '+esc(pastFull(L))+'</div>':'';}
 /* --- 備品のイベントと特別依頼(2026-12-06 依頼主の方針) ---
    各外伝の EVENTS=[{id, need:[備品id], t:イベント名, who:依頼主, story:[文], boss:上司のひとこと, req:{t:題, story:依頼の文, chs:[分野], n:問題数, fee, exp}, thanks:終わりのひとこと}]、EV_BOSS=[上司の人物id, 名前]
    順に進む:前のイベントの特別依頼を終え、次のイベントの備品(need)がそろうと、イベントの場面が出て、特別依頼が地図に★で出る。
@@ -1640,7 +1656,12 @@ function evAct(a,v){
 /* オフィスの札は舞台の幅で置き場所を決めるので、実際の幅が見積もりとちがうとき・画面の大きさが変わったときは描き直す
    (2026-12-11 英語探偵 2026-12-08 の直しを写した。各外伝の render の最後で fitOffice() を呼ぶ) */
 var _fitBusy=false,_fitT=null;
-function fitOffice(){if(_fitBusy)return;var sv=document.querySelector('.sview');if(!sv||!sv.querySelector('.oact'))return;if(Math.abs(sv.clientWidth-(window.__isoSW||0))>4){_fitBusy=true;try{render();}finally{_fitBusy=false;}}}
+/* 2026-12-11 パソコンで舞台が画面の下にはみ出さないよう、舞台の上のはしの位置から使える高さを測って --svH に入れる(スマホは横幅いっぱいのまま) */
+function fitStageH(){var sv=document.querySelector('.sview:not(.lv)'),de=document.documentElement;if(!sv)return;
+  if(window.innerWidth<=900){if(de.style.getPropertyValue('--svH'))de.style.removeProperty('--svH');return;}
+  var top=sv.getBoundingClientRect().top+(window.scrollY||0),h=Math.max(300,Math.floor(window.innerHeight-top-16))+'px';
+  if(de.style.getPropertyValue('--svH')!==h)de.style.setProperty('--svH',h);}
+function fitOffice(){if(_fitBusy)return;fitStageH();var sv=document.querySelector('.sview');if(!sv||!sv.querySelector('.oact'))return;if(Math.abs(sv.clientWidth-(window.__isoSW||0))>4){_fitBusy=true;try{render();}finally{_fitBusy=false;}}}
 window.addEventListener('resize',function(){clearTimeout(_fitT);_fitT=setTimeout(fitOffice,150);});
 /* ===== 外伝共通のメイン画面の部品 ここまで ===== */
 
@@ -2563,14 +2584,17 @@ function renderMap(){
   var lc=curLectCh();if(LECT[lc]&&!(s.lect&&s.lect[lc]))b+='<button class="abtn lec" data-act="lect" data-v="'+lc+'">講義「'+esc(CH[lc].n)+'」</button>';
   b+='<button class="abtn" data-act="exam">模擬試験(腕だめし)</button>';
   var mrow=function(c){var u=unlocked(c.id)&&!c.wip,ms=MISSIONS.filter(function(m){return m.ch===c.id;}),d=ms.filter(function(m){return s.ms[m.id];}).length;return mastRow(c,u,mastery(c.id),d,ms.length,!!LECT[c.id],s.lect&&s.lect[c.id]);};
-  var mast='<div class="mhead">企業経営理論</div>'+keieiChs().map(mrow).join('')+'<div class="mhead">運営管理(現場めぐり:工場・ハヤシマート・坂上不動産・下町運送)</div>'+uneiChs().map(mrow).join('');
+  // 2026-12-11 習熟度は科目ごとに切りかえて見せる(企業経営理論12行+運営管理8行で、1画面に入らなかった)
+  var msj=ui.mastSj==='unei'?'unei':'keiei', mbtn=function(k,n){return '<button data-act="mastsj" data-v="'+k+'" class="'+(msj===k?'on':'')+'" aria-pressed="'+(msj===k)+'">'+n+'</button>';};
+  var mast='<div class="msw" role="group" aria-label="科目">'+mbtn('keiei','企業経営理論')+mbtn('unei','運営管理(現場めぐり)')+'</div>'+(msj==='unei'?uneiChs():keieiChs().filter(function(c){return !c.wip;})).map(mrow).join('')+
+    (msj==='unei'?'':(function(w){return w.length?'<div class="mwip">🔒 準備中:'+w.map(function(c){return esc(c.n);}).join('・')+'</div>':'';})(keieiChs().filter(function(c){return c.wip;})));   // 準備中の分野は1行にまとめる
   var nq=Object.keys(s.qs).length, okR=0,nn=0;Object.keys(s.qs).forEach(function(id){nn+=s.qs[id].n;okR+=s.qs[id].ok;});
   var st3=MISSIONS.reduce(function(a,m){return a+(s.ms[m.id]?s.ms[m.id].st:0);},0);
   var moreN='これまでの成績・設定', more='<section class="panel hmore"><h3>これまでの成績・設定</h3><div class="stats"><div>全体の習熟度<b>'+mastery()+'%</b></div><div>集めた★<b>'+st3+'/'+MISSIONS.length*3+'</b></div><div>確認問題の正答率<b>'+(nn?Math.round(okR/nn*100):0)+'%</b></div><div>答えた問題<b>'+nq+'/'+QLIST.length+'</b></div></div>'+
     '<label class="small" style="display:flex;gap:8px;align-items:flex-start;margin-top:10px"><input type="checkbox" data-f="slow"'+(s.slow?' checked':'')+(reduced()?' disabled checked':'')+'> <span><b>じっくりモード</b>:計算ドリルと仕分けラッシュの時間制限をなくします'+(reduced()?'(この端末は「動きを減らす」設定なので、いつもオン)':'')+'。</span></label></section>';
   return topBar()+hubHtml({stat:statusBits(),stage:st,town:town,office:st==='office'?officeIso():'',lect:lect,officeN:'下町経営サポート(オフィス)',
     adv:{face:face('mikami'),who:'三上所長(師匠)のアドバイス',text:mentorTip(),btns:b},
-    mast:mast,mastNote:'数字は終えた依頼/全部の依頼。「講義」で三上所長が絵で教えます。',more:more,moreN:moreN});
+    mast:mast,mastNote:msj==='unei'?'数字は終えた依頼/全部の依頼。現場めぐり(町田製作所・ハヤシマート・坂上不動産・下町運送)の「講義」は、工場長・林店長・坂上社長・荷田社長が絵で教えます。昇格の条件には入りません。':'数字は終えた依頼/全部の依頼。「講義」で三上所長が絵で教えます。',more:more,moreN:moreN});
 }
 /* 講義(上司のスライド)。1枚=見出し t・絵 a(ilArt の命令)・ひとこと s。文字より絵で見せる(2026-12-06 依頼主の方針) */
 var LECT={
@@ -2986,7 +3010,7 @@ function helpBody(){
   '<h4>メイン画面</h4><p>左は「下町の地図」と「下町経営サポート(オフィス)」をタブで切りかえます。オフィスは斜め上から見た絵で、三上所長を押すと講義、AIロボを押すと用語の説明。右上は三上所長のアドバイス(昇格審査・定期点検・模擬試験のボタンもここ)、その下が分野ごとの習熟度です。地図は、住居地域(黄緑)・商業地域(桃色)・準工業地域(薄紫)・工業地域(水色)に色分けしてあり、車や船、町の人が行き来します。あなたの職場は光っていて、押すとオフィスの中を見られます。<b>備品をそろえると、オフィスでイベントが起き、ふだんの依頼とは別の「★特別依頼」が来ます</b>(備品の画面に、そろえる物が出ます。特別依頼は確認問題で、6割の正解で報酬と経験値)。</p><h4>1日の流れ</h4><ul><li>メイン画面の下町の地図で、「!」の出ている人(依頼主)を押して依頼を受けます。先に、右の「分野ごとの習熟度」の「講義」で、三上所長に絵のスライドで教わることもできます(受けなくても依頼に進めます)。</li><li>依頼人の話と遊び方を読んで、ミニゲームに挑みます。うまくいくと★1〜3。★0は失敗(何度でもやり直せます)。</li><li>ゲームのあとは「本試験ではこう出る」確認問題(4択・2問)。答えると、選択肢ごとの解説と三上所長のひとことが出ます。</li><li>最後に要点カードが手に入り、経験値と報酬がもらえます。依頼1件で1日進みます。</li></ul>'+
   '<h4>ミニゲーム</h4><ul><li><b>社長の話を診断</b>:社長の話を1枚ずつ、強み・弱み・機会・脅威(または業界の5つの競争要因)に仕分け、そのあと打ち手を選ぶ。2次試験の与件文を読む練習にもなります。</li><li><b>マトリクスに置く</b>:打ち手や事業のカードを、アンゾフの成長ベクトルやPPMの2×2の表に置く。</li><li><b>計算ドリル</b>:市場シェア・相対市場シェア・市場成長率・経験曲線の計算(4択)。</li><li><b>仕分けラッシュ</b>:ドメインの定義、多角化の型、基本戦略、競争地位などの用語の仕分け。</li></ul>'+
   '<h4>ランクと昇格審査</h4><p>経験値がたまり、今受けられる依頼をすべて終えると「昇格審査」(10問・6問以上で合格)。ランクが上がると、新しい分野の依頼が来ます。</p>'+
-  '<h4>勉強の道具</h4><ul><li><b>定期点検</b>:前に答えた確認問題が、間をあけて出てきます(正解するたびに 1→2→4→8→16→32日後)。</li><li><b>要点ノート</b>:集めた要点カードと「よく間違える問題」。</li><li><b>練習ラボ</b>:終えた依頼のゲームを何度でも。ハイスコアに挑戦。</li><li><b>腕だめし</b>:10問・25問の模擬試験。分野をしぼることもできます。</li><li><b>備品</b>:報酬で、時間がのびる業界レポートや、ライフが増えるホワイトボードなどを買えます。</li></ul>'+
+  '<h4>勉強の道具</h4><ul><li><b>定期点検</b>:前に答えた確認問題が、間をあけて出てきます(正解するたびに、本当の日付で 1→2→4→8→16→32日後)。</li><li><b>要点ノート</b>:集めた要点カードと「よく間違える問題」。</li><li><b>練習ラボ</b>:終えた依頼のゲームを何度でも。ハイスコアに挑戦。</li><li><b>腕だめし</b>:10問・25問の模擬試験。分野をしぼることもできます。</li><li><b>備品</b>:報酬で、時間がのびる業界レポートや、ライフが増えるホワイトボードなどを買えます。</li></ul>'+
   '<h4>AIロボ「ストラ」</h4><p>文の中の点線の言葉を押すと、右上にロボのストラが出て、やさしく説明します。「AIロボに聞く」からは言葉の検索もできます。ストラの説明は、AI(Claude)が前もって書いてゲームに入れたものです(ネットにはつながりません)。昇格審査・本試験の最中はお休みです。</p>'+
   '<h4>中断と再開・じっくりモード</h4><p>ゲームや確認問題の途中でほかの画面に移っても、「▶ 続きへ」で再開できます(昇格審査・本試験は中断するとやり直し)。時間制限が苦手なら、メイン画面の右下「これまでの成績・設定」の「じっくりモード」をオンに。キーボードでは、数字キーで選択肢を選べます。</p>'+
   '<p class="tiny muted">内容は2026年12月時点の一般的な知識にもとづきます。登場する会社・人物はすべて架空です。</p></div>';
@@ -3175,6 +3199,7 @@ document.addEventListener('click',function(e){
     
     case 'qnext':{var ms4=ui.ms,m4=MISSION[ms4.id];ms4.qi++;if(ms4.qi<m4.qs.length){ms4.st=newQState(m4.qs[ms4.qi].id,'ans');ui.focus='.qcard .qtext';}else finishMission();render();window.scrollTo(0,0);break;}
     case 'labgo':{if(!MISSION[v]||!s.ms[v])return;if(ui.view!=='labp'&&!dropPaused())return;ui.lab={id:v,g:newGameState(MISSION[v])};ui.paused=ui.paused==='labp'?null:ui.paused;ui.view='labp';ui.rules=false;render();window.scrollTo(0,0);break;}
+    case 'mastsj':ui.mastSj=v==='unei'?'unei':'keiei';render();break;   // 2026-12-11 習熟度のタブの科目の切りかえ
     case 'review':if(!dropPaused())return;startReview();window.scrollTo(0,0);break;
     case 'rans':{var st2=ui.rv.st;if(st2.show)return;st2.pick=+v;render();break;}
     case 'rjudge':{var rv=ui.rv,st3=rv.st;if(st3.pick==null)return;var ok=st3.order[st3.pick]===0;st3.show=true;rv.res[rv.i]=ok;record(st3.id,ok,'review');save();render();break;}
@@ -3754,7 +3779,7 @@ addMissions('umd',[
   {q:'スペース・マネジメントに関する記述として、最も適切なものはどれか。',c:[['棚割では、商品ごとに陳列する位置とフェイス数を決める','正しい。'],['フロア・マネジメントとは、商品の値引きの時期を決めることである','売場の配置(どこにどの売場を置くか)を決めること。'],['売れ行きに関係なく、すべての商品に同じフェイス数を割り当てる','売れ行きや利益に応じてフェイス数を変える。'],['スペース・マネジメントは、店の外のチラシや広告の計画を指す','店の中の売場と棚の管理。']],p:'フェイスは「棚に見えている顔の数」。よく売れる商品ほど顔を増やして、欠品を防ぎます。'}]},
 {id:'ud4',who:'hayashi',t:'お客1,000人あたりで比べる',g:'calc',lv:{kinds:['pi','tanka'],n:6,sec:35},
  story:['うちの本店と駅前店で、同じ牛乳の売れ方をくらべたいんです。でも、駅前店はお客の数が倍くらいちがって……。','お客の数がちがう店どうしを、公平にくらべる物差しはありますか。客単価の上げ方もあわせて教えてください。'],
- card:{t:'PI値と客単価',b:['PI値=販売数量(または金額)÷レジ通過客数×1,000。お客1,000人あたり、いくつ(いくら)売れたか','お客の数がちがう店や日どうしでも、売れ方を公平にくらべられる','売上高=客数×客単価。客単価=買上点数×1品あたりの平均単価','店の中で売上を増やす式:客数×動線の長さ×立寄率×視認率×買上率×買上個数×商品単価','動線を長くし、立ち寄り・目につく・手に取る、を増やすのが売場づくり'],m:'PIは「Purchase Index=お客1,000人あたり」。客単価は「点数×単価」'},
+ card:{t:'PI値と客単価',b:['PI値=販売数量(または金額)÷レジ通過客数×1,000。お客1,000人あたり、いくつ(いくら)売れたか','お客の数がちがう店や日どうしでも、売れ方を公平にくらべられる','売上高=客数×客単価。客単価=買上点数×1品あたりの平均単価','店の中で売上を増やす式:客数×動線の長さ×立寄率×視認率×買上率×買上個数×商品単価','動線を長くし、立ち寄り・目につく・手に取る、を増やすのが売場づくり'],m:'PIは「Purchase Incidence」=お客1,000人あたりの販売数量・金額。客単価は「点数×単価」'},
  qs:[{q:'PI値に関する記述として、最も適切なものはどれか。',c:[['レジ通過客数1,000人あたりの販売数量や販売金額を表す','正しい。'],['売れた商品1,000個あたりの粗利益額を、売場ごとにくらべた値を表す','PI値はお客の数を基準にする。'],['客数の多い店ほど、同じ売れ方をしていてもPI値は必ず大きくなる','客数で割るので、客数のちがいをならしてくらべられる。'],['PI値は、店の売場面積1㎡あたりの、1日の平均の売上高を表す','それは売場効率(面積あたりの売上)。']],p:'PI値は「千人あたり」。客数でならすから、規模のちがう店でもくらべられます。'},
   {q:'客単価に関する記述として、最も適切なものはどれか。',c:[['客単価は、買上点数と1品あたりの平均単価の積で表せる','正しい。'],['客単価は、1日の売上高に、その日の客数を掛けて求める','売上高÷客数。'],['関連陳列で「ついで買い」を増やしても、客単価は変わらない','買上点数が増えれば客単価は上がる。'],['店の1日の売上高は、客単価をその日の客数で割って求める','売上高=客数×客単価。']],p:'鍋の材料をまとめて並べると、ついでにもう1品。買上点数が増えて客単価が上がります。'}]}
 ]);
@@ -3857,40 +3882,48 @@ addMissions('ujoho',[
   {q:'ID-POSデータに関する記述として、最も適切なものはどれか。',c:[['会員カードなどと結びつけ、だれが何を買ったかを分析できる','正しい。'],['商品の番号だけを記録し、お客の情報は一切結びつけないデータである','それは通常のPOSデータ。ID-POSはお客のIDと結びつく。'],['ID-POSデータは、物流センターの在庫の数を記録するデータである','お客の購買の記録。'],['ID-POSデータを使うと、お客ごとの購買の履歴はわからなくなる','お客ごとの購買の履歴がわかるのが特徴。']],p:'POSに「だれが」が加わるとID-POS。リピートしてくれるお客が見えるようになります。'}]}
 ]);
 
-/* ---- 運営管理:軍司のせりふ(主人公で始めた記録のときだけ出る) ---- */
+/* ---- 運営管理:過去問の出題年度(2026-12-11 精査9) ----
+   本試験の「運営管理」(平成30年度〜令和8年度・令和5年度の再試験の10回分)と照らし、論点が同じものだけを結びつけた(docs/過去問の出題年度_メモ.md)。
+   統計の読み取り(SC白書・商店街実態調査・商業動態統計)には結びつけない。ub3-2(最寄品・買回り品)・uh5-1(POSのメリット)は似た問題がないので札なし。
+   札とノートの行には「本試験(運営管理)」と科目名を添える(pastSubj) */
+Object.assign(PASTQ,{"ua1-1":["R7-16","R3-2"],"ua1-2":["R6-1","R5再-6","R1-2"],"ua2-1":["R6-11","R3-7","H30-3"],"ua2-2":["R8-14","R5-2","R3-3","R2-3"],"ua3-1":["R7-14"],"ua3-2":["R7-14","R5再-2","H30-2"],"ua4-1":["R7-21","R5再-4","R4-2","R1-5"],"ua4-2":["R8-15","R6-4","R5-6","R3-5"],"ub1-1":["R5再-24","R3-24"],"ub1-2":["R7-24","R4-25","R2-25","H30-23"],"ub2-1":["R8-26","R7-25","R5-25","R2-23"],"ub2-2":["R8-26","R5再-22","R4-23","H30-21"],"ub3-1":["H30-22"],"ub4-1":["R4-24"],"ub4-2":["R5再-21","R4-24","R1-23"],"uc1-1":["R8-3","R7-7","R6-2","R5-8"],"uc1-2":["R5-13"],"uc2-1":["R6-3","R5再-11","R5-10","R3-13"],"uc2-2":["R7-18","R5-13","R4-14","R3-14"],"uc3-1":["R7-6","R5再-3","R4-8","R1-9"],"uc3-2":["R5再-3","R5-9","R3-11","H30-4"],"uc4-1":["R8-15","R5再-4","R4-2","R1-5"],"uc4-2":["R8-15","R6-4","R5-6","R2-16"],"ud1-1":["R2-32"],"ud1-2":["R6-31","R2-32"],"ud2-1":["R2-30"],"ud2-2":["R3-27","R2-30"],"ud3-1":["R8-31","R5再-29","H30-30"],"ud3-2":["R7-29","R4-29","H30-29"],"ud4-1":["R1-40"],"ud4-2":["R5-29","R4-28"],"ue1-1":["R5再-10","R2-7","R1-13"],"ue1-2":["R7-10","R5再-19","R4-20","R2-21"],"ue2-1":["R7-10","R5再-19","R2-21","R1-21"],"ue2-2":["R3-17","R3-18","R2-18"],"ue3-1":["R8-8","R5-15","R4-16","R1-14"],"ue3-2":["R6-6","R5再-13","R3-15","R2-17"],"ue4-1":["R8-8","R4-16","H30-18"],"ue4-2":["R6-6","R3-17","R1-16","H30-15"],"uf1-1":["R4-10","R3-12","H30-13"],"uf1-2":["R5再-8","R5-11","R1-10"],"uf2-1":["R8-20","R3-12","R2-13","H30-13"],"uf2-2":["R6-15","R4-36","R3-37","R2-13"],"uf3-1":["R8-36","R6-37","R5再-34","R4-34"],"uf3-2":["R5再-35"],"uf4-1":["R7-34","R4-35","R3-34","R1-35"],"uf4-2":["R7-37"],"ug1-1":["R7-5","R5再-9","R4-11","R1-11"],"ug1-2":["R5再-9","R5-18","R1-11"],"ug2-1":["R7-5","R5-12","R4-11"],"ug2-2":["R7-5","R5再-9","R4-11"],"ug3-1":["R8-13","R5再-14","R4-17","R1-18"],"ug3-2":["R7-11","R5-19","R4-19","R1-20"],"ug4-1":["R6-8","R4-18","R2-20"],"ug4-2":["R8-13","R6-8","R4-19","R3-19"],"uh1-1":["R5-37","R4-37","R2-39","R1-41"],"uh1-2":["R5再-36","R4-37","H30-37"],"uh2-1":["R7-38","R6-40","R4-38","R3-38"],"uh2-2":["R5再-39","R3-41","R2-42"],"uh3-1":["R5再-28","R2-29"],"uh3-2":["R7-29","R4-29","H30-29"],"uh4-1":["R5-30"],"uh4-2":["R7-41","R5-30","R5-39","H30-38"],"uh5-2":["R6-43","R5-40","R1-43"]});
+function pastSubj(ids){return (ids||[]).some(function(id){var m=MISSION[String(id).slice(0,String(id).lastIndexOf('-'))];return !!(m&&isUnei(m.ch));})?'(運営管理)':'';}
+
+/* ---- 運営管理:軍司のせりふ(主人公で始めた記録のときだけ出る) ----
+   2026-12-11 確認問題の答え(正解の文・計算のしかた・見分ける軸)を先に言っていた13件(ua1・ub2・uc2・uc4・ud1・ud3・ue3・uf1・uf2・uf3・ug4・uh2・uh4)を、答えにふれない言い方に直した */
 Object.assign(ME,{
- ua1:'デマンド・フォーキャスト……いえ、需要の見込みが当たるかどうかで決まる話です。先に作るか、頼まれてから作るか、特徴を並べましょう。',
+ ua1:'メイク・トゥ・ストック……いえ、見込生産の話ですね。先に作るか、頼まれてから作るか。何が変わるのかを、並べてくらべましょう。',
  ua2:'結論から言いましょう。並べ方は、品種の数と量で決まります。現場の勘ではなく、数字で決めましょう。',
  ua3:'フレキシビリティ……いえ、変化への強さの話ですね。ラインとセル、それぞれの得意を仕分けてみます。',
  ua4:'結論から言いましょう。まず「何分おきに1個出せばいいか」を出します。数字にすれば、間に合うかどうかは一目でわかります。',
  ub1:'ジオ・マーケティング……いえ、地図と数字でお客の流れを読む話です。広さと距離、2つで考えましょう。',
- ub2:'結論から言いましょう。関わる法律は3つ。店の大きさ、建てる場所、町のまん中。それぞれの担当を仕分けます。',
+ ub2:'結論から言いましょう。準備はできます。林さん、法律の名前と、それぞれが何のためにあるのかを、ひとつずつ整理しましょう。',
  ub3:'セグメンテーション……いえ、お客の来かたで分けるのですね。どこから、何を買いに来るか。それだけで見分けられます。',
  ub4:'結論から言いましょう。地図の色、つまり用途地域を確かめるのが先です。大きな店を建てられる色は、多くありません。',
  uc1:'クリティカル……いえ、いちばん長い道すじを探す話です。矢印の図にすれば、遅れてはいけない作業が浮かび上がります。',
- uc2:'結論から言いましょう。困りごとは「遅れ・モノ・手のあき」の3種類に分けられます。分ければ、打つ手も分かれます。',
+ uc2:'計画は立てた瞬間から古くなる、と大手の先輩によく言われました。工場長、毎日の「ばたばた」を書き出して、どの管理の困りごとか仕分けましょう。',
  uc3:'シーケンシング……いえ、順番の決め方ですね。決まった手順があります。勘より速く、正確です。',
- uc4:'結論から言いましょう。棒グラフにして、サイクルタイムの線の下に詰めていきます。やってみましょう。',
- ud1:'ROI……いえ、投資に対するもうけの物差しです。在庫も、お店が投じたお金。その目で売場を見直しましょう。',
+ uc4:'結論から言いましょう。人は多ければいいわけでも、少なければいいわけでもありません。社長、作業を持ち場に割りふって、目で確かめましょう。',
+ ud1:'売上の大きさと、稼ぐ力は別ものです。大手でも、ここを取りちがえた計画をたくさん見てきました。林さん、売場ごとに確かめましょう。',
  ud2:'結論から言いましょう。「何で割るか」がすべてです。新人さんにも、その一点だけ伝えればいい。',
- ud3:'プロモーション……いえ、お店の中の売り方のくふうですね。値段を動かすか、動かさないか。まずそこで分けましょう。',
+ ud3:'プロモーション……いえ、お店の中の売り方のくふうですね。佐倉さん、手はいくつもあります。種類ごとに並べてみましょう。',
  ud4:'結論から言いましょう。お客の数をそろえて比べれば、店の大きさに関係なく比べられます。',
  ue1:'バリューストリーム……いえ、物の流れを全部書き出す話です。削っている時間以外は、どこかで止まっているはずです。',
  ue2:'結論から言いましょう。動きのムダは「からだ・置き場・道具」の3つで見ると、見落としがなくなります。',
- ue3:'フェア……いえ、公平な時間の決め方ですね。速い人も遅い人も「ふつうの人」に直してから、余裕を足します。',
+ ue3:'フェア……いえ、公平な時間の決め方ですね。値段のもとになる時間ですから、だれもが納得できる決め方でなければ。計算の順番を確かめましょう。',
  ue4:'結論から言いましょう。時間の決め方は1つではありません。場面で方法を選べばいいのです。',
- uf1:'サプライ……いえ、材料の補充の話ですね。届くまでに使う量と、お守りの量。絵にすれば計算は簡単です。',
- uf2:'結論から言いましょう。高い物と安い物を、同じ手間で管理するのはもったいない。まず金額で並べましょう。',
- uf3:'ロジスティクス……いえ、物流の拠点の役割分担ですね。置くのか、通すのか、加工するのか。3つで整理します。',
+ uf1:'サプライ……いえ、材料の補充の話ですね。勘まかせをやめて、在庫の絵を描きながら、いつ・いくつを計算で決めましょう。',
+ uf2:'結論から言いましょう。発注のやり方ひとつで、手間もお金も変わります。工場長、2つのやり方を並べて、くらべてみましょう。',
+ uf3:'ロジスティクス……いえ、物流の拠点の役割分担ですね。置くか、通すか。荷田さん、センターの役目ごとに仕分けてみましょう。',
  uf4:'結論から言いましょう。トラックの台数を減らす手は、いくつもあります。荷物の流れを変えるのです。',
  ug1:'データ・ドリブン……いえ、数字で考える話ですね。図にすれば、どこから手をつけるかが見えてきます。',
  ug2:'結論から言いましょう。言葉のデータにも、整理の道具があります。ばらばらの声を、まとめて、つなげて、枝分かれさせましょう。',
  ug3:'メンテナンス……いえ、設備の守り方ですね。いつ手を打つか、で種類が分かれます。',
- ug4:'結論から言いましょう。効率はいくつかの率の掛け算に分けられます。どこで落ちているかがわかれば、打つ手もわかります。',
+ ug4:'結論から言いましょう。「効率が悪い」の一言では、手の打ちようがありません。止まっているのか、遅いのか、不良なのか。ロスごとに数字で見ましょう。',
  uh1:'アルゴリズム……いえ、計算の手順は単純です。12けたの数字に重みをつけて足すだけ。やってみましょう。',
- uh2:'結論から言いましょう。コードは、何を読みたいかで使い分けます。1個か、1箱か、それ以上の情報か。',
+ uh2:'結論から言いましょう。番号には、それぞれ役目があります。林さん、袋の番号、段ボールの番号、電波のタグ。ひとつずつ整理しましょう。',
  uh3:'ビジュアル・マーチャンダイジング……いえ、見せ方のくふうですね。場所の名前で覚えれば、すぐ使えます。',
- uh4:'結論から言いましょう。期限の種類は、食品の傷みやすさで決まります。お店の品を1つずつ見ていきましょう。',
+ uh4:'ラベルの一行は、お客さまとの約束です。大手でも、表示のまちがいは大きな問題になりました。佐倉さん、期限と表示と衛生、ひとつずつ確かめましょう。',
  uh5:'ビッグデータ……いえ、お店のレジのデータの話ですね。宝の山を、まだ掘っていないだけです。'
 });
 
@@ -4094,9 +4127,52 @@ ujoho:[
 
 /* ここまで運営管理 */
 
+/* 2026-12-11 精査10:要点カードの「覚え方」(語呂・対比・イメージ)。カードの下に「💡 覚え方」として出す(企業経営理論の運営管理の33枚と同じ形。トップのまとめにも写る) */
+var CARD_M={"p1":"SWOTは「中か外か→プラスかマイナスか」の2段で仕分け。SO=攻め、WT=守り・撤退",
+ "p2":"物理的定義=「モノで決める(せまい)」、機能的定義=「役目で決める(広い)」。鉄道会社は「輸送」と考えるべきだった(レビット)",
+ "p3":"エーベルの3次元は「だれに(顧客層)・何を(顧客機能)・どのように(技術)」",
+ "p4":"理念(なぜ)→ビジョン(どこへ)→戦略(どうやって)→計画(いつまでに)。情報的資源は「使っても減らない」",
+ "p5":"PESTは「政治・経済・社会・技術」の4つの窓から外を見る。ローリング・プランは「毎年見直す計画」",
+ "g1":"アンゾフは「今と新」の2×2。新製品×新市場の多角化が、いちばんハイリスク",
+ "g2":"シナジーは「1+1>2」。範囲の経済=いっしょに作ると安い、規模の経済=たくさん作ると安い",
+ "g3":"垂直=川上・川下へ、水平=同じお客に関係する新製品、集中=技術か販売がつながる、集成=つながりなし",
+ "g4":"M&Aは「時間を買う」。前はデューデリジェンス(調べる)、後はPMI(なじませる)",
+ "g5":"リスクの小さい順は「市場浸透 → 新市場開拓・新製品開発 → 多角化」。余った資源が多角化をうながす(ペンローズ)",
+ "m1":"PPMは「花形・金のなる木・問題児・負け犬」。縦は成長率(お金を使う)、横は相対シェア(お金を生む)",
+ "m2":"相対シェア=「自社÷最大の競合」(自社が1位なら2位で割る)。1が境目",
+ "m3":"80%の経験曲線は「累積が2倍で0.8倍、4倍で0.64倍」。「累積」の量なのが規模の経済とのちがい",
+ "m4":"お金の流れは「金のなる木 → 問題児 → 花形」。PPMはシナジーを見られないのが限界",
+ "m5":"花形=維持、金のなる木=収穫、問題児=拡大か撤退、負け犬=撤退か収穫",
+ "k1":"ファイブ・フォースは「業界内・新規参入・代替品・売り手・買い手」。力が強いほど、もうけにくい",
+ "k2":"3つの基本戦略は「安さで全体・ちがいで全体・しぼって勝つ」。どっちつかずはスタック・イン・ザ・ミドル",
+ "k3":"交渉力は「数が少ない側・代わりがない側・乗りかえにくくさせた側」が強い",
+ "k4":"リーダー=全方位、チャレンジャー=差別化で攻める、フォロワー=まねて効率、ニッチャー=すき間の専門家",
+ "k5":"ブルー・オーシャンは「取り除く・減らす・増やす・付け加える」の4つの手。先発は先に押さえ、後発は失敗に学ぶ",
+ "s1":"VRIOは「価値・希少・まねしにくい・組織」。4つそろって持続的な競争優位",
+ "s2":"価値連鎖の主活動は「仕入れて→作って→出して→売って→アフター」の5つ。調達は支援活動",
+ "s3":"まねしにくさの源は「歴史(経路依存性)・なぜ効くか不明(因果関係不明性)・人の関係(社会的複雑性)」",
+ "s4":"見えざる資産は「使っても減らず、同時にいくつもの分野で使える」(伊丹敬之)",
+ "s5":"VRIO=バーニー、コア・コンピタンス=ハメルとプラハラード、価値連鎖=ポーター、見えざる資産=伊丹敬之",
+ "i1":"「技術を壊すか・市場を新しくするか」の2×2。両方とも変えるのが構築的革新",
+ "i2":"破壊的イノベーションは「安い・小さい・使いやすい」で下から来る。優良企業ほど出遅れる(ジレンマ)",
+ "i3":"流動期=製品が変わる、固定期=作り方が変わる。境目はドミナント・デザイン",
+ "i4":"3つの壁は「魔の川(研究→開発)・死の谷(開発→事業化)・ダーウィンの海(事業化→産業化)」",
+ "i5":"「2.5・13.5・34・34・16」。アーリーアダプターとアーリーマジョリティの間がキャズム",
+ "o1":"職能別=仕事の種類で分ける、事業部制=製品・地域で分ける(利益に責任)、マトリックス=上司が2人",
+ "o2":"組織の原則は「専門化・権限と責任の一致・統制範囲・命令一元化・例外」",
+ "o3":"管理者の数=「部下÷統制範囲」を切り上げ、上へくり返す。狭いと縦長、広いとフラット",
+ "o4":"安定した環境=機械的組織、変化の激しい環境=有機的組織。「どんな環境にも効く最善の組織はない」",
+ "o5":"アンゾフの意思決定は「戦略(どこで)・管理(どう組む)・業務(日々)」。バーナードの3要素は「共通目的・協働意欲・コミュニケーション」",
+ "v1":"マズローは下から「生理・安全・社会・承認・自己実現」。ERGは「生存・関係・成長」",
+ "v2":"衛生要因(給与・作業条件)は「不満を消すだけ」、動機づけ要因(達成・承認)が「やる気を生む」",
+ "v3":"やる気=「期待 × 誘意性」の掛け算(どちらかがゼロならゼロ)。公平理論は「報酬÷貢献」を他人とくらべる",
+ "v4":"PM理論は「PもMも高いPM型」、グリッドは「9・9型」が理想。SL理論は部下の成熟度で「教示→説得→参加→委任」",
+ "v5":"シャインの組織文化は「人工物・価値観・基本的仮定」の3層。シングルループ=枠の中で直す、ダブルループ=枠ごと問い直す"};
+Object.keys(CARD_M).forEach(function(id){var m=MISSION[id];if(m&&m.card&&!m.card.m)m.card.m=CARD_M[id];});
 window.__keiei={
   helpBody:function(){return helpBody();},
-  get s(){return s;}, ui:function(){return ui;}, LECT:LECT, IC:IC, EVENTS:EVENTS, officeIso:function(){return officeIso();}, GAMES:GAMES, MISSIONS:MISSIONS, MISSION:MISSION, QS:QS, QLIST:QLIST, PASTQ:PASTQ, CHAPTERS:CHAPTERS, RANKS:RANKS, CAST:CAST, DECKS:DECKS, GLOSS:GLOSS, GMAP:GMAP,
+  rDay:rDay, srsToReal:srsToReal, migrate:function(o){return migrate(o);},
+  get s(){return s;}, ui:function(){return ui;}, LECT:LECT, IC:IC, EVENTS:EVENTS, officeIso:function(){return officeIso();}, GAMES:GAMES, MISSIONS:MISSIONS, MISSION:MISSION, QS:QS, QLIST:QLIST, PASTQ:PASTQ, CHAPTERS:CHAPTERS, RANKS:RANKS, CAST:CAST, DECKS:DECKS, GLOSS:GLOSS, GMAP:GMAP, ME:ME,
   newGame:function(n,l){newGame(n||'テスト',l||'m');ui={view:'map'};render();},
   render:render, dueList:dueList, mastery:mastery, todayMissions:todayMissions, canPromo:canPromo, curGame:curGame,
   H:{CASES:CASES,caseBins:caseBins,CALC_GEN:CALC_GEN,OPEN_RANK:OPEN_RANK},

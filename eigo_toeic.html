@@ -346,6 +346,10 @@ table.cm td.g{background:var(--greenbg);font-weight:800}table.cm td.r{background
 .stabs button:hover,.stabs button:focus-visible{color:var(--blue);outline:none;text-decoration:underline}
 .stabs .shint{margin-left:auto;font-size:11px;color:var(--sub);padding:0 4px 6px}
 .sview{position:relative;width:100%;aspect-ratio:5/3}
+/* 2026-12-11 パソコン(幅901px以上)では、地図・オフィスの舞台(縦横5:3)を画面の高さに収める:幅を「使える高さ×5/3」までにして左に寄せる
+   (--svH は fitStageH が舞台の実際の位置から決める)。依頼主の「!」の札などは舞台の中の割合で置くので、ずれない。
+   地図は左に寄せ、右のすきま(薄い灰色)に上司のアドバイスが入る(中央に置くと、アドバイスが地図の右上の依頼主にかぶった) */
+@media (min-width:901px){.sview:not(.lv){width:min(100%,calc(var(--svH,560px)*5/3));margin:0 auto 0 0}.swrap{background:#F3F5F8}}
 .sview>svg{display:block;width:100%;height:100%}
 .sview>svg.pinppl{position:absolute;left:0;top:0;pointer-events:none}
 .sview.lv{aspect-ratio:auto;min-height:0}
@@ -864,7 +868,7 @@ function meEnd(id,good){if(!heroOn())return '';var P=good?ME_END.good:ME_END.bad
 function meFin(){return heroOn()?meLine(ME_END.fin,{happy:true}):'';}
 var s=null, ui={view:'title'};
 function save(){if(!s)return;try{localStorage.setItem(SKEY,JSON.stringify(s));}catch(e){}}
-function loadSave(){try{var t=localStorage.getItem(SKEY);return t?JSON.parse(t):null;}catch(e){return null;}}
+function loadSave(){try{var t=localStorage.getItem(SKEY);if(!t)return null;var o=JSON.parse(t);return o&&typeof o==='object'&&!Array.isArray(o)?o:null;}catch(e){return null;}}   // 2026-12-11 記録の形(ふつうのオブジェクト)でなければ記録なし([] や文字だけの記録で保存できなくなるのを防ぐ)
 /* wd=単語帳の復習の記録 {単語:{n,ok,box,due}}、wpm=速読の記録 [{d,wpm,ok}]、terms=英文の中の単語に点線(押すとロボが意味を言う) */
 function defState(){return {v:1,srsReal:1,qtFix1:1,name:'あなた',look:'m',rank:0,exp:0,fee:0,feeTotal:0,hint:3,day:0,ms:{},qs:{},hi:{},furn:{},exams:[],promoTry:0,promoWait:0,boss:{},cleared:false,clearDay:null,slow:false,log:[],wd:{},wpm:[],terms:true};}
 function newGame(name,look){s=defState();s.name=name;s.look=look;save();fxSnapClear();exSnapClear();}
@@ -1377,7 +1381,7 @@ function isoRoom(cfg){
   var VW=320,VH=192, sv0=document.querySelector('.sview'), sw=sv0&&sv0.clientWidth>100?sv0.clientWidth:(window.innerWidth>900?Math.max(600,window.innerWidth-400):window.innerWidth-20), PXU=sw/VW, lines='', btns='';
   var L=(cfg.acts||[]).filter(Boolean).map(function(a){var p=P(a.x,a.y,a.z||0),top=a.edge?a.edge==='top':p[1]<VH*.5;return {a:a,top:top,w:oactW(a.label)/PXU};});
   window.__isoSW=sw;   // 2026-12-08 描いたときの舞台の幅。実際の幅とちがえば描き直す(render の最後)
-  var ADV=window.innerWidth>900?Math.min(VW*.45,(HUB_ADV_W+24)/PXU):0;   // 上の札は、右上の上司のアドバイス(パソコンだけ舞台の中)の下に入れない
+  var wr0=sv0&&sv0.parentNode,band=window.innerWidth>900&&wr0?Math.max(0,wr0.clientWidth-sw):0,ADV=window.innerWidth>900?Math.min(VW*.45,Math.max(0,HUB_ADV_W+24-band)/PXU):0;   // 上の札は、右上の上司のアドバイス(パソコンだけ舞台の中)の下に入れない
   function rowW(tp){return L.filter(function(l){return l.top===tp;}).reduce(function(t,l){return t+l.w+3;},3)+(tp?ADV:0);}
   for(var g2=0;g2<L.length;g2++){var big=null;[true,false].forEach(function(tp){if(big||rowW(tp)<=VW)return;
     var cand=L.filter(function(l){return l.top===tp&&!l.a.edge;}).sort(function(a,b){return b.w-a.w;});
@@ -5212,7 +5216,12 @@ function render(){
 }
 /* オフィスの札は舞台の幅で置き場所を決めるので、実際の幅が見積もりとちがうとき・画面の大きさが変わったときは描き直す(2026-12-08) */
 var _fitBusy=false,_fitT=null;
-function fitOffice(){if(_fitBusy)return;var sv=document.querySelector('.sview');if(!sv||!sv.querySelector('.oact'))return;if(Math.abs(sv.clientWidth-(window.__isoSW||0))>4){_fitBusy=true;try{render();}finally{_fitBusy=false;}}}
+/* 2026-12-11 パソコンで舞台が画面の下にはみ出さないよう、舞台の上のはしの位置から使える高さを測って --svH に入れる(スマホは横幅いっぱいのまま) */
+function fitStageH(){var sv=document.querySelector('.sview:not(.lv)'),de=document.documentElement;if(!sv)return;
+  if(window.innerWidth<=900){if(de.style.getPropertyValue('--svH'))de.style.removeProperty('--svH');return;}
+  var top=sv.getBoundingClientRect().top+(window.scrollY||0),h=Math.max(300,Math.floor(window.innerHeight-top-16))+'px';
+  if(de.style.getPropertyValue('--svH')!==h)de.style.setProperty('--svH',h);}
+function fitOffice(){if(_fitBusy)return;fitStageH();var sv=document.querySelector('.sview');if(!sv||!sv.querySelector('.oact'))return;if(Math.abs(sv.clientWidth-(window.__isoSW||0))>4){_fitBusy=true;try{render();}finally{_fitBusy=false;}}}
 window.addEventListener('resize',function(){clearTimeout(_fitT);_fitT=setTimeout(fitOffice,150);});
 function gameKey(){if(ui.view==='mission'&&ui.ms)return MISSION[ui.ms.id].g;if(ui.view==='labp'&&ui.lab)return MISSION[ui.lab.id].g;if(ui.view==='wdrill'&&ui.wd)return ui.wd.m.g||'flash';return null;}
 function frame(t){

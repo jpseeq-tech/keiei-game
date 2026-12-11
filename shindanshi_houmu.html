@@ -137,6 +137,7 @@ a.btn{text-decoration:none;display:inline-flex;align-items:center;justify-conten
 .gain>div{background:var(--bg2);border:1px solid var(--line);border-radius:6px;padding:6px 12px;font-size:12px;color:var(--sub);font-weight:700}
 .gain b{display:block;font-size:20px;color:var(--blue)}
 .kcard{border:1px solid var(--sky);border-left:5px solid var(--blue);border-radius:6px;background:#fff;padding:10px 14px}
+.goro{margin:6px 0 2px;padding:6px 10px;background:#FFF8D6;border-left:4px solid #E0A800;border-radius:4px;font-size:13px;line-height:1.5}   /* 2026-12-11 カードの覚え方(企業経営理論と同じ) */
 .kcard h4{margin:0 0 6px;font-size:15px;color:var(--blue)}
 .kcard ul{margin:0;padding-left:1.2em;font-size:14px}
 .kcard li{margin:2px 0}
@@ -281,6 +282,10 @@ details.story summary{cursor:pointer;font-size:12px;font-weight:700;color:var(--
 .stabs button:hover,.stabs button:focus-visible{color:var(--blue);outline:none;text-decoration:underline}
 .stabs .shint{margin-left:auto;font-size:11px;color:var(--sub);padding:0 4px 6px}
 .sview{position:relative;width:100%;aspect-ratio:5/3}
+/* 2026-12-11 パソコン(幅901px以上)では、地図・オフィスの舞台(縦横5:3)を画面の高さに収める:幅を「使える高さ×5/3」までにして左に寄せる
+   (--svH は fitStageH が舞台の実際の位置から決める)。依頼主の「!」の札などは舞台の中の割合で置くので、ずれない。
+   地図は左に寄せ、右のすきま(薄い灰色)に上司のアドバイスが入る(中央に置くと、アドバイスが地図の右上の依頼主にかぶった) */
+@media (min-width:901px){.sview:not(.lv){width:min(100%,calc(var(--svH,560px)*5/3));margin:0 auto 0 0}.swrap{background:#F3F5F8}}
 .sview>svg{display:block;width:100%;height:100%}
 .sview>svg.pinppl{position:absolute;left:0;top:0;pointer-events:none}
 .sview.lv{aspect-ratio:auto;min-height:0}
@@ -1472,7 +1477,7 @@ addCases('kokusai',[
  story:['Hello, ぼくはマイク。Bright Parts社で、町田製作所さんの部品をアメリカで売りたいんだ。','英語の契約書のドラフトを送ったんだけど、町田社長は条項の意味がわからないって。どの国の法律で解釈するかも決めないとね。'],
  lead:'英文契約の頻出の条項を、日本語の意味と結びつけて覚えましょう。',
  thanks:'Great! これで町田社長とも話が進むよ。Thank you, sensei!',
- card:{t:'英文契約の主な条項',b:['Whereas Clause(前文・説明条項):契約の背景。原則として法的拘束力はない','Entire Agreement(完全合意):この契約書が合意のすべてで、それ以前の合意や交渉に優先する','Force Majeure(不可抗力)/Governing Law(準拠法)/Jurisdiction・Arbitration(裁判管轄・仲裁)/Severability(分離可能性:一部が無効でも残りは有効)','Indemnification(補償)/Representations and Warranties(表明保証)/Assignment(譲渡)/Confidentiality(秘密保持)/Termination(解除)','CISG(ウィーン売買条約):日本は2009年に加入。締約国に営業所がある当事者間の物品売買に原則として適用。契約で排除できる。消費者売買には適用されない'],src:'国際物品売買契約に関する国際連合条約(CISG)1〜6条'},
+ card:{t:'英文契約の主な条項',b:['Whereas Clause(前文・説明条項):契約の背景。原則として法的拘束力はない','Entire Agreement(完全合意):この契約書が合意のすべてで、それ以前の合意や交渉に優先する','Force Majeure(不可抗力)/Governing Law(準拠法)/Jurisdiction・Arbitration(裁判管轄・仲裁)/Severability(分離可能性:一部が無効でも残りは有効)','Indemnification(補償)/Representations and Warranties(表明保証)/Assignment(譲渡)/Confidentiality(秘密保持)/Termination(解除)','CISG(ウィーン売買条約):日本は2008年に加入し、2009年8月から効力。締約国に営業所がある当事者間の物品売買に原則として適用。契約で排除できる。消費者売買には適用されない'],src:'国際物品売買契約に関する国際連合条約(CISG)1〜6条'},
  qs:[
  {q:'英文契約の条項に関する記述として、最も適切なものはどれか。',c:[
   ['Entire Agreement条項は、その契約書が合意のすべてであり、それ以前の合意や交渉の内容に優先することを定める。','口頭の約束などを後から持ち出されないようにする条項です。'],
@@ -2409,6 +2414,10 @@ function furnIcon(f){var lab=f.n+'の絵';
   var g=FURN_ICON[f.ic||f.id];if(!g)return '';
   return '<span class="ficon"><svg viewBox="0 0 48 48" role="img" aria-label="'+esc(lab)+'">'+g+'</svg></span>';}
 var SRS=[1,2,4,8,16,32];   // 再相談までの日数(箱の番号ごと)
+/* 2026-12-11 定期点検(再相談)の日数は本当の日付で数える(英語探偵と同じ。rDay=1970年1月1日からの、この端末の日付での日数)。ゲームの日付 s.day は物語の暦だけに使う */
+function rDay(){var d=new Date();return Math.floor((d.getTime()-d.getTimezoneOffset()*6e4)/864e5);}
+/* 前の記録の点検の日(ゲームの日付)を、本当の日付に直す(あと何日、をそのまま引きつぐ。卒業 1e9 はそのまま) */
+function srsToReal(o){var t=rDay(),d=o.day||0;if(o.qs&&typeof o.qs==='object')Object.keys(o.qs).forEach(function(k){var r=o.qs[k];if(r&&typeof r.due==='number'&&r.due<1e8)r.due=t+Math.max(0,r.due-d);});o.srsReal=1;return o;}
 
 /* ============================================================
    4. 状態(localStorage に保存)
@@ -2427,14 +2436,15 @@ function meEnd(id,good){if(!heroOn())return '';var P=good?ME_END.good:ME_END.bad
 function meFin(){return heroOn()?meLine(ME_END.fin,{happy:true}):'';}
 var s=null, ui={view:'title'};
 function save(){if(!s)return;try{localStorage.setItem(SKEY,JSON.stringify(s));}catch(e){}}
-function loadSave(){try{var t=localStorage.getItem(SKEY);return t?JSON.parse(t):null;}catch(e){return null;}}
+function loadSave(){try{var t=localStorage.getItem(SKEY);if(!t)return null;var o=JSON.parse(t);return o&&typeof o==='object'&&!Array.isArray(o)?o:null;}catch(e){return null;}}   // 2026-12-11 記録の形(ふつうのオブジェクト)でなければ記録なし([] や文字だけの記録で保存できなくなるのを防ぐ)
 function newGame(name,look){
-  s={v:1,name:name,look:look,office:'下町総合法律事務所',own:'',rank:0,exp:0,fee:0,feeTotal:0,hint:3,day:0,
+  s={v:1,srsReal:1,name:name,look:look,office:'下町総合法律事務所',own:'',rank:0,exp:0,fee:0,feeTotal:0,hint:3,day:0,
      cases:{},qs:{},furn:{},exams:[],promoTry:0,promoWait:0,cleared:false,clearDay:null,seen:{},log:[],noteAI:false};
   save();
 }
 function migrate(o){
-  var d={v:1,name:'あなた',look:'m',office:'下町総合法律事務所',own:'',rank:0,exp:0,fee:0,feeTotal:0,hint:3,day:0,cases:{},qs:{},furn:{},exams:[],promoTry:0,promoWait:0,cleared:false,clearDay:null,seen:{},log:[],noteAI:false};
+  if(!o.srsReal)srsToReal(o);   // 2026-12-11 点検の日を本当の日付に
+  var d={v:1,srsReal:1,name:'あなた',look:'m',office:'下町総合法律事務所',own:'',rank:0,exp:0,fee:0,feeTotal:0,hint:3,day:0,cases:{},qs:{},furn:{},exams:[],promoTry:0,promoWait:0,cleared:false,clearDay:null,seen:{},log:[],noteAI:false};
   Object.keys(d).forEach(function(k){if(o[k]==null)o[k]=d[k];});
   return o;
 }
@@ -2449,7 +2459,7 @@ function dateStr(d){d=d==null?s.day:d;var w=Math.floor(d/5),m=Math.floor(w/4),y=
 /* 習熟度:問題ごとの箱(0〜)の平均。4つめの箱で100% */
 function qbox(id){var r=s.qs[id];return r?r.box:-1;}
 function mastery(ch){var ids=ch?qsOf(ch):QLIST;if(!ids.length)return 0;var t=0;ids.forEach(function(id){var b=qbox(id);if(b>=0)t+=Math.min(b+1,4)/4;});return Math.round(t/ids.length*100);}
-function dueList(){var o=[];Object.keys(s.qs).forEach(function(id){var r=s.qs[id];if(QS[id]&&r.due<=s.day)o.push(id);});o.sort(function(a,b){return (s.qs[a].box-s.qs[b].box)||(s.qs[a].due-s.qs[b].due);});return o;}
+function dueList(){var o=[],t=rDay();Object.keys(s.qs).forEach(function(id){var r=s.qs[id];if(QS[id]&&r.due<=t)o.push(id);});o.sort(function(a,b){return (s.qs[a].box-s.qs[b].box)||(s.qs[a].due-s.qs[b].due);});return o;}
 function record(id,ok,mode){
   var r=s.qs[id]||(s.qs[id]={n:0,ok:0,box:0,due:0,last:null});
   r.n++;if(ok)r.ok++;r.last=ok?1:0;
@@ -2457,7 +2467,7 @@ function record(id,ok,mode){
   else if(ok){if(r.box===SRS.length-1)r.grad=1;r.box=Math.min(r.box+1,SRS.length-1);}
   else{r.box=0;r.grad=0;}
   // 一番上の箱でも正解したら卒業(もう再相談には出さない。間違えたら戻る)
-  r.due=r.grad?1e9:s.day+SRS[r.box];
+  r.due=r.grad?1e9:rDay()+SRS[r.box];
 }
 function perkExp(){return s.furn.shelf?1.1:1;}
 function perkFee(){return 1+(s.furn.coffee?.1:0)+(s.furn.frame?.1:0)+(s.furn.sofa?.2:0);}
@@ -3389,8 +3399,8 @@ function caseResult(){
 function cardHtml(k,lock){
   if(lock)return '<div class="kcard lock"><h4>? ? ?</h4><div class="small">「'+esc(k.t)+'」の相談を受けると手に入ります</div></div>';
   var c=k.card, ez=s&&s.noteAI&&CARD_EASY[k.id];
-  if(ez)return '<div class="kcard easy"><h4>'+esc(c.t)+'</h4><div class="easyhead">'+robotSvg()+'ロッポのやさしい言いかえ</div><ul>'+ez.map(function(b){return '<li>'+markTerms(esc(b))+'</li>';}).join('')+'</ul>'+pastLine(k.id)+(c.src?'<div class="src">根拠:'+esc(c.src)+'</div>':'')+'</div>';
-  return '<div class="kcard"><h4>'+esc(c.t)+'</h4><ul>'+c.b.map(function(b){return '<li>'+markTerms(esc(b))+'</li>';}).join('')+'</ul>'+pastLine(k.id)+(c.src?'<div class="src">根拠:'+esc(c.src)+'</div>':'')+'</div>';
+  if(ez)return '<div class="kcard easy"><h4>'+esc(c.t)+'</h4><div class="easyhead">'+robotSvg()+'ロッポのやさしい言いかえ</div><ul>'+ez.map(function(b){return '<li>'+markTerms(esc(b))+'</li>';}).join('')+'</ul>'+(c.m?'<div class="goro"><b>💡 覚え方</b> '+esc(c.m)+'</div>':'')+pastLine(k.id)+(c.src?'<div class="src">根拠:'+esc(c.src)+'</div>':'')+'</div>';
+  return '<div class="kcard"><h4>'+esc(c.t)+'</h4><ul>'+c.b.map(function(b){return '<li>'+markTerms(esc(b))+'</li>';}).join('')+'</ul>'+(c.m?'<div class="goro"><b>💡 覚え方</b> '+esc(c.m)+'</div>':'')+pastLine(k.id)+(c.src?'<div class="src">根拠:'+esc(c.src)+'</div>':'')+'</div>';
 }
 function finishCase(){
   var cs=ui.cs, k=CASE[cs.id], ok=cs.res.filter(Boolean).length, n=k.qs.length;
@@ -3556,7 +3566,7 @@ function renderShop(){
 }
 function helpBody(){
   return '<div class="help"><h4>このゲームの目的</h4><p>中小企業診断士 一次試験の「経営法務」を、町の弁護士として相談に乗りながら学びます。最後は本試験(25問・60分・60点で合格)で科目合格をめざします。</p>'+
-  '<h4>1日の流れ</h4><ul><li><b>メイン画面</b>:下町の地図に、相談に来る依頼人が「!」つきで立っています。押すと相談が始まります。タブで事務所の中(斜め上から見た絵)に切りかえると、応接で待つ依頼人、所長、AIロボのロッポがいます。右上は所長のアドバイス(昇格審査・再相談・腕だめしのボタンもここ)、その下が分野ごとの習熟度。「講義」を押すと、所長がその分野を絵のスライドで教えてくれます(受けなくても相談に進めます)。地図は、住居地域(黄緑)・商業地域(桃色)・準工業地域(薄紫)・工業地域(水色)に色分けしてあり、車や船、町の人が行き来します。あなたの職場は光っていて、押すと事務所の中を見られます。<b>家具をそろえると、事務所でイベントが起き、ふだんの依頼とは別の「★特別依頼」が来ます</b>(模様替えの画面に、そろえる物が出ます。特別依頼は確認問題で、6割の正解で報酬と経験値)。</li><li><b>相談</b>:依頼人の話を読み、論点ごとに本試験と同じ形式の問題(ア〜エ)に答えます。答えると、選択肢ごとに「なぜ正しい/誤りか」と所長の補足が出ます。</li><li><b>まとめ</b>:正解の数で★が決まり、経験値と報酬、要点カードがもらえます。相談1件(と試験1回)で1日進みます。再相談では日は進みません。</li><li><b>再相談</b>:答えた問題は、日をあけて依頼人から確認の電話が来ます。間違えた問題は翌日、正解した問題は2日後・4日後・8日後…と間が広がり、32日後の確認でも正解すると「卒業」です(忘れかけたころに思い出すと、記憶に残りやすい)。</li></ul>'+
+  '<h4>1日の流れ</h4><ul><li><b>メイン画面</b>:下町の地図に、相談に来る依頼人が「!」つきで立っています。押すと相談が始まります。タブで事務所の中(斜め上から見た絵)に切りかえると、応接で待つ依頼人、所長、AIロボのロッポがいます。右上は所長のアドバイス(昇格審査・再相談・腕だめしのボタンもここ)、その下が分野ごとの習熟度。「講義」を押すと、所長がその分野を絵のスライドで教えてくれます(受けなくても相談に進めます)。地図は、住居地域(黄緑)・商業地域(桃色)・準工業地域(薄紫)・工業地域(水色)に色分けしてあり、車や船、町の人が行き来します。あなたの職場は光っていて、押すと事務所の中を見られます。<b>家具をそろえると、事務所でイベントが起き、ふだんの依頼とは別の「★特別依頼」が来ます</b>(模様替えの画面に、そろえる物が出ます。特別依頼は確認問題で、6割の正解で報酬と経験値)。</li><li><b>相談</b>:依頼人の話を読み、論点ごとに本試験と同じ形式の問題(ア〜エ)に答えます。答えると、選択肢ごとに「なぜ正しい/誤りか」と所長の補足が出ます。</li><li><b>まとめ</b>:正解の数で★が決まり、経験値と報酬、要点カードがもらえます。相談1件(と試験1回)で1日進みます。再相談では日は進みません。</li><li><b>再相談</b>:答えた問題は、日をあけて依頼人から確認の電話が来ます。間違えた問題は翌日、正解した問題は2日後・4日後・8日後…と間が広がり(本当の日付で数えます)、32日後の確認でも正解すると「卒業」です(忘れかけたころに思い出すと、記憶に残りやすい)。</li></ul>'+
   '<h4>ランクと分野</h4><ul>'+RANKS.map(function(r,i){var c=CHAPTERS.filter(function(x){return x.rank===i;}).map(function(x){return x.n;}).join('・');return '<li>Lv'+(i+1)+' '+esc(r.n)+(r.exp?'(経験値'+r.exp+'で審査)':'')+(c?' … '+esc(c):'')+'</li>';}).join('')+'</ul><p>経験値がたまり、今受けられる相談をすべて受け終えると、<b>昇格審査</b>(10問・6問以上で合格)を受けられます。落ちても、相談か再相談を2件こなせば受け直せます。</p>'+
   '<h4>問題の読み方のコツ</h4><ul><li>本試験と同じく「最も<b class="ng">不適切</b>なもの」を選ぶ問題があります。問題文の赤い下線に注意。</li><li>選択肢の並びは毎回入れかわります。場所ではなく、中身で覚えましょう。</li><li>「必ず」「常に」「一切」「〜のみ」という言い切りは、誤りの選択肢によく出ます(例外がないか考える)。</li></ul>'+
   '<h4>そのほか</h4><ul><li><b>AIロボ ロッポ</b>:文の中の<span class="term">点線の言葉</span>を押すか、右上の「AIロボに聞く」(ロボの絵のボタン)から、法律の言葉(錯誤・表意者など約340語)をやさしく説明します。昇格審査・本試験の間はお休みです。</li><li><b>AIモード</b>:要点ノートの「AIモード」をオンにすると、要点カードがやさしい言葉の言いかえに変わります。</li><li><b>中断と再開</b>:相談・再相談・腕だめしの途中で、要点ノートなどほかの画面に行っても大丈夫。上のバーやアドバイスの「▶ 再開」で、中断したところから再開できます(昇格審査・本試験は、中断するとやり直し)。</li><li><b>模様替え</b>:報酬で家具を買うと、報酬や経験値が少し増えます。</li><li><b>腕だめし</b>:答え合わせを最後にする模擬試験。全範囲(未解放の分野をふくむ)も選べます。</li><li>記録はこのブラウザの中に保存されます。</li></ul>'+
@@ -3688,7 +3698,7 @@ function isoRoom(cfg){
   var VW=320,VH=192, sv0=document.querySelector('.sview'), sw=sv0&&sv0.clientWidth>100?sv0.clientWidth:(window.innerWidth>900?Math.max(600,window.innerWidth-400):window.innerWidth-20), PXU=sw/VW, lines='', btns='';
   var L=(cfg.acts||[]).filter(Boolean).map(function(a){var p=P(a.x,a.y,a.z||0),top=a.edge?a.edge==='top':p[1]<VH*.5;return {a:a,top:top,w:oactW(a.label)/PXU};});
   window.__isoSW=sw;   // 2026-12-11 描いたときの舞台の幅。実際の幅とちがえば描き直す(fitOffice)
-  var ADV=window.innerWidth>900?Math.min(VW*.45,(HUB_ADV_W+24)/PXU):0;   // 上の札は、右上の上司のアドバイス(パソコンだけ舞台の中)の下に入れない
+  var wr0=sv0&&sv0.parentNode,band=window.innerWidth>900&&wr0?Math.max(0,wr0.clientWidth-sw):0,ADV=window.innerWidth>900?Math.min(VW*.45,Math.max(0,HUB_ADV_W+24-band)/PXU):0;   // 上の札は、右上の上司のアドバイス(パソコンだけ舞台の中)の下に入れない
   function rowW(tp){return L.filter(function(l){return l.top===tp;}).reduce(function(t,l){return t+l.w+3;},3)+(tp?ADV:0);}
   for(var g2=0;g2<L.length;g2++){var big=null;[true,false].forEach(function(tp){if(big||rowW(tp)<=VW)return;
     var cand=L.filter(function(l){return l.top===tp&&!l.a.edge;}).sort(function(a,b){return b.w-a.w;});
@@ -3946,10 +3956,12 @@ function pastList(ids){var P=typeof PASTQ!=='undefined'?PASTQ:{},L=[];(ids||[]).
 function pastOf(mid){var P=typeof PASTQ!=='undefined'?PASTQ:{};return Object.keys(P).filter(function(k){return k.slice(0,k.lastIndexOf('-'))===mid;});}
 function pastFull(L){return L.map(function(r){var p=r.split('-');return pastYN(p[0])+' 第'+p[1]+'問';}).join('、');}
 /* 問題の見出しの横の札(「過去問 R8・R6」)。押すと(のせると)、年度と問題の番号が出る */
-function pastBadge(ids){var L=pastList(ids);if(!L.length)return '';var ys=[];L.forEach(function(r){var y=r.split('-')[0];if(ys.indexOf(y)<0)ys.push(y);});
-  return '<span class="pastq" tabindex="0" title="'+esc('本試験に似た問題:'+pastFull(L))+'"><b>過去問</b> '+esc(ys.join('・').replace(/再/g,'再試'))+'<span class="pastpop" role="tooltip">本試験に似た問題が出ています<br>'+esc(pastFull(L))+'</span></span>';}
+/* 2026-12-11 科目のちがう過去問(企業経営理論の外伝の運営管理の問題)には、科目名を添える。各外伝に pastSubj(問題idの配列) があれば使う */
+function pastSj(ids){return typeof pastSubj==='function'?(pastSubj(ids)||''):'';}
+function pastBadge(ids){var L=pastList(ids);if(!L.length)return '';var sj=pastSj(ids),ys=[];L.forEach(function(r){var y=r.split('-')[0];if(ys.indexOf(y)<0)ys.push(y);});
+  return '<span class="pastq" tabindex="0" title="'+esc('本試験'+sj+'に似た問題:'+pastFull(L))+'"><b>過去問</b> '+esc(ys.join('・').replace(/再/g,'再試'))+'<span class="pastpop" role="tooltip">本試験'+esc(sj)+'に似た問題が出ています<br>'+esc(pastFull(L))+'</span></span>';}
 /* 要点ノートのカードの下の行 */
-function pastLine(mid){var L=pastList(pastOf(mid));return L.length?'<div class="pastl"><b>本試験に似た問題</b> '+esc(pastFull(L))+'</div>':'';}
+function pastLine(mid){var ids=pastOf(mid),L=pastList(ids);return L.length?'<div class="pastl"><b>本試験'+esc(pastSj(ids))+'に似た問題</b> '+esc(pastFull(L))+'</div>':'';}
 /* --- 備品のイベントと特別依頼(2026-12-06 依頼主の方針) ---
    各外伝の EVENTS=[{id, need:[備品id], t:イベント名, who:依頼主, story:[文], boss:上司のひとこと, req:{t:題, story:依頼の文, chs:[分野], n:問題数, fee, exp}, thanks:終わりのひとこと}]、EV_BOSS=[上司の人物id, 名前]
    順に進む:前のイベントの特別依頼を終え、次のイベントの備品(need)がそろうと、イベントの場面が出て、特別依頼が地図に★で出る。
@@ -4011,7 +4023,12 @@ function evAct(a,v){
 /* オフィスの札は舞台の幅で置き場所を決めるので、実際の幅が見積もりとちがうとき・画面の大きさが変わったときは描き直す
    (2026-12-11 英語探偵 2026-12-08 の直しを写した。各外伝の render の最後で fitOffice() を呼ぶ) */
 var _fitBusy=false,_fitT=null;
-function fitOffice(){if(_fitBusy)return;var sv=document.querySelector('.sview');if(!sv||!sv.querySelector('.oact'))return;if(Math.abs(sv.clientWidth-(window.__isoSW||0))>4){_fitBusy=true;try{render();}finally{_fitBusy=false;}}}
+/* 2026-12-11 パソコンで舞台が画面の下にはみ出さないよう、舞台の上のはしの位置から使える高さを測って --svH に入れる(スマホは横幅いっぱいのまま) */
+function fitStageH(){var sv=document.querySelector('.sview:not(.lv)'),de=document.documentElement;if(!sv)return;
+  if(window.innerWidth<=900){if(de.style.getPropertyValue('--svH'))de.style.removeProperty('--svH');return;}
+  var top=sv.getBoundingClientRect().top+(window.scrollY||0),h=Math.max(300,Math.floor(window.innerHeight-top-16))+'px';
+  if(de.style.getPropertyValue('--svH')!==h)de.style.setProperty('--svH',h);}
+function fitOffice(){if(_fitBusy)return;fitStageH();var sv=document.querySelector('.sview');if(!sv||!sv.querySelector('.oact'))return;if(Math.abs(sv.clientWidth-(window.__isoSW||0))>4){_fitBusy=true;try{render();}finally{_fitBusy=false;}}}
 window.addEventListener('resize',function(){clearTimeout(_fitT);_fitT=setTimeout(fitOffice,150);});
 /* ===== 外伝共通のメイン画面の部品 ここまで ===== */
 function robOK(){   // ロボを出してよいか(昇格審査・本試験の最中はお休み)
@@ -4236,7 +4253,65 @@ function renderKikan(){var o=topBar(),K=ui.kk,best=s.kikan&&s.kikan.best;
     :'<div class="kkbtns"><button class="btn" data-act="kkback">やめる</button><button class="btn primary" data-act="kkj" data-v="1">○ 満たしている</button><button class="btn primary" data-act="kkj" data-v="0">× 決まりに反する</button></div>';
   return o+'<div class="wide">'+head+'<div class="kkwrap"><div class="kkfig">'+kkMap(d,r.k==='build'&&!K.wait)+'</div><div>'+q+act+'<details class="small"><summary>図のルールを見る</summary>'+rules+'</details></div></div></div>';}
 
+/* 2026-12-11 精査10:要点カードの「覚え方」(語呂・対比・イメージ)。カードの下に「💡 覚え方」として出す(企業経営理論の運営管理の33枚と同じ形。トップのまとめにも写る) */
+var CARD_M={"kei1":"「契約は口約束でOK、保証だけは書面」。錯誤は「取り消し」(無効ではない)、表見代理は「相手が善意・無過失」",
+ "kei2":"不適合は「知って1年で通知」、商人間は「すぐ検査・6か月」。買主の4つの武器=追完・減額・賠償・解除",
+ "kei3":"時効は「知って5年・できて10年」(命と体は20年)。法定利率は「3%を3年ごとに見直し」",
+ "kei4":"請負=「完成」が仕事、委任=「処理」が仕事(いつでも解除)。定型約款は「一方的に害する条項は合意なし」。成年は18歳",
+ "kai1":"「資本金は1円から」。現物出資は「発起人だけ・定款に書く・500万円以下は検査役なし」",
+ "kai2":"「公開なら取締役会、取締役会なら監査役」。大会社は「5億・200億」で会計監査人",
+ "kai3":"普通決議は「過半数出席の過半数」、特別決議は「過半数出席の3分の2」。代表訴訟は「6か月・60日」",
+ "kai4":"合名=全員無限、合資=無限と有限、合同=全員有限、LLP=法人格なし・パススルー。配当は「純資産300万円の壁」",
+ "tok1":"特許の数字は「1年(例外)・1年6か月(公開)・3年(審査請求)・20年(存続)」",
+ "tok2":"職務発明は「定めれば最初から会社のもの、従業者には相当の利益」。先使用権は「知らずに先に準備した人の通常実施権」",
+ "tok3":"専用実施権=「登録して独占(特許権者も使えない)」、通常実施権=「登録なしで当然対抗」",
+ "tok4":"優先権は「特・実12か月、意・商6か月」。実用新案は「方法はダメ・無審査・10年」。PCTは「30か月で各国へ」",
+ "sho1":"意匠は「出願から25年」。部分・関連・秘密・組物の4つの仲間。実用新案とちがって実体審査あり",
+ "sho2":"商標は「10年ごとの更新で、ずっと続けられる」。不使用取消は「3年使わなければ、だれでも請求」",
+ "sho3":"専用権=「同じ範囲は自分だけが使える」、禁止権=「似た範囲は他人を止めるだけ」",
+ "sho4":"マドプロは「5年以内に基礎が消えると道連れ(セントラルアタック)」。意匠の国際出願はハーグ協定",
+ "cho1":"著作権は「作った瞬間に発生・死後70年」。人格権は「譲れない」、翻案権は「特に書かないと残る」",
+ "cho2":"営業秘密の3要件は「秘密に管理・役に立つ・知られていない」(秘・有・非)",
+ "cho3":"引用の条件は「主従・区別・出所」。私的使用の複製は「家の中だけ」で、会社の仕事は対象外",
+ "cho4":"形態模倣は「発売から3年・周知性いらず」。長く守るなら意匠登録",
+ "tan1":"抵当権は「使いながら担保」、質権は「預けて担保」。根抵当権は確定前「付従性も随伴性もなし」",
+ "tan2":"保証は「書面がいのち」。連帯保証は「催告・検索の抗弁なし」。事業の借金の個人保証は「1か月前に公正証書」",
+ "tan3":"少額訴訟は「60万円・1回・控訴なし」、支払督促は「書類だけ・2週間」、簡裁は「140万円」",
+ "tan4":"「債務名義」がないと強制執行はできない。借用書はダメ、判決・調停調書・執行証書はOK",
+ "tor1":"取適法の数字は「60日以内に支払い・2年保存・14.6%」。新しい禁止は「協議なしの値決め・手形払い」",
+ "tor2":"カルテルは「約束した時点でアウト」。リーニエンシーは「早く申し出るほど軽く」",
+ "tor3":"クーリング・オフは「訪問・電話は8日、マルチは20日、通販はなし」",
+ "tor4":"PL法は「欠陥なら過失がなくても責任」。対象は「加工された動産」。期間は3年(命と体は5年)・10年",
+ "kab1":"譲渡制限株式は「会社の承認」。相続は承認いらず→「売渡請求は知って1年」。黄金株=拒否権付",
+ "kab2":"合併=「まるごと包括承継」、事業譲渡=「1つずつ個別に移す」。簡易は「5分の1」、略式は「90%」",
+ "kab3":"公開会社の発行可能株式総数は「発行済の4倍まで」。有利発行は「特別決議」",
+ "kab4":"届出は「1億円以上」、有報は「3か月以内」。四半期報告書は2024年に廃止(半期報告書へ)",
+ "soz1":"相続分は「子と1/2、親と2/3、兄弟と3/4」(配偶者の取り分。分母が2・3・4と増える)",
+ "soz2":"遺留分は「親だけなら1/3、ほかは1/2、兄弟姉妹はゼロ」。保管制度と公正証書は検認いらず",
+ "soz3":"相続登記は「知って3年以内」、特別の寄与は「親族が請求(6か月・1年)」、配偶者居住権は「終身・無償・登記」",
+ "soz4":"除外合意=「株を外す」、固定合意=「値段を止める」。手続は「全員の書面→1か月で大臣→1か月で家裁」",
+ "tos1":"清算型=破産・特別清算、再建型=民事再生(DIP)・会社更生(管財人)。担保は更生だけ「取り込まれる」",
+ "tos2":"私的整理は「全員の同意・非公開」。再生計画の可決は「頭数の過半数+金額の2分の1」",
+ "tos3":"特別清算の協定は「過半数+3分の2」。休眠会社は「12年でみなし解散」",
+ "kok1":"英文契約の顔ぶれ:「前文(背景)・完全合意・不可抗力・準拠法」。CISGは「契約で外せる・消費者は対象外」",
+ "kok2":"EXW=「売主らくらく」、DDP=「売主ぜんぶ」。FOBとCIFは「危険は船の上で移る」、CIFは運賃と保険が売主",
+ "kok3":"shall=「しなければならない」、may=「できる」。either=「どちらか」、neither=「どちらも〜ない」",
+ "kei5":"解除は「帰責事由いらず」、賠償は「帰責事由いる」。金銭債務は「不可抗力でも言いわけ不可」",
+ "kai5":"招集通知は「公開2週間・非公開1週間」。指名委員会等=「3委員会+執行役」、監査等委員会=「監査役は置けない」",
+ "kai6":"表見支配人・名板貸しは「信じた相手を守る」ルール。登記すべきことは「登記してはじめて善意の第三者に対抗」",
+ "tok5":"国内優先権は「1年以内に改良版」。特許の効力は「業として」だけ。補正で新しいことは足せない",
+ "sho5":"商標は「早い者勝ち、同じ日はくじ」。似ているかは「見た目・読み方・意味」で判断",
+ "cho5":"「営利なし・料金なし・ギャラなし」なら演奏OK。カラオケはお店が主体。映画の著作権は映画会社へ",
+ "tos4":"否認権=「抜けがけの弁済を取り戻す」。期間内に届け出ないと配当なし",
+ "kok4":"L/Cは「銀行の支払いの約束・書類だけで判断」。アサインバックは不公正な取引方法になりうる",
+ "kei6":"原状回復は「ふつうの傷みは直さなくてよい」。定期建物賃貸借は「書面+更新なしの説明」。事業用定期借地は「10〜50年・公正証書」",
+ "kei7":"商人は「黙っていると承諾」。商人間は「利息・報酬は特約なしでも」「数人の債務は連帯」",
+ "kei8":"詐害行為取消は「裁判で(2年・10年)」、債権者代位は「代わりに行使」。連帯債務の1人への請求は「ほかの人に及ばない」",
+ "kai7":"自己株式の取得は「分配可能額の範囲で」。取締役の報酬は「定款か総会(お手盛り防止)」",
+ "tok6":"種苗法は「25年(木は30年)」で、自家増殖にも許諾が必要。回路配置利用権は「10年」"};
+Object.keys(CARD_M).forEach(function(id){var k=CASE[id];if(k&&k.card&&!k.card.m)k.card.m=CARD_M[id];});
 window.__houmu={
+  rDay:rDay, srsToReal:srsToReal, migrate:function(o){return migrate(o);},
   kkErr:kkErr, kkAll:kkAll,
   helpBody:function(){return helpBody();},
   get s(){return s;}, ui:function(){return ui;}, LECT:LECT, IC:IC, EVENTS:EVENTS, officeIso:function(){return officeIso();}, GLOSS:GLOSS, CARD_EASY:CARD_EASY, GMAP:GMAP, CASES:CASES, QS:QS, QLIST:QLIST, PASTQ:PASTQ, CHAPTERS:CHAPTERS, RANKS:RANKS, CAST:CAST,
