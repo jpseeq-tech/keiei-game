@@ -192,6 +192,29 @@ header.top{display:flex;align-items:center;gap:14px;min-height:58px;padding:8px 
 .stctl{display:flex;align-items:center;gap:8px;padding:10px 16px 14px;flex-wrap:wrap}.stctl .sp{flex:1}
 .stdots{display:flex;gap:4px}.stdots i{width:8px;height:8px;border-radius:50%;background:#D5D9E0}.stdots i.on{background:var(--org)}
 @media (prefers-reduced-motion:reduce){.stc{transition:none}}
+/* パソコン(幅901px以上)で、スクロールなしで1画面に収める(2026-12-11 依頼主の依頼)。高さは fitPC が測って入れる:
+   地図の画面 = --hubH(地図と右の欄の高さ)・--mapW(地図の幅)。依頼の一覧(.mlist)は右の欄の中だけで動かし、下の端を薄くぼかす。
+   はじめの画面 = 左に題と地図・右にあいさつと主人公とボタン(.tcol)。並べかえ・勤務表は2列、地図クイズは問題を地図の右に。
+   data-fit の絵(はじめの画面の地図・地図クイズ・配送ルートの地図・ピッキングの倉庫)は、はみ出した分だけ小さくする。スマホはこれまでどおり */
+.tcol{display:flex;flex-direction:column;gap:12px}.tcol>.tiny{margin:0}.mlist{display:flex;flex-direction:column;gap:8px}.pkmap>.pksvg{display:block}
+@media (min-width:901px){
+  .main.v-setup,.main.v-map,.main.v-mission{padding-bottom:14px}
+  .v-setup .tbox{max-width:1180px;flex-direction:row;align-items:center;gap:24px}
+  .v-setup .tcol.c1{flex:1 1 0;min-width:0}.v-setup .tcol.c2{flex:0 1 520px;min-width:380px}
+  .v-setup .mapthumb .kmap{max-height:none}
+  .hub{grid-template-columns:minmax(0,var(--mapW,1.55fr)) minmax(300px,1fr)}
+  .side{max-height:var(--hubH,none);min-height:0}
+  .mlist{flex:1 1 auto;min-height:0;overflow-y:auto;padding:3px;margin:-3px}
+  .mlist::after{content:'';flex:none;position:sticky;bottom:0;height:26px;margin-top:-8px;background:linear-gradient(rgba(247,246,242,0),var(--page));pointer-events:none}
+  .pksvg{max-height:none;display:block}.mqmap .kmap{max-height:none}
+  .pkwrap{grid-template-columns:minmax(0,1fr) 300px}.pkside .pklist{display:grid;grid-template-columns:repeat(auto-fit,minmax(130px,1fr));column-gap:10px}.pkside .pklist>b{grid-column:1/-1}.pkside .fb{font-size:13px}
+  .odgrid,.ktgrid{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:16px;align-items:start}
+  .odgrid .seq li{padding:4px 10px;margin-bottom:3px}.odgrid .pool{gap:5px}.odgrid .pc{padding:6px 12px}
+  .ktgrid>div>.kth:first-child{margin-top:0}
+  .ktgrid .kt td{padding:3px 6px}.ktgrid .kbtn{padding:1px 9px;line-height:1.45}.ktgrid .kt .tiny{line-height:1.4}
+  .mqgrid{display:grid;grid-template-columns:minmax(0,1fr) minmax(240px,320px);gap:14px;align-items:start}
+  .mqgrid .mqside{grid-column:2;grid-row:1}.mqgrid .mqmap{grid-column:1;grid-row:1}
+}
 </style>
 </head>
 <body>
@@ -1005,10 +1028,10 @@ GAMES.order={n:'並べかえ',d:'作業や出来事を、正しい順番に並�
   rules:['下のカードを、1番めから順に押してください。','順番がちがうカードを押すとミスになります。ミスなしで★3、2つまでで★2。'],
   init:function(lv){return {lv:lv,pool:shuffle(lv.items.map(function(x,i){return i;})),got:[],miss:0,bad:null};},
   view:function(st){var L=st.lv.items,o='<div class="gbar"><span class="chip">'+st.got.length+' / '+L.length+'</span><span class="chip">ミス '+st.miss+'</span></div>';
-    o+='<ol class="seq">'+L.map(function(x,i){return '<li class="'+(i<st.got.length?'done':'')+'">'+(i<st.got.length?esc(L[i]):'<span class="muted">?</span>')+'</li>';}).join('')+'</ol>';
+    o+='<div class="odgrid"><ol class="seq">'+L.map(function(x,i){return '<li class="'+(i<st.got.length?'done':'')+'">'+(i<st.got.length?esc(L[i]):'<span class="muted">?</span>')+'</li>';}).join('')+'</ol><div>';   // 2026-12-11 パソコンでは答えの欄とカードを左右に(.odgrid)
     if(st.got.length<L.length){o+='<div class="pool">'+st.pool.filter(function(i){return st.got.indexOf(i)<0;}).map(function(i){return '<button class="pc'+(st.bad===i?' shake':'')+'" data-act="go" data-v="'+i+'">'+esc(L[i])+'</button>';}).join('')+'</div>';if(st.bad!=null)o+='<div class="fb ng">× それは、まだ先です。</div>';}
     else o+='<div class="fb ok">○ 完成! <span class="small">'+esc(st.lv.why||'')+'</span></div>'+finBtn();
-    return o;},
+    return o+'</div></div>';},
   act:function(st,a,v){if(a==='go'){var i=+v;if(i===st.got.length){st.got.push(i);st.bad=null;}else{st.miss++;st.bad=i;}return;}
     if(a==='gfin')st.end={stars:starsByMiss(st.miss),lines:['ミス '+st.miss+' 回']};}
 };
@@ -1042,7 +1065,7 @@ GAMES.pick={n:'ピッキング',d:'倉庫の中を、短い道順で回って商
   init:function(lv){var R=lv.rounds.map(function(r){if(lv.mode==='total'){var u=[];r.forEach(function(o){o.forEach(function(l){if(u.indexOf(l)<0)u.push(l);});});return {orders:r,locs:u,single:r.reduce(function(a,o){return a+pkOpt(o.map(pkPt));},0)};}return {orders:[r],locs:r};});
     R.forEach(function(r){r.opt=pkOpt(r.locs.map(pkPt));});return {lv:lv,R:R,r:0,seq:[],res:[],done:false};},
   view:function(st){var R=st.R[st.r],o='<div class="gbar"><span class="chip">注文 '+(st.r+1)+' / '+st.R.length+'</span><span class="chip">取った '+st.seq.length+' / '+R.locs.length+'</span><span class="chip">歩いた '+pkLen(st.seq.map(pkPt))*3+'m</span></div>';
-    o+='<div class="pkwrap"><svg class="pksvg" viewBox="-40 -30 '+(6*PK_SX+70)+' '+(10*PK_SY+70)+'" role="img" aria-label="倉庫の図">';
+    o+='<div class="pkwrap"><div class="pkmap" data-fit><svg class="pksvg" viewBox="-40 -30 '+(6*PK_SX+70)+' '+(10*PK_SY+70)+'" role="img" aria-label="倉庫の図">';   // 2026-12-11 data-fit=パソコンで、はみ出した分だけ小さくする(fitPC)
     o+='<rect x="-10" y="'+(-0.5*PK_SY)+'" width="'+(6*PK_SX+20)+'" height="'+(10*PK_SY)+'" fill="#F7F4EC" stroke="#C5CBD3"/>';
     for(var r=0;r<6;r++)for(var b=1;b<=8;b++){var loc=String.fromCharCode(65+r)+'-'+b,x=(r+0.5)*PK_SX,y=b*PK_SY,tg=R.locs.indexOf(loc)>=0,got=st.seq.indexOf(loc)>=0;
       o+='<g class="pkc'+(tg?' tg':'')+(got?' got':'')+'"'+(tg&&!got&&!st.done?' data-act="gp" data-v="'+loc+'" role="button" tabindex="0" aria-label="'+loc+' '+pkName(loc)+'"':'')+'><rect x="'+(x-PK_SX*0.36)+'" y="'+(y-PK_SY*0.42)+'" width="'+(PK_SX*0.72)+'" height="'+(PK_SY*0.84)+'" rx="2"/><text x="'+x+'" y="'+(y+4)+'">'+loc+'</text></g>';}
@@ -1051,10 +1074,10 @@ GAMES.pick={n:'ピッキング',d:'倉庫の中を、短い道順で回って商
     var path=pkPath(st.seq.map(pkPt).concat(st.done?[PK_DEPOT]:[]));o+='<polyline class="pkpath" points="'+path.map(function(p){return p[0]*PK_SX+','+p[1]*PK_SY;}).join(' ')+'"/>';
     o+='<g transform="translate(0,'+9*PK_SY+')"><rect x="-34" y="6" width="68" height="24" rx="4" fill="#C77400"/><text x="0" y="22" class="pkdep">出荷場</text></g>';
     var cur=path[path.length-1];o+='<circle cx="'+cur[0]*PK_SX+'" cy="'+cur[1]*PK_SY+'" r="7" fill="#C8161D" stroke="#fff" stroke-width="2"/>';
-    o+='</svg><div class="pklist"><b class="small">ピッキングリスト</b>'+R.orders.map(function(od,k){return '<div class="pkord">'+(R.orders.length>1?'<i>注文'+(k+1)+'</i>':'')+od.map(function(l){return '<span class="'+(st.seq.indexOf(l)>=0?'got':'')+'">'+l+' '+esc(pkName(l))+'</span>';}).join('')+'</div>';}).join('')+'</div></div>';
+    o+='</svg></div><div class="pkside"><div class="pklist"><b class="small">ピッキングリスト</b>'+R.orders.map(function(od,k){return '<div class="pkord">'+(R.orders.length>1?'<i>注文'+(k+1)+'</i>':'')+od.map(function(l){return '<span class="'+(st.seq.indexOf(l)>=0?'got':'')+'">'+l+' '+esc(pkName(l))+'</span>';}).join('')+'</div>';}).join('')+'</div>';   // 2026-12-11 結果とボタンもリストの下(右の欄)に
     if(st.done){var L=pkLen(st.seq.map(pkPt)),res=st.res[st.r];o+='<div class="fb '+(res.ratio<=1.0001?'ok':res.ratio<=1.2?'ok':'ng')+'">歩いた距離 '+L*3+'m(いちばん短い道順は '+R.opt*3+'m)'+(res.ratio<=1.0001?' ── 最短です!':'')+(R.single?'<br>1件ずつ回ると、最短でも '+R.single*3+'m。まとめて取ると '+Math.round((1-R.opt/R.single)*100)+'% 短くなります(そのかわり、あとで注文ごとに仕分けます)。':'')+'</div><div class="gfoot">'+(st.r<st.R.length-1?'<button class="btn primary" data-act="gpn">次の注文へ ▶</button>':'<button class="btn primary" data-act="gfin">結果へ ▶</button>')+'</div>';}
     else o+='<div class="gfoot"><button class="btn" data-act="gpr"'+(st.seq.length?'':' disabled')+'>やり直す</button></div>';
-    return o;},
+    return o+'</div></div>';},
   act:function(st,a,v){var R=st.R[st.r];
     if(a==='gp'&&!st.done&&R.locs.indexOf(v)>=0&&st.seq.indexOf(v)<0){st.seq.push(v);if(st.seq.length===R.locs.length){st.done=true;var L=pkLen(st.seq.map(pkPt));st.res[st.r]={len:L,ratio:L/R.opt};}return;}
     if(a==='gpr'&&!st.done){st.seq=[];return;}
@@ -1091,7 +1114,7 @@ GAMES.route={n:'配送ルート',d:'時間指定を守り、早く帰れる順�
   view:function(st){var R=st.R[st.r],sim=rtSim(R,st.seq),stopIds=R.stops.map(function(s){return s.p;});
     var mk={},hl={};mk[R.start]=[{col:'#C77400'}];R.stops.forEach(function(s,k){hl[s.p]=st.seq.indexOf(k)>=0?'ok':'on';});
     var route=[R.start].concat(st.seq.map(function(k){return R.stops[k].p;}));if(sim.back!=null)route.push(R.start);
-    var o='<div class="gbar"><span class="chip">'+(st.r+1)+' / '+st.R.length+'</span><span class="chip">出発 '+hm(R.t0)+'・'+esc(PLACES[R.start].s)+'</span></div><div class="rtgrid"><div class="rtmap">'+kantoMap({act:st.done?null:'gr',hl:hl,marks:mk,route:route,label:'配送先の地図'})+'</div><div>';
+    var o='<div class="gbar"><span class="chip">'+(st.r+1)+' / '+st.R.length+'</span><span class="chip">出発 '+hm(R.t0)+'・'+esc(PLACES[R.start].s)+'</span></div><div class="rtgrid"><div class="rtmap" data-fit>'+kantoMap({act:st.done?null:'gr',hl:hl,marks:mk,route:route,label:'配送先の地図'})+'</div><div>';
     o+='<table class="rtt"><thead><tr><th>#</th><th>届け先</th><th>時間指定</th><th>着</th><th>待ち</th><th>発</th></tr></thead><tbody>';
     sim.rows.forEach(function(r,i){var s=R.stops[r.k];o+='<tr class="'+(r.late?'late':'')+'"><td>'+(i+1)+'</td><td>'+esc(PLACES[r.p].s)+'<span class="tiny">(作業'+s.svc+'分)</span></td><td>'+rtWin(s)+'</td><td>'+hm(r.ar)+(r.late?' ×':'')+'</td><td>'+(r.w?r.w+'分':'')+'</td><td>'+hm(r.dp)+'</td></tr>';});
     R.stops.forEach(function(s,k){if(st.seq.indexOf(k)<0)o+='<tr class="rest"><td></td><td>'+esc(PLACES[s.p].s)+'<span class="tiny">(作業'+s.svc+'分)</span></td><td>'+rtWin(s)+'</td><td colspan="3" class="muted">まだ</td></tr>';});
@@ -1111,10 +1134,9 @@ GAMES.route={n:'配送ルート',d:'時間指定を守り、早く帰れる順�
 GAMES.kintai={n:'勤務表のチェック',d:'ドライバーの勤務表から、ルール違反の行を見つける',
   rules:['ルールに合っていない行の「違反?」を押して印をつけ、「判定」を押してください。','見るルール:連続運転は4時間まで(合計30分以上の休憩をはさむ)/1日の拘束は最大15時間(原則13時間)/休息期間は9時間を下回らない(基本は11時間)。','見落としと、まちがった印の合計で★が決まります(0で★3、1で★2)。'],
   init:function(lv){return {lv:lv,mark:{},judged:false,miss:0};},
-  view:function(st){var o='';st.lv.days.forEach(function(d,di){o+='<h4 class="kth">'+esc(d.t)+'</h4><table class="kt"><tbody>'+d.rows.map(function(r,ri){var id=di+'-'+ri,m=!!st.mark[id],bad=!!r[4];var cls='k-'+r[3]+(st.judged?(m===bad?(bad?' hit':''):' miss'):'');return '<tr class="'+cls+'"><td>'+r[0]+'〜'+r[1]+'</td><td>'+esc(r[2])+'</td><td>'+(st.judged?(bad?'<b class="ngc">違反</b>'+(m?' ○':' 見落とし')+'<div class="tiny">'+esc(r[4])+'</div>':(m?'× 違反ではない':'')):'<button class="kbtn'+(m?' on':'')+'" data-act="gk" data-v="'+id+'" aria-pressed="'+m+'">違反?</button>')+'</td></tr>';}).join('')+'</tbody></table>';});
-    if(!st.judged)o+='<div class="gfoot"><button class="btn primary" data-act="gkd">判定</button></div>';
-    else o+='<div class="fb '+(st.miss===0?'ok':'ng')+'">'+(st.miss===0?'○ 全部見つけました!':'見落としと、まちがった印が合わせて '+st.miss+' つ。')+(st.lv.note?'<br><span class="small">'+esc(st.lv.note)+'</span>':'')+'</div>'+finBtn();
-    return o;},
+  view:function(st){var T=st.lv.days.map(function(d,di){return '<h4 class="kth">'+esc(d.t)+'</h4><table class="kt"><tbody>'+d.rows.map(function(r,ri){var id=di+'-'+ri,m=!!st.mark[id],bad=!!r[4];var cls='k-'+r[3]+(st.judged?(m===bad?(bad?' hit':''):' miss'):'');return '<tr class="'+cls+'"><td>'+r[0]+'〜'+r[1]+'</td><td>'+esc(r[2])+'</td><td>'+(st.judged?(bad?'<b class="ngc">違反</b>'+(m?' ○':' 見落とし')+'<div class="tiny">'+esc(r[4])+'</div>':(m?'× 違反ではない':'')):'<button class="kbtn'+(m?' on':'')+'" data-act="gk" data-v="'+id+'" aria-pressed="'+m+'">違反?</button>')+'</td></tr>';}).join('')+'</tbody></table>';});
+    var ctl=!st.judged?'<div class="gfoot"><button class="btn primary" data-act="gkd">判定</button></div>':'<div class="fb '+(st.miss===0?'ok':'ng')+'">'+(st.miss===0?'○ 全部見つけました!':'見落としと、まちがった印が合わせて '+st.miss+' つ。')+(st.lv.note?'<br><span class="small">'+esc(st.lv.note)+'</span>':'')+'</div>'+finBtn();
+    return '<div class="ktgrid"><div>'+T[0]+'</div><div>'+T.slice(1).join('')+ctl+'</div></div>';},   // 2026-12-11 パソコンでは1日目と2日目を左右に。判定のボタンと結果は右の列(1日だけのときも右の列)
   act:function(st,a,v){if(a==='gk'&&!st.judged){st.mark[v]=!st.mark[v];return;}
     if(a==='gkd'&&!st.judged){var m=0;st.lv.days.forEach(function(d,di){d.rows.forEach(function(r,ri){if(!!st.mark[di+'-'+ri]!==!!r[4])m++;});});st.miss=m;st.judged=true;return;}
     if(a==='gfin')st.end={stars:st.miss===0?3:st.miss===1?2:1,lines:['見落とし・まちがった印 '+st.miss+' つ']};}
@@ -1126,9 +1148,9 @@ GAMES.mapq={n:'地図クイズ',d:'関東の地図で、拠点・港・空港の
   view:function(st){var q=st.qs[st.i],o='<div class="gbar"><span class="chip">'+Math.min(st.i+1,st.qs.length)+' / '+st.qs.length+'</span><span class="chip">ミス '+st.miss+'</span></div>';
     if(!q)return o+finBtn();
     var hl={};if(st.pick){hl[q[1]]='ok';if(st.pick!==q[1])hl[st.pick]='ng';}
-    o+='<div class="mqq">'+esc(q[0])+'</div>';
+    o+='<div class="mqgrid"><div class="mqside"><div class="mqq">'+esc(q[0])+'</div>';   // 2026-12-11 パソコンでは問題と答え合わせを地図の右に(.mqgrid)。地図は data-fit
     if(st.pick)o+='<div class="fb '+(st.pick===q[1]?'ok':'ng')+'">'+(st.pick===q[1]?'○ 正解':'× 正しくは「'+esc(PLACES[q[1]].n)+'」')+' ── '+esc(q[2])+'</div><div class="gfoot"><button class="btn primary" data-act="gmn">'+(st.i<st.qs.length-1?'次の問題 ▶':'結果へ ▶')+'</button></div>';
-    o+='<div class="mqmap">'+kantoMap({act:st.pick?null:'gm',hl:hl,label:'問題の地図'})+'</div>';
+    o+='</div><div class="mqmap" data-fit>'+kantoMap({act:st.pick?null:'gm',hl:hl,label:'問題の地図'})+'</div></div>';
     return o;},
   act:function(st,a,v){var q=st.qs[st.i];if(a==='gm'&&q&&!st.pick&&PLACES[v]){st.pick=v;if(v!==q[1])st.miss++;return;}
     if(a==='gmn'&&st.pick){st.pick=null;st.i++;if(st.i>=st.qs.length)st.end={stars:st.miss===0?3:st.miss===1?2:1,lines:['ミス '+st.miss+' 回('+st.qs.length+'問)']};return;}
@@ -1464,12 +1486,12 @@ function header(){var r=s?'<span class="hchip">Lv'+(s.rank+1)+' '+esc(RANKS[s.ra
   return '<header class="top"><div class="brand"><span class="logo">'+ICO_TRUCK+'</span><div><h1>'+GAME_T+'</h1><div class="sub">'+CO+(s?' ・ '+esc(HERO.full):'')+'</div></div></div><div class="hstat">'+r+'</div><div class="hbtns">'+back+(s?'<button class="hdbtn" data-act="robo" title="用語ロボ(物流の言葉を調べる)" aria-label="用語ロボ">'+robotSvg()+'</button>':'')+'<button class="hdbtn sub" data-act="help" title="遊び方" aria-label="遊び方">?</button><button class="hdbtn" data-act="title" title="経営ゲームのトップへ" aria-label="経営ゲームのトップへ">'+ICO_HOME+'</button></div></header>';}
 
 function renderSetup(){var has=!!loadSave();
-  return '<div class="center"><main class="tbox"><div class="kick">KANTO LOGISTICS</div><h2 class="ttl">関東の物流<small>はこぶ仕事を、数字と地図で学ぶ</small></h2>'+
-   '<div class="mapthumb">'+kantoMap({label:'関東の物流の地図(模式図)'})+'</div>'+
+  return '<div class="center"><main class="tbox"><div class="tcol c1"><div class="kick">KANTO LOGISTICS</div><h2 class="ttl">関東の物流<small>はこぶ仕事を、数字と地図で学ぶ</small></h2>'+   // 2026-12-11 パソコンでは左(題と地図)と右(あいさつ・主人公・ボタン)の2列(.tcol)
+   '<div class="mapthumb" data-fit>'+kantoMap({label:'関東の物流の地図(模式図)'})+'</div><p class="tiny muted">登場する会社・人物はすべて架空です。地図は模式図で、道路と位置は大まかです。</p></div><div class="tcol c2">'+
    '<div class="say">'+face('kuramochi')+'<div><b>倉持センター長</b><p>ようこそ、坂東ロジスティクスへ。うちは3PL ── 荷主の物流を、まるごと引き受ける会社だ。平和島の本社センターから、圏央道ぞいのセンター、港と空港まで、関東じゅうが現場になる。荷物がどこから来て、どこで眠り、どこへ行くのか。数字と地図で、覚えていきなさい。</p></div></div>'+
    '<div class="herocard">'+meFace()+'<div><div class="tiny muted">あなた(主人公)</div><b>'+esc(HERO.full)+'</b> <span class="small muted">('+esc(HERO.yomi)+')</span><div class="small role">'+esc(HERO.role)+'</div><p class="small">'+esc(HERO.bg)+'</p><p class="small"><b>「'+esc(HERO.say)+'」</b></p></div></div>'+
    '<div class="tbtns"><button class="btn primary big" data-act="start">平和島センターへ ▶</button>'+(has?'<button class="btn" data-act="cont">つづきから</button>':'')+'<button class="btn" data-act="title">経営ゲームのトップへ</button></div>'+
-   '<p class="tiny muted">登場する会社・人物はすべて架空です。地図は模式図で、道路と位置は大まかです。</p></main></div>';}
+   '</div></main></div>';}
 
 /* --- メイン(地図) --- */
 function advice(){var due=dueList().length;
@@ -1497,8 +1519,8 @@ function renderMap(){ui.tab=ui.tab||'map';var o=tabs();
   var done=doneMissions().concat(BOSSES.filter(function(b){return s.boss[b.id];})).filter(function(m){return !ui.place||mPlace(m)===ui.place;});
   return o+'<div class="hub"><section class="mapbox">'+kantoMap({act:'pin',marks:mk,hl:hl,label:'関東の物流の地図。「!」のある場所に依頼があります'})+'<div class="maphint">「!」の場所を押すと、そこの依頼だけを表示します</div></section>'+
    '<aside class="side"><div class="say small">'+face('kuramochi')+'<div><b>倉持センター長</b><p>'+esc(advice())+'</p></div></div><div class="abtns">'+btns+'</div>'+
-   '<h3 class="sh">依頼'+(ui.place?'('+esc(PLACES[ui.place].n)+') <button class="lnk" data-act="pin" data-v="">すべて表示</button>':'('+op.length+'件)')+'</h3>'+(list.length?list.map(missionCard).join(''):'<p class="small muted">'+(ui.place?'この場所の新しい依頼はありません。':'新しい依頼はありません。')+'</p>')+
-   (done.length?'<details class="donebox"><summary>解決ずみの依頼('+done.length+')── もう一度遊べます</summary>'+done.map(missionCard).join('')+'</details>':'')+'</aside></div>';}
+   '<h3 class="sh">依頼'+(ui.place?'('+esc(PLACES[ui.place].n)+') <button class="lnk" data-act="pin" data-v="">すべて表示</button>':'('+op.length+'件)')+'</h3><div class="mlist">'+(list.length?list.map(missionCard).join(''):'<p class="small muted">'+(ui.place?'この場所の新しい依頼はありません。':'新しい依頼はありません。')+'</p>')+   // 2026-12-11 パソコンでは依頼の一覧(.mlist)だけ右の欄の中で動かす
+   (done.length?'<details class="donebox"><summary>解決ずみの依頼('+done.length+')── もう一度遊べます</summary>'+done.map(missionCard).join('')+'</details>':'')+'</div></aside></div>';}
 
 /* --- 要点ノート・成績・用語 --- */
 function renderNote(){return '<div class="page"><h2>要点ノート</h2><p class="small muted">解決した依頼の要点カードがたまります。</p>'+'<section class="notech"><h3 style="border-color:#3A3A48">⚔ 大事な依頼</h3><div class="cards">'+BOSSES.map(function(b){return s.boss[b.id]?'<div class="ncard"><b>'+esc(b.card.t)+'</b><ul>'+b.card.b.map(function(x){return '<li>'+esc(x)+'</li>';}).join('')+'</ul>'+(b.card.m?'<div class="goro"><b>💡 覚え方</b> '+esc(b.card.m)+'</div>':'')+'</div>':'<div class="ncard lock">??? ── Lv'+(b.rank+1)+'の大事な依頼に合格すると読めます</div>';}).join('')+'</div></section>'+CHAPTERS.map(function(c){var ms=MISSIONS.filter(function(m){return m.ch===c.id;});return '<section class="notech"><h3 style="border-color:'+c.col+'">'+esc(c.n)+(chOpen(c.id)?'':' <span class="tiny muted">(Lv'+(c.rank+1)+'で開く)</span>')+'</h3><div class="cards">'+ms.map(function(m){return s.ms[m.id]?'<div class="ncard"><b>'+esc(m.card.t)+'</b><ul>'+m.card.b.map(function(x){return '<li>'+esc(x)+'</li>';}).join('')+'</ul>'+(m.card.m?'<div class="goro"><b>💡 覚え方</b> '+esc(m.card.m)+'</div>':'')+'</div>':'<div class="ncard lock">??? ── 依頼「'+(chOpen(c.id)?esc(m.t):'???')+'」を解くと読めます</div>';}).join('')+'</div></section>';}).join('')+'</div>';}
@@ -1580,9 +1602,28 @@ function render(){var v=ui.view,h='';
   if(v==='setup')h=renderSetup();else if(v==='map')h=renderMap();else if(v==='mission')h=renderMission();else if(v==='review')h=renderReview();else if(v==='exam')h=renderExam();else if(v==='lect'&&ui.lect)h=renderLect();
   var ov='';if(ui.overlay==='rankup')ov=rankupHtml();else if(ui.overlay==='ending')ov=endingHtml();else if(ui.overlay==='story')ov=storyHtml();if(ui.help)ov+=helpHtml();
   app.innerHTML=header()+'<main class="main v-'+v+'">'+h+'</main>'+ov+(ui.toast?'<div class="toast" role="status">'+esc(ui.toast)+'</div>':'');
+  fitPC();
   if(ui.toast){var t=ui.toast;setTimeout(function(){if(ui.toast===t){ui.toast='';var e=document.querySelector('.toast');if(e)e.remove();}},2400);}
   var f=ui.focus&&document.querySelector(ui.focus);if(f){f.focus({preventScroll:true});}ui.focus=null;
   var ci=document.getElementById('calcin');if(ci)ci.focus({preventScroll:true});}
+/* 2026-12-11 パソコン(幅901px以上)で、スクロールなしで1画面に収める(依頼主の依頼。CSS は <style> の末尾)。
+   地図の画面:舞台の高さ --hubH と、その高さに入る地図の幅 --mapW を測って入れる(依頼の一覧は右の欄の中で動く)。
+   ほかの画面:data-fit の絵を、ページがはみ出した分だけ小さくする(絵を小さくしても変わらない=ほかの欄が高いときは元にもどす) */
+function fitPC(){var de=document.documentElement,pc=window.innerWidth>900,hub=pc&&document.querySelector('.hub'),mb=hub&&hub.querySelector('.mapbox'),km=mb&&mb.querySelector('.kmap');
+  if(km){var mn=document.querySelector('.main'),pb=mn?parseFloat(getComputedStyle(mn).paddingBottom)||0:0,top=hub.getBoundingClientRect().top+(window.scrollY||0),H=Math.max(320,Math.floor(window.innerHeight-top-pb-1)),
+      W=hub.clientWidth,g=parseFloat(getComputedStyle(hub).columnGap)||14,kr=km.getBoundingClientRect(),oh=mb.offsetHeight-kr.height,ow=mb.offsetWidth-kr.width;
+    de.style.setProperty('--hubH',H+'px');de.style.setProperty('--mapW',Math.floor(Math.min((W-g)*1.55/2.55,W-g-300,(H-oh)*1000/680+ow))+'px');}
+  else{de.style.removeProperty('--hubH');de.style.removeProperty('--mapW');}
+  var mn=document.querySelector('.main');if(mn)mn.style.zoom='';
+  var f=document.querySelector('[data-fit]');if(f)f.style.width=f.style.marginLeft=f.style.marginRight='';if(!pc)return;
+  var over=de.scrollHeight-window.innerHeight,r=f&&f.getBoundingClientRect();
+  if(over>0&&r&&r.height>0){var nh=Math.max(200,r.height-over-1);if(nh<r.height){
+    f.style.width=Math.floor(r.width*nh/r.height)+'px';f.style.marginLeft=f.style.marginRight='auto';   // 小さくしたときだけ中央に(先に auto にすると、絵が300pxに縮む)
+    if(de.scrollHeight-window.innerHeight>=over)f.style.width=f.style.marginLeft=f.style.marginRight='';}}
+  // 最後の手:依頼・定期点検・試験・講義の画面がまだはみ出すときは、画面ぜんたいを少しだけ縮める(0.8倍まで。低い画面の勤務表など)
+  over=de.scrollHeight-window.innerHeight;
+  if(over>0&&mn&&/\bv-(mission|review|exam|lect)\b/.test(mn.className)){var mh=mn.getBoundingClientRect().height;if(mh>0)mn.style.zoom=String(Math.max(0.8,Math.floor((mh-over-2)/mh*1000)/1000));}}
+var _fitT=0;window.addEventListener('resize',function(){clearTimeout(_fitT);_fitT=setTimeout(fitPC,60);});
 function toast(t){ui.toast=t;render();}
 function go(v){ui.view=v;render();window.scrollTo(0,0);}
 function leave(){if(ui.view==='mission'&&ui.ms&&ui.ms.ph!=='intro'&&ui.ms.ph!=='result')return window.confirm('依頼のとちゅうです。地図にもどると、この依頼はやり直しになります。もどりますか?');if(ui.view==='exam'&&ui.ex&&!ui.ex.done)return window.confirm('試験のとちゅうです。やめると、答えは残りません。やめますか?');return true;}
