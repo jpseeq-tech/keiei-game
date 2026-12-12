@@ -456,6 +456,7 @@ button.ccell:hover,button.ccell:focus-visible{border-color:var(--blue);outline:n
 .lncut{font:inherit;cursor:pointer;border:2px dashed #C5CBD3;background:#fff;color:#A0A7B2;width:26px;margin:0 3px;border-radius:6px;font-weight:900;font-size:18px}
 .lncut.on{border:2px solid #C8161D;background:#FDECEC;color:#C8161D}
 .lncut:hover,.lncut:focus-visible{border-color:var(--blue);outline:none}
+@media (max-width:420px){.lntask{min-width:0;padding:6px 0}.lntask b{font-size:13px}.lntask i{font-size:10px;letter-spacing:-.3px}.lncut{width:18px;margin:0 1px;font-size:15px;padding:0}}   /* 2026-12-12 幅320pxのスマホ:作業8つと区切り7つが横に入るように(前は最大92pxはみ出した) */
 .lnchart{max-width:520px;width:100%;display:block;margin:6px auto}
 .goro{margin:6px 0 2px;padding:6px 10px;background:#FFF8D6;border-left:4px solid #E0A800;border-radius:4px;font-size:13px;line-height:1.5}
 .mhead{font-size:12px;font-weight:800;color:var(--sub,#46505e);margin:8px 0 2px;letter-spacing:.04em}
@@ -587,6 +588,10 @@ details.hmore[open]>summary{margin-bottom:8px}
 @media (max-width:900px){.sview>.hlv{display:none}.hlv.mob{display:flex;position:static;align-self:flex-start;margin:6px 8px 0;box-shadow:none}.hlv.mob .hpop{bottom:auto;top:calc(100% + 8px)}}   /* 2026-12-11 スマホではレベル欄を舞台の下に出す(オフィスの札にかぶっていた。英語探偵 2026-12-08 と同じ) */
 @media (min-width:901px){.advov.lft{right:auto;left:10px}.pin.ontop{z-index:7}}   /* 2026-12-11 パソコンで右上のアドバイスが依頼主の「!」にかぶるときだけ、左上へよける(advDodge)。それでもかぶる札はアドバイスの上に */
 @media (max-width:560px){.advov{padding:8px 26px 8px 8px;gap:8px}.advov .portrait{width:36px;height:36px;flex:0 0 36px}.advov p{font-size:13px;line-height:1.5}.advov .abtns{margin-top:6px}}   /* 2026-12-11 スマホではアドバイスを小さめに(iPhone 13 で企業経営理論のメイン画面が9pxはみ出していた) */
+@media (max-width:560px){.top.tmain{display:grid;grid-template-columns:minmax(0,1fr) auto;column-gap:8px;row-gap:0;padding-top:6px;padding-bottom:6px}.top.tmain .office{grid-column:1;grid-row:1;font-size:15px;line-height:1.3}.top.tmain .date{grid-column:1;grid-row:2;font-size:12.5px;line-height:1.3;margin-left:0}.top.tmain .hdbtns{grid-column:2;grid-row:1/3}.top.tmain .resume{grid-column:1/-1;justify-self:start}body:has(.advov:not(.min) .abtn[data-act="resume"]) .top.tmain .resume{display:none}}   /* 2026-12-12 英語探偵(2026-12-11)と同じ:スマホのメイン画面では、名前と日付を2行にして右のボタンと同じ1段に(幅320pxのスマホで、ボタンが2段目に落ちて縦にはみ出していた) */
+@media (max-width:560px){.advov{display:flow-root}.advov>.portrait{float:left;margin:0 8px 2px 0}.advov .abtns{clear:left;display:grid;grid-template-columns:repeat(auto-fit,minmax(130px,1fr));gap:5px}.advov .abtn{white-space:normal;padding:4px 9px}}   /* 2026-12-12 英語探偵と同じ:スマホでは顔の絵を左上に置き、文とボタンを横いっぱいに。ボタンは2列 */
+@media (max-width:560px){.advov.tight{padding-top:6px;padding-bottom:6px}.advov.tight .who{display:none}.advov.tight p{font-size:12.5px;line-height:1.45}.advov.tight .abtn{font-size:11.5px;line-height:1.25}.advov.tight .abtns{gap:4px;margin-top:4px}}   /* 2026-12-12 英語探偵と同じ:それでもはみ出すときだけ、アドバイスを詰める(advTight) */
+@media (max-width:900px){#app:has(>.top.tmain){padding-bottom:0}}   /* 2026-12-12 メイン画面(地図・オフィス)では、下の70pxのあき(ロボのボタンが右下に浮いていたころの名残)をなくす(幅320pxのスマホで縦にはみ出していた) */
 .hinfo:hover .hpop,.hinfo:focus-within .hpop{display:block}
 .top .date{margin-left:2px}
 /* 自分の職場が光る・★のボタン(2026-12-06) */
@@ -1684,7 +1689,9 @@ function advDodge(){var a=document.querySelector('.swrap>.advov'),sv=document.qu
   var cov=function(){var r=a.getBoundingClientRect();return P.filter(function(e){var q=e.getBoundingClientRect();return q.right>r.left&&q.left<r.right&&q.bottom>r.top&&q.top<r.bottom;});};
   var c0=cov();if(!c0.length)return;a.classList.add('lft');var c1=cov();if(c1.length>=c0.length){a.classList.remove('lft');c1=c0;}
   c1.forEach(function(e){e.classList.add('ontop');});}
-function fitOffice(){if(_fitBusy)return;fitStageH();pinSpread();advDodge();var sv=document.querySelector('.sview');if(!sv||!sv.querySelector('.oact'))return;if(Math.abs(sv.clientWidth-(window.__isoSW||0))>4){_fitBusy=true;try{render();}finally{_fitBusy=false;}}}
+/* 2026-12-12 スマホ(幅560px以下)で、メイン画面がまだ縦にはみ出すときだけ、アドバイスを詰める(英語探偵 2026-12-11 と同じ。幅320pxのスマホ) */
+function advTight(){var a=document.querySelector('.swrap>.advov');if(!a)return;a.classList.remove('tight');if(window.innerWidth>560||a.classList.contains('min'))return;if(document.documentElement.scrollHeight-window.innerHeight>0)a.classList.add('tight');}
+function fitOffice(){if(_fitBusy)return;fitStageH();pinSpread();advDodge();advTight();var sv=document.querySelector('.sview');if(!sv||!sv.querySelector('.oact'))return;if(Math.abs(sv.clientWidth-(window.__isoSW||0))>4){_fitBusy=true;try{render();}finally{_fitBusy=false;}advTight();}}
 window.addEventListener('resize',function(){clearTimeout(_fitT);_fitT=setTimeout(fitOffice,150);});
 /* ===== 外伝共通のメイン画面の部品 ここまで ===== */
 
@@ -2504,7 +2511,7 @@ function statusBits(){var nx=nextRankExp(), pr=nx?Math.min(100,Math.round((s.exp
 }
 function topBar(){
   var nx=nextRankExp(), pr=nx?Math.min(100,Math.round((s.exp-RANKS[s.rank].exp)/(nx-RANKS[s.rank].exp)*100)):100;
-  return '<header class="top"><span class="office">下町経営サポート</span>'+hubTopBits()+
+  return '<header class="top'+(ui.view===MAIN_VIEW?' tmain':'')+'"><span class="office">下町経営サポート</span>'+hubTopBits()+
     (ui.paused&&ui.view!==ui.paused?'<button class="btn sm resume" data-act="resume">▶ '+esc(pausedLabel())+'</button>':'')+
     '<span class="sp"></span><span class="hdbtns">'+homeBtn()+'</span></header>';   // 2026-12-06 右上はロボ(render で入れる)と家のボタンだけ。要点ノートなどは舞台のタブへ
 }
