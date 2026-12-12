@@ -337,8 +337,10 @@ body.ingame{background:#F6F7F9}
 .mapchart{flex:0 0 280px;align-self:center;margin:0 10px 0 0;background:#FFFFFF;border:1px solid #E2E5EA;border-radius:6px;padding:6px 8px 4px}
 .mapchart svg{display:block;width:100%;height:auto}.mapchart .cb-leg{margin-top:0}
 .mapchart .pc-h{margin-top:6px;border-top:1px solid #E2E5EA;padding-top:5px}.pc-note{font-size:9.5px;color:#69717F;margin-top:1px}
-/* 2026-11-30 会社の進化(小企業・中企業・大企業)と銀行へのプレゼン */
+/* 2026-11-30 会社の進化(創業期・成長期・拡大期。2026-12-12 前は小企業・中企業・大企業)と銀行へのプレゼン */
 .clsb{display:inline-block;font-size:11px;font-weight:700;color:#FFFFFF;background:#69717F;border-radius:3px;padding:0 6px;vertical-align:2px}.clsb.c1{background:#005EAD}.clsb.c2{background:#C77400}
+.clsb.ph{background:#FFFFFF;color:#2E3640;border:1px solid #C5CBD3}
+.sb-cls{display:flex;align-items:center;gap:6px;font-size:11.5px;color:#4A5563;margin:2px 0 4px}
 .evoscore,.evodoc{border:1px solid #E2E5EA;border-radius:4px;padding:8px 12px;background:#FFFFFF;font-size:14px;line-height:1.7}
 .evoscore>div,.evodoc-g>div{display:flex;justify-content:space-between;gap:10px}.evoscore b{color:#005EAD}
 .evo-h{color:#69717F;font-size:12px;font-weight:700;margin-bottom:2px}.evo-t{border-top:1px solid #E2E5EA;margin-top:4px;padding-top:4px;font-weight:700}.evo-t b{font-size:17px;color:#C77400!important}
@@ -947,11 +949,10 @@ th{font-weight:700;color:#005EAD}
    会社の格と規模は上のバーの「専務に聞く」の左(.tbst)。スマホ:グラフは工場の絵と今月の活動のあいだ、会社の声は絵の下の1枠 */
 .game>.chartbar{display:none}
 .game .gcenter,.game .midzone{grid-column:2/4}
-.game .dock{grid-column:1/3}
-.game>.mapchart{grid-column:3;grid-row:3;width:310px;align-self:stretch;margin:0;border:0;border-top:3px solid #005EAD;border-left:1px solid #E2E5EA;border-radius:0;padding:8px 12px 8px;display:flex;flex-direction:column;justify-content:center;gap:2px;z-index:3;background:#FFFFFF}
-.game>.mapchart .cb-leg{font-size:10.5px;gap:2px 10px}
-.game>.mapchart .gr{margin-top:4px}
-.game.event>.mapchart{opacity:.55}
+.game .dock{grid-column:1/-1}
+.floorrow>.mapchart{position:absolute;right:12px;bottom:10px;z-index:4;width:300px;margin:0;flex:none;align-self:auto;background:#FFFFFF;border:1px solid #C5CBD3;border-radius:8px;box-shadow:0 2px 8px rgba(10,10,10,.08);padding:7px 10px 8px;display:flex;flex-direction:column;gap:2px}
+.floorrow>.mapchart .cb-leg{font-size:10.5px;gap:2px 10px}
+.floorrow>.mapchart .gr{margin-top:4px}
 /* 会社の声の吹き出し */
 .vbub{position:absolute;top:10px;right:12px;z-index:4;width:300px;max-width:36%;background:#FFFFFF;border:1px solid #C5CBD3;border-radius:8px;box-shadow:0 2px 8px rgba(10,10,10,.08);padding:7px 10px 8px}
 .vb-h{display:flex;justify-content:space-between;align-items:center;gap:8px;font-size:12px;margin-bottom:4px}.vb-h b{color:#005EAD}
@@ -970,7 +971,7 @@ th{font-weight:700;color:#005EAD}
 .tbst{display:inline-flex;align-items:center;gap:14px;margin-right:6px;min-width:0}
 .tbst .kaku{font-size:13px}
 .tbst .gr{width:220px;margin-top:0}.tbst .gr-h{font-size:11px}.tbst .gr-g{height:6px}
-@media (max-width:1180px) and (min-width:701px){.game>.mapchart{width:260px;padding:6px 10px}.tbst .gr{width:170px}.vbub{width:260px}}
+@media (max-width:1180px) and (min-width:701px){.floorrow>.mapchart{width:260px;padding:6px 10px}.tbst .gr{width:170px}.vbub{width:260px}}
 /* 役員会の記録(専務に聞くのタブ) */
 .bdlog .bdl{display:flex;flex-direction:column;gap:6px;margin-top:8px}
 .bdlog .bdl .nw,.bdlog .bdl .nw.ev,.bdlog .bdl .nw:not(.new){display:block;padding:6px 9px;font-size:12.5px;line-height:1.55}
@@ -982,13 +983,15 @@ th{font-weight:700;color:#005EAD}
  .floorrow .vbub{order:2;position:static;width:auto;max-width:none;margin:0 10px 6px}
  .floorrow .maptags{order:3;position:static;max-width:none;margin:0 10px 6px}.floorrow .maptags:empty{display:none}
  .floorrow .zoombtn{left:auto;right:10px;bottom:auto;top:6px;width:34px;height:34px}
+ .floorrow>.mapchart{order:4;position:static;width:auto;margin:0 10px 8px;box-shadow:none;display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);column-gap:16px;align-items:center}
+ .floorrow>.mapchart>.cb-h{grid-column:1;grid-row:1}.floorrow>.mapchart>.cb-leg{grid-column:1;grid-row:5}.floorrow>.mapchart>svg{grid-column:1;grid-row:2/5;max-height:120px}.floorrow>.mapchart>.gr{grid-column:2}
 }
 /* スマホ */
 @media (max-width:700px){
- .game{grid-template-rows:auto minmax(0,1fr) auto auto}
+ .game{grid-template-rows:auto minmax(0,1fr) auto}
  .game .leftbar,.game .gcenter,.game .midzone{grid-row:2;grid-column:1/-1}
- .game>.mapchart{grid-column:1/-1;grid-row:3;width:auto;border-top:1px solid #E2E5EA;border-left:0;padding:3px 10px;margin:0;display:grid}
- .game .dock{grid-row:4;grid-column:1/-1}
+ .floorrow>.mapchart{order:4;position:static;width:auto;border:0;border-top:1px solid #E2E5EA;border-radius:0;box-shadow:none;padding:3px 10px;margin:0;display:grid}
+ .game .dock{grid-row:3;grid-column:1/-1}
  .floorrow .vbub{order:2;position:static;width:auto;max-width:none;margin:0 8px 4px;padding:4px 8px;box-shadow:none}
  .vbub .vb-h{margin-bottom:2px;font-size:11px}
  .vb-i{grid-template-columns:28px minmax(0,1fr);gap:6px}.vb-i .portrait{width:28px;height:28px}
@@ -996,11 +999,247 @@ th{font-weight:700;color:#005EAD}
  .vbub .hv-warn{font-size:10.5px;padding:3px 6px}
  .tbst{gap:6px;margin-right:0}.tbst .kaku{font-size:10px;letter-spacing:0}.tbst .kaku>span:first-child{display:none}.tbst .gr{width:78px}.tbst .gr-h{font-size:9px}.tbst .gr-h b{display:none}.tbst .gr-g{height:5px}
  .game .tb-row .tools{flex-wrap:nowrap;gap:4px;align-items:center}.game .tb-row .tools .btn.autob span{display:none}.game .tb-row .tools .btn{padding:4px 8px}
+ .game .tb-row .tools .btn.ask{white-space:nowrap}.game .tb-row .tools .btn.ask .cnt{display:none}.tbst{flex:1 1 auto}.tbst .gr{flex:1 1 auto;min-width:56px}   /* 宝物の数はスマホでは出さない(ボタンが2行になって規模のゲージを押しつぶしていた) */
  .floorrow .vbub{position:relative;top:auto;right:auto}.vbub .vb-h{position:absolute;top:2px;right:4px;margin:0}.vbub .vb-h>b{display:none}
  .vbub .vb-i{padding-right:52px}.vbub .vb-i .hv-h{font-size:10.5px}
  .vbub .vb-i.hasbad .hv-g{display:none}
  .vbub .hv-g,.vbub .hv-n{display:-webkit-box;-webkit-box-orient:vertical;-webkit-line-clamp:2;overflow:hidden}
- .game>.mapchart>.cb-h{grid-column:2;grid-row:1}.game>.mapchart>svg{grid-column:1;grid-row:1/4}
+ .floorrow>.mapchart>.cb-h{grid-column:2;grid-row:1}.floorrow>.mapchart>svg{grid-column:1;grid-row:1/4}
+}
+
+/* ===== 2026-12-12 依頼主の方針(続き):パソコン・横向きの画面は、今月の活動を工場の絵の左の列に。工場の絵を大きく =====
+   札(社長室・営業部門・開発部門・事務所・生産現場)に、その場所の活動の部門の Lv・人数・士気の顔(.ldt)。活動の札の Lv・顔・人数は隠す(地図の札に出すため)。
+   スマホ・たて向きのタブレットは前どおり活動は下で、札は名前だけ */
+.dlabel .ldt{display:none}
+@media (min-width:701px) and (orientation:landscape),(min-width:1025px){
+ .game{grid-template-rows:auto minmax(0,1fr)}
+ .game nav.dock{grid-column:1;grid-row:2;width:252px;border-top:0;border-right:1px solid #E2E5EA;overflow-y:auto;padding:10px 10px 12px;gap:8px;justify-content:flex-start}
+ .game .gcenter,.game .midzone{grid-column:2/4;grid-row:2}
+ .game nav.dock .dk-h{flex-direction:column;align-items:stretch;gap:4px}
+ .game nav.dock .dk-l{flex-direction:column;align-items:flex-start;gap:4px}
+ .game nav.dock .dk-i{gap:4px 6px}
+ .game nav.dock .dk-r{flex-wrap:wrap;justify-content:flex-start;gap:4px 6px}.game nav.dock .dk-r:empty{display:none}
+ .game nav.dock .dk-r .pgauge{width:100%}
+ .game nav.dock .dk-grid{grid-template-columns:minmax(0,1fr);gap:6px}
+ .game nav.dock .dk-grid .mact{display:grid;grid-template-columns:32px minmax(0,1fr);column-gap:9px;padding:7px 10px 6px;text-align:left;align-items:center;justify-items:start;max-width:none}
+ .game nav.dock .dk-grid .mact .mi{grid-row:1/2;width:32px;height:32px}.game nav.dock .dk-grid .mact .mi svg{width:20px;height:20px}
+ .game nav.dock .dk-grid .mact b{font-size:14px;flex-wrap:nowrap;justify-content:flex-start;white-space:nowrap;line-height:1.3}
+ .game nav.dock .dk-grid .mact b i.ms{flex:0 1 auto;justify-content:flex-start;font-size:11px}
+ .game nav.dock .dk-grid .mact .msep{display:inline}
+ .game nav.dock .dk-grid .mact b{justify-self:stretch;max-width:100%;min-width:0;overflow:hidden}.game nav.dock .dk-grid .mact b i.ms{min-width:0;overflow:hidden;flex:0 1 auto}.game nav.dock .dk-grid .mact .meng{display:block;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;min-width:0}
+ .game nav.dock .mtile>.mlvw,.game nav.dock .mtile>.orgb{display:none}
+ .game nav.dock .dk-grid .mact .mbm{top:6px;right:6px}
+ .dlabel .ldt{display:flex;flex-direction:column;align-items:stretch;margin-top:2px;padding-top:2px;border-top:1px solid #E2E5EA;font-size:11px;font-weight:600;color:#2E3640;line-height:1.45;text-align:left}
+ .dlabel .ldt .lr{display:flex;align-items:center;gap:5px;white-space:nowrap}
+ .dlabel .ldt .lk{font-weight:700;color:#0A0A0A;margin-right:auto;padding-right:4px}
+ .dlabel .ldt .lv{color:#005EAD;font-weight:800}.dlabel .ldt .lp{color:#69717F}
+ .dlabel .ldt svg.face{width:13px;height:13px;display:block;flex:0 0 auto}
+ .dlabel.on .ldt,.dlabel.on .ldt .lk,.dlabel.on .ldt .lp,.dlabel.on .ldt .lv,.dlabel.popnow .ldt,.dlabel.popnow .ldt .lk,.dlabel.popnow .ldt .lp,.dlabel.popnow .ldt .lv{color:#FFFFFF}
+ .dlabel.on .ldt,.dlabel.popnow .ldt{border-top-color:rgba(255,255,255,.4)}
+ .floorrow .floor{padding:16px 8px 26px}   /* 札が2〜3行になったので、下の札(事務所・生産現場)が画面の下で切れないように */
+}
+/* 横向きで幅1180px以下(iPad 横・小さいノート):左の列を細く、札・吹き出し・グラフを小さめに(札どうし・吹き出しと重ならないように) */
+@media (min-width:701px) and (max-width:1180px) and (orientation:landscape){
+ .game nav.dock{width:200px;padding:8px 8px 10px}
+ .game nav.dock .dk-grid .mact{grid-template-columns:26px minmax(0,1fr);column-gap:7px;padding:5px 8px 5px}
+ .game nav.dock .dk-grid .mact .mi{width:26px;height:26px}.game nav.dock .dk-grid .mact .mi svg{width:17px;height:17px}
+ .game nav.dock .dk-grid .mact b{font-size:13px}.game nav.dock .dk-grid .mact b i.ms{font-size:10px}
+ .dlabel{padding:2px 6px}.dlabel .ldt{font-size:10px;line-height:1.35}.dlabel .ldt .lr{gap:3px}.dlabel .ldt .lk{padding-right:2px}
+ .vbub{width:230px;padding:5px 8px 6px}.vb-i{grid-template-columns:28px minmax(0,1fr);gap:6px}.vb-i .portrait{width:28px;height:28px}
+ .vbub .hv-b{font-size:10.5px;line-height:1.4}.vbub .hv-f,.vbub .vb-t{display:none}.vbub .vb-i.hasbad .hv-g{display:none}
+ .vbub .hv-g,.vbub .hv-n{display:-webkit-box;-webkit-box-orient:vertical;-webkit-line-clamp:3;overflow:hidden}
+ .floorrow>.mapchart{width:230px;padding:5px 8px 6px}.floorrow>.mapchart svg{max-height:92px}.floorrow>.mapchart .cb-leg{display:none}
+}
+@media (min-width:701px) and (max-width:960px) and (orientation:landscape){.vbub{width:196px;right:8px}.floorrow>.mapchart{width:210px;right:8px}}
+/* たて向きのタブレット:会社の声とグラフを絵の下に横並び(絵を大きく保つ) */
+@media (min-width:701px) and (max-width:1024px) and (orientation:portrait){
+ .floorrow{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);grid-template-rows:minmax(0,1fr) auto auto;grid-template-areas:"f f" "t t" "v c"}
+ .floorrow .floor{grid-area:f}.floorrow .maptags{grid-area:t}
+ .floorrow .vbub{grid-area:v;margin:0 5px 8px 10px;align-self:stretch}
+ .floorrow>.mapchart{grid-area:c;margin:0 10px 8px 5px;display:flex;flex-direction:column}.floorrow>.mapchart svg{max-height:96px}.floorrow>.mapchart .cb-leg{display:none}
+}
+
+/* ===== 2026-12-12 依頼主の方針(さらに続き) =====
+   宝物の札は同じものを1つにまとめて「×2」。今月の活動は2列4段。プロジェクトの期間中は部門の床がうっすら光る(.pjglow)。
+   パソコン・横向きの並びでは虫めがねを出さず、絵の左下に会社の格・規模・評判・シェア・姿勢(.stbox)。上のバーの格・規模と、活動の見出しの姿勢・評判は出さない */
+.pjglow polygon,.pjglow path{stroke:#F2B100;stroke-width:2;fill-opacity:.32;stroke-opacity:.55;animation:pjglow 2.6s ease-in-out infinite}
+@keyframes pjglow{0%,100%{fill-opacity:.14;stroke-opacity:.3}50%{fill-opacity:.42;stroke-opacity:.75}}
+@media (prefers-reduced-motion:reduce){.pjglow polygon,.pjglow path{animation:none;fill-opacity:.28}}
+.stbox{display:none}
+@media (min-width:701px) and (orientation:landscape),(min-width:1025px){
+ .floorrow .zoombtn{display:none}
+ .stbox{display:flex;flex-direction:column;gap:4px;position:absolute;left:10px;bottom:10px;z-index:4;width:156px;background:#FFFFFF;border:1px solid #C5CBD3;border-radius:8px;box-shadow:0 2px 8px rgba(10,10,10,.08);padding:8px 10px}
+ .stbox .sb-r{display:flex;flex-direction:column;align-items:flex-start;font-size:10.5px;font-weight:700;color:#69717F;line-height:1.3}
+ .stbox .gr-h{flex-direction:column;gap:0}.stbox .gr-h b{font-size:10.5px;color:#2E3640}
+ .stbox .kaku{font-size:13px}
+ .stbox .gr{margin-top:0}
+ .stbox .sb-g{display:flex;flex-direction:column;gap:3px}
+ .stbox .sb-c{display:flex;align-items:baseline;gap:3px;font:inherit;font-size:11px;font-weight:700;color:#2E3640;background:#F3F7FB;border:1px solid #D3E2F4;border-radius:4px;padding:1px 7px;line-height:1.6;white-space:nowrap}
+ .stbox .sb-c b{font-size:13px;color:#0A0A0A}.stbox .sb-k{color:#69717F;font-weight:700}.stbox .sb-rk{color:#005EAD;margin-left:2px}
+ .stbox button.sb-c{cursor:pointer}.stbox button.sb-c:hover,.stbox button.sb-c:focus-visible,.stbox button.sb-c.on{border-color:#005EAD;outline:none}
+ .floorrow .maptags{left:178px;bottom:14px;max-width:calc(100% - 500px)}
+ .game .tb-row .tbst{display:none}
+ .game nav.dock .dk-i .chip{display:none}
+ /* 今月の活動を2列4段に */
+ .game nav.dock{width:330px}
+ .game nav.dock .dk-grid{grid-template-columns:repeat(2,minmax(0,1fr));gap:6px}
+ .game nav.dock .dk-grid .mact{grid-template-columns:28px minmax(0,1fr);column-gap:7px;padding:7px 8px 6px}
+ .game nav.dock .dk-grid .mact .mi{width:28px;height:28px}.game nav.dock .dk-grid .mact .mi svg{width:18px;height:18px}
+ .game nav.dock .dk-grid .mact b{flex-direction:column;align-items:flex-start;gap:0;font-size:13.5px}
+ .game nav.dock .dk-grid .mact b i.ms{font-size:10.5px;max-width:100%}
+ .game nav.dock .dk-grid .mact .msep{display:none}
+ .game nav.dock .dk-grid .mact .mbm{top:4px;right:4px}
+}
+@media (min-width:701px) and (max-width:1180px) and (orientation:landscape){
+ .game nav.dock{width:272px}
+ .floorrow .maptags{left:174px;max-width:calc(100% - 420px)}
+ .game nav.dock .dk-grid .mact .pwl{display:none}   /* 「社長の体力」→「体力」、「経費の見直し前」→「見直し前」 */
+}
+/* 会社のようす(.stbox):幅1181px以上は絵の左下(.floorrow .stbox)、横向きで幅1180px以下は左の列の下(.stbox.dk) */
+.stbox.dk{display:none}
+@media (min-width:701px) and (max-width:1180px) and (orientation:landscape){
+ .floorrow .stbox{display:none}
+ nav.dock .stbox.dk{display:flex;position:static;width:auto;margin-top:auto;box-shadow:none}
+ nav.dock .stbox.dk .sb-r{flex-direction:row;justify-content:space-between;align-items:center}
+ nav.dock .stbox.dk .gr-h{flex-direction:row}
+ nav.dock .stbox.dk .sb-g{flex-direction:row;flex-wrap:wrap}
+ .floorrow .maptags{left:12px;max-width:calc(100% - 270px)}
+}
+@media (min-width:701px) and (max-width:960px) and (orientation:landscape){
+ .game nav.dock{width:232px;padding:6px 6px 8px}
+ .game nav.dock .dk-grid{gap:4px}
+ .game nav.dock .dk-grid .mact{grid-template-columns:22px minmax(0,1fr);column-gap:5px;padding:6px 6px 5px}
+ .game nav.dock .dk-grid .mact .mi{width:22px;height:22px}.game nav.dock .dk-grid .mact .mi svg{width:15px;height:15px}
+ .game nav.dock .dk-grid .mact b{font-size:12.5px}
+ .dlabel{font-size:11px;padding:1px 5px}.dlabel .ldt{font-size:9.5px}
+}
+/* 地図の上の知らせ(大事件・社長の体力・現金が少ない・爆発寸前):パソコン・横向きの並びでは左の列(活動の札の下) */
+nav.dock .maptags.dk{display:none}
+@media (min-width:701px) and (orientation:landscape),(min-width:1025px){
+ .floorrow .maptags:not(.dk){display:none}
+ nav.dock .maptags.dk{display:flex;flex-direction:column;align-items:flex-start;gap:4px;position:static;max-width:none;margin-top:4px}
+ nav.dock .maptags.dk .mt{white-space:normal}
+}
+
+/* ===== 2026-12-12 依頼主の方針(さらに続き2) =====
+   パソコン・横向きの並び:活動の札は マーク・名前・ゲージだけ。数字(顧客・評判…)と Lv・人数・士気、プロジェクトの残りの月数は地図の札(.lm・.lpj)。
+   売上高と営業利益のグラフは左の列のいちばん上(.mapchart.dk。見出しの下に創業・在任の年 .cb-y)。地図の右下のグラフと活動の見出しの年・プロジェクトの印は出さない */
+.dlabel .lm{display:none}.dlabel .lpj{display:none}
+.mapchart .cb-y{display:none}
+nav.dock .mapchart.dk{display:none}
+@media (min-width:701px) and (orientation:landscape),(min-width:1025px){
+ .dlabel .lm{display:inline-flex;align-items:center;gap:1px;color:#2E3640;font-weight:700;margin-left:4px;position:relative}.dlabel .lm.low{color:#C8161D}.dlabel .lm .pwl{color:#69717F;font-weight:600}
+ .dlabel .lpj{display:flex;align-items:center;gap:3px;margin-top:2px;font-size:10.5px;font-weight:700;color:#9E5C00;background:#FFF5DC;border-radius:3px;padding:0 5px;white-space:nowrap}
+ .dlabel .lpj .lpi{font-size:8px}
+ .dlabel.on .lm,.dlabel.on .lm .pwl,.dlabel.popnow .lm,.dlabel.popnow .lm .pwl{color:#FFFFFF}
+ .floorrow>.mapchart{display:none}
+ nav.dock .mapchart.dk{display:flex;flex-direction:column;gap:2px;position:static;width:auto;margin:0 0 2px;box-shadow:none;border:1px solid #E2E5EA;border-radius:6px;padding:6px 8px 7px;background:#FFFFFF}
+ nav.dock .mapchart.dk .cb-y{display:block;font-size:10.5px;color:#69717F;margin-top:-2px}
+ nav.dock .mapchart.dk .cb-leg{font-size:10px;gap:2px 8px}
+ nav.dock .mapchart.dk .gr{margin-top:3px}
+ .game nav.dock .dk-h .dk-y,.game nav.dock .dk-h .hdtag.pjt{display:none}
+ /* 活動の札:マーク・名前・ゲージ */
+ .game nav.dock .dk-grid .mact b i.ms{display:none}
+ .game nav.dock .dk-grid .mact{padding:6px 8px 6px;row-gap:4px}
+ .game nav.dock .dk-grid .mact b{font-size:14px}
+}
+@media (min-width:701px) and (max-width:1180px) and (orientation:landscape){
+ .dlabel .lm .pwl{display:none}
+ nav.dock .mapchart.dk svg{max-height:96px}nav.dock .mapchart.dk .cb-leg{display:none}
+}
+@media (min-width:701px) and (orientation:landscape),(min-width:1025px){
+ /* 札の数字は部門の行の下に(札の幅を広げない)。上の札は下へ、下の札は上へのびる(画面の外へ出さない) */
+ .dlabel .ldt .lm{display:block;margin:0 0 1px;padding-left:.9em;font-size:10px;font-weight:600;line-height:1.3;color:#69717F;white-space:nowrap}
+ .dlabel .ldt .lm b{color:#2E3640}
+ .iso .dlabel.tp{translate:0 calc(50% - 14px)}
+ .iso .dlabel.bt{translate:0 calc(-50% + 14px)}
+}
+@media (min-width:701px) and (orientation:landscape),(min-width:1025px){
+ /* プロジェクトの行は札の幅を広げない(長い名前は「…」。全部の名前はマウスを乗せると出る) */
+ .dlabel .lpj{width:0;min-width:100%;box-sizing:border-box;overflow:hidden}
+ .dlabel .lpj .lpn{flex:1 1 auto;min-width:0;overflow:hidden;text-overflow:ellipsis}
+ .dlabel .lpj .lpm,.dlabel .lpj .lpi{flex:0 0 auto}
+}
+
+/* ===== 2026-12-12 依頼主の方針(さらに続き3) =====
+   活動の札:ゲージは名前の下に(札を低く)。「今月の活動」の見出しは出さない(出来事・休養中などの知らせは出す)。
+   (会社の声を地図の人の吹き出しにしたのは、同じ日にやめて右上に戻した) */
+@media (min-width:701px) and (orientation:landscape),(min-width:1025px){
+ .game nav.dock .dk-h .dk-t0{display:none}
+ .game nav.dock .dk-grid .mact{grid-template-columns:26px minmax(0,1fr);grid-template-rows:auto auto;column-gap:8px;row-gap:3px;padding:5px 8px 5px;align-items:center}
+ .game nav.dock .dk-grid .mact .mi{grid-row:1/3;width:26px;height:26px;align-self:center}.game nav.dock .dk-grid .mact .mi svg{width:17px;height:17px}
+ .game nav.dock .dk-grid .mact b{grid-column:2;grid-row:1;line-height:1.2;font-size:13.5px}
+ .game nav.dock .dk-grid .mact .mxp{grid-column:2;grid-row:2;margin-top:0;height:4px;align-self:start}
+ .game nav.dock .dk-grid{gap:5px}
+}
+/* ===== 2026-12-12 依頼主の方針(さらに続き4) =====
+   活動の札:人数と士気の顔は名前の右(.mpf)、Lv はゲージの右(.mlt。休むは社長の体力)。地図の札は部門名と数字だけ。
+   会社の声は右上に戻す。専務に聞くは左の列(活動の札の下 .dkask)、上のバーのボタンは隠す */
+.mact .mpf,.mact .mlt,nav.dock .dkask{display:none}
+@media (min-width:701px) and (orientation:landscape),(min-width:1025px){
+ .game nav.dock .dk-grid .mact{grid-template-columns:26px minmax(0,1fr) auto}
+ .game nav.dock .dk-grid .mact .mpf{display:flex;grid-column:3;grid-row:1;align-items:center;gap:2px;font-size:11px;font-weight:600;color:#69717F;white-space:nowrap;justify-self:end}
+ .game nav.dock .dk-grid .mact .mpf svg.face{width:14px;height:14px;display:block}
+ .game nav.dock .dk-grid .mact .mlt{display:block;grid-column:3;grid-row:2;font-size:10.5px;font-weight:800;color:#005EAD;line-height:1;white-space:nowrap;justify-self:end;position:relative}
+ .game nav.dock .dk-grid .mact .mlt.red{color:#C8161D}
+ .game nav.dock .dk-grid .mact.rest .mlt{color:#2E3640}
+ .game nav.dock .dk-grid .mact .mxp{align-self:center}
+ .game nav.dock .dk-grid .mact .mbm{top:-7px;right:4px}
+ .dlabel .ldt .lr .lm{display:inline-flex;margin:0 0 0 6px;padding-left:0;font-size:10.5px}
+ .game .tb-row .tools>.btn.ask{display:none}
+ nav.dock .mapchart.dk{flex:0 0 auto}   /* 前の右の欄の幅(280px)が高さとして残り、下に空きができていた */
+ nav.dock .dkask{display:flex;align-items:center;justify-content:center;gap:4px;width:100%;position:relative;min-height:34px;font-size:14px;font-weight:700;background:#005EAD;border:1px solid #005EAD;color:#FFFFFF;border-radius:6px;padding:5px 10px}
+ nav.dock .dkask:hover,nav.dock .dkask:focus-visible{background:#003864}
+ nav.dock .dkask .cnt{margin-left:6px;font-size:11px;background:#FFFFFF;color:#005EAD;border-radius:8px;padding:0 6px}
+ nav.dock .dkask .dot{position:absolute;top:-5px;right:-5px;width:12px;height:12px;border:2px solid #FFFFFF;border-radius:50%;background:#C8161D}
+}
+/* 横向きで幅1180px以下は札がせまいので、マーク・すきま・人数の字を小さく(名前が切れないように)。960px以下は左の列を少し広げる */
+@media (min-width:701px) and (max-width:1180px) and (orientation:landscape){
+ .game nav.dock .dk-grid .mact{grid-template-columns:22px minmax(0,1fr) auto;column-gap:5px;padding:5px 6px}
+ .game nav.dock .dk-grid .mact .mi{width:22px;height:22px}.game nav.dock .dk-grid .mact .mi svg{width:15px;height:15px}
+ .game nav.dock .dk-grid .mact b{font-size:13px}
+ .game nav.dock .dk-grid .mact .mpf{font-size:10px;gap:1px}.game nav.dock .dk-grid .mact .mpf svg.face{width:12px;height:12px}
+ .game nav.dock .dk-grid .mact .mlt{font-size:10px}
+}
+@media (min-width:701px) and (max-width:960px) and (orientation:landscape){
+ .game nav.dock{width:248px}
+ .game nav.dock .dk-grid{gap:4px}
+ .game nav.dock .dk-grid .mact{column-gap:4px;padding:5px 5px}
+ .game nav.dock .dk-grid .mact b{font-size:12.5px}
+}
+/* 日本語以外は名前が長いので、人数と士気は2行目(ゲージの右、Lv の左)に */
+@media (min-width:701px) and (orientation:landscape),(min-width:1025px){
+ html:not(:lang(ja)) .game nav.dock .dk-grid .mact{grid-template-columns:26px minmax(0,1fr) auto auto}
+ html:not(:lang(ja)) .game nav.dock .dk-grid .mact b{grid-column:2/-1}
+ html:not(:lang(ja)) .game nav.dock .dk-grid .mact .mpf{grid-row:2}
+ html:not(:lang(ja)) .game nav.dock .dk-grid .mact .mlt{grid-column:4}
+}
+@media (min-width:701px) and (max-width:1180px) and (orientation:landscape){
+ html:not(:lang(ja)) .game nav.dock .dk-grid .mact{grid-template-columns:22px minmax(0,1fr) auto auto}
+}
+/* ===== 2026-12-12 依頼主の方針(さらに続き5) =====
+   工場の中の人のようす(.pwk ふだん・.pbd 悩み・.pfx 解決。.emo は頭の上の印)。会社の格は左の列のグラフの上(.dkkaku) */
+.iso .pwk,.iso .pbd,.iso .pfx{transform-box:fill-box;transform-origin:50% 100%}
+.iso .pwk{animation:pwk 1.1s steps(2) infinite}
+@keyframes pwk{50%{transform:translateY(-1px)}}
+.iso .pbd{animation:pbd 1.6s ease-in-out infinite}
+@keyframes pbd{0%,100%{transform:rotate(0)}25%{transform:rotate(-7deg)}75%{transform:rotate(7deg)}}
+.iso .pfx{animation:pfx 1.8s ease-out infinite}
+@keyframes pfx{0%,40%,100%{transform:translateY(0)}15%{transform:translateY(-6px)}28%{transform:translateY(-2px)}}
+.iso .emo{opacity:0;transform-box:fill-box;transform-origin:30% 100%;animation:emo 6s ease-in-out infinite}
+@keyframes emo{0%{opacity:0;transform:translateY(3px) scale(.7)}6%{opacity:1;transform:none}55%{opacity:1;transform:none}62%,100%{opacity:0;transform:translateY(-2px)}}
+.iso .emo.em-q,.iso .emo.em-sweat,.iso .emo.em-bulb,.iso .emo.em-ok{animation-duration:3.2s}
+.iso .emo.em-q{animation-name:emoq}
+@keyframes emoq{0%{opacity:0;transform:scale(.6)}8%{opacity:1;transform:scale(1.15)}14%,80%{opacity:1;transform:none}90%,100%{opacity:0}}
+.iso .emo.em-sweat{animation-name:emsw}
+@keyframes emsw{0%,20%{opacity:0;transform:translateY(-3px)}35%,75%{opacity:1;transform:none}95%,100%{opacity:0;transform:translateY(4px)}}
+.iso .emgear{animation:emgear 2.4s linear infinite}
+@keyframes emgear{to{transform:rotate(360deg)}}
+@media (prefers-reduced-motion:reduce){.iso .pwk,.iso .pbd,.iso .pfx,.iso .emgear{animation:none}.iso .emo{animation:none;opacity:1}.iso .emo.em-talk,.iso .emo.em-pen,.iso .emo.em-gear,.iso .emo.em-box,.iso .emo.em-doc,.iso .emo.em-note{opacity:0}}
+nav.dock .dkkaku{display:none}
+@media (min-width:701px) and (orientation:landscape),(min-width:1025px){
+ nav.dock .dkkaku{display:flex;align-items:center;justify-content:space-between;gap:8px;flex:0 0 auto;border:1px solid #E2E5EA;border-radius:6px;background:#FFFFFF;padding:5px 10px;font-size:12px;font-weight:700;color:#2E3640}
+ nav.dock .dkkaku .kaku{position:relative;color:#A65A00;font-size:15px;letter-spacing:1px;font-weight:400}
 }
 </style>
 </head>
@@ -1083,9 +1322,9 @@ var STAGES = [
   {name:'県外に第3工場',  need:21000, line:'第3工場も動き出しましたぞ。工場が3つ、もう立派な中堅メーカーですな'},
   {name:'物流センター',   need:27000, line:'自前の物流センターです。3つの工場から、全国のお客に翌日届けられますぞ'},
   {name:'海外工場',       need:35000, line:'ついに海外工場ですか…!言葉も習慣も違いますが、社長なら大丈夫ですな'},
-  {name:'海外に第2工場',  need:45000, line:'海外の工場が2つ目に。アジアのお客にも、現地で作って届けられますぞ'},
-  {name:'グループ本社',   need:58000, line:'グループ本社とは…社長、ここまで来ましたな。数字は正直ですぞ'},
-  {name:'東京・丸の内に本社', need:null, hq:true, line:'社長…東京・丸の内に本社を移す日が来るとは。プレハブ小屋から、ここまで来ましたな'}
+  {name:'海外に販売拠点',  need:45000, line:'海外に販売の拠点もできましたぞ。現地のお客に、じかに売り込めますな'},   // 2026-12-12 依頼主の方針:中小企業らしい名前に(前は「海外に第2工場」)
+  {name:'グループ化(子会社)',   need:58000, line:'買った会社や海外の拠点を、子会社としてまとめましたな。社長、ここまで来ましたな。数字は正直ですぞ'},   // 前は「グループ本社」
+  {name:'駅前の一等地に本社', need:null, hq:true, line:'社長…駅前の一等地に本社を構える日が来るとは。プレハブ小屋から、ここまで来ましたな'}
 ];
 
 // 理不尽イベント(イベントの月は行動の代わりに選択肢が出る)
@@ -1594,6 +1833,23 @@ EVENTS.push({id:'imports', title:'海外から安い製品が入ってきた', a
   {label:'品質と短納期で差をつける', aim:'費用ゼロ。お客が値段で選べば、注文が減る', p:0.5, good:{impSh:3}, bad:{impSh:4,baseP:-0.04}, goodMsg:'「安物買いの銭失いはごめんだ」と、お客は残ってくれた', badMsg:'値段の差に負けて、お客の一部が海外品に流れた'},
   {label:'自動化の設備で、同じ人数で多く作る', aim:'設備を買う(BSに資産・減価償却)。作れる量が増え、1個あたりの原価が下がる', eff:{buy:600,capP:0.06,impSh:2}},
   {label:'海外の工場と組み、安い品もそろえる', req:{stat:'gen',lv:7}, aim:'総合力の見せどころ。安い品を求めるお客も取り込み、お客が増える', eff:{sgaOnce:40,baseP:0.03,impSh:1}}
+ ]});
+// 2026-12-12 国内大手の嫌がらせ(売上高が目標の半分を超えると、大手の競合が仕掛けてくる。売上が上がるほど起きやすい。OTE_HIT・enterAction)
+EVENTS.push({id:'oteAtsu', title:'大手が取引先に圧力', anim:'visitor', special:true, art:'yasune',
+ text:'社長、大手の{R}が、うちの大口のお得意先に「あそことの取引を続けるなら、うちの部品は回さない」と圧力をかけているそうですぞ。お客も板ばさみで困っております。取引先に取引をやめさせるのは、独占禁止法の「不公正な取引方法」にあたるおそれがありますな。',
+ choices:[
+  {label:'値引きでお客をつなぎとめる', aim:'12か月、販売単価が3%下がる。お客は守れるはず', eff:{mods:[{from:0,months:12,price:0.97}]}},
+  {label:'公正取引委員会に相談する', aim:'弁護士費用30万円(販管費)。うまくいけば圧力が止まり、お客が戻る', p:0.6, good:{sgaOnce:30,base:4}, bad:{sgaOnce:30,baseP:-0.03}, goodMsg:'公正取引委員会が調べに入り、{R}は圧力をやめた。お客も安心して戻ってきた', badMsg:'証拠が足りず、お客の一部が{R}に流れた'},
+  {label:'何もしないで様子を見る', aim:'費用ゼロ。お客が{R}に流れるかもしれない', p:0.4, good:{}, bad:{baseP:-0.05}, goodMsg:'お客は「長年の付き合いだから」と残ってくれた', badMsg:'板ばさみのお客が、取引の一部を{R}に移した'},
+  {label:'別の部品の仕入れ先を紹介して、お客の不安を取り除く', req:{stat:'sales',lv:6}, aim:'営業力の見せどころ。紹介の手間15万円(販管費)。お客を守り、むしろ増やせる', eff:{sgaOnce:15,base:6,exp:{sales:25}}}
+ ]});
+EVENTS.push({id:'oteShiire', title:'大手が仕入先に圧力', anim:'visitor', special:true, art:'aimitsu',
+ text:'社長、大手の{R}が、うちの材料の仕入先に「あの会社に売るなら、うちとの取引は考え直す」と言っているそうですぞ。仕入先からは、値上げか、納める量を減らすかと言われております。',
+ choices:[
+  {label:'値上げをのむ', aim:'12か月、材料費が3%上がる。材料は確実に入る', eff:{mods:[{from:0,months:12,mat:1.03}]}},
+  {label:'新しい仕入先を探す', aim:'探す手間15万円(販管費)。切り替えに手間取ると、作れる量が減る', p:0.55, good:{sgaOnce:15}, bad:{sgaOnce:15,mods:[{from:0,months:6,cap:0.95}]}, goodMsg:'条件の良い仕入先が見つかり、すんなり切り替えられた', badMsg:'切り替えに手間取り、6か月ほど作れる量が5%減った'},
+  {label:'納める量が減るのを受け入れる', aim:'費用ゼロ。6か月、作れる量が8%減る', eff:{mods:[{from:0,months:6,cap:0.92}]}},
+  {label:'仕入先と一緒に改善を進め、なくてはならない取引先になる', req:{stat:'prod',lv:6}, aim:'生産力の見せどころ。改善の費用20万円(製造経費)。値上げも量の削減もなし', eff:{mfgOnce:20,exp:{prod:25}}}
  ]});
 EVENTS.push({id:'pmi_day1', title:'PMIの心得①:統合の初日(Day1)', anim:'visitor', special:true, art:'baishu',
  text:'社長、今日は買収した会社の社員の前で、初めて話す日、Day1(デイワン)ですぞ。M&Aは買って終わりではなく、そのあとの統合、PMI(ピー・エム・アイ)が本番。心得その1は「最初の言葉で、相手の社員の不安を消す」。買われた側の社員は「給料は?クビは?社名は?」と不安でいっぱいです。ここを外すと、爆弾があちこちに埋まりますぞ。',
@@ -2599,9 +2855,9 @@ var STAGES_T = [
   {name:'県外に第3倉庫',  need:10500, line:'第3倉庫も動き出しましたぞ。遠くのお客にも、すぐ届けられますな'},
   {name:'物流センター',   need:13000, line:'自前の物流センターです。全国のお客に、翌日届けられますぞ'},
   {name:'海外拠点',       need:16000, line:'ついに海外拠点ですか…!仕入れも販売も、世界が相手ですな'},
-  {name:'海外に第2拠点',  need:20000, line:'海外の拠点が2つ目に。アジア中のお客に届けられますぞ'},
-  {name:'グループ本社',   need:25000, line:'グループ本社とは…社長、ここまで来ましたな。数字は正直ですぞ'},
-  {name:'東京・丸の内に本社', need:null, hq:true, line:'社長…東京・丸の内に本社を移す日が来るとは。プレハブ事務所から、ここまで来ましたな'}
+  {name:'海外に販売拠点',  need:20000, line:'海外に販売の拠点もできましたぞ。現地のお客に、じかに売り込めますな'},
+  {name:'グループ化(子会社)',   need:25000, line:'買った会社や海外の拠点を、子会社としてまとめましたな。社長、ここまで来ましたな。数字は正直ですぞ'},
+  {name:'駅前の一等地に本社', need:null, hq:true, line:'社長…駅前の一等地に本社を構える日が来るとは。プレハブ事務所から、ここまで来ましたな'}
 ];
 // 商社モードで起きるイベントと、言い換え(choicesのキーは元の選択肢の番号)
 var TRADE_EV = {
@@ -2958,17 +3214,19 @@ function bombTag(d){var bs=bombsIn(d,true),bn=(s.burn||{})[d]||0;
   // 2026-12-02 見せ方は「爆弾(爆発までの月数)」と「炎(爆発したあと)」の2つだけ。社外のくすぶり・飛び火も爆弾の印で出す
   var fire=bn>0?'<span class="bmk burn" title="'+esc('炎Lv'+bn+':爆弾が爆発して炎が上がっている。放っておくとレベルが上がり、関係の深い部署に飛び火する(爆弾になる)。士気も上がりにくい。「'+mactName(d)+'」で消火')+'">'+bombIcon('fire')+'炎Lv'+bn+'</span>':'';
   if(!bs.length)return fire;return fire+bs.map(function(b){return '<span class="bmk'+(b.left<=1?' hot':'')+'" title="'+esc('爆弾:'+bombText(b)+'(あと'+b.left+'か月で爆発)')+'">'+bombIcon('bomb')+b.left+'</span>';}).join('');}
+// 2026-12-12 トラブル(爆弾・炎)を片づけた月を覚える(工場の絵で、その部門の人が「解決!」と喜ぶ。見た目だけで、計算には使わない)
+function markFixed(d){if(!s)return;s.fixed=s.fixed||{};s.fixed[d]=s.m;}
 // その部署の活動をしたら、いちばん古いくすぶりを1つ片づける(対応の費用は、生産=製造経費、ほか=販管費)
 function defuseIn(d,ctx,msgs){
   var fl=fireLv(d);
-  if(fl&&ctx){var c=Math.round(10*fl*bombScale()), cat=fireCost(d,c,ctx); delete s.burn[d];
+  if(fl&&ctx){var c=Math.round(10*fl*bombScale()), cat=fireCost(d,c,ctx); delete s.burn[d]; markFixed(d);
     msgs.push('炎を消し止めた('+deptName(d)+'・炎Lv'+fl+'。対応の費用 '+c+'万円・'+cat+')');
     jr('炎の消火 '+c+'万円 → '+cat,'炎は、レベルが上がるほど消すのに費用がかかります。小さいうちに消すのがいちばん安上がりですぞ。');
     addNews('炎を消し止めた('+deptName(d)+')'); return;}
   var b=bombsIn(d,false)[0]; if(!b||!ctx)return;
   var cost=Math.round((b.k==='fire'?12:8)*bombScale()), seen=bombVis(b);
   if(d==='prod')ctx.mfgOnce+=cost; else ctx.sgaOnce+=cost;
-  s.bombs.splice(s.bombs.indexOf(b),1);
+  s.bombs.splice(s.bombs.indexOf(b),1); markFixed(d);
   msgs.push((seen?'':'社長が自ら現場に入ってみると、報告になかった問題が見つかった。')+'爆弾を処理した:'+bombText(b)+'(対応の費用 '+cost+'万円・'+(d==='prod'&&!isTrade()?'製造経費':'販管費')+')');
   jr('トラブルの対応 '+cost+'万円 → '+(d==='prod'&&!isTrade()?'製造経費':'販管費'),'爆弾のうちに手を打てば、費用は小さく済みます。実務でも、クレームや社内の相談は「その日のうちに」が鉄則。放っておくと、損害賠償などの特別損失に化けますぞ。');
   addNews('爆弾を処理した('+deptName(d)+'):'+bombText(b));
@@ -2978,9 +3236,9 @@ function defuseIn(d,ctx,msgs){
 function defuseEff(o,imp,msgs){
   var ds=o.ds||null, n=o.n||1, got=[];
   var c=(s.bombs||[]).filter(function(b){return !ds||ds.indexOf(b.d)>=0;}).sort(function(a,b){var pa=a.i>=0&&BOMB_DEFS[a.i].pmi?0:1, pb=b.i>=0&&BOMB_DEFS[b.i].pmi?0:1;return (pa-pb)||(a.left-b.left);});
-  c.slice(0,n).forEach(function(b){s.bombs.splice(s.bombs.indexOf(b),1);got.push(b);imp.push('爆弾を処理した('+deptName(b.d)+'):'+bombText(b));addNews('爆弾を処理した('+deptName(b.d)+'):'+bombText(b));});
+  c.slice(0,n).forEach(function(b){s.bombs.splice(s.bombs.indexOf(b),1);markFixed(b.d);got.push(b);imp.push('爆弾を処理した('+deptName(b.d)+'):'+bombText(b));addNews('爆弾を処理した('+deptName(b.d)+'):'+bombText(b));});
   if(o.fire){var fd=Object.keys(s.burn||{}).filter(function(d){return s.burn[d]>0&&(!ds||ds.indexOf(d)>=0);});
-    fd.forEach(function(d){delete s.burn[d];imp.push('「'+deptName(d)+'」の炎が収まった');addNews('炎を消し止めた('+deptName(d)+')');});}
+    fd.forEach(function(d){delete s.burn[d];markFixed(d);imp.push('「'+deptName(d)+'」の炎が収まった');addNews('炎を消し止めた('+deptName(d)+')');});}
   if(!got.length){s.bombGuard=s.m+6;imp.push('爆弾の芽を先に摘んだ(6か月、爆弾が出にくい)');}
   return got.length;
 }
@@ -3284,6 +3542,7 @@ function rival(){if(!s.rival)s.rival={name:pick(ctyList(isTrade()?'rivalsT':'riv
 function rivalName(){return rival().name;}
 // 絶好調:直近6か月の営業利益率が9%以上か、市場シェアが創業時の1.5倍以上
 var RIVAL_HIT=['yasune','rivalNew','rivalHunt','rivalSuit','rivalRumor'];
+var OTE_HIT=['oteAtsu','oteShiire','rivalHunt','rivalRumor','yasune','rivalSuit'];   // 2026-12-12 国内大手の嫌がらせ
 function bizHot(){
   var h=s.history.slice(-6); if(h.length<6)return false;
   var sl=h.reduce(function(a,x){return a+x.sales;},0), op=h.reduce(function(a,x){return a+x.op;},0);
@@ -3605,19 +3864,20 @@ function stFa(i){var x=stages()[i];if(!x||x.need==null)return null;return i===0?
 function faCost(){return (s.assets||[]).reduce(function(x,a){return x+(a.cost||0);},0)+(s.items||[]).filter(function(x){return x.id==='land';}).reduce(function(x,a){return x+(a.cost||0);},0);}
 function stageFor(v){var st=0,S=stages();for(var i=0;i<S.length;i++){var f=stFa(i);if(f!=null&&v>=f)st=i;}return st;}
 function hqIdx(){return stages().length-1;}
-// 売上高の理論値(年間):全部門Lv8・各部門の社員が満員(+7人)・お客の土台が創業時の1.6倍に育ちきり・平常の景気で、注文をすべて受けたとき
-function theoMax(){
-  var b=C().baseDemand, K=staffK(), n=MAX_LV-1;
-  return Math.round((b*(s.diff==='hard'?2.0:1.6)+b*(K.s+K.d)*n)*(1+0.04*n)*(1+0.02*n)*12/100)*100;
-}
-// 丸の内に移るのに必要な規模(ハードは「海外に第2工場」、ほかは「物流センター」以上)
-function hqNeedSt(){return hqIdx()-(s.diff==='hard'?2:4);}
-function hqText(){return '直近1年の売上高 '+fmt(trailingSales())+' / 理論値 '+fmt(theoMax())+'万円';}
+// 2026-12-12 ゴールは「駅前の一等地に本社」。直近1年の売上高がゴールの額に届いたら移る(ビギナー2.5億・スタンダード5億・ハード8億円。商社は2倍)
+// 自動プレイ(上手な打ち方)で、ふつうに遊ぶと届かず、上手に遊べばだいたい届く高さ。規模・会社の区分の条件はやめた
+var GOAL_SALES={beginner:25000,standard:50000,hard:80000};
+function goalSales(){return (GOAL_SALES[s.diff]||50000)*(isTrade()?2:1);}
+function hqText(){return '直近1年の売上高 '+fmt(trailingSales())+'万円 / 目標 '+fmt(goalSales())+'万円';}
 function period(){return s.diff==='beginner'?6:3;}
 function expNeed(lv){return 100*Math.pow(2,lv-1);}
 function lv(k){return s.stats[k].lv;}
 function dstaffN(){var d=s.dstaff||{};return (d.sales||0)+(d.dev||0)+(d.prod||0)+(d.hr||0)+(d.mkt||0)+(d.proc||0)+(d.acct||0);}
-function employees(){return 4+s.hired+dstaffN();}
+// 2026-12-12 依頼主の方針:社員を年商に見合う数に。工場を建てる・会社を買うと、工場の人(s.siteStaff)が増える。作れる量 WORKER_CAP 万円分/月ごとに1人(200だと人が余って赤字続きになったので500)
+// (中小の製造業の目安:社員1人あたり年商2,000〜3,000万円)。給料は社員1人=EMP_COST で、生産の人(headsProd)として労務費(製造原価)に入る
+var WORKER_CAP=500;
+function siteHire(cap){return Math.max(1,Math.round((cap||0)/WORKER_CAP));}
+function employees(){return 4+s.hired+dstaffN()+(s.siteStaff||0);}
 // 労務費(製造原価):創業時と採用した人+レベルアップで増えた生産の社員。商社はすべての社員(販管費の人件費)
 // 2026-11-24 人件費は人数で決める。社員1人=月38万円(給与・賞与 年約400万円=中小企業の平均+社会保険料の会社負担 約15%)
 var EMP_COST=38, SOC_RATE=0.15;
@@ -3667,7 +3927,7 @@ function tempTick(ctx,msgs){
   if(tp.part)ctx.laborOnce+=PART_COST*tp.part;
   if(tp.haken)ctx.mfgOnce+=HAKEN_COST*tp.haken;
 }
-function headsProd(){var n=staffOf(),d=s.dstaff||{};return Math.max(0,n.prod+n.ware+(d.prod||0)+Math.min(0,s.hired||0));}
+function headsProd(){var n=staffOf(),d=s.dstaff||{};return Math.max(0,n.prod+n.ware+(d.prod||0)+Math.min(0,s.hired||0))+(s.siteStaff||0);}
 function headsOffice(){var n=staffOf(),d=s.dstaff||{};return n.sales+n.dev+Math.max(0,n.office-1)+(d.sales||0)+(d.dev||0)+(d.hr||0)+(d.mkt||0)+(d.proc||0)+(d.acct||0);}
 function laborCost(){return Math.round(EMP_COST*(isTrade()?headsProd()+headsOffice():headsProd())*(s.payUp||1))+(s.extraLabor||0);}
 // 製造業の、営業・開発・総務で増えた社員の給料(販管費)
@@ -3807,8 +4067,8 @@ var TERM_SRC={
   daihyo:['代表取締役社長','Representative Director & President','代表董事社长','대표이사 사장','กรรมการผู้จัดการใหญ่'],
   shacho:['社長','President','社长','사장','ประธาน'],
   senmu:['専務','Senmu','专务','전무','เซ็นมุ'],
-  hqFull:['東京・丸の内','Marunouchi, Tokyo','东京丸之内','도쿄 마루노우치','มารุโนะอุจิ โตเกียว'],
-  hq:['丸の内','Marunouchi','丸之内','마루노우치','มารุโนะอุจิ'],
+  hqFull:['駅前の一等地','a prime site by the station','车站前的黄金地段','역 앞의 노른자 땅','ทำเลทองหน้าสถานี'],   // 2026-12-12 ゴールを丸の内から町の駅前の一等地へ
+  hq:['駅前','Station Front','站前','역 앞','หน้าสถานี'],
   pref:['県外','out of prefecture','外县','타 현','นอกจังหวัด'],
   shrineNY:['新年参拝',"New Year's shrine visit",'新年参拜','신년 참배','การไหว้ศาลเจ้าปีใหม่'],
   kumadeL:[null,'kumade (lucky rake)','熊手(招财耙)','구마데(복 갈퀴)','คุมาเดะ (คราดนำโชค)'],
@@ -3817,21 +4077,18 @@ var TERM_SRC={
 };
 var CTRY_TERMS={
   us:{daihyo:['CEO','CEO','CEO','CEO','ซีอีโอ'], shacho:['CEO','CEO','CEO','CEO','ซีอีโอ'], senmu:['COO','COO','COO','COO','ซีโอโอ'],
-      hqFull:['ニューヨーク・マンハッタン','Manhattan, New York','纽约曼哈顿','뉴욕 맨해튼','แมนฮัตตัน นิวยอร์ก'], hq:['マンハッタン','Manhattan','曼哈顿','맨해튼','แมนฮัตตัน'],
+      hqFull:['メインストリートの一等地','a prime corner on Main Street','主街的黄金地段','메인 스트리트의 노른자 땅','ทำเลทองบนถนนสายหลัก'], hq:['メインストリート','Main Street','主街','메인 스트리트','ถนนสายหลัก'],
       pref:['州外','out of state','外州','타 주','นอกรัฐ'], shrineNY:['新年のカウントダウン・パーティー',"New Year's Eve party",'跨年派对','새해 카운트다운 파티','ปาร์ตี้เคานต์ดาวน์ปีใหม่'],
       kumadeL:[null,'lucky horseshoe','幸运马蹄铁','행운의 말굽','เกือกม้านำโชค'], kumade:['幸運の蹄鉄','lucky horseshoe','幸运马蹄铁','행운의 말굽','เกือกม้านำโชค'],
       daruma2:['額に入った幸運のコイン'], daruma1:['額入りの幸運のコイン'], daruma0:['幸運のコイン'], daruma:['コイン']},
   cn:{daihyo:['董事長','Chairman','董事长','동사장','ประธานกรรมการ'], shacho:['老板','Boss','老板','사장','เถ้าแก่'], senmu:['副総経理','Deputy GM','副总','부총경리','รองผู้จัดการใหญ่'],
-      hqFull:['上海・陸家嘴','Lujiazui, Shanghai','上海陆家嘴','상하이 루자쭈이','ลู่เจียจุ่ย เซี่ยงไฮ้'], hq:['陸家嘴','Lujiazui','陆家嘴','루자쭈이','ลู่เจียจุ่ย'],
       pref:['省外','out of province','外省','타 성','นอกมณฑล'], shrineNY:['春節の廟会','Spring Festival temple fair','春节庙会','춘절 묘회','งานวัดตรุษจีน'],
       kumadeL:[null,'God of Wealth statue','财神像','재신상','รูปปั้นเทพเจ้าแห่งโชคลาภ'], kumade:['財神像','God of Wealth statue','财神像','재신상','รูปปั้นเทพเจ้าแห่งโชคลาภ'],
       daruma2:['開運の貔貅(ひきゅう)'], daruma1:['開運の貔貅(ひきゅう)'], daruma0:['招財の貔貅'], daruma:['貔貅']},
-  kr:{hqFull:['ソウル・江南','Gangnam, Seoul','首尔江南','서울 강남','กังนัม โซล'], hq:['江南','Gangnam','江南','강남','กังนัม'],
-      pref:['地方','in the provinces','外地','지방','ต่างจังหวัด'], shrineNY:['ソルラル(旧正月)','Seollal (Lunar New Year)','韩国春节','설날','วันซอลลัล (ตรุษเกาหลี)'],
+  kr:{pref:['地方','in the provinces','外地','지방','ต่างจังหวัด'], shrineNY:['ソルラル(旧正月)','Seollal (Lunar New Year)','韩国春节','설날','วันซอลลัล (ตรุษเกาหลี)'],
       kumadeL:[null,'bokjori (lucky strainer)','福笊篱','복조리','บกโจรี (กระชอนนำโชค)'], kumade:['福笊籬(ポクチョリ)','bokjori (lucky strainer)','福笊篱','복조리','บกโจรี (กระชอนนำโชค)'],
       daruma2:['福豚の置物'], daruma1:['福豚の置物'], daruma0:['福豚の置物'], daruma:['福豚']},
   th:{senmu:['GM','GM','总经理','GM','จีเอ็ม'],
-      hqFull:['バンコク・シーロム','Silom, Bangkok','曼谷是隆','방콕 실롬','สีลม กรุงเทพฯ'], hq:['シーロム','Silom','是隆','실롬','สีลม'],
       shrineNY:['ソンクラーンのタンブン','Songkran merit-making','宋干节布施','송끄란 탐분','การทำบุญวันสงกรานต์'],
       kumadeL:[null,'Nang Kwak (beckoning lady)','招财女神像','낭꽉(복을 부르는 여신)','นางกวัก'], kumade:['ナンクワック像','Nang Kwak (beckoning lady)','招财女神像','낭꽉(복을 부르는 여신)','นางกวัก'],
       daruma2:['プラクルアン(お守り)'], daruma1:['プラクルアン(お守り)'], daruma0:['必勝のプラクルアン'], daruma:['プラクルアン']}
@@ -3861,7 +4118,7 @@ Object.keys(JINJA_TERMS).forEach(function(k){var a=JINJA_TERMS[k];TERM_SRC[k]=[a
 // ===== 2026-11-28 国ごとの会社(第3段階):言い換えの追加・年表・拠点の地図 =====
 // 言い換え [日本語の元, アメリカ, 中国, 韓国, タイ](null=そのまま)
 var CTY_MORE_TERMS={
-  m_maru:['MARUNOUCHI','MANHATTAN','LUJIAZUI','GANGNAM','SILOM'],
+  m_maru:['STATION FRONT','MAIN STREET',null,null,null],
   m_reiwa:['今(令和)の物価','今の物価','今の物価','今の物価','今の物価'],
   m_reiwa2:['万円(令和の物価)','万円(今の物価)','万円(今の物価)','万円(今の物価)','万円(今の物価)'],
   m_showa1:['昭和気質の部長','ベビーブーマー気質の部長','老幹部気質の部長','コンデ(꼰대)気質の部長','ワンマン気質の部長'],
@@ -4167,8 +4424,8 @@ function ctyMap(st){
   var g='<rect width="'+W+'" height="'+H+'" fill="#E3F0FA"/>';
   M.land.forEach(function(p){g+=poly(p,'#DCE5D6');}); M.main.forEach(function(p){g+=poly(p,'#BFDDB0');});
   M.labels.forEach(function(l){var q=xy(l);g+='<text x="'+q[0]+'" y="'+q[1]+'" font-size="8" fill="#69717F" text-anchor="middle" letter-spacing="1">'+esc(l[2])+'</text>';});
-  var NM={0:tr?'本社(創業の地)':'本社工場(創業の地)',7:tr?'第2倉庫(県外)':'第2工場(県外)',8:tr?'第3倉庫(県外)':'第3工場(県外)',9:'物流センター',10:tr?'海外拠点':'海外工場',11:tr?'第2拠点':'第2工場',13:'丸の内本社'};
-  M.sites.forEach(function(p){if(st<p[0])return;var hq=p[0]===13,c=hq?'#C8161D':'#005EAD',q=xy([p[1],p[2]]),x=+q[0],y=+q[1];
+  var NM={0:tr?'本社(創業の地)':'本社工場(創業の地)',7:tr?'第2倉庫(県外)':'第2工場(県外)',8:tr?'第3倉庫(県外)':'第3工場(県外)',9:'物流センター',10:tr?'海外拠点':'海外工場',11:'販売拠点',13:'駅前本社'}; if(st>=13)NM[0]='駅前本社(創業の町)';   // 2026-12-12 本社は創業の町の駅前
+  M.sites.forEach(function(p){if(st<p[0]||p[0]===13)return;var hq=st>=13&&p[0]===0,c=hq?'#C8161D':'#005EAD',q=xy([p[1],p[2]]),x=+q[0],y=+q[1];
     g+='<circle cx="'+x+'" cy="'+y+'" r="'+(hq?6:4.5)+'" fill="'+c+'" stroke="#FFFFFF" stroke-width="1.8"/>'+(hq?'<text x="'+x+'" y="'+(y+3)+'" font-size="8" fill="#FFFFFF" text-anchor="middle">★</text>':'');
     var lx=p[3]==='r'?x+8:p[3]==='l'?x-8:x, ly=p[3]==='b'?y+14:y+3.5, anc=p[3]==='r'?'start':p[3]==='l'?'end':'middle';
     g+='<text x="'+lx+'" y="'+ly+'" font-size="9" font-weight="700" fill="'+c+'" text-anchor="'+anc+'" stroke="#FFFFFF" stroke-width="2.6" paint-order="stroke" stroke-linejoin="round">'+esc(NM[p[0]])+'</text>';});
@@ -4266,7 +4523,7 @@ function incNames(){var a=[];Object.keys(INCIDENTS).forEach(function(k){a.push((
 TERM_SRC.m_tax=['消費税','Consumption tax','消费税','소비세','ภาษีบริโภค'];
 (function(){var L={us:['Sales tax','销售税','판매세','ภาษีขาย'],cn:['VAT','增值税','증치세','ภาษีมูลค่าเพิ่ม'],kr:['VAT','增值税','부가가치세','ภาษีมูลค่าเพิ่ม'],th:['VAT','增值税','부가가치세','VAT']};Object.keys(L).forEach(function(c){CTRY_TERMS[c].m_tax=[CTRY_TERMS[c].m_tax[0]].concat(L[c]);});})();
 // 2026-11-29 ドイツ・イタリアの呼び名と言い換え
-(function(){var T={"de":{"daihyo":["業務執行役(ゲシェフツフューラー)","Geschäftsführer","总经理(Geschäftsführer)","대표(게셰프츠퓌러)","กรรมการผู้จัดการ (Geschäftsführer)"],"senmu":["プロクリスト","Prokurist","授权经理(Prokurist)","프로쿠리스트","โปรคูริสท์"],"hqFull":["フランクフルト・銀行街","Bankenviertel, Frankfurt","法兰克福银行区","프랑크푸르트 금융가","ย่านธนาคาร แฟรงก์เฟิร์ต"],"hq":["フランクフルト","Frankfurt","法兰克福","프랑크푸르트","แฟรงก์เฟิร์ต"],"pref":["州外","out of state","外州","타 주","นอกรัฐ"],"shrineNY":["大晦日のジルヴェスター","Silvester (New Year's Eve)","跨年夜","실베스터(섣달그믐)","คืนส่งท้ายปีเก่า"],"kumadeL":[null,"lucky chimney sweep","幸运烟囱清扫工","행운의 굴뚝 청소부","ตุ๊กตาคนกวาดปล่องไฟนำโชค"],"kumade":["幸運の煙突掃除人","lucky chimney sweep","幸运烟囱清扫工","행운의 굴뚝 청소부","ตุ๊กตาคนกวาดปล่องไฟนำโชค"],"daruma2":["幸運の豚の置物"],"daruma1":["幸運の豚の置物"],"daruma0":["幸運の豚","lucky pig","幸运猪","행운의 돼지","หมูนำโชค"],"daruma":["幸運の豚"]},"it":{"daihyo":["代表取締役(アンミニストラトーレ)","Amministratore Unico","董事(Amministratore)","대표이사(암미니스트라토레)","กรรมการผู้จัดการ (Amministratore)"],"senmu":["総支配人","General Manager","总经理","총지배인","ผู้จัดการทั่วไป"],"hqFull":["ミラノ・ポルタヌオーヴァ","Porta Nuova, Milan","米兰新门","밀라노 포르타 누오바","ปอร์ตา นูโอวา มิลาน"],"hq":["ポルタヌオーヴァ","Porta Nuova","新门","포르타 누오바","ปอร์ตา นูโอวา"],"pref":["州外","out of region","外大区","타 주","นอกแคว้น"],"shrineNY":["ベファーナの日","Befana Day","主显节(贝法娜节)","베파나의 날","วันเบฟานา"],"kumadeL":[null,"Befana's stocking","贝法娜的袜子","베파나의 양말","ถุงเท้าเบฟานา"],"kumade":["ベファーナの靴下","Befana's stocking","贝法娜的袜子","베파나의 양말","ถุงเท้าเบฟานา"],"daruma2":["幸運のコルノ(お守り)"],"daruma1":["幸運のコルノ(お守り)"],"daruma0":["幸運のコルノ","lucky cornicello","幸运角","행운의 코르노","เขานำโชค (คอร์โน)"],"daruma":["コルノ"]}}, J={"de":{"j_title":"クリスマス市の占い小屋","j_pass":"クリスマス市(ヴァイナハツマルクト)をやっておりますぞ","j_go":"占い小屋に寄っていきますかな","j_did":"クリスマス市の占い小屋に寄り","j_leave":"クリスマス市をあとにする","j_pray":"グリューワインを飲むだけにする","j_knot2":"手帳の奥にはさんでおきましょう","j_knot":"手帳にはさんでおきましょう","j_nydesc":"ジルヴェスター(大晦日)に手に入れた","j_nyvisit":"ジルヴェスター(大晦日)の祭りに行き","j_coin":"見料を払って、占いカードを引く","j_saisen2":"見料と占いカードで","j_jinja":"占い小屋","j_saisen":"見料","j_kuji":"占いカード","j_juyo":"屋台","j_en":"クリスマス市","j_omikuji":"GLÜCK"},"it":{"j_title":"教会のお祭りの占い屋台","j_pass":"村の守護聖人のお祭り(サグラ)をやっておりますぞ","j_go":"占いの屋台に寄っていきますかな","j_did":"お祭りの占い屋台に寄り","j_leave":"お祭りをあとにする","j_pray":"ろうそくを灯すだけにする","j_knot2":"財布の奥にしまっておきましょう","j_knot":"財布にしまっておきましょう","j_nydesc":"ベファーナの日に手に入れた","j_nyvisit":"ベファーナの日の市場に行き","j_coin":"見料を払って、タロットを引く","j_saisen2":"見料とタロットで","j_jinja":"占いの屋台","j_saisen":"見料","j_kuji":"タロット","j_juyo":"屋台","j_en":"お祭り(サグラ)","j_omikuji":"FORTUNA"}}, M={"de":{"m_maru":"FRANKFURT","m_reiwa":"今の物価","m_reiwa2":"万円(今の物価)","m_showa1":"古い職人気質の部長","m_showa2":"頑固な部長","m_showa3":"時代遅れの会社","m_nenga":"クリスマスカード","m_ringi1":"承認のサイン","m_ringi2":"承認にサイン","m_ringi":"承認","m_white":"「ドイツの働きがいのある会社」入り","m_kenko":"健康経営の優良企業","m_tax1":"付加価値税(Mehrwertsteuer)の引き上げ","m_tax":"付加価値税","m_elec1":"連邦議会の総選挙","m_elec2":"連邦議会の選挙戦が始まった","m_pm1":"新しい連邦首相","m_pm2":"新しい首相","m_pm3":"新首相","m_pm4":"連邦首相","m_pm5":"首相","m_yenH":"ユーロ高","m_yenL":"ユーロ安","m_rnd":"ドイツの会計基準(HGB)では、研究の段階はその期の費用(開発の段階で条件を満たすものは資産にできるが、このゲームではすべて費用にしている)"},"it":{"m_maru":"MILANO","m_reiwa":"今の物価","m_reiwa2":"万円(今の物価)","m_showa1":"ワンマン気質の部長","m_showa2":"ワンマン部長","m_showa3":"時代遅れの会社","m_nenga":"クリスマスカード","m_ringi1":"承認のサイン","m_ringi2":"承認にサイン","m_ringi":"承認","m_white":"「イタリアのベスト雇用主」入り","m_kenko":"健康経営の優良企業","m_tax1":"付加価値税(IVA)の引き上げ","m_tax":"IVA","m_elec1":"議会の解散・総選挙","m_elec2":"大統領が議会を解散","m_pm1":"新しい首相","m_pm2":"新しい首相","m_pm3":"新首相","m_pm4":"首相","m_pm5":"首相","m_yenH":"ユーロ高","m_yenL":"ユーロ安","m_rnd":"イタリアの会計基準(OIC)では、研究の費用はその期の費用(開発の費用で条件を満たすものは資産にできるが、このゲームではすべて費用にしている)"}}, X={"de":["VAT","增值税","부가가치세","VAT"],"it":["VAT (IVA)","增值税(IVA)","부가가치세(IVA)","VAT (IVA)"]};
+(function(){var T={"de":{"daihyo":["業務執行役(ゲシェフツフューラー)","Geschäftsführer","总经理(Geschäftsführer)","대표(게셰프츠퓌러)","กรรมการผู้จัดการ (Geschäftsführer)"],"senmu":["プロクリスト","Prokurist","授权经理(Prokurist)","프로쿠리스트","โปรคูริสท์"],"hqFull":["マルクト広場の一等地","a prime site on the Marktplatz","集市广场的黄金地段","마르크트 광장의 노른자 땅","ทำเลทองที่จัตุรัสตลาด"],"hq":["マルクト広場","Marktplatz","集市广场","마르크트 광장","จัตุรัสตลาด"],"pref":["州外","out of state","外州","타 주","นอกรัฐ"],"shrineNY":["大晦日のジルヴェスター","Silvester (New Year's Eve)","跨年夜","실베스터(섣달그믐)","คืนส่งท้ายปีเก่า"],"kumadeL":[null,"lucky chimney sweep","幸运烟囱清扫工","행운의 굴뚝 청소부","ตุ๊กตาคนกวาดปล่องไฟนำโชค"],"kumade":["幸運の煙突掃除人","lucky chimney sweep","幸运烟囱清扫工","행운의 굴뚝 청소부","ตุ๊กตาคนกวาดปล่องไฟนำโชค"],"daruma2":["幸運の豚の置物"],"daruma1":["幸運の豚の置物"],"daruma0":["幸運の豚","lucky pig","幸运猪","행운의 돼지","หมูนำโชค"],"daruma":["幸運の豚"]},"it":{"daihyo":["代表取締役(アンミニストラトーレ)","Amministratore Unico","董事(Amministratore)","대표이사(암미니스트라토레)","กรรมการผู้จัดการ (Amministratore)"],"senmu":["総支配人","General Manager","总经理","총지배인","ผู้จัดการทั่วไป"],"hqFull":["ピアッツァの一等地","a prime site on the piazza","广场的黄金地段","피아차의 노른자 땅","ทำเลทองที่ปิอัซซา"],"hq":["ピアッツァ","Piazza","广场","피아차","ปิอัซซา"],"pref":["州外","out of region","外大区","타 주","นอกแคว้น"],"shrineNY":["ベファーナの日","Befana Day","主显节(贝法娜节)","베파나의 날","วันเบฟานา"],"kumadeL":[null,"Befana's stocking","贝法娜的袜子","베파나의 양말","ถุงเท้าเบฟานา"],"kumade":["ベファーナの靴下","Befana's stocking","贝法娜的袜子","베파나의 양말","ถุงเท้าเบฟานา"],"daruma2":["幸運のコルノ(お守り)"],"daruma1":["幸運のコルノ(お守り)"],"daruma0":["幸運のコルノ","lucky cornicello","幸运角","행운의 코르노","เขานำโชค (คอร์โน)"],"daruma":["コルノ"]}}, J={"de":{"j_title":"クリスマス市の占い小屋","j_pass":"クリスマス市(ヴァイナハツマルクト)をやっておりますぞ","j_go":"占い小屋に寄っていきますかな","j_did":"クリスマス市の占い小屋に寄り","j_leave":"クリスマス市をあとにする","j_pray":"グリューワインを飲むだけにする","j_knot2":"手帳の奥にはさんでおきましょう","j_knot":"手帳にはさんでおきましょう","j_nydesc":"ジルヴェスター(大晦日)に手に入れた","j_nyvisit":"ジルヴェスター(大晦日)の祭りに行き","j_coin":"見料を払って、占いカードを引く","j_saisen2":"見料と占いカードで","j_jinja":"占い小屋","j_saisen":"見料","j_kuji":"占いカード","j_juyo":"屋台","j_en":"クリスマス市","j_omikuji":"GLÜCK"},"it":{"j_title":"教会のお祭りの占い屋台","j_pass":"村の守護聖人のお祭り(サグラ)をやっておりますぞ","j_go":"占いの屋台に寄っていきますかな","j_did":"お祭りの占い屋台に寄り","j_leave":"お祭りをあとにする","j_pray":"ろうそくを灯すだけにする","j_knot2":"財布の奥にしまっておきましょう","j_knot":"財布にしまっておきましょう","j_nydesc":"ベファーナの日に手に入れた","j_nyvisit":"ベファーナの日の市場に行き","j_coin":"見料を払って、タロットを引く","j_saisen2":"見料とタロットで","j_jinja":"占いの屋台","j_saisen":"見料","j_kuji":"タロット","j_juyo":"屋台","j_en":"お祭り(サグラ)","j_omikuji":"FORTUNA"}}, M={"de":{"m_maru":"MARKTPLATZ","m_reiwa":"今の物価","m_reiwa2":"万円(今の物価)","m_showa1":"古い職人気質の部長","m_showa2":"頑固な部長","m_showa3":"時代遅れの会社","m_nenga":"クリスマスカード","m_ringi1":"承認のサイン","m_ringi2":"承認にサイン","m_ringi":"承認","m_white":"「ドイツの働きがいのある会社」入り","m_kenko":"健康経営の優良企業","m_tax1":"付加価値税(Mehrwertsteuer)の引き上げ","m_tax":"付加価値税","m_elec1":"連邦議会の総選挙","m_elec2":"連邦議会の選挙戦が始まった","m_pm1":"新しい連邦首相","m_pm2":"新しい首相","m_pm3":"新首相","m_pm4":"連邦首相","m_pm5":"首相","m_yenH":"ユーロ高","m_yenL":"ユーロ安","m_rnd":"ドイツの会計基準(HGB)では、研究の段階はその期の費用(開発の段階で条件を満たすものは資産にできるが、このゲームではすべて費用にしている)"},"it":{"m_maru":"PIAZZA","m_reiwa":"今の物価","m_reiwa2":"万円(今の物価)","m_showa1":"ワンマン気質の部長","m_showa2":"ワンマン部長","m_showa3":"時代遅れの会社","m_nenga":"クリスマスカード","m_ringi1":"承認のサイン","m_ringi2":"承認にサイン","m_ringi":"承認","m_white":"「イタリアのベスト雇用主」入り","m_kenko":"健康経営の優良企業","m_tax1":"付加価値税(IVA)の引き上げ","m_tax":"IVA","m_elec1":"議会の解散・総選挙","m_elec2":"大統領が議会を解散","m_pm1":"新しい首相","m_pm2":"新しい首相","m_pm3":"新首相","m_pm4":"首相","m_pm5":"首相","m_yenH":"ユーロ高","m_yenL":"ユーロ安","m_rnd":"イタリアの会計基準(OIC)では、研究の費用はその期の費用(開発の費用で条件を満たすものは資産にできるが、このゲームではすべて費用にしている)"}}, X={"de":["VAT","增值税","부가가치세","VAT"],"it":["VAT (IVA)","增值税(IVA)","부가가치세(IVA)","VAT (IVA)"]};
 Object.keys(T).forEach(function(c){CTRY_TERMS[c]=T[c];Object.keys(J[c]).forEach(function(k){CTRY_TERMS[c][k]=[J[c][k]];});Object.keys(M[c]).forEach(function(k){CTRY_TERMS[c][k]=[M[c][k]];});CTRY_TERMS[c].m_tax=[M[c].m_tax].concat(X[c]);});})();
 var ctyTermCache={};
 function ctyTermRe(){
@@ -4439,21 +4696,30 @@ function investCheck(){
 }
 // 月末:総資産で会社の規模を決める
 function stageBlock(){var ta=totalAssets();if(s.cash<finNeed())return '現金が足りない(金策が必要な状態な)';if(ta>0&&eqNow()/ta<0.1)return '自己資本比率が10%を切っている';return null;}
+var STAGE_GAP=[12,18,24];   // 2026-12-12 規模が上がる間隔(創業期・成長期・拡大期。ハードは30年あるので1.5倍)
+function stageGap(){return Math.round((STAGE_GAP[cls()]||12)*(s.diff==='hard'?1.5:1));}
+function stageWait(){return s.stUpM==null?0:Math.max(0,s.stUpM+stageGap()-s.m);}
 function checkStage(){
-  var fa=faCost(), cur=s.stageMax, up=Math.min(stageFor(fa),stageCap()), S=stages();   // 2026-11-30 小企業・中企業の壁(stageCap)より上へは、銀行の審査に通るまで進めない   // 2026-11-29 固定資産(取得価額の合計)で判定
+  var fa=faCost(), cur=s.stageMax, up=Math.min(stageFor(fa),stageCap()), S=stages();   // 2026-11-30 創業期・成長期の壁(stageCap)より上へは、銀行の審査に通るまで進めない   // 2026-11-29 固定資産(取得価額の合計)で判定
   if(s.stageBest==null)s.stageBest=cur;
-  // 売上高が理論値に届いたら、本社を東京・丸の内へ(一度移ったら、そのまま)
+  // 売上高がゴールの額に届いたら、本社を駅前の一等地へ(一度移ったら、そのまま)
   if(s.hq){s.stageMax=hqIdx();s.stageBest=hqIdx();return;}
-  if(s.history.length>=12&&s.stageBest>=hqNeedSt()&&(isTrade()||cls()>=2)&&trailingSales()>=theoMax()){
+  if(s.history.length>=12&&trailingSales()>=goalSales()){
     s.hq=true; s.stageMax=hqIdx(); s.stageBest=hqIdx(); s.prestige=Math.min(5,(s.prestige||0)+1);
-    s.queue.push({type:'hq'}); chron('売上高が理論値に届き、本社を東京・丸の内に移した',s.m-1); return;
+    s.queue.push({type:'hq'}); chron('売上高が目標に届き、本社を駅前の一等地に移した',s.m-1); return;
+  }
+  // 2026-12-12 依頼主の方針:成長が早すぎるので、これまでの最高より上の段へは、前に上がってから stageGap() か月(創業期12・成長期18・拡大期24。ハードは1.5倍)たってから1段ずつ(売って下がった段に戻るのは待たない)
+  var raw=up, wait=stageWait();
+  if(up>s.stageBest){
+    if(wait>0){up=Math.max(cur,Math.min(up,s.stageBest));if(s.stHold!==s.stageBest+1){s.stHold=s.stageBest+1;addNews('固定資産は「'+S[s.stageBest+1].name+'」の基準に届いた。会社の規模が上がるのは、あと'+wait+'か月たってから(急な拡大には人も仕組みも追いつかない)');}}
+    else up=s.stageBest+1;
   }
   if(up>cur){
     s.stageMax=up;
-    if(up>s.stageBest){s.stageBest=up;s.queue.push({type:'stage',st:up});chron('固定資産が増え、会社が「'+S[up].name+'」になった',s.m-1);}
+    if(up>s.stageBest){s.stageBest=up;s.stUpM=s.m;s.queue.push({type:'stage',st:up});chron('固定資産が増え、会社が「'+S[up].name+'」になった',s.m-1);}
     else addNews('固定資産が増え、会社の規模が「'+S[up].name+'」に戻った');
-  } else {
-    var dn=Math.min(stageFor(fa),stageCap());
+  } else if(raw<cur){
+    var dn=raw;
     if(dn<cur){s.stageMax=dn;addNews('固定資産を売って減り、会社の規模が「'+S[dn].name+'」に下がった…');chron('固定資産が減り、会社の規模が「'+S[dn].name+'」に下がった',s.m-1);}
   }
 }
@@ -4479,7 +4745,7 @@ function newGame(f){
     econ:[], hint:null, infoBoost:false, plan:null, researchUntil:-1, visitAt:-1,
     history:[], summaries:[], log:[], gagCount:0, phase:'plan', incidents:[], stageMax:0, queue:[],
     satire:f.satire||'serious', prestige:0, divTotal:0, sh:shInit(), treasury:0, shAnger:0, divLastM:null, shDemM:null, shBuyM:null, shEv:null, junpuM:null, itemCD:0, pres:80, succ:0, rest:0, survey:null, findings:{}, items:[], engage:50, land:0, landIdx:1, pending:{gain:0,loss:0,sga:0}, incoming:null, assets:[{cost:C().equip,life:C().equipLife,book:C().equip}], mods:[], extraLabor:0, extraSga:0, capBonus:0, rateAdj:0, event:null, eventLast:{},
-    proj:{sales:null,mkt:null,dev:null,prod:null,proc:null,hr:null,acct:null,pres:null}, focus:null, preDice:null, intel:[], papers:[], paperM:null, brief:null, briefPrev:null, finM:-1, justDone:[], eraSeen:null, pjM:-1, restM:-1, auto:'off', autoY:{}, autoP:{}, lastPj:{}, offer:null, pjY:-1, lastAct:null, kpi:{ph:100,parts:60,cust:12,devN:0}, streak:null, evNow:0, lastProd:null, awake:0, awakeM:null, senmuEvM:null, compe:null, compeM:null, golf:null, golfM:null, quiz:null, quizM:null, hoshin:null, hoshinM:null, kokki:null, kokkiM:null, cls:0, wallM:null, evoM:null, evoLog:[], compeWin:0, yakkai:null, yakkaiOff:null, temps:{part:0,haken:0}, hgen:{}, tagM:null, feudM:null, deco:[], lastEv:null, dmo:{sales:0,mkt:0,dev:0,prod:0,proc:0,hr:0,acct:0}, dstaff:{sales:0,dev:0,prod:0,hr:0}, sgaCut:0, pjPick:null, officers:null, payUp:1, hrc:{}, bonusLog:[], bombs:[], burn:{}, jrM:[], rivalHitM:null, hq:false, news:[], adv:null, pendEv:null, lvTop:{sales:1,dev:1,prod:1,gen:1}, rival:null
+    proj:{sales:null,mkt:null,dev:null,prod:null,proc:null,hr:null,acct:null,pres:null}, focus:null, preDice:null, intel:[], papers:[], paperM:null, brief:null, briefPrev:null, finM:-1, justDone:[], eraSeen:null, pjM:-1, restM:-1, auto:'off', autoY:{}, autoP:{}, lastPj:{}, offer:null, pjY:-1, lastAct:null, kpi:{ph:100,parts:60,cust:12,devN:0}, streak:null, evNow:0, lastProd:null, awake:0, awakeM:null, senmuEvM:null, compe:null, compeM:null, golf:null, golfM:null, quiz:null, quizM:null, hoshin:null, hoshinM:null, kokki:null, kokkiM:null, cls:0, wallM:null, evoM:null, evoLog:[], compeWin:0, yakkai:null, yakkaiOff:null, temps:{part:0,haken:0}, hgen:{}, tagM:null, feudM:null, deco:[], lastEv:null, dmo:{sales:0,mkt:0,dev:0,prod:0,proc:0,hr:0,acct:0}, dstaff:{sales:0,dev:0,prod:0,hr:0}, sgaCut:0, pjPick:null, officers:null, payUp:1, hrc:{}, bonusLog:[], bombs:[], burn:{}, jrM:[], rivalHitM:null, hq:false, gbl:null, oteM:null, stUpM:null, stHold:null, siteStaff:0, news:[], adv:null, pendEv:null, lvTop:{sales:1,dev:1,prod:1,gen:1}, rival:null
   };
   if(s.diff==='hard')s.segs=makeSegs(s.biz);   // 2026-11-29 ハードは3つの事業を抱えて始まる
   s.spec=pick(BIZ[s.biz].prods);   // 得意製品は主な事業の製品からランダム
@@ -5419,6 +5685,7 @@ function finNow(fk,idx,force){
       if(as.run)s.extraSga=Math.max(0,(s.extraSga||0)-as.run);
       if(as.runM)s.extraMfg=Math.max(0,(s.extraMfg||0)-as.runM);
       if(as.lab)s.extraLabor=Math.max(0,(s.extraLabor||0)-as.lab);   // 2026-11-29 買収した会社の人の労務費
+      if(as.staff){s.siteStaff=Math.max(0,(s.siteStaff||0)-as.staff);imp.push('その設備で働いていた社員'+as.staff+'人は、会社を離れた(労務費が減る)');}   // 2026-12-12
       if(capL)imp.push(T('作れる量 月−'+capL+'万円分'));
       if(as.dem)imp.push('営業所を閉じたので、お客が減る・維持費がなくなる');
     }
@@ -5574,7 +5841,7 @@ function doMonthCore(aid,ci){
   var fxS=fxAdd('sga'); if(fxS)ctx.sgaOnce+=fxS;           // 不運の対応・保守の費用(販管費)
   var fxE=fxAdd('eng'); if(fxE)s.engage=clamp(s.engage+fxE,0,100);
   rivalTick(msgs);
-  growthTick(msgs); beatTick(msgs); expTick(msgs); pmiTick(msgs); lateTick(msgs); s.empPeak=Math.max(s.empPeak||0,employees());   // 2026-12-03 これまでで一番多かった社員数   // 2026-11-29 成長融資・大手との勝負・急拡大の弊害 / 2026-12-02 PMI
+  growthTick(msgs); beatTick(msgs); gblTick(msgs); expTick(msgs); pmiTick(msgs); lateTick(msgs); s.empPeak=Math.max(s.empPeak||0,employees());   // 2026-12-03 これまでで一番多かった社員数   // 2026-11-29 成長融資・大手との勝負・急拡大の弊害 / 2026-12-02 PMI
   yakkaiTick(ctx,msgs);
   tempTick(ctx,msgs);
   hgenTick(msgs);
@@ -5584,7 +5851,7 @@ function doMonthCore(aid,ci){
   // 需要と生産能力
   var econ=s.econ[Math.floor(m/3)]||'flat', p=PLANS[s.plan.k];
   s.landIdx=clamp((s.landIdx||1)*(econ==='up'?1.006:econ==='down'?0.994:1.001)*(incidentAt(m)?(INCIDENTS[incidentAt(m).id].dem>1?1.008:0.992):1)*rand(0.995,1.005),0.4,3);
-  var demand=(s.baseDemand+staffBase())*(s.diff==='hard'?{up:1.15,flat:1,down:0.8}[econ]:ECON[econ].f)*(1+0.04*(salesLv()-1))*(1+0.02*(lv('dev')-1))*p.dem*pjDem*incMult(m,'dem')*modMult(m,'dem')*itemDem*fxMul('dem')*mktF()*rand(0.92,1.08)+ctx.demAdd;   // 2026-12-02 mktF=市場の取り合い
+  var demand=(s.baseDemand+staffBase())*(s.diff==='hard'?{up:1.15,flat:1,down:0.8}[econ]:ECON[econ].f)*(1+0.04*(salesLv()-1))*(1+0.02*(lv('dev')-1))*p.dem*pjDem*incMult(m,'dem')*modMult(m,'dem')*itemDem*fxMul('dem')*mktF()*gblWall()*rand(0.92,1.08)+ctx.demAdd;   // 2026-12-02 mktF=市場の取り合い
   var cap=Math.round(capacity()*incMult(m,'cap')*modMult(m,'cap'));
   // 在庫:目標の在庫まで作り足す(仕入れる)。作れる量を超える注文は在庫から出す
   var r=effMat()*incMult(m,'mat')*modMult(m,'mat');      // 今月の材料費率(仕入れ率)
@@ -5789,7 +6056,7 @@ function enterAction(){
   if(evQueued()<EV_PER_MONTH&&s.m>=12&&(s.hoshinM==null||s.m-s.hoshinM>=12)&&Math.random()<0.04){newHoshin();s.hoshinM=s.m;s.event={id:'hoshin'};s.phase='event';return;}   // 2026-12-01 経営方針会議(月4%・12か月あける)
   if(evQueued()<EV_PER_MONTH&&s.m>=18&&(s.kokkiM==null||s.m-s.kokkiM>=18)&&Math.random()<0.03){newKokki();s.kokkiM=s.m;s.event={id:'kokki'};s.phase='event';return;}   // 2026-12-01 海外の会社との取引(月3%・18か月あける)
   if(evQueued()<EV_PER_MONTH&&lateEvent())return;   // 2026-12-02 後半の戦いの出来事
-  var cmpNeed=evoNeedWin();   // 2026-11-30 実績がないまま小企業の壁にいる間は、コンペが起きやすい(6か月あけて月15%)
+  var cmpNeed=evoNeedWin();   // 2026-11-30 実績がないまま創業期の壁にいる間は、コンペが起きやすい(6か月あけて月15%)
   if(evQueued()<EV_PER_MONTH&&s.m>=9&&(s.compeM==null||s.m-s.compeM>=(cmpNeed||lateOn()?6:10))&&Math.random()<(cmpNeed?0.15:lateOn()?0.12:s.diff==='hard'?0.06:0.05)){newCompe();s.compeM=s.m;s.event={id:'compe'};s.phase='event';return;}
   // 2026-11-28 専務のサイコロの出来事(月4%・前の専務の出来事から12か月あける。覚醒中は覚醒を出さない)
   if(evQueued()<EV_PER_MONTH&&s.m>=6&&(s.senmuEvM==null||s.m-s.senmuEvM>=12)&&Math.random()<(s.diff==='beginner'?0.02:0.04)){
@@ -5813,6 +6080,11 @@ function enterAction(){
   }
   // 金策が必要なときは、緊急ミーティングを優先して出す(半年に1回まで)
   if(cashTight()&&(s.eventLast.kinkyu==null||s.m-s.eventLast.kinkyu>=6)&&Math.random()<0.5){s.event={id:'kinkyu'};s.phase='event';return;}
+  // 2026-12-12 国内大手の嫌がらせ:大手が競合のとき、売上高が目標の半分を超えると起き始め、売上が上がるほど多く・間隔も短くなる(大手を打ち負かしたら止む)
+  if(!isTrade()&&rivalTier()>=2&&s.beatM==null&&s.history.length>=12){var otr=trailingSales()/goalSales();
+    if(otr>=0.5&&(s.oteM==null||s.m-s.oteM>=Math.max(4,Math.round(10-4*otr)))&&Math.random()<Math.min(0.25,(0.04+0.08*(otr-0.5))*(s.diff==='beginner'?0.5:s.diff==='hard'?1.3:1))){
+      var op2=OTE_HIT.filter(function(id){var l=s.eventLast[id];return EVENT_MAP[id]&&(l==null||s.m-l>=12);});
+      if(op2.length){s.oteM=s.m;s.event={id:pick(op2)};s.phase='event';addNews('売上が伸びて、大手の「'+rivalName()+'」に目をつけられた。嫌がらせが始まった');return;}}}
   // 絶好調だと、競合が邪魔をしてくる(1年に1回まで。ビギナーは少なめ)
   if(s.m>=12&&bizHot()&&(s.rivalHitM==null||s.m-s.rivalHitM>=12)&&Math.random()<(s.diff==='beginner'?0.03:s.diff==='hard'?0.14:0.1)){
     var rp=RIVAL_HIT.filter(function(id){return EVENT_MAP[id]&&(!isTrade()||TRADE_EV[id]||id.indexOf('rival')===0);});
@@ -5870,7 +6142,7 @@ function migrate(){
   if(s.proj){if(s.proj.sales&&['newbiz','mkt'].indexOf(s.proj.sales.id)>=0&&!s.proj.mkt){s.proj.mkt=s.proj.sales;s.proj.sales=null;}
     if(s.proj.prod&&s.proj.prod.id==='supplier'&&!s.proj.proc){s.proj.proc=s.proj.prod;s.proj.prod=null;}
     DEPT_KEYS.forEach(function(d){if(s.proj[d]&&!projOf(d,s.proj[d].id))s.proj[d]=null;});}
-  if(s.sgaCut==null)s.sgaCut=0; s.bombs=s.bombs||[]; s.burn=s.burn||{}; s.jrM=s.jrM||[]; if(s.rivalHitM===undefined)s.rivalHitM=null; if(s.pjPick===undefined)s.pjPick=null; if((s.queue||[]).some(function(q){return q.type==='shop'&&!SHOP[q.sh];}))s.queue=s.queue.filter(function(q){return q.type!=='shop'||SHOP[q.sh];}); s.dstaff=s.dstaff||{sales:0,dev:0,prod:0,hr:0}; if(s.hq===undefined)s.hq=false; s.news=s.news||[]; if(s.adv===undefined)s.adv=null; if(s.pendEv===undefined)s.pendEv=null; if(!s.lvTop)s.lvTop={sales:lv('sales'),dev:lv('dev'),prod:lv('prod'),gen:lv('gen')}; if(s.rival===undefined)s.rival=null; s.deco=s.deco||[]; if(s.lastEv===undefined)s.lastEv=null; if(s.phase==='focus')s.phase='project'; s.focus=null; if(s.auto!=='off')s.auto='act';
+  if(s.sgaCut==null)s.sgaCut=0; s.bombs=s.bombs||[]; s.burn=s.burn||{}; s.jrM=s.jrM||[]; if(s.rivalHitM===undefined)s.rivalHitM=null; if(s.pjPick===undefined)s.pjPick=null; if((s.queue||[]).some(function(q){return q.type==='shop'&&!SHOP[q.sh];}))s.queue=s.queue.filter(function(q){return q.type!=='shop'||SHOP[q.sh];}); s.dstaff=s.dstaff||{sales:0,dev:0,prod:0,hr:0}; if(s.hq===undefined)s.hq=false; if(s.gbl===undefined)s.gbl=null; if(s.oteM===undefined)s.oteM=null; if(s.stUpM===undefined)s.stUpM=null; if(s.siteStaff==null)s.siteStaff=0; if(s.stHold===undefined)s.stHold=null; s.news=s.news||[]; if(s.adv===undefined)s.adv=null; if(s.pendEv===undefined)s.pendEv=null; if(!s.lvTop)s.lvTop={sales:lv('sales'),dev:lv('dev'),prod:lv('prod'),gen:lv('gen')}; if(s.rival===undefined)s.rival=null; s.deco=s.deco||[]; if(s.lastEv===undefined)s.lastEv=null; if(s.phase==='focus')s.phase='project'; s.focus=null; if(s.auto!=='off')s.auto='act';
   s.history.forEach(function(h){['pjSga','pjMfg','spGain','spLoss','badDebt','staff','sgaDepr','writedown','hold','gwAm'].forEach(function(k){if(h[k]==null)h[k]=0;});if(h.pretax==null)h.pretax=h.ord;});
   s.summaries.forEach(function(x){['pjSga','pjMfg','spGain','spLoss','badDebt','staff','sgaDepr','writedown','hold','gwAm'].forEach(function(k){if(x.t[k]==null)x.t[k]=0;});if(x.t.pretax==null)x.t.pretax=x.t.ord;});
 }
@@ -6431,13 +6703,19 @@ function sign(x,y,t,c){return R(x+8,y+10,2,14,'#7a5a38')+R(x+8,y+10,.6,14,'#a884
 function heart(x,y){return R(x,y,2,2,'#f85878')+R(x+3,y,2,2,'#f85878')+R(x,y+2,5,2,'#f85878')+R(x+1,y+4,3,1,'#f85878')+R(x+.5,y+.5,.8,.8,'#ffd0dc')+R(x+3,y+2,2,2,'#d83858');}
 function flag(x,y){return R(x,y,1,22,'#e8e8e8')+R(x+.6,y,.4,22,'#a8a8a8')+R(x+1,y,9,6,'#e83838')+R(x+1,y,9,1,'#ff7878')+R(x+6,y+1,4,5,'#c02828')+R(x-3,y+22,7,2,'#387828');}
 function svgArt(g,label,bg){return '<svg class="artsvg" role="img" aria-label="'+esc(label)+'" viewBox="0 0 160 80" shape-rendering="crispEdges" font-family="inherit">'+g+'</svg>';}
-// 丸の内の本社(ガラスのビル街と並木、手前に赤れんがの低い建物)
-function HQ_ART(){var g=R(0,0,160,80,'#bfe0f8')+R(0,30,160,20,'#d8ecf8');
-  [[4,14,18,46],[24,6,20,54],[46,18,16,42],[100,10,22,50],[124,2,18,58],[144,16,16,44]].forEach(function(b){g+=R(b[0],b[1],b[2],b[3],'#8fb4d6')+R(b[0],b[1],b[2],2,'#6a8fb4');for(var y=b[1]+5;y<b[1]+b[3]-4;y+=5)g+=R(b[0]+2,y,b[2]-4,2,'#d8ecf8');});
-  g+=R(64,22,34,38,'#E5EFF8')+R(64,22,34,4,'#005EAD')+tx(81,25.5,shortName(),4,'#ffffff');for(var yy=30;yy<56;yy+=5)g+=R(66,yy,30,2,'#a9c9e6');
-  g+=R(0,56,160,4,'#b8483a')+R(0,60,160,20,'#a8a8b0')+R(0,60,160,1,'#888890');
-  for(var t=6;t<160;t+=22)g+=R(t+2,50,2,8,'#7a5a38')+R(t-2,42,10,9,'#58a838');
-  return g+pc('pres',70,52,{happy:true,up:true})+pc('senmu',88,52,{happy:true})+say(72,38,'!','#C8161D');}
+// 2026-12-12 駅前の一等地の本社(左に町の駅舎と時計、まん中に自社の新しいビル、手前に駅前ロータリーとタクシー・バス)
+function HQ_ART(){var g=R(0,0,160,80,'#bfe0f8');
+  [[0,24,12,32],[12,30,10,26],[134,22,12,34],[146,28,14,28]].forEach(function(b){g+=R(b[0],b[1],b[2],b[3],'#b4c8dc');for(var y=b[1]+4;y<b[1]+b[3]-3;y+=5)g+=R(b[0]+2,y,b[2]-4,2,'#dce8f4');});
+  g+=R(22,30,6,4,'#7a5a48')+R(20,34,44,22,'#efe4d0')+R(18,31,48,3,'#8a5a40')+R(37,23,10,9,'#efe4d0')+R(36,22,12,2,'#8a5a40');   // 駅舎と時計台
+  g+='<circle cx="42" cy="27.6" r="3.2" fill="#ffffff" stroke="#585868" stroke-width=".6"/>'+R(41.7,25.4,.6,2.4,'#202028')+R(42,27.3,1.8,.6,'#202028');
+  g+=R(36,44,12,12,'#5a4a3a')+R(37,45,10,11,'#7a8fa8');for(var wx=22;wx<62;wx+=8){if(wx>=34&&wx<=46)continue;g+=R(wx,38,5,5,'#a9c9e6');}
+  g+=R(70,6,30,50,'#E5EFF8')+R(70,6,30,4,'#005EAD')+tx(85,9.6,shortName(),4,'#ffffff');for(var yy=13;yy<52;yy+=5)g+=R(72,yy,26,2,'#a9c9e6');   // 自社のビル
+  g+=R(81,48,8,8,'#5a6a7a')+R(104,22,24,34,'#c8d8e8');for(var y2=25;y2<52;y2+=5)g+=R(106,y2,20,2,'#e8f0f8');
+  g+=R(0,56,160,24,'#a8a8b0')+R(0,56,160,1,'#888890')+R(0,57,160,2,'#d0d0d4');
+  g+='<ellipse cx="118" cy="69" rx="16" ry="5" fill="#7fb069" stroke="#ffffff" stroke-width=".8"/>'+R(117,58,2,10,'#7a5a38')+R(112,52,12,8,'#58a838');   // ロータリーの植え込み
+  g+=R(8,64,16,6,'#f0c020')+R(10,61,9,4,'#f0c020')+R(11,62,6,2,'#a9c9e6')+R(10,70,3,2,'#303038')+R(19,70,3,2,'#303038');   // タクシー
+  g+=R(136,60,22,10,'#2E8FD6')+[0,1,2,3].map(function(i){return R(138+i*5,62,4,3,'#dce8f4');}).join('')+R(139,70,3,2,'#303038')+R(152,70,3,2,'#303038');   // バス
+  return g+pc('pres',76,52,{happy:true,up:true})+pc('senmu',94,52,{happy:true})+pc('young',54,52,{happy:true})+say(78,38,'!','#C8161D');}
 // 拠点の地図(Lv8から。工場・倉庫・海外・本社がどこにあるか)
 function sitesMap(st){
   if(ctyCur()!=='jp')return ctyMap(st);   // 2026-11-28 国ごとの地図
@@ -6457,8 +6735,9 @@ function sitesMap(st){
   function lab(p,t,o){var q=xy(p);return '<text x="'+q[0]+'" y="'+q[1]+'" font-size="'+(o&&o.fs||8)+'" fill="'+(o&&o.c||'#7A8FA3')+'" text-anchor="middle"'+(o&&o.ls?' letter-spacing="'+o.ls+'"':'')+'>'+t+'</text>';}
   g+=lab([124.5,42.6],'アジア',{fs:9,c:'#69717F'})+lab([134.2,39.2],'日本海',{ls:2})+lab([142.6,34.2],'太平洋',{ls:2});
   // 拠点:[段階, 経度, 緯度, 名前, 文字の向き(l=左・r=右・b=下)]
-  var P=[[0,135.6,34.7,tr?'本社(創業の地)':'本社工場(創業の地)','b'],[7,132.6,34.45,tr?'第2倉庫(県外)':'第2工場(県外)','l'],[8,140.6,38.6,tr?'第3倉庫(県外)':'第3工場(県外)','r'],[9,139.2,36.4,'物流センター','l'],[10,121.6,31.4,tr?'海外拠点':'海外工場','r'],[11,121.7,38.9,tr?'第2拠点':'第2工場','r'],[13,139.77,35.68,'丸の内本社','r']];
-  P.forEach(function(p){if(st<p[0])return;var hq=p[0]===13,c=hq?'#C8161D':'#005EAD',q=xy([p[1],p[2]]),x=+q[0],y=+q[1];
+  var P=[[0,135.6,34.7,tr?'本社(創業の地)':'本社工場(創業の地)','b'],[7,132.6,34.45,tr?'第2倉庫(県外)':'第2工場(県外)','l'],[8,140.6,38.6,tr?'第3倉庫(県外)':'第3工場(県外)','r'],[9,139.2,36.4,'物流センター','l'],[10,121.6,31.4,tr?'海外拠点':'海外工場','r'],[11,121.7,38.9,'販売拠点','r']];
+  if(st>=13)P[0][3]='駅前本社(創業の町)';   // 2026-12-12 本社は創業の町の駅前(丸の内はやめた)
+  P.forEach(function(p){if(st<p[0])return;var hq=st>=13&&p[0]===0,c=hq?'#C8161D':'#005EAD',q=xy([p[1],p[2]]),x=+q[0],y=+q[1];
     g+='<circle cx="'+x+'" cy="'+y+'" r="'+(hq?6:4.5)+'" fill="'+c+'" stroke="#FFFFFF" stroke-width="1.8"/>'+(hq?'<text x="'+x+'" y="'+(y+3)+'" font-size="8" fill="#FFFFFF" text-anchor="middle">★</text>':'');
     var lx=p[4]==='r'?x+8:p[4]==='l'?x-8:x, ly=p[4]==='b'?y+14:y+3.5, anc=p[4]==='r'?'start':p[4]==='l'?'end':'middle';
     g+='<text x="'+lx+'" y="'+ly+'" font-size="9" font-weight="700" fill="'+c+'" text-anchor="'+anc+'" stroke="#FFFFFF" stroke-width="2.6" paint-order="stroke" stroke-linejoin="round">'+esc(p[3])+'</text>';});
@@ -7113,7 +7392,7 @@ function mainTab(){if(!townTabOn())return 'fac';if(ui.mtabM!==s.m){ui.mtab='fac'
 function mainTabs(t){if(!townTabOn())return '';return '<div class="mtabs" role="tablist" aria-label="マップの切りかえ"><button role="tab" aria-selected="'+(t==='fac')+'" class="'+(t==='fac'?'on':'')+'" data-act="mtab" data-v="fac">工場の中</button><button role="tab" aria-selected="'+(t==='town')+'" class="'+(t==='town'?'on':'')+'" data-act="mtab" data-v="town">下町の地図</button></div>';}
 function townFloor(full){var st=s.stageMax||0, S=stages(), nm=String(s.name).replace(/株式会社|有限会社|合同会社/g,'').replace(/^[\s　]+|[\s　]+$/g,'')||'わが社';
   var svg=townMap({fac:{st:st,name:nm},view:full?null:[96,20,290,174],label:   /* ふだんは工場のまわりを大きく、虫めがねでは町ぜんたい */'下町の地図。まん中が'+nm+'の工場(いまの規模:'+S[st].name+')'});
-  var note='わが社の工場:<b>Lv'+(st+1)+' '+esc(S[st].name)+'</b>'+(S[st].hq?'(本社は丸の内へ。下町は創業の地)':st>=7?'(ほかの拠点の数は、本社ビルの屋上の旗)':'。会社が大きくなると、工場も大きくなります');
+  var note='わが社の工場:<b>Lv'+(st+1)+' '+esc(S[st].name)+'</b>'+(S[st].hq?'(本社は駅前の一等地へ。この工場は創業の地)':st>=7?'(ほかの拠点の数は、本社ビルの屋上の旗)':'。会社が大きくなると、工場も大きくなります');
   return '<div class="townv"><div class="townsv">'+svg+'</div><div class="townnote">'+note+'</div></div>';}
 // 工場の中(ふだんのメイン画面の絵)
 // 2026-11-30 マップに積む札束と段ボールの数。札束=現預金が月の売上高の何か月分か(1.5か月ごとに1束、最大12)、段ボール=在庫が月の販売量の何か月分か(0.2か月ごとに1箱、最大12)
@@ -7145,6 +7424,10 @@ function interior(){
   if(zLs>=8)g+=k.faceL(0.9,3.1,0,1.75,2.25,'#E0B020',' stroke="#FFFFFF" stroke-width="1"')+k.textL(2,0,1.9,'TOP',13,'#3A2A00');   // 営業 Lv8:金の表彰パネル
   if(zLd>=8)g+=k.faceL(9.6,12.6,0,1.75,2.25,'#1A3D5E',' stroke="#58E858" stroke-width="1"')+k.textL(11.1,0,1.9,'R&D',13,'#58E858');   // 開発 Lv8:研究所の看板
   zone(8,0,9,D,'#DCEFE0'); zone(0,7.2,W,8.4,'#DCEFE0'); // 通路(緑)
+  // 2026-12-12 依頼主の方針:プロジェクトの期間中は、その部門の床がうっすら光る(動きを減らす設定では光ったまま止める)
+  var pjZ=[['sales',[0.3,0.3,8,7.2]],['mkt',[0.3,0.3,8,7.2]],['dev',[9,0.3,16.2,7.2]],['hr',[0.3,8.4,8,15.7]],['acct',[0.3,8.4,8,15.7]],['pres',[0.3,8.4,8,15.7]],['prod',[9,8.4,23.7,15.7]],['proc',[9,8.4,23.7,15.7]]], pjDone={};
+  pjZ.forEach(function(z){if(!(s.proj&&s.proj[z[0]]))return;var r=z[1],key=r.join(',');if(pjDone[key])return;pjDone[key]=1;
+    g+='<g class="pjglow">'+k.poly([[r[0]+0.15,r[1]+0.15,0.01],[r[2]-0.15,r[1]+0.15,0.01],[r[2]-0.15,r[3]-0.15,0.01],[r[0]+0.15,r[3]-0.15,0.01]],'#FFD54A')+'</g>';});
   if(!tr)g+='<polyline points="'+k.pts([[9.2,8.6,0],[23.5,8.6,0],[23.5,15.5,0],[9.2,15.5,0],[9.2,8.6,0]])+'" stroke="#E0B020" stroke-width="1.6" stroke-dasharray="6 4" fill="none"/>';
   // 奥の壁(窓の帯・非常口・救急箱)
   g+=k.poly([[0,0,0],[W,0,0],[W,0,H],[0,0,H]],'#EEF0F3',' stroke="#C9CFD6" stroke-width="0.8"');
@@ -7226,9 +7509,9 @@ function interior(){
   // 出来事のあとに残るもの(マップが出来事しだいで変わる)
   function cone(x,y){var p=k.P(x,y,0);add(x+y+0.4,'<polygon points="'+(p[0]-4).toFixed(1)+','+p[1].toFixed(1)+' '+(p[0]+4).toFixed(1)+','+p[1].toFixed(1)+' '+p[0].toFixed(1)+','+(p[1]-13).toFixed(1)+'" fill="#F08A24"/><rect x="'+(p[0]-3).toFixed(1)+'" y="'+(p[1]-7).toFixed(1)+'" width="6" height="2" fill="#FFFFFF"/>');}
   function smoke(x,y,z){var p=k.P(x,y,z);add(x+y+3,'<g class="puff"><circle cx="'+p[0].toFixed(1)+'" cy="'+(p[1]-6).toFixed(1)+'" r="7" fill="#69717F" opacity=".55"/></g><g class="puff d2"><circle cx="'+(p[0]+5).toFixed(1)+'" cy="'+(p[1]-16).toFixed(1)+'" r="9" fill="#8C96A3" opacity=".45"/></g>');}
-  function tag(x,y,z,txt,bg,fg){var p=k.P(x,y,z),w=txt.length*15+14;add(x+y+5,'<g><rect x="'+(p[0]-w/2).toFixed(1)+'" y="'+(p[1]-28).toFixed(1)+'" width="'+w+'" height="23" rx="4" fill="'+bg+'" stroke="#FFFFFF" stroke-width="1.5"/><text x="'+p[0].toFixed(1)+'" y="'+(p[1]-11.5).toFixed(1)+'" font-size="15" font-weight="700" fill="'+(fg||'#FFFFFF')+'" text-anchor="middle">'+esc(txt)+'</text></g>');}
+  function tag(x,y,z,txt,bg,fg,cnt){var p=k.P(x,y,z),w=txt.length*15+14+(cnt>1?String(cnt).length*10+22:0);add(x+y+5,'<g><rect x="'+(p[0]-w/2).toFixed(1)+'" y="'+(p[1]-28).toFixed(1)+'" width="'+w+'" height="23" rx="4" fill="'+bg+'" stroke="#FFFFFF" stroke-width="1.5"/><text x="'+p[0].toFixed(1)+'" y="'+(p[1]-11.5).toFixed(1)+'" font-size="15" font-weight="700" fill="'+(fg||'#FFFFFF')+'" text-anchor="middle">'+esc(txt)+(cnt>1?'<tspan font-size="14" dx="4">×'+cnt+'</tspan>':'')+'</text></g>');}   // cnt=同じ宝物の数(2つ以上で「×2」)
   function banner(x0,x1,txt,bg){g+=k.faceL(x0,x1,0,0.75,1.3,bg,' stroke="#FFFFFF" stroke-width="1"')+k.textL((x0+x1)/2,0,0.86,txt,16,'#FFFFFF');}
-  if(s.hq)banner(17.2,23.4,'丸の内本社','#C8161D');
+  if(s.hq)banner(17.2,23.4,'駅前本社','#C8161D');
   (s.deco||[]).forEach(function(dc){
     if(dc.until<=s.m)return;
     switch(dc.id){
@@ -7264,9 +7547,12 @@ function interior(){
     contract:'危ない契約書',claim:'クレーム対応中',specHide:'隠しごと',fraudHide:'隠しごと',padHide:'隠しごと',cyber:'システム不調 生産−5%',
     daikigyo:'大企業病 見込み−6%',quietq:'静かな退職 生産−4%',ringi:'稟議 販管費+5',keizai:'経済紙 見通しが読める',ace:'エース社員 注文+5%',manual:'作業手順書 生産+4%',daruma:'必勝だるま 運+6%',shokaki:'消火器 炎をまとめて消す',hoken:'損害保険 被害の半分',nengajo:'年賀状 取引先が離れにくい',noren:'のれん 評判+6',kenko:'健康経営 回復+4',iso:'ISO 注文+3%',
     slacker:'遅刻の常習者 生産−4%',monster:'モンスター顧客 販管費+6',showa:'昭和の部長 やる気↓',oldsys:'古いシステム 販管費+4',kaigi:'定例会議 回復−5',kuchikomi:'悪い口コミ 評判−8'};
-  var itN={};
-  s.items.forEach(function(it){var sp=IT_SPOT[it.id];if(!sp)return;var n=itN[sp[0]+','+sp[1]]=(itN[sp[0]+','+sp[1]]||0)+1;
-    B(sp[0]-0.3,sp[1]-0.3,0,0.6,0.6,0.35,sp[2],{top:shade(sp[2],1.25)}); tag(sp[0],sp[1],0.9+(n-1)*0.95,(it.lv>1?itemLabel(it)+' Lv'+it.lv:T(IT_TAG[it.id])),sp[2]);});
+  // 2026-12-12 依頼主の方針:同じ宝物(同じ札の文)は1つの札にまとめ、横に「×2」などの数
+  var itN={}, itG={}, itO=[];
+  s.items.forEach(function(it){var sp=IT_SPOT[it.id];if(!sp)return;var lb=(it.lv>1?itemLabel(it)+' Lv'+it.lv:T(IT_TAG[it.id])), key=it.id+'|'+lb;
+    if(itG[key]){itG[key].n++;return;} itO.push(itG[key]={sp:sp,lb:lb,n:1});});
+  itO.forEach(function(o){var sp=o.sp, n=itN[sp[0]+','+sp[1]]=(itN[sp[0]+','+sp[1]]||0)+1;
+    B(sp[0]-0.3,sp[1]-0.3,0,0.6,0.6,0.35,sp[2],{top:shade(sp[2],1.25)}); tag(sp[0],sp[1],0.9+(n-1)*0.95,o.lb,sp[2],null,o.n);});
   // 2026-11-28 爆弾・炎上を地図の区画に置く(炎上はレベルが高いほど大きい)
   var BZ={sales:[6.9,1.2],mkt:[6.9,1.2],dev:[15.4,6.4],prod:[22.4,9.6],proc:[22.4,9.6],hr:[7.3,9.2],acct:[7.3,9.2]}, bzN={};
   function mapFire(x,y,lv){var p=k.P(x,y,0.2),z=2.1+0.7*lv;return '<g class="mfire" transform="translate('+(p[0]-8*z).toFixed(1)+','+(p[1]-15*z).toFixed(1)+') scale('+z+')"><path d="M8 1c1 3 4 4 4 8a4 4 0 0 1-8 0c0-2 1-3 2-4 0 2 1 3 2 3 0-3-1-4 0-7z" fill="#F05A1A"/><path d="M8 8c1 1.5 2 2 2 3.5a2 2 0 0 1-4 0c0-1 .8-1.6 1.2-2 .2.8.5 1 .8 1 0-1 .2-1.6 0-2.5z" fill="#FFD23A"/></g>'+(lv>1?'<text x="'+(p[0]+9*z).toFixed(1)+'" y="'+(p[1]-4).toFixed(1)+'" font-size="13" font-weight="700" fill="#C8161D" stroke="#FFFFFF" stroke-width="3" paint-order="stroke">Lv'+lv+'</text>':'');}
@@ -7282,13 +7568,41 @@ function interior(){
     office:[[3.6,11.4],[2.2,14.8],[6.4,14.4],[4.0,15.2],[1.4,12.4],[5.2,11.2],[7.4,12.0],[2.8,8.9]],
     prod:[[11.2,11.4],[14.2,11.4],[17.2,11.4],[20.2,11.4],[11.6,15.4],[13.4,15.4],[19.6,14.6],[22.8,14.8],[15.4,15.2],[22.6,11.4],[17.2,14.6],[21,15.4],[12.6,13.2],[18.4,13.2],[23.2,13.2],[9.6,13.6]]
   };
+  // 2026-12-12 依頼主の方針:下町の地図のように、工場の中の人も動く。区画ごとに部門のようすを見て
+  //  ふだん=作業の小さな動き・作業の印 / 悩み(爆弾・炎・不調・士気が低い)=赤い「?」・汗・ゆれる / 解決(先月トラブルを片づけた)=電球・チェック・はねる / 絶好調・士気が高い=♪
+  var ZD={sales:['sales','mkt'],dev:['dev'],prod:['prod','proc'],ware:['prod','proc'],office:['hr','acct']};
+  function zoneMood(dk){var ds=ZD[dk]||[], fx=s.fixed||{};
+    var bad=ds.filter(function(d){return fireLv(d)>0||bombsIn(d,true).length||hslumpOn(d)||deptMo(d)<35;}), fixd=ds.filter(function(d){return fx[d]!=null&&fx[d]>=s.m-1;}), hi=ds.filter(function(d){return hgenOn(d)||deptMo(d)>=75;});
+    return {bad:bad.length, fix:fixd.length, hi:hi.length, why:bad.map(function(d){return fireLv(d)>0?'悩み中(炎が上がっている)':bombsIn(d,true).length?'悩み中(トラブルをかかえている)':hslumpOn(d)?'悩み中(部門長が不調)':'悩み中(士気が低い)';})};}
+  var WORK={sales:'talk',dev:'pen',prod:'gear',ware:'box',office:'doc'};
+  function emo(x,y,kind,dl,tip){
+    var p=k.P(x,y,0), X=p[0]+8, Y=p[1]-46, ic='', bub=true, col='#FFFFFF', st='#C5CBD3';
+    if(kind==='q'){ic='<text x="'+X.toFixed(1)+'" y="'+(Y+4.5).toFixed(1)+'" font-size="12" font-weight="800" text-anchor="middle" fill="#C8161D">?</text>';st='#C8161D';}
+    else if(kind==='bulb'){ic='<circle cx="'+X.toFixed(1)+'" cy="'+(Y-1.2).toFixed(1)+'" r="3.6" fill="#FFD23A" stroke="#9E5C00" stroke-width=".8"/><rect x="'+(X-1.6).toFixed(1)+'" y="'+(Y+2.2).toFixed(1)+'" width="3.2" height="2.2" fill="#69717F"/>';col='#FFF8DC';st='#E0A020';}
+    else if(kind==='ok'){ic='<path d="M'+(X-3.8).toFixed(1)+' '+Y.toFixed(1)+'l2.6 2.8 5-5.4" fill="none" stroke="#1F7A47" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>';col='#E6F4EA';st='#1F7A47';}
+    else if(kind==='note'){ic='<text x="'+X.toFixed(1)+'" y="'+(Y+4).toFixed(1)+'" font-size="11" font-weight="700" text-anchor="middle" fill="#B0306A">♪</text>';}
+    else if(kind==='talk'){ic=[-3,0,3].map(function(d){return '<circle cx="'+(X+d).toFixed(1)+'" cy="'+Y.toFixed(1)+'" r="1.1" fill="#005EAD"/>';}).join('');}
+    else if(kind==='pen'){ic='<path d="M'+(X-4).toFixed(1)+' '+(Y+3).toFixed(1)+'l1-3 5-5 2 2-5 5z" fill="#005EAD"/>';}
+    else if(kind==='gear'){ic='<g class="emgear" style="transform-origin:'+X.toFixed(1)+'px '+Y.toFixed(1)+'px"><circle cx="'+X.toFixed(1)+'" cy="'+Y.toFixed(1)+'" r="3.4" fill="none" stroke="#4F7AA3" stroke-width="2.2" stroke-dasharray="1.6 1.2"/><circle cx="'+X.toFixed(1)+'" cy="'+Y.toFixed(1)+'" r="1.1" fill="#4F7AA3"/></g>';}
+    else if(kind==='box'){ic='<rect x="'+(X-3.4).toFixed(1)+'" y="'+(Y-3).toFixed(1)+'" width="6.8" height="6" fill="#C9A06A" stroke="#7a5a38" stroke-width=".7"/>';}
+    else if(kind==='doc'){ic='<rect x="'+(X-3).toFixed(1)+'" y="'+(Y-3.8).toFixed(1)+'" width="6" height="7.6" fill="#FFFFFF" stroke="#69717F" stroke-width=".7"/>'+[-1.6,0,1.6].map(function(d){return '<path d="M'+(X-1.8).toFixed(1)+' '+(Y+d).toFixed(1)+'h3.6" stroke="#69717F" stroke-width=".7"/>';}).join('');}
+    else if(kind==='sweat'){bub=false;ic='<path d="M'+(X-14).toFixed(1)+' '+(Y+8).toFixed(1)+'c-1.6 2.4-2.2 3.4-2.2 4.4a2.2 2.2 0 0 0 4.4 0c0-1-.6-2-2.2-4.4z" fill="#6FB6E8" stroke="#2E77B8" stroke-width=".5"/>';}
+    var bb=bub?'<rect x="'+(X-7).toFixed(1)+'" y="'+(Y-6.5).toFixed(1)+'" width="14" height="13" rx="4" fill="'+col+'" stroke="'+st+'" stroke-width="1"/><path d="M'+(X-4).toFixed(1)+' '+(Y+6.2).toFixed(1)+'l-3 4 6-3.6z" fill="'+col+'" stroke="'+st+'" stroke-width="1" stroke-linejoin="round"/><path d="M'+(X-4.4).toFixed(1)+' '+(Y+5.6).toFixed(1)+'h5" stroke="'+col+'" stroke-width="1.6"/>':'';
+    var ax=p[0].toFixed(1), ay=(p[1]-36).toFixed(1);   // 頭の上を中心に1.5倍(絵が大きい画面でも見えるように)
+    return '<g class="emo em-'+kind+'" style="animation-delay:-'+dl.toFixed(1)+'s">'+(tip?'<title>'+esc(tip)+'</title>':'')+'<g transform="translate('+ax+' '+ay+') scale(1.5) translate(-'+ax+' -'+ay+')">'+bb+ic+'</g></g>';}
   var look={sales:['#2E3640',{tie:'#005EAD'}],dev:['#FFFFFF',{legs:'#69717F'}],ware:['#4F7AA3',{cap:'#E0A020'}],office:['#2E3640',{tie:'#C8161D',hair:'#A0A7B2'}],prod:['#4F7AA3',{cap:'#1A3D5E'}]};
   Object.keys(spots).forEach(function(dk){
     var ds0=s.dstaff||{}, want={sales:sf.sales+(ds0.sales||0),dev:sf.dev+(ds0.dev||0),prod:sf.prod+(ds0.prod||0),ware:sf.ware,office:sf.office+(ds0.hr||0)}[dk]||0, n=Math.min(want,spots[dk].length);   // 2026-11-28 札の人数と同じ数だけ描く
     if(want>n){var lp=spots[dk][n-1];tag(lp[0],lp[1],2.2,'+'+(want-n)+'人','#69717F');}
+    var md=zoneMood(dk), nBad=md.bad?Math.max(1,Math.min(3,Math.ceil(n/3))):0, nFix=md.fix?Math.max(1,Math.min(2,Math.ceil(n/4))):0;
     for(var j=0;j<n;j++){var sp=spots[dk][j], lk=look[dk], wk=(dk==='prod'||dk==='ware')&&j%3===2;
       var body=dk==='office'&&j>0?'#FFFFFF':lk[0], opt=dk==='office'&&j>0?{legs:'#2E3640'}:lk[1];
-      add(sp[0]+sp[1]+0.05,(wk?'<g class="walker" style="animation-delay:-'+j+'s">':'')+isoPerson(k,sp[0],sp[1],body,opt)+(wk?'</g>':''));}
+      // その人のようす:先頭から 解決→悩み→(ふだんの作業・♪)の順に割り当てる
+      var mode=j<nFix?'fix':j<nFix+nBad?'bad':'work', pc=mode==='fix'?'pfx':mode==='bad'?'pbd':'pwk', dl=(j*1.7+dk.length)%6, em='';
+      if(mode==='fix')em=emo(sp[0],sp[1],j%2?'ok':'bulb',dl,'トラブルを片づけた!');
+      else if(mode==='bad')em=emo(sp[0],sp[1],'sweat',dl)+emo(sp[0],sp[1],'q',dl,md.why[j%md.why.length]);
+      else if(j%2===1)em=emo(sp[0],sp[1],md.hi&&j%4===1?'note':WORK[dk],dl+j,md.hi&&j%4===1?'みんな張り切っている':'作業中');
+      add(sp[0]+sp[1]+0.05,(wk&&mode==='work'?'<g class="walker" style="animation-delay:-'+j+'s">':'')+'<g class="'+pc+'" style="animation-delay:-'+(dl/3).toFixed(2)+'s">'+isoPerson(k,sp[0],sp[1],body,opt)+'</g>'+em+(wk&&mode==='work'?'</g>':''));}
   });
   items.sort(function(a,b){return a.d-b.d;});
   g+=items.map(function(x){return x.s;}).join('');
@@ -7311,7 +7625,18 @@ function interior(){
     var stx='';
     var busy=(!d.nost||d.id==='pres')&&(d.go.some(function(g2){return g2!=='fin'&&s.proj[g2];})||(d.id==='office'&&s.proj.pres));
     var popnow=actPopOn()&&ACT_ZONE[s.lastAct.k]===d.id;
-    lab+='<button class="dlabel'+(on?' on':'')+(busy?' busy':'')+(popnow?' popnow':'')+'" data-act="'+(one?'dept':'office')+'" data-v="'+(one?d.go[0]:d.id)+'"'+(one?'':' aria-expanded="'+on+'"')+' style="left:'+(lx/VW*100).toFixed(2)+'%;top:'+(ly/VH*100).toFixed(2)+'%"><span class="lf">'+esc(d.name)+'</span><span class="ls">'+esc(d.sh)+'</span>'+(cnt?'<span class="n">'+cnt+'人</span>':'')+stx+(function(){var bt=d.go.map(function(g3){return bombTag(g3);}).join('');return bt?'<span class="lbm">'+bt+'</span>':'';})()+'</button>';
+    // 2026-12-12 依頼主の方針:札に、その場所の今月の活動の部門の Lv・人数・士気(顔)を出す(パソコンの並びだけ。スマホは活動の札に出す)
+    var ldt=d.go.filter(function(g4){return g4==='pres'||(DEPTS[g4]&&MACT[g4]);}).map(function(g4){
+      if(g4==='pres')return '<span class="lr"><span class="lk">社長</span><span class="lm">体力 <b>'+Math.round(s.pres||0)+'</b>'+pop('pres')+'</span></span>';
+      var sx=s.stats[DEPTS[g4].stat], nn=deptStaff(g4), pw=deptPower(g4);
+      // 2026-12-12 依頼主の方針:活動の札の数字(顧客28社・評判87点など)も札に(活動の札はマーク・名前・ゲージだけ)
+      // 2026-12-12 依頼主の方針:Lv・人数・士気は地図ではなく活動の札に。地図の札は部門名と数字を1行に
+      return '<span class="lr"><span class="lk">'+esc(mactName(g4))+'</span>'+(pw?'<span class="lm'+(pw.cls?' '+pw.cls:'')+'" title="'+esc(pw.tip)+'">'+pw.txt+(g4==='hr'?pop('engage'):'')+'</span>':'')+'</span>';
+    }).join('');
+    // 2026-12-12 依頼主の方針:プロジェクトの残りの月数は活動の見出しではなく、地図の札に
+    d.go.forEach(function(g4){var cur=g4!=='fin'&&s.proj&&s.proj[g4];if(!cur)return;var Pm=projOf(g4,cur.id);
+      ldt+='<span class="lpj" title="'+esc('プロジェクト「'+(Pm?pjName(Pm):'')+'」')+'"><span class="lpi" aria-hidden="true">▶</span><span class="lpn">'+esc(Pm?pjName(Pm):mactName(g4))+'</span> <span class="lpm">あと'+cur.left+'か月</span></span>';});
+    lab+='<button class="dlabel'+(d.top?' tp':' bt')+(on?' on':'')+(busy?' busy':'')+(popnow?' popnow':'')+'" data-act="'+(one?'dept':'office')+'" data-v="'+(one?d.go[0]:d.id)+'"'+(one?'':' aria-expanded="'+on+'"')+' style="left:'+(lx/VW*100).toFixed(2)+'%;top:'+(ly/VH*100).toFixed(2)+'%"><span class="lf">'+esc(d.name)+'</span><span class="ls">'+esc(d.sh)+'</span>'+(cnt?'<span class="n">'+cnt+'人</span>':'')+(ldt?'<span class="ldt">'+ldt+'</span>':'')+stx+(function(){var bt=d.go.map(function(g3){return bombTag(g3);}).join('');return bt?'<span class="lbm">'+bt+'</span>':'';})()+'</button>';
     if(!one&&on)lab+=deptPop(d,lx/VW*100,ly/VH*100,cnt);
     var zcn={sales:[4.2,3.8],dev:[12.6,3.8],prod:[16.3,12],office:[4.2,12]}[d.id], zp=zcn?k.P(zcn[0],zcn[1],0.4):a;   // 区画の真ん中を映す
     if(d.id!=='pres')TP.push({id:d.id,x:zp[0]/VW*100,y:zp[1]/VH*100,name:d.name,cnt:cnt,lv:s.stats[{sales:'sales',dev:'dev',prod:'prod',office:'gen'}[d.id]].lv});
@@ -7324,7 +7649,8 @@ function interior(){
 // 2026-11-28 部門を順に大きく映す(全体→営業→開発→生産→事務所→全体…)。TOUR_MS ごとに次へ。
 // 地図にマウスを乗せている間・札や吹き出しを開いている間・出来事や別の画面のとき・動きを減らす設定・テストの速度0では止まる
 var TOUR_PTS=[], TOUR_MS=4500, TOUR_Z=1.9;
-function tourOk(){return !!s&&s.phase==='action'&&!ui.dept&&!ui.sub&&!ui.zoom&&!ui.modal&&!ui.evRes&&!(s.queue&&s.queue.length)&&!ui.tourHold&&ui.speed!==0&&!document.hidden&&!(window.matchMedia&&window.matchMedia('(prefers-reduced-motion: reduce)').matches);}
+// 2026-12-12 依頼主の方針:パソコン・横向きの並びは絵が大きいので、定期的なズームはしない(スマホ・たて向きのタブレットは前どおり)
+function tourOk(){return !(window.matchMedia&&window.matchMedia('(min-width:701px) and (orientation:landscape),(min-width:1025px)').matches)&&!!s&&s.phase==='action'&&!ui.dept&&!ui.sub&&!ui.zoom&&!ui.modal&&!ui.evRes&&!(s.queue&&s.queue.length)&&!ui.tourHold&&ui.speed!==0&&!document.hidden&&!(window.matchMedia&&window.matchMedia('(prefers-reduced-motion: reduce)').matches);}
 function applyTour(instant){
   var iso=document.querySelector('.floorrow .iso'), sv=iso&&iso.querySelector('.isoz>svg'); if(!sv)return;
   var i=ui.tour||0, p=i>0&&tourOk()?TOUR_PTS[i-1]:null;
@@ -7399,10 +7725,10 @@ function exterior(st,grow){
 }
 function growthBox(){
   var st=s.stageMax, cur=stages()[st], next=stages()[st+1], tr=faCost(), cN=stFa(st), nN=stFa(st+1);
-  var o='<div class="win growth"><div class="growth-head"><span>会社の規模 '+(isTrade()?'':'<span class="clsb c'+cls()+'">'+clsName()+'</span> ')+'<span class="gold">Lv'+(st+1)+' '+cur.name+'</span></span>';
+  var o='<div class="win growth"><div class="growth-head"><span>会社の規模 '+(isTrade()?'':'<span class="clsb c'+legalCls()+'" title="'+esc(legalTip())+'">'+legalName()+'</span> <span class="clsb ph">'+clsName()+'</span> ')+'<span class="gold">Lv'+(st+1)+' '+cur.name+'</span></span>';
   if(atWall()){var wp=clamp(Math.round((tr-cN)/Math.max(1,nN-cN)*100),0,100);return o+'<span class="sub small">次:'+clsName(cls()+1)+'へ進化(銀行の審査)</span></div><div class="gauge"><div style="width:'+wp+'%;background:#C77400"></div></div><div class="note">'+clsName()+'はLv'+(st+1)+'まで。この先は、銀行に経営計画を認めてもらうと進めます</div>'+(evoNeedWin()?'<div class="note" style="color:var(--red)">条件:コンペで競合に勝って受注した実績がまだありません(勝つと銀行から話が来ます)</div>':s.wallM!=null&&s.evoM==null&&s.m-s.wallM<3?'<div class="note">もうすぐ銀行から話が来ます</div>':'')+'</div>';}
   if(!next){return o+'<span class="gold">最大規模!</span></div><div class="gauge"><div style="width:100%;background:#005EAD"></div></div></div>';}
-  if(next.hq){var pq=clamp(Math.round(trailingSales()/theoMax()*100),0,100);return o+'<span class="sub small">次:'+next.name+'('+hqText()+')</span></div><div class="gauge"><div style="width:'+pq+'%;background:#005EAD"></div></div></div>';}
+  if(next.hq){var pq=clamp(Math.round(trailingSales()/goalSales()*100),0,100);return o+'<span class="sub small">次:'+next.name+'('+hqText()+')</span></div><div class="gauge"><div style="width:'+pq+'%;background:#005EAD"></div></div></div>';}
   var pct=clamp(Math.round((tr-cN)/(nN-cN)*100),0,100);
   o+='<span class="sub small">次:'+next.name+'(固定資産 '+fmt(nN)+'万円)</span></div>';
   o+='<div class="gauge" role="img" aria-label="次の規模まで '+pct+'%"><div style="width:'+pct+'%;background:#005EAD"></div></div>';
@@ -7809,7 +8135,7 @@ function ribbon(){
   return o+'</div></div>';
 }
 // マップの左上の札(大事件・災害の余波・社長の休養・体力・現金・お任せの進行)と虫めがね
-function mapTags(){
+function mapTags(asList){
   var t=[], it=incidentAt(s.m);
   if(it)t.push('<span class="mt red">'+esc(INCIDENTS[it.id].name)+' 残り'+(it.end-s.m)+'か月</span>');
   else{var tl=incTail(s.m);if(tl)t.push('<span class="mt org">'+esc(INCIDENTS[tl.id].name)+'の影響 あと'+tl.left+'か月</span>');}
@@ -7819,6 +8145,7 @@ function mapTags(){
   var hb=(s.bombs||[]).filter(function(b){return bombVis(b)&&b.left<=1;});
   if(hb.length){var hd=[];hb.forEach(function(b){if(hd.indexOf(b.d)<0)hd.push(b.d);});t.push('<span class="mt red">'+bombIcon('bomb',12)+' <span>爆発寸前:</span>'+hd.map(function(d){return '<span>'+esc(deptName(d))+'</span>';}).join('・')+'</span>');}   // 2026-11-30 部署名を1つずつ訳せるように(同じ部署は1回)
   if(ui.running)t.push('<button class="btn small" data-act="stop">Ⅱ 止める</button><span class="mt">専務にお任せで進行中…</span>');
+  if(asList)return t.length?'<div class="maptags dk">'+t.join('')+'</div>':'';   // 2026-12-12 パソコン・横向きの並びでは左の列に出す(絵の下の札にかぶるため)
   return '<div class="maptags">'+t.join('')+'</div><button class="zoombtn" data-act="zoom" title="マップを大きく見る" aria-label="マップを大きく見る"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4"><circle cx="10" cy="10" r="6.5"/><path d="M15 15l6 6M10 7v6M7 10h6"/></svg></button>';
 }
 function mapZoom(){return '<div class="mapzoom" role="dialog" aria-label="マップを大きく見る"><div class="floor zf">'+(mainTab()==='town'?townFloor(true):interior())+'</div><button class="btn zclose" data-act="zoom">閉じる ×</button></div>';}
@@ -7848,6 +8175,8 @@ function deptPower(k){
   if(k==='hr')return {txt:'<span class="pwl">社員の</span>士気'+Math.round(s.engage),tip:'社員の士気(会社全体のやる気)',cls:s.engage<40?'low':''};
   return null;
 }
+// 2026-12-12 創業と在任の年(活動の見出しと、売上高と営業利益のグラフの見出しの下で使う)
+function yearsLine(cls){var yy=Math.floor(Math.max(0,s.m)/12);return '<span class="'+cls+'"><span class="pwl">創業</span>'+(yy+1+(s.ageOff||0))+'年目<span class="pwl">'+(s.ageOff?' / 社長'+(yy+1)+'年目・全'+s.years+'年':' / 全'+s.years+'年')+'</span></span>';}
 function dock(){
   // 2026-11-23 活動は8つ(4列×2段)。枠の高さは前と同じ。社長の体力と「専務に任せる」は見出しの右へ
   var on=s.phase==='action'&&!(s.queue&&s.queue.length)&&!ui.running&&!ui.evRes, pr=Math.round(s.pres||0);
@@ -7856,14 +8185,16 @@ function dock(){
   var go=(s.auto==='act'&&s.phase==='action'&&!ui.running)?'<button class="btn small dk-go" data-act="run"'+(on?'':' disabled')+' title="出来事や決算で止まる">▶▶ 専務に任せる</button>':'';
   // 2026-11-26 年次・姿勢・評判は見出しの行へ。社長の体力は「休む」の札へ(休養中だけ見出しに)
   var yy=Math.floor(Math.max(0,s.m)/12), rsc=repScore();
-  var info='<span class="dk-i"><span class="dk-y"><span class="pwl">創業</span>'+(yy+1+(s.ageOff||0))+'年目<span class="pwl">'+(s.ageOff?' / 社長'+(yy+1)+'年目・全'+s.years+'年':' / 全'+s.years+'年')+'</span></span>'+(s.plan&&yy>0&&s.phase!=='plan'?'<span class="chip"><span class="pwl">姿勢:</span>'+esc(PLANS[s.plan.k].name)+'</span>':'')+'<button class="chip repchip'+(ui.sub==='rep'?' on':'')+(s.proj.pres?' busy':'')+'" data-act="repinfo" title="市場の評判とシェア。押すと専務が説明します">評判 <b style="color:'+(rsc>=60?'#1F7A47':rsc>=40?'#9E5C00':'#C8161D')+'">'+rsc+'</b>点<span class="pwl">・シェア '+shareNow().toFixed(1)+'%'+(lateOn()?'・業界'+indRank()+'位':'')+'</span></button></span>';
-  var hd=function(tags,g){return '<nav class="dock" aria-label="今月の活動"><div class="dk-h"><span class="dk-l"><b>'+head+'</b>'+info+'</span><span class="dk-r">'+(tags||'')+go+(g||'')+'</span></div>';}, o=hd('',gauge);
+  var info='<span class="dk-i">'+yearsLine('dk-y')+(s.plan&&yy>0&&s.phase!=='plan'?'<span class="chip"><span class="pwl">姿勢:</span>'+esc(PLANS[s.plan.k].name)+'</span>':'')+'<button class="chip repchip'+(ui.sub==='rep'?' on':'')+(s.proj.pres?' busy':'')+'" data-act="repinfo" title="市場の評判とシェア。押すと専務が説明します">評判 <b style="color:'+(rsc>=60?'#1F7A47':rsc>=40?'#9E5C00':'#C8161D')+'">'+rsc+'</b>点<span class="pwl">・シェア '+shareNow().toFixed(1)+'%'+(lateOn()?'・業界'+indRank()+'位':'')+'</span></button></span>';
+  // 2026-12-12 依頼主の方針:会社の格は左の列の売上高グラフの上(パソコン・横向きの並び)
+  var dkk='<div class="dkkaku" title="会社の格(配当などで上がる。最終評価に加点)"><span>会社の格</span><b class="kaku">'+('★★★★★'.slice(0,s.prestige||0)+'☆☆☆☆☆'.slice(0,5-(s.prestige||0)))+pop('prestige')+'</b></div>';
+  var hd=function(tags,g){return '<nav class="dock" aria-label="今月の活動">'+dkk+mapChart('dk')+'<div class="dk-h"><span class="dk-l"><b'+(head==='今月の活動'?' class="dk-t0"':'')+'>'+head+'</b>'+info+'</span><span class="dk-r">'+(tags||'')+go+(g||'')+'</span></div>';}, o=hd('',gauge);
   if(s.rest&&s.phase==='action'){
-    if(ui.roll&&ui.roll.kind==='cho')return o+'<div class="dk-row">'+rollPanel()+'</div></nav>';
+    if(ui.roll&&ui.roll.kind==='cho')return o+'<div class="dk-row">'+rollPanel()+'</div>'+dkAsk()+'</nav>';
     // 社長が倒れている間は専務が代行。丁半を当てれば、いつもどおりの運営
     o+='<div class="dk-row"><div class="dice-ask"><div class="dk-dice">'+dieSvg(4)+'</div><div><b>専務「ローかハイか、社長が決めてくだされ」</b><i>サイコロの目が1〜3ならロー、4〜6ならハイ。当たれば専務がいつもどおりに、外れるとイマイチな運営になります(あと'+s.rest+'か月)</i></div></div>';
     o+='<button class="mact chohan" data-act="mact" data-v="dice:lo"'+(on?'':' disabled')+'><b>ロー(1〜3)</b></button><button class="mact chohan" data-act="mact" data-v="dice:hi"'+(on?'':' disabled')+'><b>ハイ(4〜6)</b></button></div>';
-    return o+'</nav>';
+    return o+dkAsk()+'</nav>';
   }
   // 2026-11-26 プロジェクトの残り月数と連続活動の印は、見出しの右(社長の体力の左)に並べる
   var tags='', aw=awakeOn()&&s.phase==='action'?awakeAct():null;
@@ -7871,7 +8202,7 @@ function dock(){
   if(aw)tags+='<em class="hdtag awk" title="専務「'+esc(aw.why)+'」">専務 覚醒中 あと'+s.awake+'か月</em>';
   o='<div class="dk-grid">';
   MACT_KEYS.forEach(function(k){
-    var a=MACT[k], hot=k!=='rest'&&deptMo(k)>=75, inf='', bar='', pjm='', tt='', org='', crisis=k==='acct'&&finOpen(), badge='';
+    var a=MACT[k], hot=k!=='rest'&&deptMo(k)>=75, inf='', bar='', pjm='', tt='', org='', crisis=k==='acct'&&finOpen(), badge='', mpf='', mlt='';
     if(k!=='rest'&&DEPTS[k]){
       var sk=DEPTS[k].stat, sx=s.stats[sk], pct=sx.lv>=MAX_LV?100:Math.round(sx.exp/expNeed(sx.lv)*100), mo=deptMo(k), cur=s.proj[k];
       // 2026-11-24 札には Lv ではなく人数を出す(人数を押すと組織図)。Lv は札の説明と組織図で見られる
@@ -7883,11 +8214,13 @@ function dock(){
       org='<button class="orgb" data-act="org" data-v="'+k+'" title="組織図を見る('+esc(deptName(k))+' '+deptStaff(k)+'人・'+statName(sk)+' Lv'+sx.lv+')">'+people(deptStaff(k)).replace('×'+deptStaff(k),deptStaff(k)+'人')+pop('st_'+sk)+'</button>';
       if(s.diff==='beginner')org=org.replace('<button class="orgb" data-act="org"','<span class="orgb" style="cursor:default" data-x="org"').replace(/<\/button>$/,'</span>');   // ビギナーは組織図を開かない
       bar='<span class="mxp" aria-hidden="true"><u style="width:'+pct+'%;background:'+DSC[sk]+'"></u></span>';
-      if(cur){var Pm=projOf(k,cur.id);tags+='<em class="hdtag" title="プロジェクト「'+esc(pjName(Pm))+'」">'+esc(mactName(k))+' ▶あと'+cur.left+'か月</em>';tt=' / プロジェクト「'+pjName(Pm)+'」あと'+cur.left+'か月';}
+      if(cur){var Pm=projOf(k,cur.id);tags+='<em class="hdtag pjt" title="プロジェクト「'+esc(pjName(Pm))+'」">'+esc(mactName(k))+' ▶あと'+cur.left+'か月</em>';tt=' / プロジェクト「'+pjName(Pm)+'」あと'+cur.left+'か月';}
       if(s.streak&&s.streak.k===k){var nx=s.streak.n+1;tags+='<em class="hdtag stk" title="'+s.streak.n+'か月続けて活動中。今月も選ぶと経験値×'+(nx>=3?1.5:1.25)+'">'+esc(mactName(k))+' 連続'+s.streak.n+'</em>';}
       tt=deptName(k)+' Lv'+sx.lv+'・士気'+moLv(mo).name+'・'+deptStaff(k)+'人'+tt+'。';
+      // 2026-12-12 依頼主の方針:パソコン・横向きの並びは、人数と士気の顔を名前の右、Lv をゲージの右に(札の中)
+      mpf='<span class="mpf"><span class="mpn">'+(deptStaff(k)?deptStaff(k)+'人':'兼務')+'</span>'+moFace(mo,14)+'</span>'; mlt='<span class="mlt">Lv'+sx.lv+pop('st_'+sk)+'</span>';
     }
-    if(k==='rest'){bar='<span class="mxp" role="img" aria-label="社長の体力 '+pr+'"><u style="width:'+pr+'%;background:'+(pr<30?'#C8161D':pr<50?'#E0A020':'#1F7A47')+'"></u></span>';tt='社長の体力 '+pr+'。休むと+'+restGain()+'戻る。';}
+    if(k==='rest'){bar='<span class="mxp" role="img" aria-label="社長の体力 '+pr+'"><u style="width:'+pr+'%;background:'+(pr<30?'#C8161D':pr<50?'#E0A020':'#1F7A47')+'"></u></span>';tt='社長の体力 '+pr+'。休むと+'+restGain()+'戻る。';mpf='<span class="mpf">'+moFace(deptMo('pres'),14)+'</span>';mlt='<span class="mlt'+(pr<50?' red':'')+'">'+pr+'</span>';}
     var bmh=bombTag(k);   // 2026-11-28 爆弾・炎上マークは、右上の人数の下に
     if(crisis){pjm='<em class="kin">金策</em>';tt+='「'+finCrisis().join('・')+'」で現金が足りません。押すと金策(借入・経費の見直し・資産の売却)か、いつもの経理の活動を選べます。';}
     var hgm='';   // 2026-11-28 絶好調:人数をピンクにし、その下に残りの月数
@@ -7895,10 +8228,12 @@ function dock(){
     if(k!=='rest'&&hgenOn(k)){hgm='<em class="mhg" title="'+esc(headTitle(k)+'が絶好調。活動の伸びが1.3倍')+'"><span class="mhf">あと'+s.hgen[k]+'か月</span><span class="mhs">'+s.hgen[k]+'か月</span></em>';org=org.replace('class="orgb"','class="orgb hgen"');tt+=headTitle(k)+'が絶好調(伸び1.3倍・あと'+s.hgen[k]+'か月)。';}
     if(k==='prod'&&tempsN())tt+='派遣'+temps().haken+'人・パート'+temps().part+'人(毎月'+tempCost()+'万円)。';
     if(aw&&aw.k===k){pjm+='<em class="awkrec">専務のおすすめ</em>';tt='専務「'+aw.why+'」。'+tt;}
-    o+='<div class="mtile">'+'<button class="mact'+(k==='rest'?' rest':'')+(aw&&aw.k===k?' awk':'')+(hot?' hot':'')+(crisis?' crisis':'')+(crisis&&ui.sub==='fin'?' on':'')+'" data-act="'+(crisis?'finmenu':'mact')+'" data-v="'+k+'"'+(on?'':' disabled')+' title="'+esc((k==='rest'?'':'社長の体力−'+a.fat+'。')+tt+(k==='rest'?'':mactAim(k)))+(hot?'(士気が絶好調)':'')+'"><span class="mi"><span aria-hidden="true">'+(ICONS[DEPT_ICON[k]]||'')+'</span>'+badge+'</span><b>'+esc(mactName(k))+(inf||'<i class="ms rs"><span class="msep" aria-hidden="true">/</span>'+(k==='rest'?'<span><span class="pwl">社長の</span>体力</span><b class="'+(pr<50?'red':'')+'">'+pr+'</b>'+pop('pres'):'')+'</i>')+pjm+'</b>'+bar+(bmh||hgm?'<span class="mbm">'+hgm+(bmh?'<span class="mbr">'+bmh+'</span>':'')+'</span>':'')+'</button>'+(typeof lvb!=='undefined'&&k!=='rest'?lvb:'')+org+'</div>';
+    o+='<div class="mtile">'+'<button class="mact'+(k==='rest'?' rest':'')+(aw&&aw.k===k?' awk':'')+(hot?' hot':'')+(crisis?' crisis':'')+(crisis&&ui.sub==='fin'?' on':'')+'" data-act="'+(crisis?'finmenu':'mact')+'" data-v="'+k+'"'+(on?'':' disabled')+' title="'+esc((k==='rest'?'':'社長の体力−'+a.fat+'。')+tt+(k==='rest'?'':mactAim(k)))+(hot?'(士気が絶好調)':'')+'"><span class="mi"><span aria-hidden="true">'+(ICONS[DEPT_ICON[k]]||'')+'</span>'+badge+'</span><b>'+esc(mactName(k))+(inf||'<i class="ms rs"><span class="msep" aria-hidden="true">/</span>'+(k==='rest'?'<span><span class="pwl">社長の</span>体力</span><b class="'+(pr<50?'red':'')+'">'+pr+'</b>'+pop('pres'):'')+'</i>')+pjm+'</b>'+mpf+bar+mlt+(bmh||hgm?'<span class="mbm">'+hgm+(bmh?'<span class="mbr">'+bmh+'</span>':'')+'</span>':'')+'</button>'+(typeof lvb!=='undefined'&&k!=='rest'?lvb:'')+org+'</div>';
   });
-  return hd(tags)+o+'</div></nav>';
+  // 2026-12-12 依頼主の方針:パソコン・横向きの並びは、専務に聞くを左の列(活動の札の下)に。上のバーのボタンは隠す
+  return hd(tags)+o+'</div>'+dkAsk()+mapTags(true)+statusBox('dk')+'</nav>';   // 2026-12-12 横向きで幅1180px以下は、会社のようすを左の列の下に(絵の左下では札にかぶるため)
 }
+function dkAsk(){return '<button class="btn ask dkask" data-act="ask">専務に聞く'+(s.items.length?'<span class="cnt">宝物'+s.items.length+'</span>':'')+(s.cash<200?'<span class="dot" aria-label="現金が少ない"></span>':'')+'</button>';}
 // サイコロ2つ(丁半)
 function diceSvg(a,b,mark){
   var P={1:[[8,8]],2:[[4,4],[12,12]],3:[[4,4],[8,8],[12,12]],4:[[4,4],[12,4],[4,12],[12,12]],5:[[4,4],[12,4],[8,8],[4,12],[12,12]],6:[[4,4],[12,4],[4,8],[12,8],[4,12],[12,12]]};
@@ -7925,7 +8260,7 @@ function prodChart(yy){
   var last=hs.length?laborProd(hs[hs.length-1]):null;
   return '<div class="cb-h pc-h">労働生産性<span>1人あたり付加価値(月・万円)</span></div><svg viewBox="0 0 '+W+' '+H+'" role="img" aria-label="労働生産性。社員1人あたりの付加価値。最新は'+(last!=null?last+'万円':'—')+'" font-family="inherit">'+g+'</svg><div class="cb-leg"><span><i style="background:#A8D5B8"></i>付加価値÷社員数</span>'+(pAvg!=null?'<span><i class="dash" style="border-color:#1F7A47"></i>前年度の平均</span>':'')+'</div><div class="pc-note">付加価値=営業利益+人件費+減価償却費(加算法)</div>';
 }
-function mapChart(){
+function mapChart(cls){
   var yy=Math.floor(Math.max(0,s.m-(s.phase==='yearEnd'||s.phase==='end'?1:0))/12), hs=s.history.filter(function(h){return Math.floor(h.m/12)===yy;});
   var sv=[],pv=[],i; for(i=0;i<12;i++){var h=hs.filter(function(x){return x.m%12===i;})[0];sv.push(h?h.sales:null);pv.push(h?h.op:null);}
   var plan=s.plan||{sales:planBase(),profit:30};
@@ -7940,6 +8275,9 @@ function mapChart(){
   [pMin,0,pMax].filter(function(v,j,a){return a.indexOf(v)===j;}).forEach(function(v){var y=YP(v);g+='<text x="'+(W-RR+4)+'" y="'+(y+3).toFixed(1)+'" font-size="9" fill="#9E5C00">'+mnT(Math.round(v))+'</text>';});
   sv.forEach(function(v,j){if(v==null)return;var y=YS(Math.max(0,v));g+='<rect x="'+(X(j)-7).toFixed(1)+'" y="'+y.toFixed(1)+'" width="14" height="'+Math.max(0,YS(0)-y).toFixed(1)+'" rx="1.5" fill="'+(hs[hs.length-1]&&hs[hs.length-1].m%12===j?'#005EAD':'#9CC2E5')+'"><title>'+cal(yy*12+j).mo+'月 売上高 '+fmt(v)+'万円</title></rect>';});
   g+='<line x1="'+L+'" y1="'+YS(plan.sales).toFixed(1)+'" x2="'+(W-RR)+'" y2="'+YS(plan.sales).toFixed(1)+'" stroke="#2E6CA8" stroke-width="1" stroke-dasharray="4 3"/>';
+  // 2026-12-12 依頼主の方針:経営の姿勢(強気・普通・慎重など)を、計画の点線の右はしにラベルで
+  var stP=s.plan&&Math.floor(Math.max(0,s.m)/12)>0&&s.phase!=='plan'&&PLANS[s.plan.k]?PLANS[s.plan.k].name:'';
+  if(stP){var sy=YS(plan.sales), sw=stP.length*10+12, up=sy-16>T0-2;g+='<g class="stn"><title>今年の経営の姿勢:'+esc(stP)+'</title><rect x="'+(W-RR-sw).toFixed(1)+'" y="'+(up?sy-15:sy+2).toFixed(1)+'" width="'+sw+'" height="13" rx="3" fill="#2E6CA8"/><text x="'+(W-RR-sw/2).toFixed(1)+'" y="'+(up?sy-5.2:sy+11.8).toFixed(1)+'" font-size="9.5" font-weight="700" fill="#FFFFFF" text-anchor="middle">'+esc(stP)+'</text></g>';}
   if(pMin<0)g+='<line x1="'+L+'" y1="'+YP(0).toFixed(1)+'" x2="'+(W-RR)+'" y2="'+YP(0).toFixed(1)+'" stroke="#C8161D" stroke-width="1" stroke-dasharray="2 2"/>';
   var pts=[]; pv.forEach(function(v,j){if(v!=null)pts.push(X(j).toFixed(1)+','+YP(v).toFixed(1));});
   if(pts.length>1)g+='<polyline points="'+pts.join(' ')+'" fill="none" stroke="#C77400" stroke-width="2.2" stroke-linejoin="round"/>';
@@ -7948,7 +8286,7 @@ function mapChart(){
   g+='<line x1="'+L+'" y1="'+YS(0).toFixed(1)+'" x2="'+(W-RR)+'" y2="'+YS(0).toFixed(1)+'" stroke="#A0A7B2" stroke-width="1"/>';
   var last=hs[hs.length-1];
   var svg='<svg viewBox="0 0 '+W+' '+H+'" role="img" aria-label="今期の売上高(棒)と営業利益(折れ線)。最新は売上高'+(last?fmt(last.sales):'—')+'万円、営業利益'+(last?fmt(last.op):'—')+'万円" font-family="inherit">'+g+'</svg>';
-  return '<div class="mapchart"><div class="cb-h">売上高と営業利益<span>'+cal(yy*12).y+'年度(万円)</span></div>'+svg+'<div class="cb-leg"><span><i style="background:#9CC2E5"></i>売上高</span><span><i class="ln"></i>営業利益</span><span><i class="dash"></i>計画</span></div>'+capOrderPanel()+'</div>';   // 2026-12-12 会社の格と規模は上のバー(専務に聞くの左)へ
+  return '<div class="mapchart'+(cls?' '+cls:'')+'"><div class="cb-h">売上高と営業利益<span>'+cal(yy*12).y+'年度(万円)</span></div>'+yearsLine('cb-y')+svg+'<div class="cb-leg"><span><i style="background:#9CC2E5"></i>売上高</span><span><i class="ln"></i>営業利益</span><span><i class="dash"></i>計画</span></div>'+capOrderPanel()+'</div>';   // 2026-12-12 会社の格と規模は上のバー(専務に聞くの左)へ
 }
 // 2026-11-30 グラフの下:作れる量と注文を1本のバーで。バーの7割の所(縦線)が生産のMAX(今の作れる量)、塗りは先月の注文(売れた分+断った分)がどこまで届いたか。MAXを超えた所は薄い赤の帯で、超えると塗りも赤
 var CAP_AT=70;
@@ -7999,6 +8337,8 @@ function headVoices(){
 // 代表は voicePick の3部門(火種のある部門→士気のいちばん低い部門→いちばん高い部門→先月の活動の部門)。VOICE_MS ごとに次の人へ替わる。
 // 吹き出しにマウスを乗せている間・中を選んでいる間・タブが隠れている間・テストの速度0では替えない。月が進むと1人目(いちばん大事な声)に戻る。押すと詳しい報告(部門の吹き出し)
 var VOICE_MS=7000;
+// 2026-12-12 依頼主の方針:地図の人の吹き出しはやめて、右上に戻した(placeVoice・VOICE_PT は削除)
+
 function voiceItems(){
   return voicePick().map(function(d){
     var rp=deptReport(d), mo=deptMo(d), g=rp.good[0], b=rp.bad[0], nob=b==='いまのところ、大きな問題はありません', gv=gembaVoice(d), bt=bombTag(d), fr=!rp.uwabe&&frank(d);
@@ -8013,6 +8353,19 @@ function voiceBubble(){
   var i=(ui.vI||0)%n, dk=nItem('daikigyo'), low=MO_KEYS.filter(function(d){return !honest(d);}).length;
   var warn=dk?'専務:大企業病ですな。耳ざわりのいい報告ばかりで、本当の声が上がってきませんぞ。':(low>=3?'専務:士気の低い部署は、うわべの報告しかしませんな。現場に足を運んでみなされ。':'');
   return '<section class="vbub" aria-label="会社の声"><div class="vb-h"><b>会社の声</b><span class="vb-dots">'+it.map(function(_,k){return '<button class="vb-d'+(k===i?' on':'')+'" data-act="vsel" data-v="'+k+'" title="'+esc(deptName(voicePick()[k]))+'の声"></button>';}).join('')+'</span></div>'+(warn?'<p class="hv-warn">'+warn+'</p>':'')+it.map(function(x,k){return k===i?x.replace('class="vb-i','class="vb-i on'):x;}).join('')+'</section>';
+}
+// 2026-12-12 依頼主の方針:工場の絵の左下(虫めがねの場所)に、会社の格・規模・評判・シェア・姿勢をまとめる(パソコン・横向きの並びだけ。スマホは前どおり上のバーと活動の見出し)
+function statusBox(cls){
+  if(!s||!s.stats)return '';
+  var yy=Math.floor(Math.max(0,s.m)/12), rsc=repScore(), st=s.plan&&yy>0&&s.phase!=='plan'?PLANS[s.plan.k]:null;
+  var o='<section class="stbox'+(cls?' '+cls:'')+'" aria-label="会社のようす">';
+  // 2026-12-12 会社の格は左の列のグラフの上へ移した
+  o+=scaleGauge();
+  o+='<div class="sb-cls" title="'+esc(legalTip())+'"><span class="clsb c'+legalCls()+'">'+legalName()+'</span><span>従業員'+headcount()+'人</span></div>';   // 2026-12-12 法律上の区分
+  o+='<div class="sb-g"><button class="sb-c repchip'+(ui.sub==='rep'?' on':'')+'" data-act="repinfo" title="市場の評判とシェア。押すと専務が説明します"><span class="sb-k">評判</span><b style="color:'+(rsc>=60?'#1F7A47':rsc>=40?'#9E5C00':'#C8161D')+'">'+rsc+'</b><span>点</span></button>';
+  o+='<span class="sb-c"><span class="sb-k">シェア</span><b>'+shareNow().toFixed(1)+'%</b>'+(lateOn()?'<span class="sb-rk">業界'+indRank()+'位</span>':'')+'</span>';
+  o+='</div>';   // 2026-12-12 姿勢はグラフの計画の点線の右に
+  return o+'</section>';
 }
 function voiceStep(k){
   var b=document.querySelector('.vbub'); if(!b)return; var it=b.querySelectorAll('.vb-i'), dt=b.querySelectorAll('.vb-d'); if(!it.length)return;
@@ -8123,7 +8476,7 @@ function scaleGauge(){
   var st=s.stageMax, cur=stages()[st], next=stages()[st+1], ta=faCost(), cN=stFa(st), nN=stFa(st+1);
   // 2026-11-30 ゲージの下の薄い説明書きは出さない
   if(atWall()){var gw=next?clamp(Math.round((ta-cN)/Math.max(1,nN-cN)*100),0,100):100;return gaugeRow(clsName()+' Lv'+(st+1)+' '+cur.name,fmt(ta)+'万円',gw,'#C77400');}
-  if(next&&next.hq){var gq=Math.round(trailingSales()/theoMax()*100);return gaugeRow('規模 Lv'+(st+1)+' '+cur.name,gq+'%',gq,'#C8161D');}
+  if(next&&next.hq){var gq=Math.min(100,Math.round(trailingSales()/goalSales()*100));return gaugeRow('規模 Lv'+(st+1)+' '+cur.name,gq+'%',gq,'#C8161D');}
   var gp=next?clamp(Math.round((ta-cN)/(nN-cN)*100),0,100):100;
   return gaugeRow('規模 Lv'+(st+1)+' '+cur.name,fmt(ta)+(next?'/'+fmt(nN):'')+'万円',gp,'#005EAD');
 }
@@ -8323,7 +8676,7 @@ function payBox(){
 }
 // 組織図(活動の札の人数を押すと出る)。社長・専務の下に7部署、専任の人数・兼務・力のレベル・プロジェクト・爆弾
 function orgBody(){
-  var o='<div class="win dark"><div class="gold" style="margin-bottom:8px">組織図(社員 '+employees()+'人・社長を含む)</div>';
+  var o='<div class="win dark"><div class="gold" style="margin-bottom:8px">組織図(社員 '+employees()+'人・社長を含む)</div>'+((s.siteStaff||0)>0?'<p class="note" style="margin:0 0 6px">うち、第2工場・買った会社・新しい工場で働く人 '+s.siteStaff+'人(生産の社員として労務費に入る)</p>':'')+'<p class="note" style="margin:0 0 6px"><span class="clsb c'+legalCls()+'">'+legalName()+'</span> '+esc(legalTip())+'</p>';
   o+='<div class="org"><div class="org-top"><div class="ob boss"><b>社長</b><span>'+(keitaOn()?esc(keitaName()):'あなた')+'</span></div>'+(useSucc()?'<div class="ob succ"><b>後継者候補</b><span>育成度 '+Math.round(s.succ||0)+'</span></div>':'')+'</div><div class="org-v"></div><div class="org-top"><div class="ob boss">'+portrait()+'<b>専務</b><span>社長の右腕</span></div></div><div class="org-v"></div><div class="org-row">';
   MO_KEYS.forEach(function(d){
     var n=deptStaff(d), sk=DEPTS[d].stat, mo=deptMo(d), cur=s.proj[d], P=cur&&projOf(d,cur.id), bs=bombsIn(d,true), sp=SPLIT_PARENT[d];
@@ -8440,8 +8793,9 @@ function renderGame(){
   if(s.phase==='yearEnd'||s.phase==='end'){c=cal(s.m-1);y=Math.floor((s.m-1)/12);}
   // ふだんは工場の中を見せる(外観はレベルアップのときだけ)
   var o='<div class="game'+(s.phase==='event'||ui.evRes?' event'+(ui.evFold?' folded':''):'')+'">';
-  // 2026-12-12 依頼主の方針:右の欄(会社の声と役員会)はやめた。会社の声は工場の絵の右上の吹き出し(voiceBubble)、売上高と営業利益のグラフは画面の右下(今月の活動の右)、役員会の記録は専務に聞くのタブ
-  var mtb=mainTab();o+=topBar(c,y)+actBar()+'<main class="gcenter"><div class="floorrow">'+mainTabs(mtb)+mapTags()+'<div class="floor">'+(mtb==='town'?townFloor():interior())+'</div>'+voiceBubble()+'</div>'+actPop()+'</main>'+(ui.zoom?mapZoom():'')+mapChart()+'<div class="midzone" id="msgzone">'+msgZone()+'</div>'+dock();
+  // 2026-12-12 依頼主の方針:右の欄(会社の声と役員会)はやめた。会社の声は工場の絵の右上の吹き出し(voiceBubble)、売上高と営業利益のグラフは絵の右下(mapChart)、役員会の記録は専務に聞くのタブ。
+  // 続けて:今月の活動はパソコン(横向きの画面)では工場の絵の左の列。スマホ・たて向きのタブレットは前どおり下
+  var mtb=mainTab();o+=topBar(c,y)+actBar()+'<main class="gcenter"><div class="floorrow">'+mainTabs(mtb)+mapTags()+'<div class="floor">'+(mtb==='town'?townFloor():interior())+'</div>'+voiceBubble()+mapChart()+statusBox()+'</div>'+actPop()+'</main>'+(ui.zoom?mapZoom():'')+'<div class="midzone" id="msgzone">'+msgZone()+'</div>'+dock();
   return o+'</div>';
 }
 // 2026-11-28 決算の成績表:計画と実績・達成率、利益率、評点の内訳を1枚に
@@ -8469,27 +8823,34 @@ function yearSheet(sm,p,comment){
   o+='<div class="speaker">'+portrait()+'<p class="speech" style="margin:0">'+esc(comment)+'</p></div>';
   return o+'</div>';
 }
-// ===== 2026-11-30 会社の進化(小企業→中企業→大企業) =====
-// 規模Lv5(小企業の上限)とLv10(中企業の上限)が壁。壁に着いて3か月たつと、銀行へのプレゼンの話が来る(キュー evo)。
+// ===== 2026-11-30 会社の進化(創業期→成長期→拡大期) =====
+// 規模Lv5(創業期の上限)とLv10(成長期の上限)が壁。壁に着いて3か月たつと、銀行へのプレゼンの話が来る(キュー evo)。
 // 経営計画を3案から選び、支店長の質問3問(自分の決算の数字を読む)に答える。審査の点数=会社の格+市場の評判+自己資本比率+経常利益+正解数。
 // 合格すると、借入金(現金+/借入金+)でその計画の大型設備を買い(現金→建物・機械)、次の規模へ。宝物欄+1・競合も格上に。不合格なら6か月後にまた挑戦できる
-var CLS_NAME=['小企業','中企業','大企業'], CLS_WALL=[4,9];
+// 2026-12-12 依頼主の方針:実際の会社に合わせる。銀行の審査で進む段階は「創業期→成長期→拡大期」(前は小企業・中企業・大企業)。
+// 会社の区分(小規模企業・中小企業)は、法律(中小企業基本法・製造業)どおり従業員の数で決める(legalCls)
+var CLS_NAME=['創業期','成長期','拡大期'], CLS_WALL=[4,9];
+var LEGAL_NAME=['小規模企業','中小企業','大企業'];
+function headcount(){return Math.max(0,employees()-1)+(temps().part||0);}   // 常時使用する従業員=社員(社長=役員は数えない)+パート(派遣は派遣元の社員なので数えない)
+function legalCls(){var n=headcount();return n<=20?0:n<=300?1:2;}
+function legalName(){return LEGAL_NAME[legalCls()];}
+function legalTip(){var tp=temps();return '中小企業基本法(製造業):従業員20人以下は小規模企業、300人以下(または資本金3億円以下)は中小企業。いまの従業員'+headcount()+'人(社長をのぞく社員'+Math.max(0,employees()-1)+'人・パート'+(tp.part||0)+'人)';}
 function cls(){return s.cls||0;}
 function clsName(c){return CLS_NAME[c==null?cls():c];}
 function stageCap(){return isTrade()?99:(CLS_WALL[cls()]!=null?CLS_WALL[cls()]:99);}
 function atWall(){return !isTrade()&&cls()<2&&(s.stageMax||0)>=stageCap();}
-// 2026-11-30 小企業→中企業は、会社の格の代わりに「コンペで競合に勝って受注した実績(1回以上)」が条件
+// 2026-11-30 創業期→成長期は、会社の格の代わりに「コンペで競合に勝って受注した実績(1回以上)」が条件
 function evoNeedWin(){return atWall()&&cls()===0&&!(s.compeWin>0);}
 function evoPlans(){
   var w=stageCap(), need=stFa(w+1)||0, gap=Math.max(0,need-faCost()), c1=Math.max(500,r100(Math.max(gap*1.05,need*0.25))), c2=r100(c1*1.6), c3=r100(c1*2.4);
   var P=cls()===0?[
     {k:'safe',who:'prod',name:'最新の機械を入れる',cost:c1,need:40,pb:0,br:0,cap:0.12,dem:0,mat:0},
-    {k:'std',who:'prod',name:'工場を建て増す',cost:c2,need:50,pb:0.4,br:0,cap:0.12,dem:0.02,mat:0},
-    {k:'bold',who:'sales',name:'新工場と営業所を一度に建てる',cost:c3,need:60,pb:0.3,br:0.25,cap:0.11,dem:0.04,mat:0}
+    {k:'std',who:'prod',name:'工場を建て増す',cost:c2,need:50,pb:0.4,br:0,cap:0.12,dem:0.02,mat:0,hire:true},
+    {k:'bold',who:'sales',name:'新工場と営業所を一度に建てる',cost:c3,need:60,pb:0.3,br:0.25,cap:0.11,dem:0.04,mat:0,hire:true}
   ]:[
     {k:'safe',who:'prod',name:'工場をまるごと自動化する',cost:c1,need:45,pb:0,br:0,cap:0.12,dem:0,mat:0.005},
     {k:'std',who:'proc',name:'物流センターを建てる',cost:c2,need:55,pb:0,br:0.6,cap:0.08,dem:0.03,mat:0},
-    {k:'bold',who:'sales',name:'海外に工場を建てる',cost:c3,need:65,pb:0.4,br:0,cap:0.14,dem:0.04,mat:0.008}
+    {k:'bold',who:'sales',name:'海外に工場を建てる',cost:c3,need:65,pb:0.4,br:0,cap:0.14,dem:0.04,mat:0.008,hire:true}
   ];
   P.forEach(function(x){
     x.need+=s.diff==='beginner'?-5:s.diff==='hard'?5:0;   // 合格の点数:ビギナーは5点やさしく、ハードは5点きびしく
@@ -8502,6 +8863,7 @@ function evoPlans(){
     if(x.e)B.push('機械 '+fmt(x.e)+'万円('+Math.round(C().equipLife/12)+'年・製造経費)');
     if(x.b)B.push('工場の建物 '+fmt(x.b)+'万円(30年・製造経費)');
     if(x.o)B.push((cls()===0?'営業所':'物流センター')+'の建物 '+fmt(x.o)+'万円(20年・販管費)');
+    x.staff=x.hire?siteHire(x.capA):0; if(x.staff)L.push('工場の人 +'+x.staff+'人(労務費 毎月'+fmt(x.staff*EMP_COST)+'万円)');   // 2026-12-12 工場を建てる計画は人も雇う
     x.aim=L.join('・')+'。'+B.join('/')+'。維持費 毎月'+(x.runM+x.runS)+'万円';
   });
   return P;
@@ -8555,7 +8917,8 @@ function applyEvo(q){
   var o=q.planO, cm=s.m-1, c0=cls(), nm=o.name, msg=[];
   s.cash+=o.cost; s.loan+=o.cost; msg.push('借入金 +'+fmt(o.cost)+'万円(現金 +'+fmt(o.cost)+'万円)');
   s.cash-=o.cost; s.equipBook+=o.cost;
-  if(o.e)s.assets.push({kind:'equip',name:nm+'(機械)',cost:o.e,book:o.e,life:C().equipLife,cap:o.capA,dem:o.o?0:o.demA,runM:o.b?0:o.runM});
+  if(o.e)s.assets.push({kind:'equip',name:nm+'(機械)',cost:o.e,book:o.e,life:C().equipLife,cap:o.capA,dem:o.o?0:o.demA,runM:o.b?0:o.runM,staff:o.staff||0});
+  if(o.staff){s.siteStaff=(s.siteStaff||0)+o.staff;msg.push('工場の人 +'+o.staff+'人(労務費 毎月+'+fmt(o.staff*EMP_COST)+'万円)');}
   if(o.b)s.assets.push({kind:'pbldg',name:nm+'(工場の建物)',cost:o.b,book:o.b,life:360,runM:o.runM});
   if(o.o)s.assets.push({kind:'bldg',name:(c0===0?'営業所':'物流センター')+'(進化)',cost:o.o,book:o.o,life:240,dem:o.demA,run:o.runS});
   if(!o.e)s.assets[s.assets.length-1].cap=o.capA;
@@ -8650,6 +9013,7 @@ function marketSize(){return Math.round(C().baseDemand*12*100/(SHARE0[s.diff]||4
 function industryRows(){
   var b=SHARE0[s.diff]||4, R=rival(), rows=[{name:s.name||'当社',kind:'当社',sh:shareNow(),me:true},{name:R.name,kind:rivalKind(),sh:rivalShareNow(),riv:true}];
   var ps=peers().filter(function(p){return p.acq==null&&p.gone==null&&p.name!==R.name;}).map(function(p){return {name:p.name,kind:peerKind(p.t),sh:Math.round(b*PEER_SH[p.t]*p.f*(p.fx||1)*10)/10};});   // 2026-12-04 fx=新聞の業界ニュース(買収・新工場)で増えた分、gone=ほかの会社に買収・廃業
+  if(s.gbl)rows.push({name:s.gbl.name,kind:'海外大手',sh:gblShare(),gbl:true});   // 2026-12-12 海外大手
   if(s.impSh>0)rows.push({name:'海外の低価格メーカー',kind:'海外勢',sh:impShare(),imp:true});   // 2026-12-02 海外の安い製品
   var used=rows.reduce(function(a,x){return a+x.sh;},0), pt=ps.reduce(function(a,x){return a+x.sh;},0), room=Math.max(0,85-used);
   if(pt>room&&pt>0)ps.forEach(function(x){x.sh=Math.round(x.sh*room/pt*10)/10;});   // その他の中小が1割5分は残るように
@@ -8729,16 +9093,19 @@ function industryBox(){
   // 2026-12-02 後半の目標(業界シェア1位)
   var ab=rk>1?I.rows[rk-2]:null;
   o+='<div class="win dark" style="border-left:4px solid #005EAD"><div class="gold" style="margin-bottom:4px">目標:業界シェア1位</div>';
-  if(!lateOn())o+='<p class="note" style="margin:0"><span>いまは生き残りの前半戦。</span><span>中企業になり、'+(Math.round(s.years*LATE_F*10)/10)+'年目を過ぎると、業界シェア1位を目指す後半戦が始まります。</span></p>';
+  if(!lateOn())o+='<p class="note" style="margin:0"><span>いまは生き残りの前半戦。</span><span>成長期に入り、'+(Math.round(s.years*LATE_F*10)/10)+'年目を過ぎると、業界シェア1位を目指す後半戦が始まります。</span></p>';
   else if(s.topM!=null)o+='<p style="margin:0"><b>業界トップを達成!</b><span>(業界シェア1位を1年間守った)</span>'+(rk>1?'<br><span>いまは業界'+rk+'位。1位を取り返しましょう。</span>':'')+'</p>';
   else if(rk===1)o+='<p style="margin:0"><b>いま業界1位!</b><span>あと'+(TOP_M-(s.topN||0))+'か月守れば業界トップですぞ。</span></p><div style="height:10px;background:#EEF1F4;border-radius:2px;margin-top:6px"><div style="width:'+Math.round((s.topN||0)/TOP_M*100)+'%;height:10px;background:#C77400;border-radius:2px"></div></div>';
   else o+='<p style="margin:0"><span>いま業界'+rk+'位。</span><span>次に抜く相手は'+(rk-1)+'位の</span><b>「'+esc(ab.name)+'」</b><span>(シェア'+ab.sh+'%)。あと'+(Math.round((ab.sh-me.sh)*10)/10)+'ポイントですぞ。</span></p>';
   if(lateOn()&&mktF()<0.99)o+='<p class="note" style="margin:6px 0 0"><span>市場の取り合いで、いまは注文が本来の'+Math.round(mktF()*100)+'%しか取れておりません。大口案件やヒット商品で、ほかの会社のお客を奪いましょう。</span></p>';
+  if(gblWall()<0.99)o+='<p class="note" style="margin:6px 0 0"><span>海外大手の壁で、いまは注文が本来の'+Math.round(gblWall()*100)+'%しか取れておりません。技術力で並べば、壁は消えますぞ。</span></p>';
   o+='</div>';
+  if(s.gbl&&s.gbl.beatM==null)o+='<div class="win dark" style="border-left:4px solid #C8161D"><div class="gold" style="margin-bottom:4px">海外大手「'+esc(s.gbl.name)+'」との技術くらべ</div>'+gblRule()+'</div>';
+  else if(s.gbl)o+='<div class="win dark"><p style="margin:0"><b>海外大手「'+esc(s.gbl.name)+'」を技術で抜いた!</b><span>('+cal(s.gbl.beatM).y+'年)</span></p></div>';
   var mx=Math.max.apply(null,I.rows.map(function(x){return x.sh;}).concat([1]));
   o+='<div class="win dark"><div class="gold" style="margin-bottom:4px">業界の顔ぶれと市場シェア</div><div style="overflow-x:auto"><table class="rvpl indt"><thead><tr><th>順位</th><th style="text-align:left">会社</th><th>規模</th><th style="min-width:180px">市場シェア</th><th>年の売上高(目安)</th></tr></thead><tbody>';
-  I.rows.forEach(function(x,i){var c=x.me?'#005EAD':x.riv?'#C8161D':x.imp?'#C77400':'#8C96A3';
-    o+='<tr'+(x.me?' style="background:#EAF3FB"':'')+'><td>'+(i+1)+'</td><th style="text-align:left">'+esc(x.name)+(x.me?' <span class="small">(当社)</span>':x.riv?' <span class="small" style="color:#C8161D">(主な競合)</span>':'')+'</th><td>'+esc(x.kind)+'</td>'+
+  I.rows.forEach(function(x,i){var c=x.me?'#005EAD':x.riv?'#C8161D':x.gbl?'#7A1F2B':x.imp?'#C77400':'#8C96A3';
+    o+='<tr'+(x.me?' style="background:#EAF3FB"':'')+'><td>'+(i+1)+'</td><th style="text-align:left">'+esc(x.name)+(x.me?' <span class="small">(当社)</span>':x.riv?' <span class="small" style="color:#C8161D">(主な競合)</span>':x.gbl?' <span class="small" style="color:#7A1F2B">(海外大手)</span>':'')+'</th><td>'+esc(x.kind)+'</td>'+
       '<td><div style="display:flex;align-items:center;gap:6px"><div style="flex:1;height:12px;background:#EEF1F4;border-radius:2px"><div style="width:'+Math.round(x.sh/mx*100)+'%;height:12px;background:'+c+';border-radius:2px"></div></div><b style="min-width:44px;text-align:right">'+x.sh+'%</b></div></td><td>'+mn(Math.round(mk*x.sh/100))+'万円</td></tr>';});
   o+='<tr><td>−</td><th style="text-align:left">その他の中小</th><td>多数</td><td><b>'+I.other+'%</b></td><td>'+mn(Math.round(mk*I.other/100))+'万円</td></tr>';
   o+='</tbody></table></div>';
@@ -8755,7 +9122,7 @@ function industryBox(){
   return o;
 }
 // ===== 2026-12-02 後半は競合との戦い:業界シェア1位を目指す =====
-// 前半=生き残り。中企業になり、全期間の3割(LATE_F)を過ぎたら後半(lateOn)。専務が「目標は業界シェア1位」と宣言し(キュー late)、
+// 前半=生き残り。成長期に入り、全期間の3割(LATE_F)を過ぎたら後半(lateOn)。専務が「目標は業界シェア1位」と宣言し(キュー late)、
 // 業界の順位が上がるたび節目(キュー rankup)、業界1位を TOP_M か月続けると業界トップ(キュー top。会社の格+1・最終評価+5)
 var LATE_F=0.3, TOP_M=12;
 function lateOn(){return !isTrade()&&cls()>=1&&s.m>=Math.round(s.years*12*LATE_F);}
@@ -8820,10 +9187,10 @@ function growthPlan(){
   w.aim='出荷できる量が月 +'+fmt(w.cap)+'万円分、お客も少し増える。建物は20年で減価償却(販管費)。維持費 毎月'+w.run+'万円(販管費)';
   var b={k:'branch',who:'sales',name:'営業所を一気に3つ開く',cost:c2,dem:Math.round(c2*0.06),run:Math.max(6,Math.round(c2*0.005))};
   b.aim='お客(注文の土台)が月 +'+fmt(b.dem)+'万円分増える。建物は20年で減価償却(販管費)。維持費 毎月'+b.run+'万円(販管費)';
-  var eq=Math.round(c3*0.55), gw=c3-eq, a={k:'ma',who:'acct',name:'同業の町工場を買う(M&A)',cost:c3,eq:eq,gw:gw,dem:Math.round(c3*0.05),cap:Math.round(c3*0.08),lab:Math.max(10,Math.round(c3*0.006))};
-  a.aim='お客が月 +'+fmt(a.dem)+'万円分、作れる量が月 +'+fmt(a.cap)+'万円分増える。買った設備は'+fmt(eq)+'万円、残りの'+fmt(gw)+'万円は「のれん」(10年で償却・販管費)。買った会社の社員の労務費 毎月'+a.lab+'万円';
-  var pb=Math.round(c4*0.4), pe=c4-pb, p={k:'plant',who:'prod',name:'第2工場を建てる',cost:c4,pb:pb,pe:pe,cap:Math.round(c4*0.15),run:Math.max(5,Math.round(c4*0.003))};
-  p.aim='作れる量が月 +'+fmt(p.cap)+'万円分増え、材料費の割合も少し下がる。建物'+fmt(pb)+'万円は30年、機械'+fmt(pe)+'万円は8年で減価償却(どちらも製造経費)。維持費 毎月'+p.run+'万円(製造経費)';
+  var eq=Math.round(c3*0.55), gw=c3-eq, a={k:'ma',who:'acct',name:'同業の町工場を買う(M&A)',cost:c3,eq:eq,gw:gw,dem:Math.round(c3*0.05),cap:Math.round(c3*0.08),lab:0};a.staff=siteHire(a.cap);
+  a.aim='お客が月 +'+fmt(a.dem)+'万円分、作れる量が月 +'+fmt(a.cap)+'万円分増える。買った設備は'+fmt(eq)+'万円、残りの'+fmt(gw)+'万円は「のれん」(10年で償却・販管費)。買った会社の社員'+a.staff+'人がそのまま来る(労務費 毎月'+fmt(a.staff*EMP_COST)+'万円)';
+  var pb=Math.round(c4*0.4), pe=c4-pb, p={k:'plant',who:'prod',name:'第2工場を建てる',cost:c4,pb:pb,pe:pe,cap:Math.round(c4*0.15),run:Math.max(5,Math.round(c4*0.003))};p.staff=siteHire(p.cap);
+  p.aim='作れる量が月 +'+fmt(p.cap)+'万円分増え、材料費の割合も少し下がる。建物'+fmt(pb)+'万円は30年、機械'+fmt(pe)+'万円は8年で減価償却(どちらも製造経費)。維持費 毎月'+p.run+'万円(製造経費)。工場の人を'+p.staff+'人雇う(労務費 毎月'+fmt(p.staff*EMP_COST)+'万円)';
   return [w,b,a,p];
 }
 function growthFin(cost){var lim=glLimit(), loan=Math.min(cost,lim), own=cost-loan;return {loan:loan,own:own,ok:s.cash-own>=300};}
@@ -8846,18 +9213,18 @@ function applyGrowth(k){
   else if(k==='branch'){s.baseDemand+=o.dem;s.extraSga=(s.extraSga||0)+o.run;
     s.assets.push({kind:'bldg',name:'営業所の支店網',cost:o.cost,book:o.cost,life:240,dem:o.dem,run:o.run});
     msg.push('建物 +'+fmt(o.cost)+'万円(BS)/お客 月+'+fmt(o.dem)+'万円分/減価償却 毎月'+Math.round(o.cost/240)+'万円+維持費 毎月'+o.run+'万円(販管費)');}
-  else if(k==='ma'){s.baseDemand+=o.dem;s.capBonus=(s.capBonus||0)+o.cap;s.extraLabor=(s.extraLabor||0)+o.lab;
-    s.assets.push({kind:'equip',name:'買収した会社の設備',cost:o.eq,book:o.eq,life:C().equipLife,cap:o.cap,dem:o.dem,lab:o.lab});
+  else if(k==='ma'){s.baseDemand+=o.dem;s.capBonus=(s.capBonus||0)+o.cap;s.siteStaff=(s.siteStaff||0)+o.staff;
+    s.assets.push({kind:'equip',name:'買収した会社の設備',cost:o.eq,book:o.eq,life:C().equipLife,cap:o.cap,dem:o.dem,staff:o.staff});
     s.assets.push({kind:'gw',name:'のれん(M&A)',cost:o.gw,book:o.gw,life:120});
     var acq=peerAcquire(); if(!s.pmi||s.m-s.pmi.m>=PMI_M)s.pmi={m:s.m,step:0,next:s.m,co:acq};   // 2026-12-02 同業他社を1社買う → PMIの出来事が始まる。2026-12-03 PMIは2年に1回まで(途中で次のM&Aをしても、やり直さない)
     if(acq){addNews('同業の「'+acq+'」を買収した(業界のシェアは当社に合わさる)');chron('同業の'+acq+'を買収した',cm);}
     addNews('M&Aから2年ほどは爆弾が増えやすい。PMI(買収後の統合)の出来事で手を打とう');
-    msg.push('機械装置 +'+fmt(o.eq)+'万円・のれん +'+fmt(o.gw)+'万円(BS)/お客 月+'+fmt(o.dem)+'万円分・作れる量 月+'+fmt(o.cap)+'万円分/のれん償却 毎月'+Math.round(o.gw/120)+'万円(販管費)/労務費 毎月+'+o.lab+'万円');
+    msg.push('機械装置 +'+fmt(o.eq)+'万円・のれん +'+fmt(o.gw)+'万円(BS)/お客 月+'+fmt(o.dem)+'万円分・作れる量 月+'+fmt(o.cap)+'万円分/のれん償却 毎月'+Math.round(o.gw/120)+'万円(販管費)/社員 +'+o.staff+'人(労務費 毎月+'+fmt(o.staff*EMP_COST)+'万円)');
     jr('M&Aで'+fmt(o.cost)+'万円を払う → 設備 '+fmt(o.eq)+'万円/のれん '+fmt(o.gw)+'万円/現金・借入金','買った値段と、相手の資産(設備など)の差額が「のれん」。お客・技術・人といった目に見えない価値の代金ですな。日本の会計では20年以内で少しずつ費用(のれん償却費・販管費)にします。ここでは10年ですぞ。');}
-  else {s.capBonus=(s.capBonus||0)+o.cap;s.matRate=Math.max(C().matFloor,s.matRate-0.008);s.extraMfg=(s.extraMfg||0)+o.run;
+  else {s.capBonus=(s.capBonus||0)+o.cap;s.matRate=Math.max(C().matFloor,s.matRate-0.008);s.extraMfg=(s.extraMfg||0)+o.run;s.siteStaff=(s.siteStaff||0)+o.staff;
     s.assets.push({kind:'pbldg',name:'第2工場の建物',cost:o.pb,book:o.pb,life:360,runM:o.run});
-    s.assets.push({kind:'equip',name:'第2工場の機械',cost:o.pe,book:o.pe,life:C().equipLife,cap:o.cap});
-    msg.push('建物 +'+fmt(o.pb)+'万円・機械装置 +'+fmt(o.pe)+'万円(BS)/作れる量 月+'+fmt(o.cap)+'万円分/減価償却 毎月'+(Math.round(o.pb/360)+Math.round(o.pe/C().equipLife))+'万円+維持費 毎月'+o.run+'万円(製造経費)');}
+    s.assets.push({kind:'equip',name:'第2工場の機械',cost:o.pe,book:o.pe,life:C().equipLife,cap:o.cap,staff:o.staff});
+    msg.push('建物 +'+fmt(o.pb)+'万円・機械装置 +'+fmt(o.pe)+'万円(BS)/作れる量 月+'+fmt(o.cap)+'万円分/減価償却 毎月'+(Math.round(o.pb/360)+Math.round(o.pe/C().equipLife))+'万円+維持費 毎月'+o.run+'万円(製造経費)/工場の人 +'+o.staff+'人(労務費 毎月+'+fmt(o.staff*EMP_COST)+'万円)');}
   s.expHist.push({k:k,m:s.m});
   var gt='成長融資:'+o.name+'('+fmt(o.cost)+'万円。うち融資 '+fmt(f.loan)+'万円)';
   chron(gt,cm); s.log=[]; addNews(gt);
@@ -8869,6 +9236,56 @@ function beatTick(msgs){
   else{if(s.leadN>0)msgs.push('市場シェアで、大手の「'+rivalName()+'」に抜き返された');s.leadN=0;}
   if(s.leadN>=12){s.beatM=s.m;s.prestige=Math.min(5,(s.prestige||0)+1);var R=rival();R.mo='down';s.queue.push({type:'beat',name:R.name});
     addNews('大手の「'+R.name+'」を打ち負かした!(市場シェアで1年間上回った。会社の格 +1・最終評価 +5点)');chron('大手の'+R.name+'を打ち負かした');}
+}
+// ===== 2026-12-12 海外大手(国内の大手を打ち負かすか、売上高が目標の1.2倍に届くと、日本に本格進出してくる) =====
+// 壁の高さ=目標の売上高の GBL_SH 倍(gblWallSh。市場シェアにしたもの)。技術力で負けている間は、自社のシェアが壁の85%を超えると注文が急に伸びにくい(gblWall。注文に掛ける)。
+// 海外大手のシェア=壁の高さ×技術力の差(0.7〜1.4倍。gblShare)。
+// 技術力で並ぶと壁は消える。市場シェアで12か月続けて上回れば「海外大手を技術で抜いた」(会社の格+1・最終評価+5)。PL・BSの計算式は変えない(注文の量が変わるだけ)
+var GBL_NAMES=cRows([["ノルドハイム・オートメーション","Nordheim Automation","诺德海姆自动化","노르트하임 오토메이션","นอร์ดไฮม์ ออโตเมชัน"],["アトラス・フルイドテック","Atlas Fluidtech","阿特拉斯流体科技","아틀라스 플루이드테크","แอตลาส ฟลูอิดเทค"],["グランツ・インダストリアル","Granz Industrial","格兰茨工业","그란츠 인더스트리얼","กรานซ์ อินดัสเทรียล"]]);
+var GBL_T0=9.5, GBL_TMAX=11, GBL_SH=1.35;
+// 技術力=開発力のLv+開発の件数(10件ごとに+1、最大+3)+特許(1つ+0.5、最大+1)。最大12、海外大手は最大11(開発力Lv8・開発30件で並べる)
+function techParts(){var pt=nItem('patent')+nItem('patentHit');return {lv:lv('dev'),dn:Math.round(Math.min(3,(kpi().devN||0)/10)*10)/10,pt:0.5*Math.min(2,pt)};}
+function techNow(){var p=techParts();return Math.round((p.lv+p.dn+p.pt)*10)/10;}
+function gblOn(){return !!(s.gbl&&s.gbl.beatM==null);}
+function gblWallSh(){return goalSales()*GBL_SH/marketSize()*100;}
+function gblShare(){var G=s.gbl;if(!G)return 0;var f=clamp(1+0.12*(G.tech-techNow()),0.7,1.4);return Math.round(gblWallSh()*f*(G.beatM!=null?0.8:1)*10)/10;}
+function gblWall(){if(!gblOn()||techNow()>=s.gbl.tech)return 1;var W=gblWallSh(),sh=shareNow();if(sh<=0.85*W)return 1;return 1/(1+(sh-0.85*W)/(0.1*W));}
+function gblTick(msgs){
+  if(isTrade())return;
+  if(!s.gbl){
+    if(s.history.length>=12&&(s.beatM!=null||trailingSales()>=goalSales()*1.2)){var nm=pick(GBL_NAMES);
+      s.gbl={name:nm,m:s.m,tech:Math.round(Math.min(GBL_TMAX,Math.max(GBL_T0,techNow()+1.5))*10)/10,leadN:0,beatM:null};
+      s.queue.push({type:'gbl',name:nm,why:s.beatM!=null?'beat':'sales'});
+      addNews('海外大手の「'+nm+'」が日本に本格進出してきた(技術力'+fmt1(s.gbl.tech)+'。当社は'+fmt1(techNow())+')');chron('海外大手の'+nm+'が日本に進出してきた');}
+    return;}
+  var G=s.gbl; if(G.beatM!=null)return;
+  if(s.m%12===0&&s.m!==G.m)G.tech=Math.min(GBL_TMAX,Math.round((G.tech+0.1)*100)/100);   // 海外大手も毎年少しずつ技術を伸ばす
+  if(shareNow()>gblShare()){G.leadN=(G.leadN||0)+1;if(G.leadN===1){msgs.push('市場シェアで、海外大手の「'+G.name+'」を上回った!このまま1年続けば、世界の大手を抜けますぞ');addNews('市場シェアで海外大手の「'+G.name+'」を上回った');}}
+  else{if(G.leadN>0)msgs.push('市場シェアで、海外大手の「'+G.name+'」に抜き返された');G.leadN=0;}
+  if(G.leadN>=12){G.beatM=s.m;s.prestige=Math.min(5,(s.prestige||0)+1);s.queue.push({type:'gblbeat',name:G.name});
+    addNews('海外大手の「'+G.name+'」を技術で抜いた!(市場シェアで1年間上回った。会社の格 +1・最終評価 +5点)');chron('海外大手の'+G.name+'を技術で抜いた');}
+}
+function gblRule(){var G=s.gbl, tn=techNow(), p=techParts();
+  return '<div class="rep-c" style="text-align:left"><div class="rep-h">海外大手との戦い方</div>'+
+    '<div>・<span>技術力で負けている間は、海外大手のシェアに近づくほど注文が伸びにくくなります(海外大手の壁)。営業や会社の買収だけでは抜けません</span></div>'+
+    '<div>・<span>技術力で並ぶと壁が消え、海外大手のシェアも下がります</span></div>'+
+    '<div>・<span>市場シェアで1年間上回り続ければ、海外大手を抜いたことになります(会社の格 +1・最終評価 +5点)</span></div>'+
+    '<div>・<span>技術力は、開発力のLv+開発の件数(10件ごとに+1、最大+3)+特許(1つ+0.5、最大+1)</span></div>'+
+    '<div>・<b>当社の技術力 '+fmt1(tn)+'</b><span>(開発力Lv'+p.lv+'+開発の件数'+fmt1(p.dn)+'+特許'+fmt1(p.pt)+')</span><span> / </span><b>海外大手 '+fmt1(G.tech)+'</b></div></div>';}
+function renderGbl(q){
+  var o='<div class="overlay" role="dialog" aria-modal="true" aria-labelledby="q-title">';
+  if(q.type==='gblbeat'){var cols=['#005EAD','#C8161D','#2E8FD6','#1F7A47','#C77400'];o+='<div class="confetti" aria-hidden="true">';
+    for(var i=0;i<32;i++)o+='<span style="left:'+((i*37)%100)+'%;background:'+cols[i%5]+';animation-delay:-'+((i*0.23)%3).toFixed(2)+'s;animation-duration:'+(2.4+(i%4)*0.4)+'s"></span>';o+='</div>';}
+  o+='<div class="modal" style="max-width:'+(q.type==='gbl'?780:640)+'px"><div class="win" style="display:flex;flex-direction:column;gap:12px;text-align:center">';
+  if(q.type==='gblbeat'){
+    o+='<div class="gold small" style="letter-spacing:6px">VICTORY!</div><h2 id="q-title" class="gold" style="font-size:28px">海外大手を技術で抜いた!</h2><div class="evart">'+evArt('zousan',true)+'</div>';
+    o+=spk('専務','社長…信じられませんな!世界の大手「'+q.name+'」を、市場シェアで1年間上回り続けましたぞ。決め手は技術。プレハブ小屋の町工場が、世界と肩を並べたのです。');
+    o+='<div class="rep-c ok" style="text-align:left"><div class="rep-h">効いたところ</div><div>・<span>会社の格 +1</span></div><div>・<span>最終評価 +5点</span></div><div>・<span>海外大手の壁がなくなった</span></div></div>';
+    return o+'<div><button class="btn primary" data-act="qok">よし! ▶</button></div></div></div></div>';}
+  o+='<div class="gold small" style="letter-spacing:6px">WORLD STAGE</div><h2 id="q-title" class="gold" style="font-size:26px">海外大手が日本に本格進出</h2><div class="evart">'+evArt('kaigi')+'</div>';
+  o+=spk('専務',(q.why==='beat'?'社長、国内の大手を打ち負かした矢先ですが…世界には上がおりました。':'社長、わが社の売上の伸びが、世界の大手の目にとまったようですな。')+'海外大手の「'+q.name+'」が、日本に本格的に乗り込んでまいりましたぞ。資金も技術も桁違い。営業の力や会社の買収だけでは、シェアを奪いきれませんな。勝ち目は「技術」。開発力を上げ、新製品を出し、特許を取って、技術力で並べば道が開けますぞ。');
+  o+=gblRule();
+  return o+'<div><button class="btn primary" data-act="qok">技術で挑む! ▶</button></div></div></div></div>';
 }
 // 2026-12-02 PMI(買収後の統合):M&Aの翌月から3か月おきに、PMI_STEPS の出来事を順に出す(s.pmi={m,step,next,co})
 function pmiActive(){return !!(s.pmi&&s.pmi.step<PMI_STEPS.length);}
@@ -8911,7 +9328,7 @@ function growthAdvice(){
   var rows=growthPlan().map(function(o){
     var f=growthFin(o.cost), d2=dem+(o.dem||0)*dM, c2=cap+(o.cap||0)*cM, sold=Math.min(d2,c2), dS=Math.round(sold-sold0);
     var gp=Math.round(dS*(1-mr)+(o.k==='plant'?sold*0.008:0));
-    var fix=o.k==='whs'||o.k==='branch'?Math.round(o.cost/240)+o.run:o.k==='ma'?Math.round(o.eq/el)+Math.round(o.gw/120)+o.lab:Math.round(o.pb/360)+Math.round(o.pe/el)+o.run;
+    var fix=o.k==='whs'||o.k==='branch'?Math.round(o.cost/240)+o.run:o.k==='ma'?Math.round(o.eq/el)+Math.round(o.gw/120)+(o.staff||0)*EMP_COST:Math.round(o.pb/360)+Math.round(o.pe/el)+o.run+(o.staff||0)*EMP_COST;
     var it=Math.round(f.loan*rate()/12);
     return {o:o,f:f,dS:dS,gp:gp,fix:fix+it,net:gp-fix-it,eqr:Math.round(eq/Math.max(1,ta+f.loan)*100)};});
   var ok=rows.filter(function(r){return r.f.ok;}).sort(function(a,b){return b.net-a.net;}), best=ok.length&&ok[0].net>0?ok[0]:null;
@@ -9144,7 +9561,7 @@ function renderAgm(q){
   var L=s.stageMax||0, S=stages(), nx=S[L+1], fa=faCost(), nf=agmNext(), blk=stageBlock();
   var o='<div class="overlay" role="dialog" aria-modal="true" aria-labelledby="q-title"><div class="modal" style="max-width:680px"><div class="win" style="display:flex;flex-direction:column;gap:12px">';
   o+='<div class="small" style="letter-spacing:4px;color:var(--gold)">SHAREHOLDERS MEETING</div><h2 id="q-title" style="font-size:24px">株主総会(固定資産の購入)</h2>';
-  o+=spk('専務','社長、決算を受けて株主総会ですぞ。今年は、三つの部署から案が出ておりますぞ。'+(atWall()?'いまは'+clsName()+'の上限(Lv'+(L+1)+')ですな。この先へ大きくなるには、銀行に経営計画を認めてもらう「進化」が要りますぞ。ここで買う設備は、力を伸ばすためのものです。':nx&&!nx.hq?'固定資産(買った値段の合計)が'+fmt(nf)+'万円に届くと、会社が「'+nx.name+'」に大きくなりますぞ。いまは'+fmt(fa)+'万円です。':'固定資産を増やして、会社の力を伸ばしましょう。'));
+  o+=spk('専務','社長、決算を受けて株主総会ですぞ。今年は、三つの部署から案が出ておりますぞ。'+(atWall()?'いまは'+clsName()+'の上限(Lv'+(L+1)+')ですな。この先へ大きくなるには、銀行に経営計画を認めてもらう「進化」が要りますぞ。ここで買う設備は、力を伸ばすためのものです。':nx&&!nx.hq?'固定資産(買った値段の合計)が'+fmt(nf)+'万円に届くと、会社が「'+nx.name+'」に大きくなりますぞ。いまは'+fmt(fa)+'万円です。'+(stageWait()>0?'ただし、規模が上がるのは、あと'+stageWait()+'か月たってからですな。':''):'固定資産を増やして、会社の力を伸ばしましょう。'));
   o+='<div class="lvcash">いまの現金 <b>'+fmt(s.cash)+'万円</b><span>借入金 '+fmt(s.loan)+'万円</span></div>';
   if(blk)o+='<p class="note" style="margin:0;color:var(--red)">'+esc(blk)+'ため、銀行がお金を貸してくれません。今年は見送りましょう。</p>';
   o+='<div class="choices-ev">';
@@ -9172,6 +9589,7 @@ function renderQueue(q){
   if(q.type==='swap')return renderSwap(q);
   if(q.type==='evo')return renderEvo(q);   // 2026-11-30 会社の進化(銀行へのプレゼン)   // 2026-11-30 宝物欄がいっぱいのときの入れ替え
   if(q.type==='beat')return renderBeat(q);
+  if(q.type==='gbl'||q.type==='gblbeat')return renderGbl(q);   // 2026-12-12 海外大手
   if(q.type==='shokaki')return renderShokaki(q);   // 2026-12-03 消火器を使うか
   if(q.type==='late'||q.type==='rankup'||q.type==='top')return renderRank(q);   // 2026-12-02 業界シェア1位への戦い
   if(q.type==='bond'){
@@ -9287,10 +9705,10 @@ function renderQueue(q){
     o+='<div class="confetti" aria-hidden="true">';
     for(var ih=0;ih<40;ih++)o+='<span style="left:'+((ih*29)%100)+'%;background:'+colsH[ih%5]+';animation-delay:-'+((ih*0.19)%3).toFixed(2)+'s;animation-duration:'+(2.2+(ih%4)*0.4)+'s"></span>';
     o+='</div><div class="modal"><div class="win" style="display:flex;flex-direction:column;gap:12px">';
-    o+='<div class="gold small" style="letter-spacing:6px;text-align:center">HEAD OFFICE → MARUNOUCHI</div><h2 id="q-title" class="gold" style="font-size:clamp(24px,6vw,34px);text-align:center">本社を東京・丸の内へ!</h2>';
-    o+='<div class="evart">'+svgArt(HQ_ART(),'東京・丸の内の本社')+'</div>'+sitesMap(hqIdx());
-    o+=spk('専務',stages()[hqIdx()].line+'\n直近1年の売上高が'+fmt(trailingSales())+'万円。全部門がLv8・社員も満員・お客も育ちきったときの理論値('+fmt(theoMax())+'万円)に届きましたぞ。会社の格も1つ上がりました。');
-    return o+'<div><button class="btn primary" data-act="qok">丸の内へ ▶</button></div></div></div>';
+    o+='<div class="gold small" style="letter-spacing:6px;text-align:center">HEAD OFFICE → STATION FRONT</div><h2 id="q-title" class="gold" style="font-size:clamp(24px,6vw,34px);text-align:center">本社を駅前の一等地へ!</h2>';
+    o+='<div class="evart">'+svgArt(HQ_ART(),'駅前の一等地の本社')+'</div>'+sitesMap(hqIdx());
+    o+=spk('専務',stages()[hqIdx()].line+'\n直近1年の売上高が'+fmt(trailingSales())+'万円。目標の'+fmt(goalSales())+'万円に届きましたぞ。町の誰もが知る会社になりました。会社の格も1つ上がりました。');
+    return o+'<div><button class="btn primary" data-act="qok">駅前へ ▶</button></div></div></div>';
   }
   if(q.type==='invest'){
     var stI=stages()[q.st], nextI=stages()[q.st+1], colsI=['#005EAD','#C8161D','#2E8FD6','#1F7A47','#C77400'];
@@ -9307,7 +9725,7 @@ function renderQueue(q){
     invOk.forEach(function(x){var fi=investFinance(x.cost);
       o+='<button class="evc lvopt" data-act="invest" data-v="'+x.k+'"><span class="invwho">'+headPortrait(x.who)+esc(headTitle(x.who))+'の推し</span><b>'+esc(x.name)+'('+fmt(x.cost)+'万円)'+(fi.borrow?' <span class="sub small">うち'+fmt(fi.borrow)+'万円は借入</span>':'')+'</b><i>狙い:'+esc(x.aim)+'</i></button>';});
     o+='<button class="evc" data-act="invest" data-v="skip"><b>今回は見送る</b><i>狙い:現金を手元に残す。資金繰りに余裕ができる。推した役員たちの部署の士気 −5</i></button></div>';
-    o+='<p class="note" style="margin:0">買っても総資産は変わりません(現金が土地・設備・建物に変わるだけ)。'+(nextI?(nextI.hq?'次の「'+esc(nextI.name)+'」は、売上高が理論値('+fmt(theoMax())+'万円)に届いたら。':'次の「'+esc(nextI.name)+'」は総資産 '+fmt(nextI.need)+'万円から。'):'')+'総資産が減ると規模も下がります。</p>';
+    o+='<p class="note" style="margin:0">買っても総資産は変わりません(現金が土地・設備・建物に変わるだけ)。'+(nextI?(nextI.hq?'次の「'+esc(nextI.name)+'」は、売上高が目標('+fmt(goalSales())+'万円)に届いたら。':'次の「'+esc(nextI.name)+'」は総資産 '+fmt(nextI.need)+'万円から。'):'')+'総資産が減ると規模も下がります。</p>';
     return o+'</div></div></div>';
   }
   if(q.type==='stage'){
@@ -9319,7 +9737,7 @@ function renderQueue(q){
     o+='<div style="font-size:26px">Lv'+(q.st+1)+'「'+esc(st.name)+'」</div>';
     o+=exterior(q.st,q.st);
     o+='<div class="speaker" style="text-align:left">'+portrait()+'<p class="speech" style="margin:0">'+esc(st.line)+'</p></div>';
-    if(next)o+='<p class="note" style="margin:0">次は「'+esc(next.name)+'」。'+(next.hq?'売上高が理論値に届いたら。':'固定資産(買った値段の合計)が '+fmt(stFa(q.st+1))+'万円 になると大きくなります(決算のあとの株主総会で買う)。')+'</p>';
+    if(next)o+='<p class="note" style="margin:0">次は「'+esc(next.name)+'」。'+(next.hq?'売上高が目標('+fmt(goalSales())+'万円)に届いたら。':'固定資産(買った値段の合計)が '+fmt(stFa(q.st+1))+'万円 になると大きくなります(決算のあとの株主総会で買う)。規模が上がるのは、前に上がってから'+stageGap()+'か月たってからです。')+'</p>';
     o+='<div><button class="btn primary" data-act="qok">やったぞ ▶</button></div></div></div>';
   } else if(q.type==='paper'){   // 2026-12-04 業界ニュース(新聞)
     var a=q.a||{}, cp=cal(a.m!=null?a.m:s.m), says=String(a.say||'').match(/[^。]+。?/g)||[];
@@ -9369,6 +9787,7 @@ function finalRank(){
   var sc=s.succ||0; if(useSucc())avg+=sc>=70?5:(sc<40?-5:0);
   avg+=(s.prestige||0);   // 会社の格(配当の実績)★1つにつき+1点
   if(s.beatM!=null)avg+=5;   // 2026-11-29 大手を打ち負かした
+  if(s.gbl&&s.gbl.beatM!=null)avg+=5;   // 2026-12-12 海外大手を技術で抜いた
   if(s.topM!=null)avg+=5;   // 2026-12-02 業界トップ(業界シェア1位を1年守った)
   var r=avg>=80?['S','名経営者']:avg>=65?['A','敏腕社長']:avg>=50?['B','堅実な親方']:avg>=35?['C','町工場のおやじ']:['D','崖っぷち社長'];
   return {avg:avg,rank:r[0],title:r[1]};
@@ -9403,7 +9822,7 @@ function endScenes(rk){
   var nm=s.name, yr=s.years;
   function crowd(y,ks,o){return ks.map(function(k,i){return pc(k,14+i*22,y,o||{happy:true,up:i%2===0});}).join('');}
   var S={
-    S:[[HQ_ART()+endConf(16),'丸の内に本社を構える会社になった'],
+    S:[[HQ_ART()+endConf(16),'駅前の一等地に本社を構える会社になった'],
        [bgOffice()+R(66,4,28,10,'#C8161D')+tx(80,11.5,'祝 '+yr+'周年',5.5,'#ffffff')+crowd(36,['senmu','young','pres','clerk','old','worker','visitor'])+endConf(30),'全社員そろって、記念の祝賀会'],
        [bgSky()+bgGrass()+tx(80,11,'わっしょい!',8,'#C8161D')+pc('visitor',12,44,{happy:true,up:true})+pc('young',139,44,{happy:true,up:true,flip:true})
         +'<g transform="translate(80 66) scale(1.45) translate(-80 -66)"><g class="toss"><g transform="rotate(-90 80 34)">'+pc('pres',75.5,23,{happy:true,up2:true,noSh:true})+'</g>'+R(64,26,4,.6,'#ffffff')+R(62,30,5,.6,'#ffffff')+R(93,26,4,.6,'#ffffff')+R(94,30,5,.6,'#ffffff')+'</g>'
@@ -10159,6 +10578,13 @@ I18N=I18N.concat([
 ["{0}日","Day {0}","{0}日","{0}일","วันที่ {0}"],
 ["{0}年","{0} yrs","{0}年","{0}년","{0} ปี"],
 ["{0}人","{0}","{0}人","{0}명","{0} คน"],
+["作業中","Working","工作中","작업 중","กำลังทำงาน"],
+["みんな張り切っている","Everyone is fired up","大家干劲十足","모두 의욕이 넘친다","ทุกคนกระตือรือร้น"],
+["トラブルを片づけた!","Trouble solved!","问题解决了!","문제를 해결했다!","แก้ปัญหาได้แล้ว!"],
+["悩み中(炎が上がっている)","Worried (a fire is burning)","烦恼中(火烧起来了)","고민 중(불이 났다)","กังวล (ไฟกำลังลุก)"],
+["悩み中(トラブルをかかえている)","Worried (dealing with trouble)","烦恼中(遇到麻烦)","고민 중(문제를 안고 있다)","กังวล (มีปัญหาค้างอยู่)"],
+["悩み中(部門長が不調)","Worried (the head is in a slump)","烦恼中(负责人状态不佳)","고민 중(부문장이 부진)","กังวล (หัวหน้าฝ่ายไม่อยู่ในฟอร์ม)"],
+["悩み中(士気が低い)","Worried (low morale)","烦恼中(士气低)","고민 중(사기가 낮다)","กังวล (ขวัญกำลังใจต่ำ)"],
 ["{0}件","{0}","{0}件","{0}건","{0} รายการ"],
 ["{0}社","{0} cos.","{0}家","{0}개사","{0} บริษัท"],
 ["{0}点","{0} pts","{0}分","{0}점","{0} คะแนน"],
@@ -10421,6 +10847,11 @@ I18N=I18N.concat([
 ["その他の経費","Other expenses","其他费用","기타 경비","ค่าใช้จ่ายอื่น"],
 ["経費","Expenses","经费","경비","ค่าใช้จ่าย"],
 ["経費の","Expenses: ","经费:","경비: ","ค่าใช้จ่าย: "],
+["今年の経営の姿勢:{N0}","This year's stance: {N0}","今年的经营方针:{N0}","올해의 경영 자세: {N0}","ท่าทีการบริหารปีนี้: {N0}"],
+["会社のようす","Company status","公司概况","회사 현황","สถานะบริษัท"],
+["シェア","Share","份额","점유율","ส่วนแบ่ง"],
+["姿勢","Stance","方针","자세","ท่าที"],
+["業界{0}位","Industry #{0}","行业第{0}名","업계 {0}위","อันดับ {0} ในอุตสาหกรรม"],
 ["役員会の記録(今年度・新しいものが上)","Board meeting log (this fiscal year, newest first)","董事会记录(本年度・最新在上)","이사회 기록(올해・최신순)","บันทึกการประชุมกรรมการ (ปีนี้ ล่าสุดอยู่บน)"],
 ["押すと詳しい報告(ほかの部門の声は、マップの札を押すと聞けます)","Tap for the full report (tap a label on the map to hear other departments)","点击查看详细报告(其他部门的声音,点击地图上的标签)","누르면 자세한 보고(다른 부문의 목소리는 지도의 표시를 누르면 들을 수 있습니다)","แตะเพื่อดูรายงานเต็ม (แตะป้ายบนแผนที่เพื่อฟังแผนกอื่น)"],
 ["見直し前","not reviewed","尚未审查","검토 전","ยังไม่ทบทวน"],
@@ -10751,7 +11182,7 @@ I18N=I18N.concat([
 ["海外工場","Overseas factory","海外工厂","해외 공장","โรงงานต่างประเทศ"],
 ["海外に第2工場","2nd overseas factory","海外第2工厂","해외 제2공장","โรงงานต่างประเทศแห่งที่ 2"],
 ["グループ本社","Group headquarters","集团总部","그룹 본사","สำนักงานใหญ่กลุ่ม"],
-["東京・丸の内に本社","HQ in Marunouchi, Tokyo","总部设在东京丸之内","도쿄 마루노우치에 본사","สำนักงานใหญ่ที่มารุโนะอุจิ โตเกียว"],
+["駅前の一等地に本社","HQ at a prime site by the station","总部设在车站前的黄金地段","역 앞의 노른자 땅에 본사","สำนักงานใหญ่บนทำเลทองหน้าสถานี"],
 ["プレハブ事務所","Prefab office","简易板房办公室","조립식 사무소","สำนักงานสำเร็จรูป"],
 ["営業所","Sales office","营业所","영업소","สำนักงานขาย"],
 ["営業所を増築","Expanded sales office","扩建营业所","영업소 증축","ต่อเติมสำนักงานขาย"],
@@ -10859,6 +11290,87 @@ I18N=I18N.concat([
 ]);
 // ===== 辞書 第1段階ここまで =====
 I18N=I18N.concat([["{M0}/月","{M0}/mo","{M0}/月","{M0}/월","{M0}/เดือน"]]);   // 経理の札「経費−○万円/月」
+// 2026-12-12 駅前の一等地(ゴール)・国内大手の嫌がらせ・海外大手
+I18N=I18N.concat([["うち、第2工場・買った会社・新しい工場で働く人 {0}人(生産の社員として労務費に入る)","Of these, {0} work at the second plant, acquired companies or new factories (counted as production staff; their pay is labor cost)","其中,在第二工厂、收购的公司、新工厂工作的有{0}人(作为生产员工计入劳务费)","그중 제2공장・인수한 회사・새 공장에서 일하는 사람 {0}명(생산 직원으로 노무비에 들어간다)","ในจำนวนนี้ {0} คนทำงานที่โรงงานแห่งที่ 2 บริษัทที่ซื้อมา หรือโรงงานใหม่ (นับเป็นพนักงานฝ่ายผลิต ค่าจ้างเป็นค่าแรง)"],
+["創業期","Startup stage","创业期","창업기","ระยะเริ่มต้น"],
+["成長期","Growth stage","成长期","성장기","ระยะเติบโต"],
+["拡大期","Expansion stage","扩张期","확장기","ระยะขยายตัว"],
+["小規模企業","Small enterprise","小规模企业","소규모기업","วิสาหกิจขนาดย่อม"],
+["中小企業","SME","中小企业","중소기업","วิสาหกิจขนาดกลางและขนาดย่อม"],
+["従業員{0}人","{0} employees","员工{0}人","종업원 {0}명","พนักงาน {0} คน"],
+["中小企業基本法(製造業):従業員{0}人以下は小規模企業、{1}人以下(または資本金{2}億円以下)は中小企業。いまの従業員{3}人(社長をのぞく社員{4}人・パート{5}人)","SME Basic Act (manufacturing): {0} or fewer employees = small enterprise; {1} or fewer (or capital of ¥{2}00M or less) = SME. Now {3} employees ({4} staff excluding the president, {5} part-timers)","中小企业基本法(制造业):员工{0}人以下为小规模企业,{1}人以下(或资本金{2}亿日元以下)为中小企业。现有员工{3}人(社长以外的正式员工{4}人・兼职{5}人)","중소기업기본법(제조업): 종업원 {0}명 이하는 소규모기업, {1}명 이하(또는 자본금 {2}억 엔 이하)는 중소기업. 현재 종업원 {3}명(사장을 제외한 정규직 {4}명・파트 {5}명)","กฎหมายพื้นฐานวิสาหกิจขนาดกลางและขนาดย่อม (การผลิต): พนักงานไม่เกิน {0} คน = วิสาหกิจขนาดย่อม ไม่เกิน {1} คน (หรือทุนไม่เกิน {2}00 ล้านเยน) = SME ตอนนี้พนักงาน {3} คน (พนักงานประจำไม่รวมประธาน {4} คน・พาร์ตไทม์ {5} คน)"],
+["海外に販売拠点","Overseas sales base","海外销售据点","해외 판매 거점","ฐานขายในต่างประเทศ"],
+["グループ化(子会社)","Group with subsidiaries","集团化(子公司)","그룹화(자회사)","จัดกลุ่มบริษัท (บริษัทลูก)"],
+["販売拠点","Sales base","销售据点","판매 거점","ฐานขาย"],
+["海外に販売の拠点もできましたぞ。現地のお客に、じかに売り込めますな","Now we have a sales base overseas too. We can sell directly to customers there.","海外也有销售据点了。可以直接向当地客户推销了。","해외에도 판매 거점이 생겼습니다. 현지 고객에게 직접 팔 수 있겠군요.","เรามีฐานขายในต่างประเทศแล้ว ขายตรงให้ลูกค้าที่นั่นได้เลย"],
+["買った会社や海外の拠点を、子会社としてまとめましたな。社長、ここまで来ましたな。数字は正直ですぞ","We've brought the companies we bought and our overseas bases together as subsidiaries. President, look how far we've come. Numbers don't lie.","把收购的公司和海外据点整合为子公司了。社长,我们走到这一步了。数字是诚实的。","인수한 회사와 해외 거점을 자회사로 묶었군요. 사장님, 여기까지 왔습니다. 숫자는 정직합니다.","เราได้รวมบริษัทที่ซื้อมาและฐานในต่างประเทศเป็นบริษัทลูกแล้ว ท่านประธาน มาไกลถึงขนาดนี้แล้ว ตัวเลขไม่โกหก"],
+["成長期に入り、{0}年目を過ぎると、業界シェア{1}位を目指す後半戦が始まります。","Once you're in the growth stage and past year {0}, the second half begins: the race for No. {1} in industry share.","进入成长期并过了第{0}年后,就开始争夺行业份额第{1}的后半场。","성장기에 들어서고 {0}년째가 지나면 업계 점유율 {1}위를 노리는 후반전이 시작됩니다.","เมื่อเข้าสู่ระยะเติบโตและผ่านปีที่ {0} ครึ่งหลังจะเริ่มขึ้น: การแข่งชิงอันดับ {1} ในส่วนแบ่งอุตสาหกรรม"],
+["その設備で働いていた社員{0}人は、会社を離れた(労務費が減る)","The {0} employees who worked with that equipment left the company (labor cost goes down)","在该设备工作的{0}名员工离开了公司(劳务费减少)","그 설비에서 일하던 직원 {0}명은 회사를 떠났다(노무비가 줄어든다)","พนักงาน {0} คนที่ทำงานกับอุปกรณ์นั้นออกจากบริษัท (ค่าแรงลดลง)"],
+["固定資産は「{N0}」の基準に届いた。会社の規模が上がるのは、あと{0}か月たってから(急な拡大には人も仕組みも追いつかない)","Fixed assets reached the level for “{N0}”. The company scale goes up in {0} more months (people and systems can't keep up with sudden expansion)","固定资产已达到“{N0}”的标准。公司规模要再过{0}个月才会提升(急速扩张,人和机制都跟不上)","고정자산이 「{N0}」 기준에 도달했다. 회사 규모가 오르는 것은 {0}개월 뒤(급한 확장에는 사람도 체계도 따라가지 못한다)","สินทรัพย์ถาวรถึงเกณฑ์ของ “{N0}” แล้ว ขนาดบริษัทจะเพิ่มขึ้นในอีก {0} เดือน (การขยายอย่างรวดเร็ว คนและระบบตามไม่ทัน)"],
+["ただし、規模が上がるのは、あと{0}か月たってからですな。","However, the company scale only goes up after {0} more months.","不过,公司规模要再过{0}个月才会提升。","다만 규모가 오르는 것은 {0}개월 뒤입니다.","แต่ขนาดบริษัทจะเพิ่มขึ้นได้อีก {0} เดือนข้างหน้า"],
+["規模が上がるのは、前に上がってから{0}か月たってからです。","The scale can rise again only {0} months after the last rise.","规模在上次提升{0}个月后才能再次提升。","규모는 지난번에 오른 뒤 {0}개월이 지나야 오릅니다.","ขนาดจะเพิ่มได้อีกครั้งหลังจากครั้งก่อน {0} เดือน"],
+["本社を駅前の一等地へ!","Moving HQ to a prime site by the station!","总部迁往车站前的黄金地段!","본사를 역 앞의 노른자 땅으로!","ย้ายสำนักงานใหญ่ไปทำเลทองหน้าสถานี!"],
+["駅前へ ▶","To the Station Front ▶","前往站前 ▶","역 앞으로 ▶","ไปหน้าสถานี ▶"],
+["駅前本社","Station Front HQ","站前总部","역 앞 본사","สำนักงานใหญ่หน้าสถานี"],
+["駅前本社(創業の町)","Station Front HQ (founding town)","站前总部(创业之城)","역 앞 본사(창업한 동네)","สำนักงานใหญ่หน้าสถานี (เมืองที่ก่อตั้ง)"],
+["駅前の一等地の本社","Head office at a prime site by the station","车站前黄金地段的总部","역 앞의 노른자 땅에 선 본사","สำนักงานใหญ่บนทำเลทองหน้าสถานี"],
+["{N0}を構える会社になった","Became a company with its {N0}","成为了{N0}的公司","{N0}을 둔 회사가 되었다","กลายเป็นบริษัทที่มี{N0}"],
+["直近{0}年の売上高 {M0} / 目標 {M1}","Sales, last {0} year: {M0} / target {M1}","最近{0}年销售额 {M0} / 目标 {M1}","최근 {0}년 매출액 {M0} / 목표 {M1}","ยอดขาย {0} ปีล่าสุด {M0} / เป้าหมาย {M1}"],
+["社長…{N0}を構える日が来るとは。{N1}から、ここまで来ましたな\n直近{0}年の売上高が{M0}。目標の{M1}に届きましたぞ。町の誰もが知る会社になりました。会社の格も{1}つ上がりました。","President… to think the day would come when we'd have our {N0}. From a {N1} to this.\nSales over the last {0} year reached {M0} — we hit the {M1} target. Everyone in town knows our name now. Company prestige went up by {1}.","社长……没想到会有{N0}的这一天。从{N1}一路走到这里了。\n最近{0}年的销售额达到{M0},达成了{M1}的目标。我们成了全城皆知的公司。公司的格也提升了{1}级。","사장님… {N0}을 두는 날이 오다니요. {N1}에서 여기까지 왔군요.\n최근 {0}년 매출액이 {M0}. 목표 {M1}에 도달했습니다. 동네 누구나 아는 회사가 되었습니다. 회사의 격도 {1}단계 올랐습니다.","ท่านประธาน… ไม่คิดเลยว่าจะมีวันที่เรามี{N0} จาก{N1}มาถึงจุดนี้แล้ว\nยอดขาย {0} ปีล่าสุดถึง {M0} บรรลุเป้าหมาย {M1} แล้ว คนทั้งเมืองรู้จักบริษัทเรา ระดับบริษัทเพิ่มขึ้น {1} ขั้น"],
+["社長…{N0}を構える日が来るとは。{N1}から、ここまで来ましたな","President… to think the day would come when we'd have our {N0}. From a {N1} to this.","社长……没想到会有{N0}的这一天。从{N1}一路走到这里了。","사장님… {N0}을 두는 날이 오다니요. {N1}에서 여기까지 왔군요.","ท่านประธาน… ไม่คิดเลยว่าจะมีวันที่เรามี{N0} จาก{N1}มาถึงจุดนี้แล้ว"],
+["直近{0}年の売上高が{M0}。目標の{M1}に届きましたぞ。町の誰もが知る会社になりました。会社の格も{1}つ上がりました。","Sales over the last {0} year reached {M0} — we hit the {M1} target. Everyone in town knows our name now. Company prestige went up by {1}.","最近{0}年的销售额达到{M0},达成了{M1}的目标。我们成了全城皆知的公司。公司的格也提升了{1}级。","최근 {0}년 매출액이 {M0}. 목표 {M1}에 도달했습니다. 동네 누구나 아는 회사가 되었습니다. 회사의 격도 {1}단계 올랐습니다.","ยอดขาย {0} ปีล่าสุดถึง {M0} บรรลุเป้าหมาย {M1} แล้ว คนทั้งเมืองรู้จักบริษัทเรา ระดับบริษัทเพิ่มขึ้น {1} ขั้น"],
+["大手が取引先に圧力","A major leans on our customers","大企业向客户施压","대기업이 거래처에 압력","บริษัทใหญ่กดดันลูกค้าของเรา"],
+["社長、大手の{N0}が、うちの大口のお得意先に「あそことの取引を続けるなら、うちの部品は回さない」と圧力をかけているそうですぞ。お客も板ばさみで困っております。取引先に取引をやめさせるのは、独占禁止法の「不公正な取引方法」にあたるおそれがありますな。","President, the major {N0} is pressuring our big customers: “Keep buying from them and we stop supplying you parts.” The customers are caught in the middle. Forcing customers to stop dealing with a rival may count as an “unfair trade practice” under the Antimonopoly Act.","社长,大企业{N0}正在向我们的大客户施压:“如果继续和那家公司交易,我们就不供应零件。”客户也夹在中间很为难。逼迫客户停止交易,可能构成反垄断法上的“不公平交易方法”。","사장님, 대기업 {N0}이 우리 큰 단골 거래처에 「그 회사와 계속 거래하면 우리 부품은 안 넘긴다」고 압력을 넣고 있답니다. 거래처도 사이에 끼어 곤란해하고 있습니다. 거래처에 거래를 끊게 하는 것은 독점금지법의 「불공정한 거래 방법」에 해당할 우려가 있지요.","ท่านประธาน บริษัทใหญ่ {N0} กำลังกดดันลูกค้ารายใหญ่ของเราว่า “ถ้ายังซื้อจากบริษัทนั้น เราจะไม่ส่งชิ้นส่วนให้” ลูกค้าก็ลำบากเพราะติดอยู่ตรงกลาง การบังคับให้ลูกค้าเลิกค้าขายกับคู่แข่งอาจเข้าข่าย “วิธีการค้าที่ไม่เป็นธรรม” ตามกฎหมายป้องกันการผูกขาด"],
+["値引きでお客をつなぎとめる","Keep customers with a discount","用降价留住客户","할인으로 거래처를 붙잡는다","ลดราคาเพื่อรักษาลูกค้า"],
+["{0}か月、販売単価が{1}%下がる。お客は守れるはず","Unit price −{1}% for {0} months. Customers should stay","{0}个月内销售单价下降{1}%。应能守住客户","{0}개월간 판매 단가 {1}% 하락. 거래처는 지킬 수 있을 것","ราคาขายต่อหน่วยลดลง {1}% เป็นเวลา {0} เดือน น่าจะรักษาลูกค้าไว้ได้"],
+["公正取引委員会に相談する","Consult the Fair Trade Commission","向公正交易委员会咨询","공정거래위원회에 상담한다","ปรึกษาคณะกรรมการการค้าที่เป็นธรรม"],
+["弁護士費用{M0}(販管費)。うまくいけば圧力が止まり、お客が戻る","Legal fees {M0} (SG&A). If it works, the pressure stops and customers return","律师费{M0}(销售管理费)。顺利的话压力停止,客户回来","변호사 비용 {M0}(판관비). 잘되면 압력이 멈추고 거래처가 돌아온다","ค่าทนาย {M0} (ค่าใช้จ่ายในการขายและบริหาร) ถ้าสำเร็จ แรงกดดันจะหยุดและลูกค้ากลับมา"],
+["公正取引委員会が調べに入り、{N0}は圧力をやめた。お客も安心して戻ってきた","The Fair Trade Commission investigated and {N0} stopped the pressure. Customers came back, relieved","公正交易委员会介入调查,{N0}停止了施压。客户也放心地回来了","공정거래위원회가 조사에 들어가자 {N0}은 압력을 멈췄다. 거래처도 안심하고 돌아왔다","คณะกรรมการการค้าที่เป็นธรรมเข้าตรวจสอบ {N0} จึงหยุดกดดัน ลูกค้าก็กลับมาอย่างสบายใจ"],
+["証拠が足りず、お客の一部が{N0}に流れた","Not enough evidence — some customers went over to {N0}","证据不足,部分客户流向了{N0}","증거가 부족해 거래처 일부가 {N0}으로 넘어갔다","หลักฐานไม่พอ ลูกค้าบางส่วนย้ายไป {N0}"],
+["何もしないで様子を見る","Do nothing and wait","什么都不做,观望","아무것도 하지 않고 지켜본다","ไม่ทำอะไร รอดูสถานการณ์"],
+["費用ゼロ。お客が{N0}に流れるかもしれない","No cost. Customers may go over to {N0}","零费用。客户可能流向{N0}","비용 없음. 거래처가 {N0}으로 넘어갈지도 모른다","ไม่มีค่าใช้จ่าย ลูกค้าอาจย้ายไป {N0}"],
+["お客は「長年の付き合いだから」と残ってくれた","The customers stayed: “We've worked together for years.”","客户说“毕竟是多年的交情”,留了下来","거래처는 「오랜 인연이니까」라며 남아 주었다","ลูกค้าอยู่ต่อ “เพราะคบกันมาหลายปี”"],
+["板ばさみのお客が、取引の一部を{N0}に移した","Caught in the middle, customers moved part of their business to {N0}","夹在中间的客户把部分交易转给了{N0}","사이에 낀 거래처가 거래 일부를 {N0}으로 옮겼다","ลูกค้าที่ติดอยู่ตรงกลางย้ายการค้าบางส่วนไป {N0}"],
+["別の部品の仕入れ先を紹介して、お客の不安を取り除く","Introduce other parts suppliers and ease the customers' worries","介绍其他零件供应商,消除客户的担忧","다른 부품 구입처를 소개해 거래처의 불안을 없앤다","แนะนำผู้ขายชิ้นส่วนรายอื่น ให้ลูกค้าหายกังวล"],
+["営業力の見せどころ。紹介の手間{M0}(販管費)。お客を守り、むしろ増やせる","A chance for your sales power to shine. Cost {M0} (SG&A). Keep customers — and even gain more","展现营销力的时候。介绍费用{M0}(销售管理费)。守住客户,甚至还能增加","영업력을 보여 줄 때. 소개 비용 {M0}(판관비). 거래처를 지키고 오히려 늘릴 수 있다","โอกาสแสดงพลังการขาย ค่าใช้จ่าย {M0} (ค่าใช้จ่ายในการขายและบริหาร) รักษาลูกค้าไว้และอาจเพิ่มด้วย"],
+["大手が仕入先に圧力","A major leans on our suppliers","大企业向供应商施压","대기업이 구입처에 압력","บริษัทใหญ่กดดันผู้ขายวัตถุดิบของเรา"],
+["社長、大手の{N0}が、うちの材料の仕入先に「あの会社に売るなら、うちとの取引は考え直す」と言っているそうですぞ。仕入先からは、値上げか、納める量を減らすかと言われております。","President, the major {N0} is telling our material suppliers, “If you sell to them, we'll rethink our business with you.” The suppliers say they must either raise prices or cut how much they deliver.","社长,大企业{N0}对我们的材料供应商说:“如果卖给那家公司,我们就重新考虑和你们的交易。”供应商提出要么涨价,要么减少供货量。","사장님, 대기업 {N0}이 우리 재료 구입처에 「그 회사에 팔면 우리와의 거래는 다시 생각하겠다」고 했답니다. 구입처에서는 값을 올리든지, 납품량을 줄이든지 하자고 합니다.","ท่านประธาน บริษัทใหญ่ {N0} บอกผู้ขายวัตถุดิบของเราว่า “ถ้าขายให้บริษัทนั้น เราจะพิจารณาการค้ากับคุณใหม่” ผู้ขายจึงบอกว่าต้องขึ้นราคาหรือลดปริมาณที่ส่งให้"],
+["値上げをのむ","Accept the price increase","接受涨价","가격 인상을 받아들인다","ยอมรับการขึ้นราคา"],
+["{0}か月、材料費が{1}%上がる。材料は確実に入る","Material costs +{1}% for {0} months. Supply is secure","{0}个月内材料费上涨{1}%。材料能确保到货","{0}개월간 재료비 {1}% 상승. 재료는 확실히 들어온다","ค่าวัตถุดิบเพิ่มขึ้น {1}% เป็นเวลา {0} เดือน ได้วัตถุดิบแน่นอน"],
+["新しい仕入先を探す","Look for new suppliers","寻找新的供应商","새 구입처를 찾는다","หาผู้ขายรายใหม่"],
+["探す手間{M0}(販管費)。切り替えに手間取ると、作れる量が減る","Search cost {M0} (SG&A). If switching goes slowly, capacity drops","寻找费用{M0}(销售管理费)。切换不顺的话,产能会下降","찾는 비용 {M0}(판관비). 전환에 애를 먹으면 생산 가능량이 준다","ค่าค้นหา {M0} (ค่าใช้จ่ายในการขายและบริหาร) ถ้าเปลี่ยนช้า กำลังผลิตจะลดลง"],
+["条件の良い仕入先が見つかり、すんなり切り替えられた","Found a supplier with good terms and switched smoothly","找到了条件好的供应商,顺利完成了切换","조건 좋은 구입처를 찾아 순조롭게 바꿨다","เจอผู้ขายที่เงื่อนไขดีและเปลี่ยนได้อย่างราบรื่น"],
+["切り替えに手間取り、{0}か月ほど作れる量が{1}%減った","Switching took time — capacity fell {1}% for about {0} months","切换不顺,约{0}个月产能下降了{1}%","전환에 애를 먹어 {0}개월쯤 생산 가능량이 {1}% 줄었다","การเปลี่ยนใช้เวลานาน กำลังผลิตลดลง {1}% ราว {0} เดือน"],
+["納める量が減るのを受け入れる","Accept smaller deliveries","接受供货量减少","납품량 감소를 받아들인다","ยอมรับการส่งของที่ลดลง"],
+["費用ゼロ。{0}か月、作れる量が{1}%減る","No cost. Capacity −{1}% for {0} months","零费用。{0}个月内产能下降{1}%","비용 없음. {0}개월간 생산 가능량 {1}% 감소","ไม่มีค่าใช้จ่าย กำลังผลิตลดลง {1}% เป็นเวลา {0} เดือน"],
+["仕入先と一緒に改善を進め、なくてはならない取引先になる","Run improvements together with the supplier and become a partner they can't do without","与供应商一起推进改善,成为不可或缺的客户","구입처와 함께 개선을 진행해 없어서는 안 될 거래처가 된다","ร่วมปรับปรุงกับผู้ขาย จนเป็นคู่ค้าที่ขาดไม่ได้"],
+["生産力の見せどころ。改善の費用{M0}(製造経費)。値上げも量の削減もなし","A chance for your production power to shine. Improvement cost {M0} (manufacturing overhead). No price rise and no supply cut","展现生产力的时候。改善费用{M0}(制造费用)。既不涨价也不减量","생산력을 보여 줄 때. 개선 비용 {M0}(제조경비). 가격 인상도 납품량 감소도 없음","โอกาสแสดงพลังการผลิต ค่าปรับปรุง {M0} (ค่าโสหุ้ยการผลิต) ไม่ขึ้นราคาและไม่ลดปริมาณ"],
+["売上が伸びて、大手の「{N0}」に目をつけられた。嫌がらせが始まった","Our growing sales caught the eye of the major “{N0}”. The harassment has begun","销售额增长,被大企业“{N0}”盯上了。骚扰开始了","매출이 늘어 대기업 「{N0}」의 눈에 띄었다. 괴롭힘이 시작되었다","ยอดขายที่เพิ่มขึ้นทำให้บริษัทใหญ่ “{N0}” จับตามอง การกลั่นแกล้งเริ่มขึ้นแล้ว"],
+["海外大手","Global major","海外大企业","해외 대기업","บริษัทใหญ่ต่างชาติ"],
+["(海外大手)","(global major)","(海外大企业)","(해외 대기업)","(บริษัทใหญ่ต่างชาติ)"],
+["海外大手が日本に本格進出","A global major enters Japan in force","海外大企业正式进军日本","해외 대기업이 일본에 본격 진출","บริษัทใหญ่ต่างชาติบุกญี่ปุ่นเต็มตัว"],
+["技術で挑む! ▶","Take them on with technology! ▶","用技术挑战! ▶","기술로 도전한다! ▶","สู้ด้วยเทคโนโลยี! ▶"],
+["海外大手を技術で抜いた!","We overtook the global major with technology!","用技术超越了海外大企业!","기술로 해외 대기업을 제쳤다!","แซงบริษัทใหญ่ต่างชาติด้วยเทคโนโลยี!"],
+["海外大手との戦い方","How to fight the global major","与海外大企业的战法","해외 대기업과 싸우는 법","วิธีสู้กับบริษัทใหญ่ต่างชาติ"],
+["技術力で負けている間は、海外大手のシェアに近づくほど注文が伸びにくくなります(海外大手の壁)。営業や会社の買収だけでは抜けません","While your technology is behind, orders grow more slowly the closer your share gets to the global major's (the global major's wall). Sales power and acquisitions alone won't get you past it","在技术力落后期间,份额越接近海外大企业,订单越难增长(海外大企业之墙)。仅靠营销和收购无法超越","기술력에서 지는 동안은 해외 대기업의 점유율에 가까워질수록 주문이 늘기 어려워집니다(해외 대기업의 벽). 영업이나 회사 인수만으로는 제칠 수 없습니다","ระหว่างที่เทคโนโลยียังตามหลัง ยิ่งส่วนแบ่งใกล้บริษัทใหญ่ต่างชาติ คำสั่งซื้อยิ่งโตยาก (กำแพงของบริษัทใหญ่ต่างชาติ) แค่การขายหรือการซื้อกิจการแซงไม่ได้"],
+["技術力で並ぶと壁が消え、海外大手のシェアも下がります","Once your technology catches up, the wall disappears and the global major's share drops too","技术力追平后,墙会消失,海外大企业的份额也会下降","기술력이 같아지면 벽이 사라지고 해외 대기업의 점유율도 내려갑니다","เมื่อเทคโนโลยีตามทัน กำแพงจะหายไป และส่วนแบ่งของบริษัทใหญ่ต่างชาติก็ลดลง"],
+["市場シェアで{0}年間上回り続ければ、海外大手を抜いたことになります(会社の格 +{1}・最終評価 +{2}点)","Stay ahead in market share for {0} year and you've overtaken the global major (prestige +{1}, final score +{2})","在市场份额上持续领先{0}年,就算超越了海外大企业(公司的格 +{1}・最终评价 +{2}分)","시장 점유율에서 {0}년간 계속 앞서면 해외 대기업을 제친 것이 됩니다(회사의 격 +{1}・최종 평가 +{2}점)","ถ้านำในส่วนแบ่งตลาดต่อเนื่อง {0} ปี ถือว่าแซงบริษัทใหญ่ต่างชาติ (ระดับบริษัท +{1}・คะแนนสุดท้าย +{2})"],
+["技術力は、開発力のLv+開発の件数({0}件ごとに+{1}、最大+{2})+特許({3}つ+{4}、最大+{5})","Technology = development Lv + number of developments (+{1} per {0}, up to +{2}) + patents (+{4} each for {3}, up to +{5})","技术力=开发力的Lv+开发件数(每{0}件+{1},最多+{2})+专利(每{3}项+{4},最多+{5})","기술력 = 개발력 Lv + 개발 건수({0}건마다 +{1}, 최대 +{2}) + 특허({3}개당 +{4}, 최대 +{5})","เทคโนโลยี = Lv พลังการพัฒนา + จำนวนการพัฒนา (+{1} ทุก {0} ครั้ง สูงสุด +{2}) + สิทธิบัตร ({3} ฉบับ +{4} สูงสุด +{5})"],
+["当社の技術力 {0}","Our technology {0}","本公司技术力 {0}","당사 기술력 {0}","เทคโนโลยีของเรา {0}"],
+["(開発力Lv{0}+開発の件数{1}+特許{2})","(development Lv{0} + developments {1} + patents {2})","(开发力Lv{0}+开发件数{1}+专利{2})","(개발력 Lv{0} + 개발 건수 {1} + 특허 {2})","(Lv พลังการพัฒนา {0} + จำนวนการพัฒนา {1} + สิทธิบัตร {2})"],
+["海外大手 {0}","Global major {0}","海外大企业 {0}","해외 대기업 {0}","บริษัทใหญ่ต่างชาติ {0}"],
+["海外大手の壁がなくなった","The global major's wall is gone","海外大企业之墙消失了","해외 대기업의 벽이 사라졌다","กำแพงของบริษัทใหญ่ต่างชาติหายไปแล้ว"],
+["社長…信じられませんな!世界の大手「{N0}」を、市場シェアで{0}年間上回り続けましたぞ。決め手は技術。{N1}の{N2}が、世界と肩を並べたのです。","President… unbelievable! We stayed ahead of the global major “{N0}” in market share for {0} full year. Technology made the difference. The {N2} that began in a {N1} now stands shoulder to shoulder with the world.","社长……真不敢相信!我们在市场份额上持续{0}年领先世界大企业“{N0}”。决定性的是技术。从{N1}起步的{N2},已经与世界比肩了。","사장님… 믿을 수가 없군요! 세계적인 대기업 「{N0}」을 시장 점유율에서 {0}년간 계속 앞섰습니다. 결정타는 기술. {N1}의 {N2}이 세계와 어깨를 나란히 한 것입니다.","ท่านประธาน… ไม่น่าเชื่อ! เรานำบริษัทใหญ่ระดับโลก “{N0}” ในส่วนแบ่งตลาดต่อเนื่อง {0} ปี ตัวตัดสินคือเทคโนโลยี {N2}ที่เริ่มจาก{N1} ได้ยืนเคียงบ่าเคียงไหล่กับโลกแล้ว"],
+["社長、国内の大手を打ち負かした矢先ですが…世界には上がおりました。海外大手の「{N0}」が、日本に本格的に乗り込んでまいりましたぞ。資金も技術も桁違い。営業の力や会社の買収だけでは、シェアを奪いきれませんな。勝ち目は「技術」。開発力を上げ、新製品を出し、特許を取って、技術力で並べば道が開けますぞ。","President, we just beat the domestic major… but the world has bigger players. The global major “{N0}” has entered Japan in force. Their money and technology are on another level. Sales power and acquisitions alone won't take their share. Our chance is technology: raise development, launch new products, win patents — once our technology catches up, the way opens.","社长,刚打败国内大企业……可世界上还有更强的。海外大企业“{N0}”正式进军日本了。资金和技术都不在一个量级。光靠营销和收购夺不走份额。胜算在于“技术”。提高开发力、推出新产品、取得专利,技术力追平就能打开局面。","사장님, 국내 대기업을 이긴 참인데… 세계에는 더 위가 있었습니다. 해외 대기업 「{N0}」이 일본에 본격적으로 들어왔습니다. 자금도 기술도 차원이 다릅니다. 영업력이나 회사 인수만으로는 점유율을 다 빼앗을 수 없지요. 승산은 「기술」. 개발력을 올리고, 신제품을 내고, 특허를 따서 기술력이 같아지면 길이 열립니다.","ท่านประธาน เราเพิ่งชนะบริษัทใหญ่ในประเทศ… แต่โลกยังมีผู้เล่นที่ใหญ่กว่า บริษัทใหญ่ต่างชาติ “{N0}” บุกญี่ปุ่นเต็มตัวแล้ว ทั้งเงินทุนและเทคโนโลยีต่างกันลิบลับ แค่การขายหรือการซื้อกิจการแย่งส่วนแบ่งไม่ได้ โอกาสของเราคือ “เทคโนโลยี” ยกระดับการพัฒนา ออกสินค้าใหม่ จดสิทธิบัตร เมื่อเทคโนโลยีตามทัน ทางจะเปิด"],
+["社長、わが社の売上の伸びが、世界の大手の目にとまったようですな。海外大手の「{N0}」が、日本に本格的に乗り込んでまいりましたぞ。資金も技術も桁違い。営業の力や会社の買収だけでは、シェアを奪いきれませんな。勝ち目は「技術」。開発力を上げ、新製品を出し、特許を取って、技術力で並べば道が開けますぞ。","President, our growing sales seem to have caught the eye of a global major. “{N0}” has entered Japan in force. Their money and technology are on another level. Sales power and acquisitions alone won't take their share. Our chance is technology: raise development, launch new products, win patents — once our technology catches up, the way opens.","社长,我们销售额的增长似乎引起了世界大企业的注意。海外大企业“{N0}”正式进军日本了。资金和技术都不在一个量级。光靠营销和收购夺不走份额。胜算在于“技术”。提高开发力、推出新产品、取得专利,技术力追平就能打开局面。","사장님, 우리 회사 매출이 늘어난 것이 세계적인 대기업의 눈에 띈 모양입니다. 해외 대기업 「{N0}」이 일본에 본격적으로 들어왔습니다. 자금도 기술도 차원이 다릅니다. 영업력이나 회사 인수만으로는 점유율을 다 빼앗을 수 없지요. 승산은 「기술」. 개발력을 올리고, 신제품을 내고, 특허를 따서 기술력이 같아지면 길이 열립니다.","ท่านประธาน ดูเหมือนยอดขายที่เพิ่มขึ้นของเราจะเข้าตาบริษัทใหญ่ระดับโลก “{N0}” บุกญี่ปุ่นเต็มตัวแล้ว ทั้งเงินทุนและเทคโนโลยีต่างกันลิบลับ แค่การขายหรือการซื้อกิจการแย่งส่วนแบ่งไม่ได้ โอกาสของเราคือ “เทคโนโลยี” ยกระดับการพัฒนา ออกสินค้าใหม่ จดสิทธิบัตร เมื่อเทคโนโลยีตามทัน ทางจะเปิด"],
+["海外大手の壁で、いまは注文が本来の{0}%しか取れておりません。技術力で並べば、壁は消えますぞ。","Because of the global major's wall, we're getting only {0}% of our potential orders. Catch up in technology and the wall disappears.","由于海外大企业之墙,现在只能拿到原本{0}%的订单。技术力追平,墙就会消失。","해외 대기업의 벽 때문에 지금은 주문을 본래의 {0}%밖에 못 받고 있습니다. 기술력이 같아지면 벽은 사라집니다.","เพราะกำแพงของบริษัทใหญ่ต่างชาติ ตอนนี้เราได้คำสั่งซื้อเพียง {0}% ของที่ควรได้ ถ้าเทคโนโลยีตามทัน กำแพงจะหายไป"],
+["海外大手「{N0}」との技術くらべ","Technology race with the global major “{N0}”","与海外大企业“{N0}”的技术较量","해외 대기업 「{N0}」과의 기술 겨루기","แข่งเทคโนโลยีกับบริษัทใหญ่ต่างชาติ “{N0}”"],
+["海外大手「{N0}」を技術で抜いた!","Overtook the global major “{N0}” with technology!","用技术超越了海外大企业“{N0}”!","기술로 해외 대기업 「{N0}」을 제쳤다!","แซงบริษัทใหญ่ต่างชาติ “{N0}” ด้วยเทคโนโลยี!"],
+["海外大手の「{N0}」が日本に本格進出してきた(技術力{0}。当社は{1})","The global major “{N0}” has entered Japan in force (technology {0}; ours {1})","海外大企业“{N0}”正式进军日本(技术力{0},本公司{1})","해외 대기업 「{N0}」이 일본에 본격 진출했다(기술력 {0}. 당사는 {1})","บริษัทใหญ่ต่างชาติ “{N0}” บุกญี่ปุ่นเต็มตัว (เทคโนโลยี {0} ของเรา {1})"],
+["市場シェアで、海外大手の「{N0}」を上回った!このまま{0}年続けば、世界の大手を抜けますぞ","We passed the global major “{N0}” in market share! Keep it up for {0} year and we'll overtake a world major","在市场份额上超过了海外大企业“{N0}”!这样保持{0}年,就能超越世界大企业","시장 점유율에서 해외 대기업 「{N0}」을 앞질렀다! 이대로 {0}년 이어지면 세계적인 대기업을 제칠 수 있습니다","แซงบริษัทใหญ่ต่างชาติ “{N0}” ในส่วนแบ่งตลาดแล้ว! รักษาไว้ {0} ปี เราจะแซงบริษัทใหญ่ระดับโลกได้"],
+["市場シェアで海外大手の「{N0}」を上回った","Passed the global major “{N0}” in market share","在市场份额上超过了海外大企业“{N0}”","시장 점유율에서 해외 대기업 「{N0}」을 앞질렀다","แซงบริษัทใหญ่ต่างชาติ “{N0}” ในส่วนแบ่งตลาด"],
+["市場シェアで、海外大手の「{N0}」に抜き返された","The global major “{N0}” took the lead back in market share","在市场份额上被海外大企业“{N0}”反超","시장 점유율에서 해외 대기업 「{N0}」에 다시 추월당했다","บริษัทใหญ่ต่างชาติ “{N0}” แซงกลับในส่วนแบ่งตลาด"],
+["海外大手の「{N0}」を技術で抜いた!(市場シェアで{0}年間上回った。会社の格 +{1}・最終評価 +{2}点)","Overtook the global major “{N0}” with technology! (Ahead in market share for {0} year. Prestige +{1}, final score +{2})","用技术超越了海外大企业“{N0}”!(市场份额领先{0}年。公司的格 +{1}・最终评价 +{2}分)","기술로 해외 대기업 「{N0}」을 제쳤다!(시장 점유율에서 {0}년간 앞섰다. 회사의 격 +{1}・최종 평가 +{2}점)","แซงบริษัทใหญ่ต่างชาติ “{N0}” ด้วยเทคโนโลยี! (นำส่วนแบ่งตลาด {0} ปี ระดับบริษัท +{1}・คะแนนสุดท้าย +{2})"]]);
 // 2026-11-28 出来事の画面で共通に出る言葉(狙い・効いたところの効果の説明・力のレベル)
 I18N=I18N.concat([
 ["狙い:","Aim:","目的:","목표:","เป้าหมาย:"],
@@ -12325,7 +12837,7 @@ I18N=I18N.concat([
 ["狙い:作れる量が増え、材料費率も少し下がる。{0}年で減価償却(製造経費)。{1}年たっても作れる量の{2}割まで注文で埋まらないと、遊休設備の維持費がかかる","Aim: more capacity and a slightly lower material cost ratio. Depreciates over {0} years (manufacturing overhead). If orders don't fill {2}0% of capacity within {1} year, idle-equipment upkeep kicks in","目的:产能增加,材料费率也稍微下降。按{0}年折旧(制造费用)。{1}年后订单还填不满产能的{2}成的话,会产生闲置设备的维护费","목표: 생산 가능량이 늘고 재료비율도 조금 내려간다. {0}년에 걸쳐 감가상각(제조경비). {1}년이 지나도 생산 가능량의 {2}할까지 주문이 차지 않으면 유휴 설비 유지비가 든다","เป้าหมาย: กำลังผลิตเพิ่ม สัดส่วนวัตถุดิบลดเล็กน้อย คิดค่าเสื่อม {0} ปี (ค่าใช้จ่ายการผลิต) ถ้า {1} ปีแล้วออร์เดอร์ยังไม่ถึง {2}0% ของกำลังผลิต จะมีค่าดูแลอุปกรณ์ว่าง"],
 ["狙い:受発注と会計をつなぐシステム(ソフトウェア。{0}年で減価償却・販管費)。販管費が下がり、作れる量も少し増える。保守費 毎月{M0}。{1}年のうちに人事・経理で使い方を広めないと、誰も使わないシステムの保守費が膨らむ","Aim: a system linking orders and accounting (software; depreciated over {0} years, SG&A). SG&A falls and capacity rises a little. Maintenance {M0} a month. If HR and Accounting don't spread its use within {1} year, you pay maintenance on a system nobody uses","目的:连接收发订单与会计的系统(软件。按{0}年折旧・销售管理费)。销售管理费下降,产能也稍微增加。保养费每月{M0}。{1}年内人事和财务没推广使用的话,没人用的系统保养费会膨胀","목표: 수발주와 회계를 잇는 시스템(소프트웨어. {0}년 감가상각・판관비). 판관비가 내려가고 생산 가능량도 조금 는다. 보수비 매달 {M0}. {1}년 안에 인사・경리가 사용법을 퍼뜨리지 못하면 아무도 쓰지 않는 시스템의 보수비가 불어난다","เป้าหมาย: ระบบเชื่อมการรับ-สั่งซื้อกับบัญชี (ซอฟต์แวร์ คิดค่าเสื่อม {0} ปี ค่าใช้จ่ายขายและบริหาร) ค่าใช้จ่ายลด กำลังผลิตเพิ่มเล็กน้อย ค่าบำรุงเดือนละ {M0} ถ้าฝ่ายบุคคลและบัญชีไม่ขยายการใช้ภายใน {1} ปี จะเสียค่าบำรุงระบบที่ไม่มีใครใช้"],
 ["次は「{N0}」。固定資産(買った値段の合計)が {M0} になると大きくなります(決算のあとの株主総会で買う)。","Next is “{N0}”. The company grows once fixed assets (total purchase price) reach {M0} (bought at the shareholders' meeting after the year-end close).","下一个是“{N0}”。固定资产(购买价格合计)达到{M0}就会扩大(在决算后的股东大会上购买)。","다음은 「{N0}」. 고정자산(산 값의 합계)이 {M0}이 되면 커집니다(결산 뒤 주주총회에서 산다).","ถัดไปคือ “{N0}” บริษัทจะขยายเมื่อสินทรัพย์ถาวร (ราคาซื้อรวม) ถึง {M0} (ซื้อในประชุมผู้ถือหุ้นหลังปิดงบ)"],
-["次は「{N0}」。売上高が理論値に届いたら。","Next is “{N0}” — once sales reach the theoretical maximum.","下一个是“{N0}”。销售额达到理论值时。","다음은 「{N0}」. 매출액이 이론치에 이르면.","ถัดไปคือ “{N0}” เมื่อยอดขายถึงค่าทางทฤษฎี"],
+["次は「{N0}」。売上高が目標({M0})に届いたら。","Next is “{N0}” — once sales reach the target ({M0}).","下一个是“{N0}”。销售额达到目标({M0})时。","다음은 「{N0}」. 매출액이 목표({M0})에 이르면.","ถัดไปคือ “{N0}” เมื่อยอดขายถึงเป้าหมาย ({M0})"],
 ["固定資産(買った値段の合計)。次は「{N0}」。決算のあとの株主総会で買う","Fixed assets (total purchase price). Next: “{N0}”. Bought at the shareholders' meeting after the year-end close","固定资产(购买价格合计)。下一个是“{N0}”。在决算后的股东大会上购买","고정자산(산 값의 합계). 다음은 「{N0}」. 결산 뒤 주주총회에서 산다","สินทรัพย์ถาวร (ราคาซื้อรวม) ถัดไป “{N0}” ซื้อในประชุมผู้ถือหุ้นหลังปิดงบ"],
 ["次:{N0}(固定資産 {M0})","Next: {N0} (fixed assets {M0})","下一个:{N0}(固定资产 {M0})","다음: {N0}(고정자산 {M0})","ถัดไป: {N0} (สินทรัพย์ถาวร {M0})"],
 ["固定資産(買った値段の合計) {M0} / あと {M1}","Fixed assets (total purchase price) {M0} / {M1} to go","固定资产(购买价格合计) {M0} / 还差 {M1}","고정자산(산 값의 합계) {M0} / 앞으로 {M1}","สินทรัพย์ถาวร (ราคาซื้อรวม) {M0} / อีก {M1}"],
@@ -12644,21 +13156,21 @@ I18N=I18N.concat([
 ["小企業","Small business","小企业","소기업","ธุรกิจขนาดเล็ก"],
 ["中企業","Mid-sized company","中型企业","중기업","บริษัทขนาดกลาง"],
 ["大企業","Large company","大企业","대기업","บริษัทขนาดใหญ่"],
-["小企業 Lv{0} {N0}","Small business Lv{0} {N0}","小企业 Lv{0} {N0}","소기업 Lv{0} {N0}","ธุรกิจขนาดเล็ก Lv{0} {N0}"],
-["中企業 Lv{0} {N0}","Mid-sized company Lv{0} {N0}","中型企业 Lv{0} {N0}","중기업 Lv{0} {N0}","บริษัทขนาดกลาง Lv{0} {N0}"],
-["規模の壁。次は「中企業」へ進化:銀行に経営計画を出し、審査に合格すると進める","Size wall. Next: evolve into a “Mid-sized company” — submit a business plan to the bank and pass its review to move on","规模之墙。下一步进化为“中型企业”:向银行提交经营计划,通过审查后才能前进","규모의 벽. 다음은 ‘중기업’으로 진화: 은행에 경영계획을 내고 심사에 합격하면 나아갈 수 있다","กำแพงขนาด ขั้นต่อไปคือวิวัฒน์เป็น “บริษัทขนาดกลาง”: ยื่นแผนธุรกิจต่อธนาคารและผ่านการพิจารณาจึงจะไปต่อได้"],
-["規模の壁。次は「大企業」へ進化:銀行に経営計画を出し、審査に合格すると進める","Size wall. Next: evolve into a “Large company” — submit a business plan to the bank and pass its review to move on","规模之墙。下一步进化为“大企业”:向银行提交经营计划,通过审查后才能前进","규모의 벽. 다음은 ‘대기업’으로 진화: 은행에 경영계획을 내고 심사에 합격하면 나아갈 수 있다","กำแพงขนาด ขั้นต่อไปคือวิวัฒน์เป็น “บริษัทขนาดใหญ่”: ยื่นแผนธุรกิจต่อธนาคารและผ่านการพิจารณาจึงจะไปต่อได้"],
-["次:中企業へ進化(銀行の審査)","Next: evolve into a Mid-sized company (bank review)","下一步:进化为中型企业(银行审查)","다음: 중기업으로 진화(은행 심사)","ถัดไป: วิวัฒน์เป็นบริษัทขนาดกลาง (การพิจารณาของธนาคาร)"],
-["次:大企業へ進化(銀行の審査)","Next: evolve into a Large company (bank review)","下一步:进化为大企业(银行审查)","다음: 대기업으로 진화(은행 심사)","ถัดไป: วิวัฒน์เป็นบริษัทขนาดใหญ่ (การพิจารณาของธนาคาร)"],
-["小企業はLv{0}まで。この先は、銀行に経営計画を認めてもらうと進めます","A small business can grow up to Lv{0}. To go further, the bank must approve your business plan","小企业最多到 Lv{0}。之后需要银行认可经营计划才能前进","소기업은 Lv{0}까지. 그 이상은 은행이 경영계획을 인정해 주면 나아갈 수 있습니다","ธุรกิจขนาดเล็กไปได้ถึง Lv{0} หากจะไปต่อ ธนาคารต้องอนุมัติแผนธุรกิจ"],
-["中企業はLv{0}まで。この先は、銀行に経営計画を認めてもらうと進めます","A mid-sized company can grow up to Lv{0}. To go further, the bank must approve your business plan","中型企业最多到 Lv{0}。之后需要银行认可经营计划才能前进","중기업은 Lv{0}까지. 그 이상은 은행이 경영계획을 인정해 주면 나아갈 수 있습니다","บริษัทขนาดกลางไปได้ถึง Lv{0} หากจะไปต่อ ธนาคารต้องอนุมัติแผนธุรกิจ"],
+["創業期 Lv{0} {N0}","Startup stage Lv{0} {N0}","创业期 Lv{0} {N0}","창업기 Lv{0} {N0}","ระยะเริ่มต้น Lv{0} {N0}"],
+["成長期 Lv{0} {N0}","Growth stage Lv{0} {N0}","成长期 Lv{0} {N0}","성장기 Lv{0} {N0}","ระยะเติบโต Lv{0} {N0}"],
+["規模の壁。次は「成長期」へ進化:銀行に経営計画を出し、審査に合格すると進める","Size wall. Next: evolve into the “Growth stage” — submit a business plan to the bank and pass its review to move on","规模之墙。下一步进化为“成长期”:向银行提交经营计划,通过审查后才能前进","규모의 벽. 다음은 ‘성장기’으로 진화: 은행에 경영계획을 내고 심사에 합격하면 나아갈 수 있다","กำแพงขนาด ขั้นต่อไปคือวิวัฒน์เป็น “ระยะเติบโต”: ยื่นแผนธุรกิจต่อธนาคารและผ่านการพิจารณาจึงจะไปต่อได้"],
+["規模の壁。次は「拡大期」へ進化:銀行に経営計画を出し、審査に合格すると進める","Size wall. Next: evolve into the “Expansion stage” — submit a business plan to the bank and pass its review to move on","规模之墙。下一步进化为“扩张期”:向银行提交经营计划,通过审查后才能前进","규모의 벽. 다음은 ‘확장기’으로 진화: 은행에 경영계획을 내고 심사에 합격하면 나아갈 수 있다","กำแพงขนาด ขั้นต่อไปคือวิวัฒน์เป็น “ระยะขยายตัว”: ยื่นแผนธุรกิจต่อธนาคารและผ่านการพิจารณาจึงจะไปต่อได้"],
+["次:成長期へ進化(銀行の審査)","Next: move up to the growth stage (bank review)","下一步:进化为成长期(银行审查)","다음: 성장기으로 진화(은행 심사)","ถัดไป: วิวัฒน์เป็นระยะเติบโต (การพิจารณาของธนาคาร)"],
+["次:拡大期へ進化(銀行の審査)","Next: move up to the expansion stage (bank review)","下一步:进化为扩张期(银行审查)","다음: 확장기으로 진화(은행 심사)","ถัดไป: วิวัฒน์เป็นระยะขยายตัว (การพิจารณาของธนาคาร)"],
+["創業期はLv{0}まで。この先は、銀行に経営計画を認めてもらうと進めます","In the startup stage, you can grow up to Lv{0}. To go further, the bank must approve your business plan","创业期最多到 Lv{0}。之后需要银行认可经营计划才能前进","창업기은 Lv{0}까지. 그 이상은 은행이 경영계획을 인정해 주면 나아갈 수 있습니다","ระยะเริ่มต้นไปได้ถึง Lv{0} หากจะไปต่อ ธนาคารต้องอนุมัติแผนธุรกิจ"],
+["成長期はLv{0}まで。この先は、銀行に経営計画を認めてもらうと進めます","In the growth stage, you can grow up to Lv{0}. To go further, the bank must approve your business plan","成长期最多到 Lv{0}。之后需要银行认可经营计划才能前进","성장기은 Lv{0}까지. 그 이상은 은행이 경영계획을 인정해 주면 나아갈 수 있습니다","ระยะเติบโตไปได้ถึง Lv{0} หากจะไปต่อ ธนาคารต้องอนุมัติแผนธุรกิจ"],
 ["もうすぐ銀行から話が来ます","The bank will be in touch soon","银行很快就会来找您","곧 은행에서 연락이 옵니다","อีกไม่นานธนาคารจะติดต่อมา"],
-["社長、決算を受けて株主総会ですぞ。今年は、三つの部署から案が出ておりますぞ。いまは小企業の上限(Lv{0})ですな。この先へ大きくなるには、銀行に経営計画を認めてもらう「進化」が要りますぞ。ここで買う設備は、力を伸ばすためのものです。","President, now that the books are closed, it's the shareholders' meeting. Three departments have put forward proposals this year. We're at the ceiling for a small business (Lv{0}). To grow beyond it, we need to “evolve” by getting the bank to approve a business plan. Whatever we buy here is to build up our strengths.","社长,决算之后是股东大会。今年有三个部门提出了方案。现在已是小企业的上限(Lv{0})。要再壮大,需要让银行认可经营计划,实现“进化”。在这里购买的设备,是用来提升实力的。","사장님, 결산을 마쳤으니 주주총회입니다. 올해는 세 부서에서 안이 올라왔습니다. 지금은 소기업의 상한(Lv{0})이지요. 더 커지려면 은행에 경영계획을 인정받는 ‘진화’가 필요합니다. 여기서 사는 설비는 힘을 키우기 위한 것입니다.","ท่านประธาน ปิดงบแล้วก็ถึงเวลาประชุมผู้ถือหุ้นครับ ปีนี้มีข้อเสนอจากสามแผนก ตอนนี้เราอยู่ที่เพดานของธุรกิจขนาดเล็ก (Lv{0}) ถ้าจะเติบโตต่อ ต้อง “วิวัฒน์” ด้วยการให้ธนาคารอนุมัติแผนธุรกิจ อุปกรณ์ที่ซื้อตรงนี้มีไว้เพื่อเสริมกำลังของเรา"],
-["社長、決算を受けて株主総会ですぞ。今年は、三つの部署から案が出ておりますぞ。いまは中企業の上限(Lv{0})ですな。この先へ大きくなるには、銀行に経営計画を認めてもらう「進化」が要りますぞ。ここで買う設備は、力を伸ばすためのものです。","President, now that the books are closed, it's the shareholders' meeting. Three departments have put forward proposals this year. We're at the ceiling for a mid-sized company (Lv{0}). To grow beyond it, we need to “evolve” by getting the bank to approve a business plan. Whatever we buy here is to build up our strengths.","社长,决算之后是股东大会。今年有三个部门提出了方案。现在已是中型企业的上限(Lv{0})。要再壮大,需要让银行认可经营计划,实现“进化”。在这里购买的设备,是用来提升实力的。","사장님, 결산을 마쳤으니 주주총회입니다. 올해는 세 부서에서 안이 올라왔습니다. 지금은 중기업의 상한(Lv{0})이지요. 더 커지려면 은행에 경영계획을 인정받는 ‘진화’가 필요합니다. 여기서 사는 설비는 힘을 키우기 위한 것입니다.","ท่านประธาน ปิดงบแล้วก็ถึงเวลาประชุมผู้ถือหุ้นครับ ปีนี้มีข้อเสนอจากสามแผนก ตอนนี้เราอยู่ที่เพดานของบริษัทขนาดกลาง (Lv{0}) ถ้าจะเติบโตต่อ ต้อง “วิวัฒน์” ด้วยการให้ธนาคารอนุมัติแผนธุรกิจ อุปกรณ์ที่ซื้อตรงนี้มีไว้เพื่อเสริมกำลังของเรา"],
-["中企業への経営計画","Business plan to become a mid-sized company","迈向中型企业的经营计划","중기업을 향한 경영계획","แผนธุรกิจสู่บริษัทขนาดกลาง"],
-["大企業への経営計画","Business plan to become a large company","迈向大企业的经营计划","대기업을 향한 경영계획","แผนธุรกิจสู่บริษัทขนาดใหญ่"],
-["社長、銀行の支店長が「中企業を目指す経営計画を聞かせてほしい」と来られましたぞ。計画を選び、支店長の質問に答えましょう。お金は全額借りて、計画の設備を買いますぞ(借入金と固定資産が同じだけ増える)。","President, the bank's branch manager is here: “Please tell me your business plan for becoming a mid-sized company.” Let's pick a plan and answer the manager's questions. We'll borrow the full amount and buy the plan's equipment (borrowings and fixed assets rise by the same amount).","社长,银行的支行长来了,说“想听听贵公司迈向中型企业的经营计划”。我们选好计划,回答支行长的提问吧。资金全部借款,用来购买计划中的设备(借款和固定资产同额增加)。","사장님, 은행 지점장님이 ‘중기업을 목표로 하는 경영계획을 들려주십시오’ 하고 오셨습니다. 계획을 고르고 지점장님의 질문에 답합시다. 돈은 전액 빌려서 계획의 설비를 삽니다(차입금과 고정자산이 같은 만큼 늘어남).","ท่านประธาน ผู้จัดการสาขาธนาคารมาแล้ว บอกว่า “อยากฟังแผนธุรกิจที่มุ่งสู่บริษัทขนาดกลาง” มาเลือกแผนและตอบคำถามของผู้จัดการสาขากันเถอะ เราจะกู้เต็มจำนวนเพื่อซื้ออุปกรณ์ตามแผน (เงินกู้ยืมและสินทรัพย์ถาวรเพิ่มเท่ากัน)"],
-["社長、銀行の支店長が「大企業を目指す経営計画を聞かせてほしい」と来られましたぞ。計画を選び、支店長の質問に答えましょう。お金は全額借りて、計画の設備を買いますぞ(借入金と固定資産が同じだけ増える)。","President, the bank's branch manager is here: “Please tell me your business plan for becoming a large company.” Let's pick a plan and answer the manager's questions. We'll borrow the full amount and buy the plan's equipment (borrowings and fixed assets rise by the same amount).","社长,银行的支行长来了,说“想听听贵公司迈向大企业的经营计划”。我们选好计划,回答支行长的提问吧。资金全部借款,用来购买计划中的设备(借款和固定资产同额增加)。","사장님, 은행 지점장님이 ‘대기업을 목표로 하는 경영계획을 들려주십시오’ 하고 오셨습니다. 계획을 고르고 지점장님의 질문에 답합시다. 돈은 전액 빌려서 계획의 설비를 삽니다(차입금과 고정자산이 같은 만큼 늘어남).","ท่านประธาน ผู้จัดการสาขาธนาคารมาแล้ว บอกว่า “อยากฟังแผนธุรกิจที่มุ่งสู่บริษัทขนาดใหญ่” มาเลือกแผนและตอบคำถามของผู้จัดการสาขากันเถอะ เราจะกู้เต็มจำนวนเพื่อซื้ออุปกรณ์ตามแผน (เงินกู้ยืมและสินทรัพย์ถาวรเพิ่มเท่ากัน)"],
+["社長、決算を受けて株主総会ですぞ。今年は、三つの部署から案が出ておりますぞ。いまは創業期の上限(Lv{0})ですな。この先へ大きくなるには、銀行に経営計画を認めてもらう「進化」が要りますぞ。ここで買う設備は、力を伸ばすためのものです。","President, now that the books are closed, it's the shareholders' meeting. Three departments have put forward proposals this year. We're at the ceiling of the startup stage (Lv{0}). To grow beyond it, we need to “evolve” by getting the bank to approve a business plan. Whatever we buy here is to build up our strengths.","社长,决算之后是股东大会。今年有三个部门提出了方案。现在已是创业期的上限(Lv{0})。要再壮大,需要让银行认可经营计划,实现“进化”。在这里购买的设备,是用来提升实力的。","사장님, 결산을 마쳤으니 주주총회입니다. 올해는 세 부서에서 안이 올라왔습니다. 지금은 창업기의 상한(Lv{0})이지요. 더 커지려면 은행에 경영계획을 인정받는 ‘진화’가 필요합니다. 여기서 사는 설비는 힘을 키우기 위한 것입니다.","ท่านประธาน ปิดงบแล้วก็ถึงเวลาประชุมผู้ถือหุ้นครับ ปีนี้มีข้อเสนอจากสามแผนก ตอนนี้เราอยู่ที่เพดานของระยะเริ่มต้น (Lv{0}) ถ้าจะเติบโตต่อ ต้อง “วิวัฒน์” ด้วยการให้ธนาคารอนุมัติแผนธุรกิจ อุปกรณ์ที่ซื้อตรงนี้มีไว้เพื่อเสริมกำลังของเรา"],
+["社長、決算を受けて株主総会ですぞ。今年は、三つの部署から案が出ておりますぞ。いまは成長期の上限(Lv{0})ですな。この先へ大きくなるには、銀行に経営計画を認めてもらう「進化」が要りますぞ。ここで買う設備は、力を伸ばすためのものです。","President, now that the books are closed, it's the shareholders' meeting. Three departments have put forward proposals this year. We're at the ceiling of the growth stage (Lv{0}). To grow beyond it, we need to “evolve” by getting the bank to approve a business plan. Whatever we buy here is to build up our strengths.","社长,决算之后是股东大会。今年有三个部门提出了方案。现在已是成长期的上限(Lv{0})。要再壮大,需要让银行认可经营计划,实现“进化”。在这里购买的设备,是用来提升实力的。","사장님, 결산을 마쳤으니 주주총회입니다. 올해는 세 부서에서 안이 올라왔습니다. 지금은 성장기의 상한(Lv{0})이지요. 더 커지려면 은행에 경영계획을 인정받는 ‘진화’가 필요합니다. 여기서 사는 설비는 힘을 키우기 위한 것입니다.","ท่านประธาน ปิดงบแล้วก็ถึงเวลาประชุมผู้ถือหุ้นครับ ปีนี้มีข้อเสนอจากสามแผนก ตอนนี้เราอยู่ที่เพดานของระยะเติบโต (Lv{0}) ถ้าจะเติบโตต่อ ต้อง “วิวัฒน์” ด้วยการให้ธนาคารอนุมัติแผนธุรกิจ อุปกรณ์ที่ซื้อตรงนี้มีไว้เพื่อเสริมกำลังของเรา"],
+["成長期への経営計画","Business plan to reach the growth stage","迈向成长期的经营计划","성장기을 향한 경영계획","แผนธุรกิจสู่ระยะเติบโต"],
+["拡大期への経営計画","Business plan to reach the expansion stage","迈向扩张期的经营计划","확장기을 향한 경영계획","แผนธุรกิจสู่ระยะขยายตัว"],
+["社長、銀行の支店長が「成長期を目指す経営計画を聞かせてほしい」と来られましたぞ。計画を選び、支店長の質問に答えましょう。お金は全額借りて、計画の設備を買いますぞ(借入金と固定資産が同じだけ増える)。","President, the bank's branch manager is here: “Please tell me your business plan for reaching the growth stage.” Let's pick a plan and answer the manager's questions. We'll borrow the full amount and buy the plan's equipment (borrowings and fixed assets rise by the same amount).","社长,银行的支行长来了,说“想听听贵公司迈向成长期的经营计划”。我们选好计划,回答支行长的提问吧。资金全部借款,用来购买计划中的设备(借款和固定资产同额增加)。","사장님, 은행 지점장님이 ‘성장기을 목표로 하는 경영계획을 들려주십시오’ 하고 오셨습니다. 계획을 고르고 지점장님의 질문에 답합시다. 돈은 전액 빌려서 계획의 설비를 삽니다(차입금과 고정자산이 같은 만큼 늘어남).","ท่านประธาน ผู้จัดการสาขาธนาคารมาแล้ว บอกว่า “อยากฟังแผนธุรกิจที่มุ่งสู่ระยะเติบโต” มาเลือกแผนและตอบคำถามของผู้จัดการสาขากันเถอะ เราจะกู้เต็มจำนวนเพื่อซื้ออุปกรณ์ตามแผน (เงินกู้ยืมและสินทรัพย์ถาวรเพิ่มเท่ากัน)"],
+["社長、銀行の支店長が「拡大期を目指す経営計画を聞かせてほしい」と来られましたぞ。計画を選び、支店長の質問に答えましょう。お金は全額借りて、計画の設備を買いますぞ(借入金と固定資産が同じだけ増える)。","President, the bank's branch manager is here: “Please tell me your business plan for reaching the expansion stage.” Let's pick a plan and answer the manager's questions. We'll borrow the full amount and buy the plan's equipment (borrowings and fixed assets rise by the same amount).","社长,银行的支行长来了,说“想听听贵公司迈向扩张期的经营计划”。我们选好计划,回答支行长的提问吧。资金全部借款,用来购买计划中的设备(借款和固定资产同额增加)。","사장님, 은행 지점장님이 ‘확장기을 목표로 하는 경영계획을 들려주십시오’ 하고 오셨습니다. 계획을 고르고 지점장님의 질문에 답합시다. 돈은 전액 빌려서 계획의 설비를 삽니다(차입금과 고정자산이 같은 만큼 늘어남).","ท่านประธาน ผู้จัดการสาขาธนาคารมาแล้ว บอกว่า “อยากฟังแผนธุรกิจที่มุ่งสู่ระยะขยายตัว” มาเลือกแผนและตอบคำถามของผู้จัดการสาขากันเถอะ เราจะกู้เต็มจำนวนเพื่อซื้ออุปกรณ์ตามแผน (เงินกู้ยืมและสินทรัพย์ถาวรเพิ่มเท่ากัน)"],
 ["支店長","Branch manager","支行长","지점장","ผู้จัดการสาขา"],
 ["承認","Approved","批准","승인","อนุมัติ"],
 ["審査の点数(いまの会社)","Review score (company as it is now)","审查分数(公司现状)","심사 점수(지금의 회사)","คะแนนการพิจารณา (บริษัทตอนนี้)"],
@@ -12712,13 +13224,13 @@ I18N=I18N.concat([
 ["支店長:「数字は正確にお願いしますよ」。答えは {M0}。損益分岐点売上高=固定費÷限界利益率。","Manager: “Please be precise with the numbers.” The answer is {M0}. Break-even sales = fixed cost ÷ contribution margin ratio.","支行长:“数字请准确一些。”答案是 {M0}。盈亏平衡点销售额=固定成本÷边际利润率。","지점장: “숫자는 정확하게 부탁합니다.” 답은 {M0}. 손익분기점 매출액=고정비÷한계이익률.","ผู้จัดการสาขา: “ขอตัวเลขที่แม่นยำด้วยครับ” คำตอบคือ {M0} ยอดขาย ณ จุดคุ้มทุน = ต้นทุนคงที่ ÷ อัตรากำไรส่วนเกิน"],
 ["次の質問へ ▶","Next question ▶","下一个问题 ▶","다음 질문으로 ▶","คำถามถัดไป ▶"],
 ["審査の結果を聞く ▶","Hear the verdict ▶","听取审查结果 ▶","심사 결과를 듣는다 ▶","ฟังผลการพิจารณา ▶"],
-["中企業に進化した!","We've evolved into a mid-sized company!","进化为中型企业了!","중기업으로 진화했다!","วิวัฒน์เป็นบริษัทขนาดกลางแล้ว!"],
-["大企業に進化した!","We've evolved into a large company!","进化为大企业了!","대기업으로 진화했다!","วิวัฒน์เป็นบริษัทขนาดใหญ่แล้ว!"],
+["成長期に進化した!","We've evolved into the growth stage!","进化为成长期了!","성장기으로 진화했다!","วิวัฒน์เป็นระยะเติบโตแล้ว!"],
+["拡大期に進化した!","We've evolved into the expansion stage!","进化为扩张期了!","확장기으로 진화했다!","วิวัฒน์เป็นระยะขยายตัวแล้ว!"],
 ["審査に通らなかった…","We didn't pass the review…","没能通过审查…","심사를 통과하지 못했다…","ไม่ผ่านการพิจารณา…"],
 ["支店長の質問 {0}/{1}問 正解","Manager's questions: {0}/{1} correct","支行长的提问 答对{0}/{1}题","지점장의 질문 {0}/{1}문항 정답","คำถามจากผู้จัดการสาขา ถูก {0}/{1} ข้อ"],
 ["合計(合格は{0}点)","Total (pass: {0} pts)","合计(合格线{0}分)","합계(합격은 {0}점)","รวม (ผ่านที่ {0} คะแนน)"],
-["社長…やりましたな!支店長が「この計画なら、喜んでお貸しします」と。今日から我が社は中企業ですぞ。宝物欄が{0}つ増え、競合も格上の相手になりますな。","President… we did it! The branch manager said, “With this plan, we'd be glad to lend.” From today we're a mid-sized company. We get {0} more treasure slot, and our rival will be a bigger player too.","社长…成功了!支行长说:“这个计划的话,我们很乐意贷款。”从今天起,我们就是中型企业了。宝物栏增加{0}格,竞争对手也会换成更高一级的。","사장님… 해냈습니다! 지점장님이 ‘이 계획이라면 기꺼이 빌려드리겠습니다’라고. 오늘부터 우리 회사는 중기업입니다. 보물 칸이 {0}개 늘고, 경쟁사도 한 단계 위의 상대가 됩니다.","ท่านประธาน… ทำได้แล้ว! ผู้จัดการสาขาบอกว่า “ถ้าเป็นแผนนี้ ยินดีให้กู้ครับ” ตั้งแต่วันนี้บริษัทเราเป็นบริษัทขนาดกลางแล้ว ช่องสมบัติเพิ่ม {0} ช่อง และคู่แข่งก็จะเป็นรายที่ใหญ่ขึ้นด้วย"],
-["社長…やりましたな!支店長が「この計画なら、喜んでお貸しします」と。今日から我が社は大企業ですぞ。宝物欄が{0}つ増え、競合も格上の相手になりますな。","President… we did it! The branch manager said, “With this plan, we'd be glad to lend.” From today we're a large company. We get {0} more treasure slot, and our rival will be a bigger player too.","社长…成功了!支行长说:“这个计划的话,我们很乐意贷款。”从今天起,我们就是大企业了。宝物栏增加{0}格,竞争对手也会换成更高一级的。","사장님… 해냈습니다! 지점장님이 ‘이 계획이라면 기꺼이 빌려드리겠습니다’라고. 오늘부터 우리 회사는 대기업입니다. 보물 칸이 {0}개 늘고, 경쟁사도 한 단계 위의 상대가 됩니다.","ท่านประธาน… ทำได้แล้ว! ผู้จัดการสาขาบอกว่า “ถ้าเป็นแผนนี้ ยินดีให้กู้ครับ” ตั้งแต่วันนี้บริษัทเราเป็นบริษัทขนาดใหญ่แล้ว ช่องสมบัติเพิ่ม {0} ช่อง และคู่แข่งก็จะเป็นรายที่ใหญ่ขึ้นด้วย"],
+["社長…やりましたな!支店長が「この計画なら、喜んでお貸しします」と。今日から我が社は成長期ですぞ。宝物欄が{0}つ増え、競合も格上の相手になりますな。","President… we did it! The branch manager said, “With this plan, we'd be glad to lend.” From today we're in the growth stage. We get {0} more treasure slot, and our rival will be a bigger player too.","社长…成功了!支行长说:“这个计划的话,我们很乐意贷款。”从今天起,我们就是成长期了。宝物栏增加{0}格,竞争对手也会换成更高一级的。","사장님… 해냈습니다! 지점장님이 ‘이 계획이라면 기꺼이 빌려드리겠습니다’라고. 오늘부터 우리 회사는 성장기입니다. 보물 칸이 {0}개 늘고, 경쟁사도 한 단계 위의 상대가 됩니다.","ท่านประธาน… ทำได้แล้ว! ผู้จัดการสาขาบอกว่า “ถ้าเป็นแผนนี้ ยินดีให้กู้ครับ” ตั้งแต่วันนี้บริษัทเราเป็นระยะเติบโตแล้ว ช่องสมบัติเพิ่ม {0} ช่อง และคู่แข่งก็จะเป็นรายที่ใหญ่ขึ้นด้วย"],
+["社長…やりましたな!支店長が「この計画なら、喜んでお貸しします」と。今日から我が社は拡大期ですぞ。宝物欄が{0}つ増え、競合も格上の相手になりますな。","President… we did it! The branch manager said, “With this plan, we'd be glad to lend.” From today we're in the expansion stage. We get {0} more treasure slot, and our rival will be a bigger player too.","社长…成功了!支行长说:“这个计划的话,我们很乐意贷款。”从今天起,我们就是扩张期了。宝物栏增加{0}格,竞争对手也会换成更高一级的。","사장님… 해냈습니다! 지점장님이 ‘이 계획이라면 기꺼이 빌려드리겠습니다’라고. 오늘부터 우리 회사는 확장기입니다. 보물 칸이 {0}개 늘고, 경쟁사도 한 단계 위의 상대가 됩니다.","ท่านประธาน… ทำได้แล้ว! ผู้จัดการสาขาบอกว่า “ถ้าเป็นแผนนี้ ยินดีให้กู้ครับ” ตั้งแต่วันนี้บริษัทเราเป็นระยะขยายตัวแล้ว ช่องสมบัติเพิ่ม {0} ช่อง และคู่แข่งก็จะเป็นรายที่ใหญ่ขึ้นด้วย"],
 ["・借入金 {M0}(現金 {M1})","· Borrowings {M0} (cash {M1})","・借款 {M0}(现金 {M1})","·차입금 {M0}(현금 {M1})","・เงินกู้ยืม {M0} (เงินสด {M1})"],
 ["・現金 {M0} → 機械 {M1}(BS)","· Cash {M0} → machines {M1} (BS)","・现金 {M0} → 机器 {M1}(BS)","·현금 {M0} → 기계 {M1}(BS)","・เงินสด {M0} → เครื่องจักร {M1} (BS)"],
 ["・現金 {M0} → 機械 {M1}・工場の建物 {M2}(BS)","· Cash {M0} → machines {M1} · factory building {M2} (BS)","・现金 {M0} → 机器 {M1}・工厂建筑 {M2}(BS)","·현금 {M0} → 기계 {M1}·공장 건물 {M2}(BS)","・เงินสด {M0} → เครื่องจักร {M1}・อาคารโรงงาน {M2} (BS)"],
@@ -12735,16 +13247,16 @@ I18N=I18N.concat([
 ["支店長は「{0}点足りませんな。まずは経常利益を黒字にすることですな。半年後に、また計画を聞かせてください」とのこと。","The branch manager said: “You're {0} points short. First, get your ordinary profit into the black. Come tell me your plan again in six months.”","支行长说:“还差{0}分。首先要让经常利润转为盈利。半年后再来讲讲计划吧。”","지점장님 말씀은 ‘{0}점 모자랍니다. 우선 경상이익을 흑자로 만드십시오. 반년 뒤에 다시 계획을 들려주십시오’라는군요.","ผู้จัดการสาขาบอกว่า “ยังขาดอีก {0} คะแนน อันดับแรกต้องทำให้กำไรปกติเป็นบวกก่อนนะครับ อีกครึ่งปีมาเล่าแผนให้ฟังใหม่”"],
 ["質問の数字も、決算書から読めるようにしておきましょう。","Let's also learn to read those numbers off the financial statements.","提问里的数字,也要学会从财务报表中读出来。","질문의 숫자도 결산서에서 읽을 수 있도록 해 둡시다.","ฝึกอ่านตัวเลขในคำถามจากงบการเงินไว้ด้วยนะครับ"],
 ["出直しだ… ▶","Back to the drawing board… ▶","从头再来… ▶","다시 시작이다… ▶","เริ่มใหม่… ▶"],
-["銀行から「中企業への経営計画を聞かせてほしい」と連絡が来た","The bank asked to hear our business plan for becoming a mid-sized company","银行来联系:“想听听迈向中型企业的经营计划”","은행에서 ‘중기업을 향한 경영계획을 들려 달라’고 연락이 왔다","ธนาคารติดต่อมาว่า “อยากฟังแผนธุรกิจสู่บริษัทขนาดกลาง”"],
-["銀行から「大企業への経営計画を聞かせてほしい」と連絡が来た","The bank asked to hear our business plan for becoming a large company","银行来联系:“想听听迈向大企业的经营计划”","은행에서 ‘대기업을 향한 경영계획을 들려 달라’고 연락이 왔다","ธนาคารติดต่อมาว่า “อยากฟังแผนธุรกิจสู่บริษัทขนาดใหญ่”"],
+["銀行から「成長期への経営計画を聞かせてほしい」と連絡が来た","The bank asked to hear our business plan for reaching the growth stage","银行来联系:“想听听迈向成长期的经营计划”","은행에서 ‘성장기을 향한 경영계획을 들려 달라’고 연락이 왔다","ธนาคารติดต่อมาว่า “อยากฟังแผนธุรกิจสู่ระยะเติบโต”"],
+["銀行から「拡大期への経営計画を聞かせてほしい」と連絡が来た","The bank asked to hear our business plan for reaching the expansion stage","银行来联系:“想听听迈向扩张期的经营计划”","은행에서 ‘확장기을 향한 경영계획을 들려 달라’고 연락이 왔다","ธนาคารติดต่อมาว่า “อยากฟังแผนธุรกิจสู่ระยะขยายตัว”"],
 ["銀行への経営計画の提出を見送った(半年後にまた話が来る)","Held off on submitting a business plan to the bank (they'll come back in six months)","暂不向银行提交经营计划(半年后会再来)","은행에 경영계획 제출을 보류했다(반년 뒤에 다시 연락이 온다)","เลื่อนการยื่นแผนธุรกิจต่อธนาคาร (อีกครึ่งปีจะติดต่อมาอีก)"],
 ["銀行の審査に通らなかった({0}点/合格は{1}点)。半年後にまた挑戦できる","Didn't pass the bank's review ({0} pts / pass {1}). We can try again in six months","没通过银行审查({0}分/合格线{1}分)。半年后可再次挑战","은행 심사를 통과하지 못했다({0}점/합격은 {1}점). 반년 뒤에 다시 도전할 수 있다","ไม่ผ่านการพิจารณาของธนาคาร ({0} คะแนน/ผ่านที่ {1}) อีกครึ่งปีลองใหม่ได้"],
-["銀行の審査に合格し、中企業に進化した","Passed the bank's review and evolved into a mid-sized company","通过银行审查,进化为中型企业","은행 심사에 합격해 중기업으로 진화했다","ผ่านการพิจารณาของธนาคาร และวิวัฒน์เป็นบริษัทขนาดกลาง"],
-["銀行の審査に合格し、大企業に進化した","Passed the bank's review and evolved into a large company","通过银行审查,进化为大企业","은행 심사에 합격해 대기업으로 진화했다","ผ่านการพิจารณาของธนาคาร และวิวัฒน์เป็นบริษัทขนาดใหญ่"],
-["中企業に進化した(銀行の審査に合格・借入金 {M0})","Evolved into a mid-sized company (passed the bank's review · borrowed {M0})","进化为中型企业(通过银行审查・借款 {M0})","중기업으로 진화했다(은행 심사 합격·차입금 {M0})","วิวัฒน์เป็นบริษัทขนาดกลาง (ผ่านการพิจารณาของธนาคาร・เงินกู้ยืม {M0})"],
-["大企業に進化した(銀行の審査に合格・借入金 {M0})","Evolved into a large company (passed the bank's review · borrowed {M0})","进化为大企业(通过银行审查・借款 {M0})","대기업으로 진화했다(은행 심사 합격·차입금 {M0})","วิวัฒน์เป็นบริษัทขนาดใหญ่ (ผ่านการพิจารณาของธนาคาร・เงินกู้ยืม {M0})"],
-["中企業への経営計画が、銀行の審査に通らなかった","Our plan to become a mid-sized company didn't pass the bank's review","迈向中型企业的经营计划没有通过银行审查","중기업을 향한 경영계획이 은행 심사를 통과하지 못했다","แผนธุรกิจสู่บริษัทขนาดกลางไม่ผ่านการพิจารณาของธนาคาร"],
-["大企業への経営計画が、銀行の審査に通らなかった","Our plan to become a large company didn't pass the bank's review","迈向大企业的经营计划没有通过银行审查","대기업을 향한 경영계획이 은행 심사를 통과하지 못했다","แผนธุรกิจสู่บริษัทขนาดใหญ่ไม่ผ่านการพิจารณาของธนาคาร"],
+["銀行の審査に合格し、成長期に進化した","Passed the bank's review and evolved into the growth stage","通过银行审查,进化为成长期","은행 심사에 합격해 성장기으로 진화했다","ผ่านการพิจารณาของธนาคาร และวิวัฒน์เป็นระยะเติบโต"],
+["銀行の審査に合格し、拡大期に進化した","Passed the bank's review and evolved into the expansion stage","通过银行审查,进化为扩张期","은행 심사에 합격해 확장기으로 진화했다","ผ่านการพิจารณาของธนาคาร และวิวัฒน์เป็นระยะขยายตัว"],
+["成長期に進化した(銀行の審査に合格・借入金 {M0})","Evolved into the growth stage (passed the bank's review · borrowed {M0})","进化为成长期(通过银行审查・借款 {M0})","성장기으로 진화했다(은행 심사 합격·차입금 {M0})","วิวัฒน์เป็นระยะเติบโต (ผ่านการพิจารณาของธนาคาร・เงินกู้ยืม {M0})"],
+["拡大期に進化した(銀行の審査に合格・借入金 {M0})","Evolved into the expansion stage (passed the bank's review · borrowed {M0})","进化为扩张期(通过银行审查・借款 {M0})","확장기으로 진화했다(은행 심사 합격·차입금 {M0})","วิวัฒน์เป็นระยะขยายตัว (ผ่านการพิจารณาของธนาคาร・เงินกู้ยืม {M0})"],
+["成長期への経営計画が、銀行の審査に通らなかった","Our plan to reach the growth stage didn't pass the bank's review","迈向成长期的经营计划没有通过银行审查","성장기을 향한 경영계획이 은행 심사를 통과하지 못했다","แผนธุรกิจสู่ระยะเติบโตไม่ผ่านการพิจารณาของธนาคาร"],
+["拡大期への経営計画が、銀行の審査に通らなかった","Our plan to reach the expansion stage didn't pass the bank's review","迈向扩张期的经营计划没有通过银行审查","확장기을 향한 경영계획이 은행 심사를 통과하지 못했다","แผนธุรกิจสู่ระยะขยายตัวไม่ผ่านการพิจารณาของธนาคาร"],
 ["経営計画:借入金 {M0}で設備を買う → 現金は出入りなし/固定資産 {M1}/借入金 {M2}","Business plan: buy equipment with {M0} of borrowings → no net cash movement / fixed assets {M1} / borrowings {M2}","经营计划:用借款 {M0} 购买设备 → 现金无进出/固定资产 {M1}/借款 {M2}","경영계획: 차입금 {M0}으로 설비 구입 → 현금 출입 없음/고정자산 {M1}/차입금 {M2}","แผนธุรกิจ: ใช้เงินกู้ {M0} ซื้ออุปกรณ์ → เงินสดไม่เปลี่ยน/สินทรัพย์ถาวร {M1}/เงินกู้ยืม {M2}"],
 ["借りたお金で設備を買うと、資産(固定資産)と負債(借入金)が同じだけ増えます。純資産は変わらないので、自己資本比率は下がりますな。利息は毎月、返済は決算のときにいつもどおりですぞ。","Buying equipment with borrowed money raises assets (fixed assets) and liabilities (borrowings) by the same amount. Net assets don't change, so the equity ratio goes down. Interest is paid monthly, and repayment happens at year-end as usual.","用借来的钱买设备,资产(固定资产)和负债(借款)会同额增加。净资产不变,所以自有资本比率会下降。利息每月支付,还款照常在决算时进行。","빌린 돈으로 설비를 사면 자산(고정자산)과 부채(차입금)가 같은 만큼 늘어납니다. 순자산은 변하지 않으니 자기자본비율은 내려가지요. 이자는 매달, 상환은 결산 때 평소대로입니다.","ถ้าใช้เงินกู้ซื้ออุปกรณ์ สินทรัพย์ (สินทรัพย์ถาวร) และหนี้สิน (เงินกู้ยืม) จะเพิ่มเท่ากัน ส่วนของผู้ถือหุ้นไม่เปลี่ยน อัตราส่วนส่วนของผู้ถือหุ้นจึงลดลง ดอกเบี้ยจ่ายทุกเดือน ส่วนการชำระคืนทำตอนปิดงบตามปกติ"],
 ["宝物欄がいっぱいです({0}/{1})。どれかを手放して、新しい宝物を入れますか?","Your treasure slots are full ({0}/{1}). Let one go to make room for the new treasure?","宝物栏已满({0}/{1})。要舍弃一件,换成新的宝物吗?","보물 칸이 가득 찼습니다({0}/{1}). 하나를 버리고 새 보물을 넣겠습니까?","ช่องสมบัติเต็มแล้ว ({0}/{1}) จะทิ้งชิ้นหนึ่งเพื่อใส่สมบัติใหม่ไหม?"],
@@ -12882,7 +13394,7 @@ I18N=I18N.concat([
 ["コンペで受注した実績 {0}回","Bids won against the rival: {0}","在竞标中拿下订单的实绩 {0}次","공모전 수주 실적 {0}회","ผลงานชนะประมูลได้งาน {0} ครั้ง"],
 ["条件クリア","Requirement met","条件达成","조건 충족","ผ่านเงื่อนไข"],
 ["条件:コンペで競合に勝って受注した実績がまだありません(勝つと銀行から話が来ます)","Requirement: you haven't yet won a bid against the rival (once you do, the bank will get in touch)","条件:还没有在竞标中胜过对手、拿下订单的实绩(赢了之后银行会来找您)","조건: 공모전에서 경쟁사를 이기고 수주한 실적이 아직 없습니다(이기면 은행에서 연락이 옵니다)","เงื่อนไข: ยังไม่เคยชนะคู่แข่งในการประมูลจนได้งาน (ถ้าชนะ ธนาคารจะติดต่อมา)"],
-["規模の壁。中企業へ進むには、まずコンペで競合に勝って受注する実績が要る","Size wall. To become a mid-sized company, you first need a track record of winning a bid against the rival","规模之墙。要成为中型企业,首先需要在竞标中胜过对手、拿下订单的实绩","규모의 벽. 중기업이 되려면 먼저 공모전에서 경쟁사를 이기고 수주한 실적이 필요하다","กำแพงขนาด จะเป็นบริษัทขนาดกลางได้ ต้องมีผลงานชนะคู่แข่งในการประมูลจนได้งานก่อน"],
+["規模の壁。成長期へ進むには、まずコンペで競合に勝って受注する実績が要る","Size wall. To reach the growth stage, you first need a track record of winning a bid against the rival","规模之墙。要成为成长期,首先需要在竞标中胜过对手、拿下订单的实绩","규모의 벽. 성장기이 되려면 먼저 공모전에서 경쟁사를 이기고 수주한 실적이 필요하다","กำแพงขนาด จะเป็นระยะเติบโตได้ ต้องมีผลงานชนะคู่แข่งในการประมูลจนได้งานก่อน"],
 ["品質が…","Quality…","品质…","품질이…","คุณภาพ…"],
 ["原油","Crude oil","原油","원유","น้ำมันดิบ"],
 ["若手が新しい仕組みを発明!","A young worker invented a new mechanism!","年轻员工发明了新机制!","젊은 직원이 새로운 장치를 발명했다!","พนักงานหนุ่มประดิษฐ์กลไกใหม่!"],
@@ -13532,7 +14044,7 @@ I18N=I18N.concat([
 ["次を目指す! ▶","On to the next! ▶","瞄准下一个! ▶","다음을 향해! ▶","มุ่งสู่เป้าต่อไป! ▶"],
 ["目標:業界シェア{0}位","Goal: No. {0} in industry share","目标:行业份额第{0}","목표: 업계 점유율 {0}위","เป้าหมาย: ส่วนแบ่งอันดับ {0} ของวงการ"],
 ["いまは生き残りの前半戦。","For now, it's the first half: survival. ","现在是求生的前半场。","지금은 살아남기의 전반전.","ตอนนี้คือครึ่งแรก: เอาตัวรอด "],
-["中企業になり、{0}年目を過ぎると、業界シェア{1}位を目指す後半戦が始まります。","Once you're a mid-sized company and past year {0}, the second half begins: the race for No. {1} in industry share.","成为中型企业并过了第{0}年后,就开始争夺行业份额第{1}的后半场。","중기업이 되고 {0}년째가 지나면 업계 점유율 {1}위를 노리는 후반전이 시작됩니다.","เมื่อเป็นบริษัทขนาดกลางและผ่านปีที่ {0} ครึ่งหลังจะเริ่ม: การชิงส่วนแบ่งอันดับ {1}"],
+["成長期になり、{0}年目を過ぎると、業界シェア{1}位を目指す後半戦が始まります。","Once you're in the growth stage and past year {0}, the second half begins: the race for No. {1} in industry share.","成为成长期并过了第{0}年后,就开始争夺行业份额第{1}的后半场。","성장기이 되고 {0}년째가 지나면 업계 점유율 {1}위를 노리는 후반전이 시작됩니다.","เมื่อเป็นระยะเติบโตและผ่านปีที่ {0} ครึ่งหลังจะเริ่ม: การชิงส่วนแบ่งอันดับ {1}"],
 ["業界トップを達成!","Industry top achieved!","达成行业顶尖!","업계 톱 달성!","ได้เป็นที่หนึ่งของวงการแล้ว!"],
 ["(業界シェア{0}位を{1}年間守った)"," (held No. {0} in industry share for {1} year)","(守住行业份额第{0}达{1}年)","(업계 점유율 {0}위를 {1}년간 지켰다)"," (รักษาส่วนแบ่งอันดับ {0} ได้ {1} ปี)"],
 ["いまは業界{0}位。{1}位を取り返しましょう。","We're No. {0} now. Let's win back No. {1}.","现在是行业第{0}。把第{1}夺回来吧。","지금은 업계 {0}위. {1}위를 되찾읍시다.","ตอนนี้อันดับ {0} ทวงอันดับ {1} คืนกันเถอะ"],
@@ -13961,7 +14473,7 @@ document.addEventListener('focusin',function(e){hoverExplain(e,true);});
 
 // 動作確認用(PLとBSの整合チェック)
 window.__machikoba={render:function(){render();},state:function(){return s;},ui:function(){return ui;},speed:function(ms){ui.speed=ms;},share:function(){return s?{rep:repScore(),repRaw:repRaw(),our:shareNow(),riv:rivalShareNow(),tier:rivalTier(),eqr:Math.round(eqRatio()*100),lead:s.leadN,beat:s.beatM,gl:s.glM,exp:(s.expHist||[]).map(function(x){return x.k;}).join(",")}:null;},check:function(){if(!s)return true;return s.cash+s.ar+s.equipBook+(s.land||0)+(s.invVal||0)===s.loan+eqNow();},
-  dbg:function(n){return {helpGame:helpGame,i18nDom:i18nDom,setLang:setLang,KPI_SLIDES:KPI_SLIDES,kpiGame:kpiGame,kCF:kCF,kIRR:kIRR,kNPV:kNPV,kWACC:kWACC,makePaper:makePaper,rollPaper:rollPaper,advice:advice,advHtml:advHtml,econTruth:econTruth,ITEMS:ITEMS,T:T,queueTreasure:function(i){queueTreasure(TREASURE_EV[i]);},TREASURE_EV:TREASURE_EV,gainItem:gainItem,newItem:newItem,slotsMax:slotsMax,EV_ART:EV_ART,TR_ART:TR_ART,NEWS_ART:NEWS_ART,ACT_ART:ACT_ART,actArt:actArt,trArt:trArt,newsArt:newsArt,endScenes:endScenes,svgArt:svgArt,evArt:evArt,evoTick:evoTick,evoPlans:evoPlans,newQuiz:newQuiz,newHoshin:newHoshin,hoshinKind:hoshinKind,newKokki:newKokki,KOKKI_C:KOKKI_C,flagSvg:flagSvg,stFa:stFa,checkStage:checkStage,applyGrowth:applyGrowth,industryRows:industryRows,pmiOn:pmiOn,bombP:bombP,defuseEff:defuseEff,addPmiBomb:addPmiBomb,PMI_STEPS:PMI_STEPS,lateOn:lateOn,indRank:indRank,mktF:mktF}[n];}};   // 2026-11-30 テスト用
+  dbg:function(n){return {helpGame:helpGame,i18nDom:i18nDom,setLang:setLang,KPI_SLIDES:KPI_SLIDES,kpiGame:kpiGame,kCF:kCF,kIRR:kIRR,kNPV:kNPV,kWACC:kWACC,makePaper:makePaper,rollPaper:rollPaper,advice:advice,advHtml:advHtml,econTruth:econTruth,ITEMS:ITEMS,T:T,queueTreasure:function(i){queueTreasure(TREASURE_EV[i]);},TREASURE_EV:TREASURE_EV,gainItem:gainItem,newItem:newItem,slotsMax:slotsMax,EV_ART:EV_ART,TR_ART:TR_ART,NEWS_ART:NEWS_ART,ACT_ART:ACT_ART,actArt:actArt,trArt:trArt,newsArt:newsArt,endScenes:endScenes,svgArt:svgArt,evArt:evArt,evoTick:evoTick,evoPlans:evoPlans,newQuiz:newQuiz,newHoshin:newHoshin,hoshinKind:hoshinKind,newKokki:newKokki,KOKKI_C:KOKKI_C,flagSvg:flagSvg,stFa:stFa,checkStage:checkStage,applyGrowth:applyGrowth,industryRows:industryRows,pmiOn:pmiOn,bombP:bombP,defuseEff:defuseEff,addPmiBomb:addPmiBomb,PMI_STEPS:PMI_STEPS,lateOn:lateOn,indRank:indRank,mktF:mktF,gblWall:gblWall,gblShare:gblShare,gblWallSh:gblWallSh,techNow:techNow,goalSales:goalSales,shareNow:shareNow}[n];}};   // 2026-11-30 テスト用
 // 2026-12-06 シリーズのトップ(index.html)の主人公選びから来たとき:
 //   ?go=new=はじめから(設立画面。オープニングで決めた会社を引き継ぐ)・?go=cont=つづきから(記録があればそのまま遊ぶ画面)・?go=omake=おまけ(海外の会社)
 //   前の入口 ?new=1 は、記録がなければ設立画面から
