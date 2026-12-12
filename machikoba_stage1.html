@@ -419,7 +419,7 @@ body.ingame{background:#F6F7F9}
 .ppl .pp{display:block}
 .face{display:inline-block;vertical-align:-3px;flex:0 0 auto}
 .dlabel.busy{border:2px solid #E08A10;box-shadow:0 0 0 2px rgba(224,138,16,.22)}
-.kaku{font-size:12px;font-weight:700;color:#C77400;letter-spacing:1px;position:relative;white-space:nowrap}
+.kaku{font-size:12px;font-weight:700;color:#A65A00;letter-spacing:1px;position:relative;white-space:nowrap}
 .game.event .leftbar,.game.event .chartbar{display:none}
 .game.event .evhead{flex-direction:column;gap:10px;align-items:stretch}
 .game.event .evhead .evart svg{height:clamp(140px,34vh,330px)}
@@ -666,7 +666,7 @@ body.ingame{background:#F6F7F9}
 .invwho{display:flex;align-items:center;gap:6px;font-size:12px;opacity:.85}.invwho .portrait{width:22px;height:22px}
 .asktabs{display:flex;gap:4px;flex-wrap:wrap;border-bottom:2px solid var(--line)}
 .asktabs button{font:inherit;font-size:15px;color:inherit;background:transparent;border:2px solid var(--line);border-bottom:0;border-radius:6px 6px 0 0;padding:6px 14px;cursor:pointer;opacity:.75}
-.asktabs button.on{background:var(--gold);color:#1a1a40;border-color:var(--gold);opacity:1;font-weight:700}
+.asktabs button.on{background:var(--gold);color:#FFFFFF;border-color:var(--gold);opacity:1;font-weight:700}
 /* 会社の通信簿(ゲージ)とニュース */
 .tb-news{flex:1 1 auto;min-width:0;display:flex;align-items:center;gap:8px;font-size:12.5px;color:#2E3640;white-space:nowrap;overflow:hidden}
 .tb-news b{flex:0 0 auto;font-size:10.5px;letter-spacing:1px;color:#FFFFFF;background:#C8161D;border-radius:3px;padding:1px 6px}
@@ -677,7 +677,7 @@ body.ingame{background:#F6F7F9}
 .gr-g{position:relative;display:block;height:7px;border-radius:4px;background:#E2E5EA;margin-top:2px}.gr-g u{display:block;height:100%;border-radius:4px}
 .gr-g em{position:absolute;top:-5px;width:0;height:0;border-left:4px solid transparent;border-right:4px solid transparent;border-top:5px solid #2E3640;transform:translateX(-4px)}
 .gr-s{font-size:10px;color:#69717F;margin-top:1px}
-.gr-kaku .kaku{color:#C77400;letter-spacing:1px}
+.gr-kaku .kaku{color:#A65A00;letter-spacing:1px}
 .gr-h span{min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}.gr-h b{white-space:nowrap}
 @media (max-width:700px){.tb-news{font-size:10.5px}.gr-s,.gr-kaku,.mapchart .pc-h{display:none}.gr-h{font-size:9px}.gr{margin-top:3px}.gr-g{height:5px}}
 /* 人数の札と組織図 */
@@ -765,7 +765,7 @@ h1,h2,h3{font-weight:700}
 .field label,.field .lbl{font-weight:700}
 th{font-weight:700;color:#005EAD}
 .slot{border:1px solid #A9C9E6;border-radius:6px}.slot:hover,.slot:focus-visible{border-color:#005EAD}
-.slot.empty{border:1px dashed #C5CBD3}
+.slot.empty{border:1px dashed #C5CBD3;color:#69717F}
 .itemcard{border:1px solid #E2E5EA;border-radius:6px}.itemcard svg{border:1px solid #E2E5EA;border-radius:4px}
 .badwin{border-color:#C8161D;box-shadow:0 0 0 2px rgba(200,22,29,.25),0 8px 24px rgba(10,10,10,.16)}
 .lvcash{border:1px solid #A9C9E6;background:#F3F7FB}
@@ -900,6 +900,108 @@ th{font-weight:700;color:#005EAD}
 .paper.daily .paper-title{color:#202020;font-size:26px}
 .paper.daily .paper-head{font-size:26px;letter-spacing:6px}
 @media (max-width:600px){.paper.daily .paper-title{font-size:20px}.paper.daily .paper-body{font-size:15px}}
+/* 2026-12-12 今月の活動のアイコン:絵を包む span が文字の行になり、下に字の下がり分のすきまができて、絵が青い四角の中で3〜4px上に寄っていた。span も中央そろえの箱にする */
+.mact .mi>span{display:flex;align-items:center;justify-content:center;line-height:0}.mact .mi svg{display:block}
+/* 2026-12-12 たて向きのスマホ:グラフを工場の絵の右から下へ。工場の中・下町の地図が約2倍の大きさになり、札(社長・営業…)が重ならない。
+   タブの下に絵が来るよう上をあけ、虫めがねは右上、地図の上の知らせ(社長の体力など)は絵とグラフのあいだに置く */
+@media (max-width:700px) and (orientation:portrait){
+ .floorrow{flex-direction:column}
+ .floorrow .floor{flex:1 1 auto;min-height:0;order:1;padding-top:40px;padding-bottom:14px}
+ .floorrow .maptags{order:3;position:static;max-width:none;margin:0 8px 4px}.floorrow .maptags:empty{display:none}
+ .mapchart{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);column-gap:12px;align-items:center;padding:4px 8px}
+ .mapchart>.cb-h{grid-column:1;grid-row:1}
+ .mapchart>svg{grid-column:1;grid-row:2/5}
+ .mapchart>.gr{grid-column:2;margin-top:0}
+ .floorrow .zoombtn{left:auto;right:8px;bottom:auto;top:6px;width:32px;height:32px}
+ .mapchart svg{max-height:72px}
+}
+/* 高さ600px未満の小さいスマホ(iPhone SE 第1世代など)は、グラフを低くして見出しを消し、絵の場所を残す */
+@media (max-width:700px) and (orientation:portrait) and (max-height:599px){.floorrow .floor{padding-top:39px;padding-bottom:10px}.mapchart>.cb-h{display:none}.mapchart>svg{grid-row:1/5}.mapchart svg{max-height:46px}.mapchart{padding:3px 8px;margin-bottom:4px}}
+@media (max-width:360px){.iso .dlabel{font-size:10.5px;padding:1px 5px}}
+/* 2026-12-12 中くらいの画面(幅701〜1180px)の今月の活動:札の名前が「人/事」「休/む」と1字ずつ折り返されていた。名前と数字を2行に分けて中央にそろえる */
+@media (max-width:1180px) and (min-width:701px){
+ .dk-grid .mact b{flex-wrap:wrap;justify-content:center;row-gap:0;column-gap:4px;white-space:nowrap}
+ .dk-grid .mact b i.ms{flex:1 1 100%;justify-content:center}.dk-grid .mact .msep{display:none}
+ .hv-h b{white-space:nowrap}   /* 右の欄(会社の声)の部門名が「マー/ケ」と折り返されていた */
+}
+/* 2026-12-12 スマホの設立画面:「登記する」ボタンが画面の下にはみ出していた(iPhone 13 で240px)。見出しと ?・地球儀を1行に、難易度を3列に、字と余白を詰める */
+@media (max-width:600px){
+ .center:has(>form.setup){padding:8px}
+ form.setup>.win{padding:10px 12px}
+ form.setup>.win>div:first-child{display:flex;align-items:center;justify-content:space-between;gap:8px;margin-bottom:6px}
+ form.setup h2{font-size:20px!important;margin:0}
+ form.setup .icbtn{width:32px;height:32px;font-size:16px}
+ form.setup .note{font-size:12px;line-height:1.5}
+ form.setup .win .win{padding:8px 10px}
+ form.setup .win .win .row2 b,form.setup .win .win .row2 strong{font-size:14px}
+ form.setup .field label,form.setup legend.lbl{font-size:14px}
+ form.setup input,form.setup select{padding:6px 10px}
+ form.setup .choices{grid-template-columns:repeat(3,minmax(0,1fr));gap:6px}
+ form.setup .choice>span{font-size:12.5px;padding:6px 2px;min-height:0;line-height:1.35;border-width:2px}
+}
+@media (max-width:360px){form.setup h2{font-size:16.5px!important}form.setup .icbtn{width:28px;height:28px;font-size:14px}form.setup .choice>span{font-size:11px;letter-spacing:-.02em}form.setup .err:empty{display:none}}
+/* 横向きの中くらいの画面(幅900px・iPad 横など):工場の札「社長」が左上のタブに重なっていた */
+@media (min-width:701px) and (max-width:1180px) and (orientation:landscape){.floorrow .floor{padding-top:34px}}
+/* ===== 2026-12-12 依頼主の方針:右の欄(会社の声と役員会)をやめた並び =====
+   パソコン:工場の絵は横いっぱい、右上に会社の声の吹き出し(.vbub)。下の段は 今月の活動(左)+売上高と営業利益のグラフ(右端 .game>.mapchart)。
+   会社の格と規模は上のバーの「専務に聞く」の左(.tbst)。スマホ:グラフは工場の絵と今月の活動のあいだ、会社の声は絵の下の1枠 */
+.game>.chartbar{display:none}
+.game .gcenter,.game .midzone{grid-column:2/4}
+.game .dock{grid-column:1/3}
+.game>.mapchart{grid-column:3;grid-row:3;width:310px;align-self:stretch;margin:0;border:0;border-top:3px solid #005EAD;border-left:1px solid #E2E5EA;border-radius:0;padding:8px 12px 8px;display:flex;flex-direction:column;justify-content:center;gap:2px;z-index:3;background:#FFFFFF}
+.game>.mapchart .cb-leg{font-size:10.5px;gap:2px 10px}
+.game>.mapchart .gr{margin-top:4px}
+.game.event>.mapchart{opacity:.55}
+/* 会社の声の吹き出し */
+.vbub{position:absolute;top:10px;right:12px;z-index:4;width:300px;max-width:36%;background:#FFFFFF;border:1px solid #C5CBD3;border-radius:8px;box-shadow:0 2px 8px rgba(10,10,10,.08);padding:7px 10px 8px}
+.vb-h{display:flex;justify-content:space-between;align-items:center;gap:8px;font-size:12px;margin-bottom:4px}.vb-h b{color:#005EAD}
+.vb-dots{display:flex;gap:2px}
+.vb-d{width:16px;height:16px;border:0;background:transparent;padding:0;cursor:pointer;position:relative}
+.vb-d::before{content:"";position:absolute;left:4px;top:4px;width:8px;height:8px;border-radius:50%;background:#C5CBD3}.vb-d.on::before{background:#005EAD}
+.vb-d:focus-visible{outline:2px solid #005EAD;border-radius:50%}
+.vb-i{display:none;grid-template-columns:36px minmax(0,1fr);gap:8px;align-items:start;width:100%;text-align:left;font:inherit;cursor:pointer;border:0;background:transparent;padding:0;color:#2E3640}
+.vb-i.on{display:grid}.vb-i.on.vbin{animation:vbin .45s ease}   /* 替わるときだけ(描き直しのたびには動かさない) */
+@keyframes vbin{from{opacity:0;transform:translateY(3px)}}
+@media (prefers-reduced-motion:reduce){.vb-i.on.vbin{animation:none}}
+.vb-i .portrait{width:36px;height:36px;display:block}.vb-i .face{width:13px;height:13px;display:inline-block;flex:0 0 auto}
+.vb-i:hover .hv-h b,.vb-i:focus-visible .hv-h b{text-decoration:underline}.vb-i:focus-visible{outline:2px solid #005EAD;outline-offset:2px;border-radius:4px}
+.vbub .hv-h{flex-wrap:wrap}.vbub .hv-warn{margin-bottom:5px}
+/* 上のバー:会社の格と規模 */
+.tbst{display:inline-flex;align-items:center;gap:14px;margin-right:6px;min-width:0}
+.tbst .kaku{font-size:13px}
+.tbst .gr{width:220px;margin-top:0}.tbst .gr-h{font-size:11px}.tbst .gr-g{height:6px}
+@media (max-width:1180px) and (min-width:701px){.game>.mapchart{width:260px;padding:6px 10px}.tbst .gr{width:170px}.vbub{width:260px}}
+/* 役員会の記録(専務に聞くのタブ) */
+.bdlog .bdl{display:flex;flex-direction:column;gap:6px;margin-top:8px}
+.bdlog .bdl .nw,.bdlog .bdl .nw.ev,.bdlog .bdl .nw:not(.new){display:block;padding:6px 9px;font-size:12.5px;line-height:1.55}
+.bdlog .bdl .nw .nw-h,.bdlog .bdl .nw .nw-n{display:block}
+/* たて向きのタブレット:吹き出しは絵の下の1枠(絵の大きさを保つ) */
+@media (min-width:701px) and (max-width:1024px) and (orientation:portrait){
+ .floorrow{flex-direction:column}
+ .floorrow .floor{flex:1 1 auto;min-height:0;order:1}
+ .floorrow .vbub{order:2;position:static;width:auto;max-width:none;margin:0 10px 6px}
+ .floorrow .maptags{order:3;position:static;max-width:none;margin:0 10px 6px}.floorrow .maptags:empty{display:none}
+ .floorrow .zoombtn{left:auto;right:10px;bottom:auto;top:6px;width:34px;height:34px}
+}
+/* スマホ */
+@media (max-width:700px){
+ .game{grid-template-rows:auto minmax(0,1fr) auto auto}
+ .game .leftbar,.game .gcenter,.game .midzone{grid-row:2;grid-column:1/-1}
+ .game>.mapchart{grid-column:1/-1;grid-row:3;width:auto;border-top:1px solid #E2E5EA;border-left:0;padding:3px 10px;margin:0;display:grid}
+ .game .dock{grid-row:4;grid-column:1/-1}
+ .floorrow .vbub{order:2;position:static;width:auto;max-width:none;margin:0 8px 4px;padding:4px 8px;box-shadow:none}
+ .vbub .vb-h{margin-bottom:2px;font-size:11px}
+ .vb-i{grid-template-columns:28px minmax(0,1fr);gap:6px}.vb-i .portrait{width:28px;height:28px}
+ .vbub .hv-b{font-size:11px;line-height:1.4}.vbub .hv-f{display:none}.vbub .vb-t{display:none}
+ .vbub .hv-warn{font-size:10.5px;padding:3px 6px}
+ .tbst{gap:6px;margin-right:0}.tbst .kaku{font-size:10px;letter-spacing:0}.tbst .kaku>span:first-child{display:none}.tbst .gr{width:78px}.tbst .gr-h{font-size:9px}.tbst .gr-h b{display:none}.tbst .gr-g{height:5px}
+ .game .tb-row .tools{flex-wrap:nowrap;gap:4px;align-items:center}.game .tb-row .tools .btn.autob span{display:none}.game .tb-row .tools .btn{padding:4px 8px}
+ .floorrow .vbub{position:relative;top:auto;right:auto}.vbub .vb-h{position:absolute;top:2px;right:4px;margin:0}.vbub .vb-h>b{display:none}
+ .vbub .vb-i{padding-right:52px}.vbub .vb-i .hv-h{font-size:10.5px}
+ .vbub .vb-i.hasbad .hv-g{display:none}
+ .vbub .hv-g,.vbub .hv-n{display:-webkit-box;-webkit-box-orient:vertical;-webkit-line-clamp:2;overflow:hidden}
+ .game>.mapchart>.cb-h{grid-column:2;grid-row:1}.game>.mapchart>svg{grid-column:1;grid-row:1/4}
+}
 </style>
 </head>
 <body>
@@ -7742,7 +7844,7 @@ function deptPower(k){
   if(k==='prod'){var v=s.lastProd!=null?s.lastProd:Math.min(capacity(),s.baseDemand), n=Math.round(v*10000/(tr?2400:1200)), tp=temps();return {txt:'<span class="pwl">'+(tr?'出荷':'生産')+'</span>'+kNum(n)+'個'+(tempsN()?'<span class="tmp" title="派遣'+tp.haken+'人・パート'+tp.part+'人">+臨時'+tempsN()+'</span>':''),tip:'先月'+(tr?'仕入れて出荷できた':'作った')+'製品の個数('+fmt(n)+'個)'+(tempsN()?'。派遣'+tp.haken+'人・パート'+tp.part+'人(毎月'+tempCost()+'万円)':'')};}
   if(k==='mkt')return {txt:'<span class="pwl">評判</span>'+repScore()+'点',tip:'市場の評判(100点満点)'};
   if(k==='proc')return {txt:'<span class="pwl">'+T('材料費')+'</span>'+(Math.round(effMat()*1000)/10)+'%',tip:T('売上に対する材料費の割合(低いほど良い)')};
-  if(k==='acct')return {txt:'<span class="pwl">経費</span>−'+(s.sgaCut||0)+'万円/月',tip:'経費の見直しで下がった販管費(毎月)'};
+  if(k==='acct')return s.sgaCut?{txt:'<span class="pwl">経費</span>−'+s.sgaCut+'万円/月',tip:'経費の見直しで下がった販管費(毎月)'}:{txt:'<span class="pwl">経費の</span>見直し前',tip:'経理の活動で経費を見直すと、毎月の販管費が下がる'};   // 2026-12-12 見直す前は「−0万円/月」と出ていた
   if(k==='hr')return {txt:'<span class="pwl">社員の</span>士気'+Math.round(s.engage),tip:'社員の士気(会社全体のやる気)',cls:s.engage<40?'low':''};
   return null;
 }
@@ -7828,7 +7930,7 @@ function mapChart(){
   var sv=[],pv=[],i; for(i=0;i<12;i++){var h=hs.filter(function(x){return x.m%12===i;})[0];sv.push(h?h.sales:null);pv.push(h?h.op:null);}
   var plan=s.plan||{sales:planBase(),profit:30};
   function nn(v){return v!=null;}
-  var W=280,H=160,L=34,RR=34,T0=10,B=20,w=W-L-RR,hh=H-T0-B;
+  var W=300,H=124,L=34,RR=34,T0=8,B=18,w=W-L-RR,hh=H-T0-B;   // 2026-12-12 右下の欄に収まるよう低く
   var sMax=niceUp(Math.max.apply(null,sv.filter(nn).concat([plan.sales*1.15,10])));
   var pvs=pv.filter(nn).concat([plan.profit,0]), pMax=Math.max.apply(null,pvs), pMin=Math.min.apply(null,pvs), pr=Math.max(20,pMax-pMin);
   pMax=niceUp(pMax+pr*0.2); pMin=pMin<0?-niceUp(-pMin+pr*0.2):0;
@@ -7846,7 +7948,7 @@ function mapChart(){
   g+='<line x1="'+L+'" y1="'+YS(0).toFixed(1)+'" x2="'+(W-RR)+'" y2="'+YS(0).toFixed(1)+'" stroke="#A0A7B2" stroke-width="1"/>';
   var last=hs[hs.length-1];
   var svg='<svg viewBox="0 0 '+W+' '+H+'" role="img" aria-label="今期の売上高(棒)と営業利益(折れ線)。最新は売上高'+(last?fmt(last.sales):'—')+'万円、営業利益'+(last?fmt(last.op):'—')+'万円" font-family="inherit">'+g+'</svg>';
-  return '<div class="mapchart"><div class="cb-h">売上高と営業利益<span>'+cal(yy*12).y+'年度(万円)</span></div>'+svg+'<div class="cb-leg"><span><i style="background:#9CC2E5"></i>売上高</span><span><i class="ln"></i>営業利益</span><span><i class="dash"></i>計画</span></div>'+capOrderPanel()+statPanel()+'</div>';
+  return '<div class="mapchart"><div class="cb-h">売上高と営業利益<span>'+cal(yy*12).y+'年度(万円)</span></div>'+svg+'<div class="cb-leg"><span><i style="background:#9CC2E5"></i>売上高</span><span><i class="ln"></i>営業利益</span><span><i class="dash"></i>計画</span></div>'+capOrderPanel()+'</div>';   // 2026-12-12 会社の格と規模は上のバー(専務に聞くの左)へ
 }
 // 2026-11-30 グラフの下:作れる量と注文を1本のバーで。バーの7割の所(縦線)が生産のMAX(今の作れる量)、塗りは先月の注文(売れた分+断った分)がどこまで届いたか。MAXを超えた所は薄い赤の帯で、超えると塗りも赤
 var CAP_AT=70;
@@ -7893,6 +7995,35 @@ function headVoices(){
     return '<button class="hv'+(nob?'':' hasbad')+(rp.uwabe?' uwabe':'')+'" data-act="dept" data-v="'+d+'" title="押すと詳しい報告">'+headPortrait(d)+'<span class="hv-b"><span class="hv-h"><b>'+esc(deptName(d))+'</b> '+esc(headTitle(d))+' '+moFace(mo,13)+tone+bt+'</span><span class="hv-g">○ '+rpTx(g)+'</span>'+bads.map(function(x){return '<span class="hv-n">▲ '+rpTx(x)+'</span>';}).join('')+(gv?'<span class="hv-f"><span>現場の声:</span>'+rpTx(gv)+'</span>':'')+'</span></button>';
   }).join('')+'<p class="hv-more">ほかの部門の声は、マップの札を押すと聞けます</p>';
 }
+// 2026-12-12 依頼主の方針:会社の声は、工場の絵の右上に代表の1人を吹き出しで出す(右の欄はやめた)。
+// 代表は voicePick の3部門(火種のある部門→士気のいちばん低い部門→いちばん高い部門→先月の活動の部門)。VOICE_MS ごとに次の人へ替わる。
+// 吹き出しにマウスを乗せている間・中を選んでいる間・タブが隠れている間・テストの速度0では替えない。月が進むと1人目(いちばん大事な声)に戻る。押すと詳しい報告(部門の吹き出し)
+var VOICE_MS=7000;
+function voiceItems(){
+  return voicePick().map(function(d){
+    var rp=deptReport(d), mo=deptMo(d), g=rp.good[0], b=rp.bad[0], nob=b==='いまのところ、大きな問題はありません', gv=gembaVoice(d), bt=bombTag(d), fr=!rp.uwabe&&frank(d);
+    var tone=rp.uwabe?'<span class="hv-t tate" title="士気が低く、うわべの報告です">建前</span>':fr?'<span class="hv-t hon" title="士気が高く、本音で話しています">本音</span>':'';
+    return '<button class="vb-i'+(nob?'':' hasbad')+(rp.uwabe?' uwabe':'')+'" data-act="dept" data-v="'+d+'" title="押すと詳しい報告(ほかの部門の声は、マップの札を押すと聞けます)">'+headPortrait(d)+'<span class="hv-b"><span class="hv-h"><b>'+esc(deptName(d))+'</b> <span class="vb-t">'+esc(headTitle(d))+'</span> '+moFace(mo,13)+tone+bt+'</span><span class="hv-g">○ '+rpTx(g)+'</span>'+(nob?'':'<span class="hv-n">▲ '+rpTx(b)+'</span>')+(gv?'<span class="hv-f"><span>現場の声:</span>'+rpTx(gv)+'</span>':'')+'</span></button>';
+  });
+}
+function voiceBubble(){
+  if(!s||!s.stats)return '';
+  var it=voiceItems(), n=it.length; if(!n)return '';
+  if(ui.vM!==s.m){ui.vM=s.m;ui.vI=0;}
+  var i=(ui.vI||0)%n, dk=nItem('daikigyo'), low=MO_KEYS.filter(function(d){return !honest(d);}).length;
+  var warn=dk?'専務:大企業病ですな。耳ざわりのいい報告ばかりで、本当の声が上がってきませんぞ。':(low>=3?'専務:士気の低い部署は、うわべの報告しかしませんな。現場に足を運んでみなされ。':'');
+  return '<section class="vbub" aria-label="会社の声"><div class="vb-h"><b>会社の声</b><span class="vb-dots">'+it.map(function(_,k){return '<button class="vb-d'+(k===i?' on':'')+'" data-act="vsel" data-v="'+k+'" title="'+esc(deptName(voicePick()[k]))+'の声"></button>';}).join('')+'</span></div>'+(warn?'<p class="hv-warn">'+warn+'</p>':'')+it.map(function(x,k){return k===i?x.replace('class="vb-i','class="vb-i on'):x;}).join('')+'</section>';
+}
+function voiceStep(k){
+  var b=document.querySelector('.vbub'); if(!b)return; var it=b.querySelectorAll('.vb-i'), dt=b.querySelectorAll('.vb-d'); if(!it.length)return;
+  ui.vI=(k==null?(ui.vI||0)+1:k)%it.length;
+  [].forEach.call(it,function(e,j){e.classList.toggle('on',j===ui.vI);e.classList.toggle('vbin',j===ui.vI);}); [].forEach.call(dt,function(e,j){e.classList.toggle('on',j===ui.vI);});
+}
+setInterval(function(){
+  if(!s||document.hidden||ui.speed===0||ui.running)return;
+  var b=document.querySelector('.vbub'); if(!b||b.matches(':hover')||b.contains(document.activeElement))return;
+  voiceStep();
+},VOICE_MS);
 // 毎月の役員会報告(新しい月が上)。売上・営業利益と、前月比・計画比、気になること
 function boardNews(tab){
   // 役員会報告と出来事の記録(新しいものが上)。今年度のすべて(年の初めは、前の年度の最後の3か月も残す)
@@ -7969,8 +8100,9 @@ function topBar(c,y){
   if(s.phase==='event')o+='<span class="tag">EVENT!</span>';
   // 2026-11-29 お任せは「専務に聞く」の横の自動アイコン(押すたびに 入/切)
   var aOn=s.auto==='act', autoSeg='<button class="btn autob'+(aOn?' on':'')+'" data-act="auto" data-v="'+(aOn?'off':'act')+'" aria-pressed="'+aOn+'" aria-label="専務にお任せ" title="'+(aOn?'専務にお任せ中(押すと、社長が自ら采配)':'専務にお任せ(毎月の活動を専務が選ぶ)')+'"><svg width="18" height="18" viewBox="0 0 24 24" aria-hidden="true"><path d="M19.5 12a7.5 7.5 0 0 1-13.2 4.9M4.5 12a7.5 7.5 0 0 1 13.2-4.9" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"/><path d="M18.8 3.6v4h-4M5.2 20.4v-4h4" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"/></svg><span>AUTO</span></button>';
-  var kaku='<span class="kaku" title="会社の格(配当などで上がる。最終評価に加点)">格 '+('★★★★★'.slice(0,s.prestige||0)+'☆☆☆☆☆'.slice(0,5-(s.prestige||0)))+pop('prestige')+'</span>';
-  o+='<span class="tools"><button class="btn ask" data-act="ask">専務に聞く'+(s.items.length?'<span class="cnt">宝物'+s.items.length+'</span>':'')+(s.cash<200?'<span class="dot" aria-label="現金が少ない"></span>':'')+'</button>'+autoSeg+'<button class="btn home" data-act="quit" aria-label="経営ゲームのトップへ" title="経営ゲームのトップへ"><svg width="18" height="18" viewBox="0 0 24 24" aria-hidden="true"><path d="M3 11.5L12 4l9 7.5" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"/><path d="M5.5 10v9.5h4.5v-5.5h4v5.5h4.5V10" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linejoin="round"/></svg></button>'+langSelect()+'</span></div>';
+  var kaku='<span class="kaku" title="会社の格(配当などで上がる。最終評価に加点)"><span>会社の格</span> '+('★★★★★'.slice(0,s.prestige||0)+'☆☆☆☆☆'.slice(0,5-(s.prestige||0)))+pop('prestige')+'</span>';
+  // 2026-12-12 依頼主の方針:会社の格と規模のレベルは「専務に聞く」の左に
+  o+='<span class="tools"><span class="tbst">'+kaku+scaleGauge()+'</span><button class="btn ask" data-act="ask">専務に聞く'+(s.items.length?'<span class="cnt">宝物'+s.items.length+'</span>':'')+(s.cash<200?'<span class="dot" aria-label="現金が少ない"></span>':'')+'</button>'+autoSeg+'<button class="btn home" data-act="quit" aria-label="経営ゲームのトップへ" title="経営ゲームのトップへ"><svg width="18" height="18" viewBox="0 0 24 24" aria-hidden="true"><path d="M3 11.5L12 4l9 7.5" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"/><path d="M5.5 10v9.5h4.5v-5.5h4v5.5h4.5V10" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linejoin="round"/></svg></button>'+langSelect()+'</span></div>';
   // 次のレベル+今期の売上高・営業利益のグラフ
   // 2026-11-24 格と規模はマップの右のゲージへ。ここには最新のニュースを1行で
   o+='<div class="tb-row2"><div class="tb-news" title="'+esc(newsLine())+'"><b>NEWS</b><span>'+newsHtml()+'</span></div>';
@@ -8056,7 +8188,7 @@ function treasureBox(){
   return o+'</div>'+(cd?'<p class="note" style="margin:6px 0 0">次の宝物を使えるまで あと'+cd+'か月</p>':'')+'</div>';
 }
 
-var ASK_TABS=[['pl','損益・資産・会計処理'],['ind','業界とシェア'],['pay','給料と生産性'],['org','組織と役員'],['item','宝物と社史']];   // 2026-12-06 依頼主の方針:遊び方は経営ゲームのトップだけで出す(専務に聞くの「遊び方」タブは外した。helpBody はトップへ写すために残す)
+var ASK_TABS=[['pl','損益・資産・会計処理'],['ind','業界とシェア'],['pay','給料と生産性'],['org','組織と役員'],['item','宝物と社史'],['board','役員会']];   // 2026-12-12 右の欄の「役員会」(毎月の報告と決定・出来事の記録)はここへ移した   // 2026-12-06 依頼主の方針:遊び方は経営ゲームのトップだけで出す(専務に聞くの「遊び方」タブは外した。helpBody はトップへ写すために残す)
 function askTabs(){var t=s&&s.diff==='beginner'?ASK_TABS.filter(function(x){return x[0]!=='pay'&&x[0]!=='org';}):ASK_TABS;return growthAsking()?[['growth','成長融資の判断']].concat(t):t;}   // 2026-12-01 成長融資の提案が来ている間だけ「成長融資の判断」タブ
 function growthAsking(){return !!(s&&s.queue&&s.queue[0]&&s.queue[0].type==='growth');}   // 2026-11-29 ビギナーは細かい表(給料と生産性・組織と役員)を出さない
 function renderAsk(){
@@ -8078,6 +8210,7 @@ function renderAsk(){
   else if(tab==='pay')o+=payBox();
   else if(tab==='org')o+=officersBox()+shBox()+orgBody();
   else if(tab==='item')o+=treasureBox()+yearChronBox();
+  else if(tab==='board')o+='<div class="win dark bdlog"><div class="gold">役員会の記録(今年度・新しいものが上)</div><div class="bdl">'+boardNews('year')+'</div></div>';
   else if(tab==='help')o+='<div class="win dark" style="display:flex;flex-direction:column;gap:12px">'+helpBody()+'</div>';
   else{
   o+=spk('専務',msg)+'<div class="askgrid"><div class="win dark"><div class="pl-head"><span class="gold">損益:'+(head||'まだありません')+'</span>'+(last?'<button class="btn" data-act="plmode">'+(ui.plMode==='year'?'今月を見る':'今期累計を見る')+'</button>':'')+'</div>';
@@ -8307,7 +8440,8 @@ function renderGame(){
   if(s.phase==='yearEnd'||s.phase==='end'){c=cal(s.m-1);y=Math.floor((s.m-1)/12);}
   // ふだんは工場の中を見せる(外観はレベルアップのときだけ)
   var o='<div class="game'+(s.phase==='event'||ui.evRes?' event'+(ui.evFold?' folded':''):'')+'">';
-  var mtb=mainTab();o+=topBar(c,y)+actBar()+'<main class="gcenter"><div class="floorrow">'+mainTabs(mtb)+mapTags()+'<div class="floor">'+(mtb==='town'?townFloor():interior())+'</div>'+mapChart()+'</div>'+actPop()+'</main>'+(ui.zoom?mapZoom():'')+chartBox()+'<div class="midzone" id="msgzone">'+msgZone()+'</div>'+dock();
+  // 2026-12-12 依頼主の方針:右の欄(会社の声と役員会)はやめた。会社の声は工場の絵の右上の吹き出し(voiceBubble)、売上高と営業利益のグラフは画面の右下(今月の活動の右)、役員会の記録は専務に聞くのタブ
+  var mtb=mainTab();o+=topBar(c,y)+actBar()+'<main class="gcenter"><div class="floorrow">'+mainTabs(mtb)+mapTags()+'<div class="floor">'+(mtb==='town'?townFloor():interior())+'</div>'+voiceBubble()+'</div>'+actPop()+'</main>'+(ui.zoom?mapZoom():'')+mapChart()+'<div class="midzone" id="msgzone">'+msgZone()+'</div>'+dock();
   return o+'</div>';
 }
 // 2026-11-28 決算の成績表:計画と実績・達成率、利益率、評点の内訳を1枚に
@@ -10286,6 +10420,11 @@ I18N=I18N.concat([
 ["販管費(プロジェクト・保管費・一時の費用)","SG&A (projects, storage, one-off costs)","销售及管理费用(项目・保管费・一次性费用)","판매관리비(프로젝트·보관비·일시 비용)","ค่าใช้จ่ายขายและบริหาร (โครงการ ค่าเก็บ ค่าใช้จ่ายครั้งเดียว)"],
 ["その他の経費","Other expenses","其他费用","기타 경비","ค่าใช้จ่ายอื่น"],
 ["経費","Expenses","经费","경비","ค่าใช้จ่าย"],
+["経費の","Expenses: ","经费:","경비: ","ค่าใช้จ่าย: "],
+["役員会の記録(今年度・新しいものが上)","Board meeting log (this fiscal year, newest first)","董事会记录(本年度・最新在上)","이사회 기록(올해・최신순)","บันทึกการประชุมกรรมการ (ปีนี้ ล่าสุดอยู่บน)"],
+["押すと詳しい報告(ほかの部門の声は、マップの札を押すと聞けます)","Tap for the full report (tap a label on the map to hear other departments)","点击查看详细报告(其他部门的声音,点击地图上的标签)","누르면 자세한 보고(다른 부문의 목소리는 지도의 표시를 누르면 들을 수 있습니다)","แตะเพื่อดูรายงานเต็ม (แตะป้ายบนแผนที่เพื่อฟังแผนกอื่น)"],
+["見直し前","not reviewed","尚未审查","검토 전","ยังไม่ทบทวน"],
+["経理の活動で経費を見直すと、毎月の販管費が下がる","Reviewing expenses through Accounting lowers SG&A every month","通过会计活动审查经费,每月的销售及管理费用会下降","경리 활동으로 경비를 재검토하면 매달 판매관리비가 줄어든다","ทบทวนค่าใช้จ่ายด้วยกิจกรรมบัญชี จะลดค่าใช้จ่ายขายและบริหารทุกเดือน"],
 ["社員の人件費(労務費+販管費の給料)","Staff personnel cost (labor + SG&A salaries)","员工人工成本(人工费+销售及管理费用中的工资)","직원 인건비(노무비+판매관리비 급여)","ค่าใช้จ่ายพนักงาน (ค่าแรง+เงินเดือนในขายและบริหาร)"],
 ["社員の人件費(販管費)","Staff personnel cost (SG&A)","员工人工成本(销售及管理费用)","직원 인건비(판매관리비)","ค่าใช้จ่ายพนักงาน (ขายและบริหาร)"],
 ["うち社会保険料の会社負担(約{0}%)","of which: employer social insurance (about {0}%)","其中:公司负担的社会保险费(约{0}%)","그중 회사 부담 사회보험료(약 {0}%)","ในนั้น: ประกันสังคมส่วนนายจ้าง (ประมาณ {0}%)"],
@@ -13771,6 +13910,7 @@ document.addEventListener('click',function(e){
     case 'isell': var ui2=s.items.filter(function(x){return x.uid===ui.itemUid;})[0]; if(ui2){var sd=sellLand(ui2);s.retained+=sd.gain;if(sd.gain>=0)s.pending.gain+=sd.gain;else s.pending.loss+=-sd.gain;s.log=['土地を'+fmt(sd.price)+'万円で売った(帳簿価額との差 '+(sd.gain>=0?'売却益 +':'売却損 ')+fmt(sd.gain)+'万円。今月のPLの特別損益に入る)'].concat(s.log||[]).slice(0,4);} ui.modal=ui.back||null; ui.back=null; save(); break;
     case 'idrop': s.items=s.items.filter(function(x){return x.uid!==ui.itemUid;}); ui.modal=ui.back||null; ui.back=null; save(); break;
     case 'nwtab': ui.nwTab=v==='board'?'board':'voice'; ui.focusNext=false; break;
+    case 'vsel': voiceStep(parseInt(v,10)||0); return;   // 2026-12-12 会社の声の吹き出しの点:その人の声へ(描き直さない)
     case 'repinfo': ui.sub=ui.sub==='rep'?null:'rep'; ui.dept=null; break;
     case 'finmenu': ui.sub=(ui.sub==='fin')?null:'fin'; ui.dept=null; break;
     case 'finback': case 'subback': ui.sub=null; break;
