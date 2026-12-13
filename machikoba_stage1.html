@@ -2505,11 +2505,14 @@ function itemYearOk(id){var y=ITEM_FROM[id];return !y||cal(Math.max(0,s.m)).y>=y
 function netOk(){return cal(Math.max(0,s.m)).y>=2007;}   // 会社の口コミサイトが広まった年
 // 2026-12-12 人事・営業の守り:会社の大きさ(規模Lv)に比べて人事(営業)が強いと、静かな退職・やる気のある無能(モンスター顧客・厄介な取引先)が出にくく、
 // 2レベル上回るか最高レベルなら出ない。弱いと出やすい(最大2倍)。人事は hrGap と同じ物差し
-function guardRisk(L){if(L>=MAX_LV)return 0;return clamp(1+0.5*((1+(s.stageMax||0)*0.5)-L),0,2);}
+function guardRisk(L){if(L>=MAX_LV)return 0;return clamp(1+0.5*((1+lvC()*0.5)-L),0,2);}
 function hrRisk(){return guardRisk(lv('gen'));}
 function salesRisk(){return guardRisk(salesLv());}
-var RISK_OF={quietq:'hr',munou:'hr',monster:'sales'};
-function riskW(id){var k=RISK_OF[id];return k==='hr'?hrRisk():k==='sales'?salesRisk():1;}
+var RISK_OF={quietq:'hr',munou:'hr',monster:'sales',daikigyo:'hreng'};
+// 2026-12-13 大企業病は、人事の守り(hrRisk)×やる気(70以上で出ない・40で1倍・それより下は最大1.5倍。かけた値は最大2倍)。どちらかが十分なら起きない
+var DKG_ENG=70;
+function engGuard(){return clamp((DKG_ENG-(s.engage||0))/30,0,1.5);}
+function riskW(id){var k=RISK_OF[id];return k==='hr'?hrRisk():k==='sales'?salesRisk():k==='hreng'?Math.min(2,hrRisk()*engGuard()):1;}   // 弱いときもほかの守りと同じ最大2倍
 function pickW(arr,idf){var t=0,w=arr.map(function(x){var v=riskW(idf(x));t+=v;return v;});if(!(t>0))return null;var r=Math.random()*t;for(var i=0;i<arr.length;i++){r-=w[i];if(r<0)return arr[i];}return arr[arr.length-1];}
 function pjYearOk(id){var y=PJ_FROM[id];return !y||cal(Math.max(0,s.m)).y>=y;}
 function ctyEvOk(e){var c=ctyCur();if(e.cty&&e.cty.indexOf(c)<0)return false;if(JP_ONLY[e.id]&&c!=='jp')return false;if(CTY_EV_ONLY[e.id]&&CTY_EV_ONLY[e.id].indexOf(c)<0)return false;return true;}
@@ -2544,7 +2547,7 @@ var ITEMS = {
              hidden:{trig:0.10,loss:150,base:-4,eng:-5,rate:0.005,life:12,msg:'監査で売上の前倒し計上が見つかった!特別損失150万円、金利+0.5%',quiet:'前倒しの売上計上は、なんとか見つからずに済んだ…'}},
   cyber:    {name:'サイバー攻撃の爪あと', good:false, life:[6,12], fx:{cap:0.95}, end:'システムがやっと元どおりに落ち着いた', desc:'ランサムウェアでシステムが止まった。復旧費100万円(特別損失)。最初の3か月は扱える量が20%減り、その後も落ち着くまで(半年〜1年)5%減る。'},
   // ここから 2026-11-23 追加(持っているだけで効く宝物/半年〜3年続く不運)
-  daikigyo: {name:'大企業病', good:false, life:[12,36], fx:{evP:-0.06,pj:-0.06}, desc:'管理職が社長の顔色ばかり見て、悪い報告が上がってこない。出来事の運しだいの選択とプロジェクトの見込みが−6%。1年〜3年続く。', end:'若手が直接提案できる仕組みを作り、風通しが良くなった'},
+  daikigyo: {name:'大企業病', good:false, life:[12,36], fx:{evP:-0.06,pj:-0.06}, desc:'管理職が社長の顔色ばかり見て、悪い報告が上がってこない。出来事の運しだいの選択とプロジェクトの見込みが−6%。1年〜3年続く。社員のやる気が高い(70以上)か、人事が会社の大きさより十分に強いと起きない。', end:'若手が直接提案できる仕組みを作り、風通しが良くなった'},
   quietq:   {name:'静かな退職', good:false, life:[12,36], fx:{cap:0.96,eng:-0.3}, desc:'辞めはしないが、決められた仕事しかしない社員が増えた。作れる量−4%、やる気も少しずつ下がる。1年〜3年続く。', end:'評価の仕組みを見直し、皆の目に力が戻った'},
   ringi:    {name:'稟議のハンコ10個', good:false, life:[6,24], fx:{sga:5,rest:-3}, desc:'組織が大きくなり、稟議にハンコが10個。事務の手間で販管費が毎月5万円、社長も疲れが抜けにくい(回復−3)。半年〜2年続く。', end:'ハンコを減らし、電子決裁にした'},
   keizai:   {name:'経済紙の定期購読', good:true, discard:true, fx:{sga:3}, desc:'毎朝届く経済紙。購読料は毎月3万円(販管費の新聞図書費)。持っている間、年の初めに景気とプロジェクトの「おすすめ」「急ぎ」が見える(ときどき外れる)。', lost:'経理が「経費削減」と言って、購読を止めてしまった'},
@@ -3016,7 +3019,7 @@ function settleYear(){
 }
 function acts(){return isTrade()?ACTIONS_T:ACTIONS;}
 // 活動費は会社の規模が1段上がるごとに25%増える(後半も「タダ同然」にしない)
-function actCost(a){return a?Math.round(a.cost*(1+0.25*(s.stageMax||0))):0;}
+function actCost(a){return a?Math.round(a.cost*(1+0.25*lvC())):0;}
 function actFat(aid){var a=acts().filter(function(x){return x.id===aid;})[0];return a?a.fat:4;}
 function statName(k){return (isTrade()?STATS_T:STATS)[k];}
 function stages(){return isTrade()?STAGES_T:STAGES;}
@@ -3224,7 +3227,7 @@ var BOMB_DEFS=[
 ];
 // その月の会計処理のメモ(専務に聞くの「今月の会計処理」で、仕訳と実務のアドバイスとして出す)
 function jr(t,a){s.jrM=s.jrM||[];s.jrM.push({t:t,a:a||''});}
-function bombScale(){return 1+0.25*(s.stageMax||0);}
+function bombScale(){return 1+0.25*lvC();}
 function honest(d){return deptMo(d)>=35&&!nItem('daikigyo');}
 // 2026-11-26 士気が好調(55)以上だと本音で話す:問題点を2つまで、現場の声も聞こえる。不調(35未満)は建前
 function frank(d){return honest(d)&&deptMo(d)>=55;}
@@ -3232,12 +3235,12 @@ function bombVis(b){return b.k==='fire'||honest(b.d)||b.left<=1;}
 function bombsIn(d,vis){return (s.bombs||[]).filter(function(b){return b.d===d&&(!vis||bombVis(b));});}
 function bombText(b){if(b.i<0)return '「'+deptName(b.sp)+'」の炎が飛び火しかけている';var D=BOMB_DEFS[b.i];return T((isTrade()&&D.tT)||D.t);}
 // 人事の弱さ:会社の規模に見合う人事の力(Lv)に、どれだけ足りないか
-function hrGap(){return (1+(s.stageMax||0)*0.5)-lv(DEPTS.hr.stat);}
+function hrGap(){return (1+lvC()*0.5)-lv(DEPTS.hr.stat);}
 // 2026-12-02 M&Aから24か月は爆弾が出やすい(PMI_BOMB 倍・同時の上限+1)。PMIの出来事で先に手を打つと(s.bombGuard まで)半分に
 var PMI_M=24, PMI_BOMB=1.8;
 function pmiOn(){return (s.expHist||[]).some(function(x){return x.k==='ma'&&s.m-x.m<=PMI_M;});}
-function bombP(){var g=hrGap();return clamp(((s.diff==='hard'?1.5:1)*(0.01+0.006*(s.stageMax||0))+fxAdd('bomb'))*clamp(1+0.15*g,0.5,1.8)*(pmiOn()?PMI_BOMB:1)*(s.bombGuard!=null&&s.m<s.bombGuard?0.5:1),0,0.4);}
-function bombMax(){return Math.min(7,1+Math.floor((s.stageMax||0)/2)+(pmiOn()?1:0));}
+function bombP(){var g=hrGap();return clamp(((s.diff==='hard'?1.5:1)*(0.01+0.006*lvC())+fxAdd('bomb'))*clamp(1+0.15*g,0.5,1.8)*(pmiOn()?PMI_BOMB:1)*(s.bombGuard!=null&&s.m<s.bombGuard?0.5:1),0,0.4);}
+function bombMax(){return Math.min(7,1+Math.floor(lvC()/2)+(pmiOn()?1:0));}
 function bombIcon(k,z){z=z||14;
   if(k==='fire')return '<svg class="bmi" width="'+z+'" height="'+z+'" viewBox="0 0 16 16" aria-hidden="true"><path d="M8 1c1 3 4 4 4 8a4 4 0 0 1-8 0c0-2 1-3 2-4 0 2 1 3 2 3 0-3-1-4 0-7z" fill="#F05A1A"/><path d="M8 8c1 1.5 2 2 2 3.5a2 2 0 0 1-4 0c0-1 .8-1.6 1.2-2 .2.8.5 1 .8 1 0-1 .2-1.6 0-2.5z" fill="#FFD23A"/></svg>';
   return '<svg class="bmi" width="'+z+'" height="'+z+'" viewBox="0 0 16 16" aria-hidden="true"><circle cx="7" cy="10" r="5" fill="#2E3640"/><circle cx="5.3" cy="8.4" r="1.3" fill="#8C96A3"/><path d="M10 6l2-2" stroke="#7a5a38" stroke-width="1.6"/><path d="M12.5 1.5l.6 1.4 1.4.6-1.4.6-.6 1.4-.6-1.4-1.4-.6 1.4-.6z" fill="#F0A020"/></svg>';}
@@ -3292,7 +3295,7 @@ function vacAdd(d){s.vac=(s.vac||[]).concat([d]);}
 function quitIn(d,n){var gone=0;s.dstaff=s.dstaff||{sales:0,dev:0,prod:0,hr:0};while(n>0){if(employees()<=staffFloor()){s.quitHeld=(s.quitHeld||0)+n;break;}var c=[d,SPLIT_FROM[d]].filter(function(x){return x&&(s.dstaff[x]||0)>0;})[0];if(c){s.dstaff[c]--;vacAdd(c);gone++;}else{var g=quitAny(1);if(!g)break;gone+=g;}n--;}return gone;}
 // 2026-11-28 爆弾が破裂すると、その部署が炎上する:辞める人数(会社の規模で1〜3人)と、炎上が続く月数
 var BURN_M=3;
-function bombQuitN(){return clamp(1+Math.floor((s.stageMax||0)/5),1,3);}   // (前の版。今は quitN を使う)
+function bombQuitN(){return clamp(1+Math.floor(lvC()/5),1,3);}   // (前の版。今は quitN を使う)
 // 2026-11-29 辞める人数は士気しだい:ふつうは1人(4回に1回は2人)。士気が最悪(不調・35未満)なら1〜3人(3人は3割)
 function quitN(mo){if(mo<35){var r=Math.random();return r<0.3?3:r<0.7?2:1;}return Math.random()<0.25?2:1;}
 function burning(d){return ((s.burn||{})[d]||0)>0;}
@@ -3669,7 +3672,7 @@ function actStory(k,ex,ctx){
     // 経理:補助金の申請(当たれば特別利益・現金も入る)か、経費の見直し(販管費が毎月下がる)
     var down=(s.econ[Math.floor(s.m/3)]||'flat')==='down', L=lv(MACT.acct.stat);
     if(ctx&&(down||Math.random()<0.3)){
-      var nm=down?'雇用調整助成金':pick(['ものづくり補助金','IT導入補助金','省エネ設備の補助金']), amt=Math.round((20+rint(0,20))*(1+0.25*(s.stageMax||0))*(down?1.5:1));
+      var nm=down?'雇用調整助成金':pick(['ものづくり補助金','IT導入補助金','省エネ設備の補助金']), amt=Math.round((20+rint(0,20))*(1+0.25*lvC())*(down?1.5:1));
       if(Math.random()<clamp(0.35+0.05*(L-1)+(down?0.15:0)+sb,0.2,0.9)){ctx.spGain+=amt;jr(nm+' '+fmt(amt)+'万円 → 特別利益(現金も入る)','補助金・助成金は、本業のもうけではないので特別利益に入れました(雑収入として営業外収益にする会社もあります)。実務では、補助金で買った設備は「圧縮記帳」で税金の負担を先に送れること、入金は事業が終わって実績報告をしたあと(後払い)であることに注意ですぞ。');return hot+nm+'を申請し、'+fmt(amt)+'万円を受け取った(特別利益)';}
       return hot+nm+'を申請したが、今回は不採択だった';}
     var cut=L>=4?2:1, mx=sgaCutMax(), c1=s.sgaCut||0;
@@ -3765,7 +3768,7 @@ function projOf(d,id){return (PROJ[d]||[]).filter(function(x){return x.id===id;}
 function pjName(P){return eraTxt((isTrade()&&P.nameT)||P.name);}
 function pjAim(P){return T((isTrade()&&P.aimT)||P.aim);}
 function pjEff(P,ok){var e=ok?P.good:P.bad, t=isTrade()&&(ok?P.goodT:P.badT);return t?Object.assign({},e,t):e;}
-function pjCost(P){if(P.buy)return 0;return Math.round((PJ_TIER[P.months]||PJ_TIER[6]).cost*(1+0.25*(s.stageMax||0)));}
+function pjCost(P){if(P.buy)return 0;return Math.round((PJ_TIER[P.months]||PJ_TIER[6]).cost*(1+0.25*lvC()));}
 function pjBuy(P){return (isTrade()&&P.buyT)||P.buy||0;}
 function pjCat(d){var c=DEPTS[d].cat;return (isTrade()&&c==='mfg')?'sga':c;}
 function catName(c){return c==='mfg'?'製造経費':c==='rnd'?'研究開発費(販管費)':'販管費';}
@@ -3897,6 +3900,8 @@ function stFa(i){var x=stages()[i];if(!x||x.need==null)return null;return i===0?
 function faCost(){return (s.assets||[]).reduce(function(x,a){return x+(a.cost||0);},0)+(s.items||[]).filter(function(x){return x.id==='land';}).reduce(function(x,a){return x+(a.cost||0);},0);}
 function stageFor(v){var st=0,S=stages();for(var i=0;i<S.length;i++){var f=stFa(i);if(f!=null&&v>=f)st=i;}return st;}
 function hqIdx(){return stages().length-1;}
+// 2026-12-13 精査3の1:ゴール(駅前本社)は見た目と名誉。活動・プロジェクトの費用、爆弾、人事の守り、補助金の額などは、ゴール前の規模(s.hqFrom)で計算する(前は Lv14 に飛んで、達成直後に赤字とやる気の急落が起きていた)
+function lvC(){return s.hq&&s.hqFrom!=null?s.hqFrom:(s.stageMax||0);}
 // 2026-12-12 ゴールは「駅前の一等地に本社」。直近1年の売上高がゴールの額に届いたら移る(ビギナー2.5億・スタンダード5億・ハード8億円。商社は2倍)
 // 自動プレイ(上手な打ち方)で、ふつうに遊ぶと届かず、上手に遊べばだいたい届く高さ。規模・会社の区分の条件はやめた
 var GOAL_SALES={beginner:25000,standard:50000,hard:80000};
@@ -4738,7 +4743,7 @@ function checkStage(){
   // 売上高がゴールの額に届いたら、本社を駅前の一等地へ(一度移ったら、そのまま)
   if(s.hq){s.stageMax=hqIdx();s.stageBest=hqIdx();return;}
   if(s.history.length>=12&&trailingSales()>=goalSales()){
-    s.hq=true; s.stageMax=hqIdx(); s.stageBest=hqIdx(); s.prestige=Math.min(5,(s.prestige||0)+1);
+    s.hq=true; s.hqFrom=s.stageMax||0; s.stageMax=hqIdx(); s.stageBest=hqIdx(); s.prestige=Math.min(5,(s.prestige||0)+1);
     s.queue.push({type:'hq'}); chron('売上高が目標に届き、本社を駅前の一等地に移した',s.m-1); return;
   }
   // 2026-12-12 依頼主の方針:成長が早すぎるので、これまでの最高より上の段へは、前に上がってから stageGap() か月(創業期12・成長期18・拡大期24。ハードは1.5倍)たってから1段ずつ(売って下がった段に戻るのは待たない)
@@ -4854,7 +4859,7 @@ function compileBrief(){
   s.intel=s.intel.filter(function(x){return x.y>y;});
 }
 // 強気(好景気の予想)のときの借入と設備増強の額(会社の規模で増える)
-function boomInvest(){return Math.round(1000*(1+0.25*(s.stageMax||0))/100)*100;}
+function boomInvest(){return Math.round(1000*(1+0.25*lvC())/100)*100;}
 function insight(){
   var paper=nItem('keizai')>0, avg=MO_KEYS.reduce(function(a,d){return a+deptMo(d);},0)/MO_KEYS.length, mo=avg>=65||s.engage>=70;
   return {on:paper||mo, paper:paper, mo:mo, acc:paper&&mo?0.9:paper?0.85:mo?0.75:0.55, src:paper?'経済紙':'部下の報告'};
@@ -5058,7 +5063,8 @@ function applyEff(e,ctx,msgs){
   if(e.gain){if(gainItem(e.gain,'避難訓練で、消火器を授かりましたぞ。'))imp.push('宝物「'+itemName(e.gain)+'」を手に入れた');else imp.push('宝物欄がいっぱい。新しい宝物と入れ替えるか選ぶ');}   // 2026-12-03 出来事で宝物
   if(e.patent){if(gainItem('patent','特許が取れましたぞ。'))imp.push('宝物「'+itemName('patent')+'」を手に入れた');else imp.push('宝物欄がいっぱい。新しい宝物と入れ替えるか選ぶ');}
   if(e.price){s.priceT=Math.round((s.priceT||1)*(1+e.price)*10000)/10000;imp.push('販売単価 '+(e.price>0?'+':'−')+Math.abs(Math.round(e.price*100))+'%(ずっと続く)');}
-  if(e.curse&&itemYearOk(e.curse.id)&&Math.random()<e.curse.p){var pushed=addBadItem(e.curse.id);imp.push('宝物欄に不運「'+itemName(e.curse.id)+'」が入った'+(pushed?'(「'+pushed+'」が押し出された)':''));}
+  if(e.curse&&itemYearOk(e.curse.id)&&Math.random()<e.curse.p*Math.min(1,riskW(e.curse.id))){   // 2026-12-13 守り(人事・やる気)があれば、呪いの不運も入りにくい
+ var pushed=addBadItem(e.curse.id);imp.push('宝物欄に不運「'+itemName(e.curse.id)+'」が入った'+(pushed?'(「'+pushed+'」が押し出された)':''));}
   if(e.land){s.cash-=e.land;s.land+=e.land;s.items.push(newItem('land',{cost:e.land,idx0:s.landIdx||1}));imp.push('土地 +'+e.land+'万円・現金 −'+e.land+'万円(BS)。土地は減価償却しない');}
   if(e.borrow){s.cash+=e.borrow;s.loan+=e.borrow;imp.push('借入金 +'+e.borrow+'万円・現金 +'+e.borrow+'万円(BS)/支払利息が増える');}
   if(e.mods)e.mods.forEach(function(md){s.mods.push({from:m+md.from,until:m+md.from+md.months,dem:md.dem||1,mat:md.mat||1,cap:md.cap||1,price:md.price||1});var x=modText(md);if(x)imp.push(x);});
@@ -6204,7 +6210,7 @@ function migrate(){
   if(s.proj.pres&&s.proj.pres.id==='refresh')s.proj.pres=null;   // リフレッシュはプロジェクトでなくなった
   s.survey=null; if(s.phase==='hint')s.phase='action';
   // サクセス風(2026-11-23):毎月の活動+年1回のプロジェクト。お任せは「毎月の活動」だけ
-  if(s.pjY==null)s.pjY=Math.floor(Math.max(0,s.m-1)/12); if(s.lastAct===undefined)s.lastAct=null; if(s.streak===undefined)s.streak=null; if(s.evNow==null)s.evNow=0; if(s.preDice===undefined)s.preDice=null; if(s.lastProd===undefined)s.lastProd=null; if(s.awake==null)s.awake=0; if(s.awakeM===undefined)s.awakeM=null; if(s.slump==null)s.slump=0; if(s.slumpM===undefined)s.slumpM=null; if(s.senmuEvM===undefined)s.senmuEvM=null; if(s.compe===undefined)s.compe=null; if(s.compeM===undefined)s.compeM=null; if(s.golf===undefined)s.golf=null; if(s.golfM===undefined)s.golfM=null; if(s.quiz===undefined)s.quiz=null; if(s.quizM===undefined)s.quizM=null; if(s.hoshin===undefined)s.hoshin=null; if(s.hoshinM===undefined)s.hoshinM=null; if(s.kokki===undefined)s.kokki=null; if(s.kokkiM===undefined)s.kokkiM=null; if(s.yakkai===undefined)s.yakkai=null; if(s.yakkaiOff===undefined)s.yakkaiOff=null; if(!s.temps)s.temps={part:0,haken:0}; s.hgen=s.hgen||{}; if(s.tagM===undefined)s.tagM=null; if(s.feudM===undefined)s.feudM=null; s.dmo=s.dmo||{sales:0,dev:0,prod:0,hr:0}; ['mkt','proc','acct'].forEach(function(d){if(s.dmo[d]==null)s.dmo[d]=0;if(s.proj&&s.proj[d]===undefined)s.proj[d]=null;});
+  if(s.pjY==null)s.pjY=Math.floor(Math.max(0,s.m-1)/12); if(s.lastAct===undefined)s.lastAct=null; if(s.streak===undefined)s.streak=null; if(s.evNow==null)s.evNow=0; if(s.preDice===undefined)s.preDice=null; if(s.lastProd===undefined)s.lastProd=null; if(s.hq&&s.hqFrom==null)s.hqFrom=Math.min(stageFor(faCost()),hqIdx()-1); if(s.awake==null)s.awake=0; if(s.awakeM===undefined)s.awakeM=null; if(s.slump==null)s.slump=0; if(s.slumpM===undefined)s.slumpM=null; if(s.senmuEvM===undefined)s.senmuEvM=null; if(s.compe===undefined)s.compe=null; if(s.compeM===undefined)s.compeM=null; if(s.golf===undefined)s.golf=null; if(s.golfM===undefined)s.golfM=null; if(s.quiz===undefined)s.quiz=null; if(s.quizM===undefined)s.quizM=null; if(s.hoshin===undefined)s.hoshin=null; if(s.hoshinM===undefined)s.hoshinM=null; if(s.kokki===undefined)s.kokki=null; if(s.kokkiM===undefined)s.kokkiM=null; if(s.yakkai===undefined)s.yakkai=null; if(s.yakkaiOff===undefined)s.yakkaiOff=null; if(!s.temps)s.temps={part:0,haken:0}; s.hgen=s.hgen||{}; if(s.tagM===undefined)s.tagM=null; if(s.feudM===undefined)s.feudM=null; s.dmo=s.dmo||{sales:0,dev:0,prod:0,hr:0}; ['mkt','proc','acct'].forEach(function(d){if(s.dmo[d]==null)s.dmo[d]=0;if(s.proj&&s.proj[d]===undefined)s.proj[d]=null;});
   // 2026-11-23 部署を分けた:新規開拓・マーケティング強化はマーケへ、仕入先開拓は調達へ移す
   if(s.proj){if(s.proj.sales&&['newbiz','mkt'].indexOf(s.proj.sales.id)>=0&&!s.proj.mkt){s.proj.mkt=s.proj.sales;s.proj.sales=null;}
     if(s.proj.prod&&s.proj.prod.id==='supplier'&&!s.proj.proc){s.proj.proc=s.proj.prod;s.proj.prod=null;}
@@ -7996,7 +8002,7 @@ function setupHelpHtml(){
   var nt=function(t,st){return '<p class="note" style="margin:0'+(st||'')+'">'+esc(t)+'</p>';};
   var o='<div id="setup-help" class="win dark"'+(ui.setupHelp?'':' hidden')+' style="display:flex;flex-direction:column;gap:8px">'+spk('専務','まずは看板を決めましょう。');
   o+='<div class="asktabs" role="tablist">'+SETUP_TABS.map(function(x){return '<button type="button" role="tab" aria-selected="'+(tab===x[0])+'" class="'+(tab===x[0]?'on':'')+'" data-act="setuptab" data-v="'+x[0]+'">'+x[1]+'</button>';}).join('')+'</div>';
-  o+='<div class="stp" data-tab="game"'+(tab==='game'?'':' hidden')+'>'+nt('これは架空の会社です。あなたが生まれた年月に、先代から経営を引き継ぎます。',';color:var(--gold)')+nt('会社を設立したのは先代の社長で、あなたが生まれた年の20年前です。あなたは生まれた年に、社長を引き継ぎます(1995年生まれなら、1975年設立・1995年に就任)。')
+  o+='<div class="stp" data-tab="game"'+(tab==='game'?'':' hidden')+'>'+nt('これは架空の会社です。あなたが生まれた年月に、先代から経営を引き継ぎます。',';color:var(--gold)')+nt('ゴールは、直近1年の売上高が目標(ビギナー2.5億円・スタンダード5億円・ハード8億円)に届いて、本社を駅前の一等地に移すことです。')+nt('会社を設立したのは先代の社長で、あなたが生まれた年の20年前です。あなたは生まれた年に、社長を引き継ぎます(1995年生まれなら、1975年設立・1995年に就任)。')
     +(LANG==='ja'&&c==='jp'?nt('あなたは、先代の社長・'+kSur()+' 創(はじめ)の息子、'+keitaName()+'です。父の引退で、番頭の専務といっしょに会社を引き継ぎます(名字は会社の名字になります)。',';color:var(--gold)'):'')+(ui.omake?nt('言語と国は別々に選べます。国を選ぶと、名前・通貨・呼び名がその国の会社らしくなります。'):'')+(!ui.omake?'':nt('金額はその国の通貨で表示します(日本円の1万を、70ドル・500元・10万ウォン・2,500バーツとして換算。計算は同じです)。'))
     +nt('金額はすべて今(令和)の物価に置き換えて表示しています。昔の年に設立しても、数字の感覚は今と同じです。')+nt('得意製品は、事業の製品の中から専務が選びます(その製品の大口案件のコンペでは、競合より有利に戦えます)。ハードは、先代が手を広げたほかの2つの事業も抱えて始まります。')
     +nt('ビギナーは、半年ごとの専務の簿記セミナーで、製造業の会計の基本を少しずつ学びます(悪い出来事は少なめ)。スタンダードとハードは、材料費・労務費・製造経費を含む工業会計をくわしく学びます。')+'</div>';
@@ -8081,7 +8087,7 @@ function windowContent(){
     var runs=pjBusy().map(function(d){var P=projRun(d);return '「'+pjName(P)+'」(あと'+s.proj[d].left+'か月)';});
     var slots=pjSlots(), mx=pjMax(), startedY=pjBusy().filter(function(d){return Math.floor(s.proj[d].start/12)===Math.floor(s.m/12);}).length;
     var advP=advice();
-    o+=spk(tone.title+'(今年のプロジェクト)',(s.m===0&&keitaOn()?(s.diff==='hard'?'継太社長、いよいよ新体制の船出ですな。':'継太坊ちゃん……おっと、今日からは継太社長でしたな。お父上の創会長が20年かけて育てた会社、腕の見せどころですぞ。')+'うちの得意製品は「'+s.spec+'」ですぞ。\n':s.m===0?tone.boss+(s.diff==='hard'?'、いよいよ新体制の船出ですな。':s.ageOff?'、いよいよ社長就任ですな。先代が創業して20年の会社、腕の見せどころですぞ。':'、いよいよ創業ですな。')+'うちの得意製品は「'+s.spec+'」ですぞ。\n':'')+(advP.on?advP.src+'をもとに「おすすめ」と「急ぎ」の印を付けましたぞ(ときどき外れます)。':'わしなら「'+deptName(advP.pj)+'」に手を打ちますな。参考程度ですぞ。')+'\n'+'8つの部署から、今年は3つの案に絞りましたぞ。'+(mx>1?'プロジェクトは同時に'+mx+'本まで。あと'+slots+'本選べます。':'1つ選びましょう。')+(runs.length?'\nいま動いているもの:'+runs.join('・'):''));
+    o+=spk(tone.title+'(今年のプロジェクト)',(s.m===0&&keitaOn()?(s.diff==='hard'?'継太社長、いよいよ新体制の船出ですな。':'継太坊ちゃん……おっと、今日からは継太社長でしたな。お父上の創会長が20年かけて育てた会社、腕の見せどころですぞ。')+'うちの得意製品は「'+s.spec+'」ですぞ。目標は、直近1年の売上高を'+fmt(goalSales())+'万円にして、本社を駅前の一等地に移すことですぞ。\n':s.m===0?tone.boss+(s.diff==='hard'?'、いよいよ新体制の船出ですな。':s.ageOff?'、いよいよ社長就任ですな。先代が創業して20年の会社、腕の見せどころですぞ。':'、いよいよ創業ですな。')+'うちの得意製品は「'+s.spec+'」ですぞ。目標は、直近1年の売上高を'+fmt(goalSales())+'万円にして、本社を駅前の一等地に移すことですぞ。\n':'')+(advP.on?advP.src+'をもとに「おすすめ」と「急ぎ」の印を付けましたぞ(ときどき外れます)。':'わしなら「'+deptName(advP.pj)+'」に手を打ちますな。参考程度ですぞ。')+'\n'+'8つの部署から、今年は3つの案に絞りましたぞ。'+(mx>1?'プロジェクトは同時に'+mx+'本まで。あと'+slots+'本選べます。':'1つ選びましょう。')+(runs.length?'\nいま動いているもの:'+runs.join('・'):''));
     o+='<div class="choices-ev">';
     var yo=yearOffers(), ob=''; idle.forEach(function(d){if(yo[d])ob+=offerBtn(d,yo[d],slots>0,false);});
     o+=ob||(slots>0?'<p class="note" style="margin:0">いまの現金では、始められる案がありませんな。</p>':'');
@@ -10619,7 +10625,12 @@ function helpBodyOld(){
 }
 function helpGame(){
   var o='';
-  o+='<p class="speech" style="margin:0;font-size:17px">1. 会社を登記して、難易度を選ぶ(ビギナーは製造業・10年・専務の簿記セミナーつき、スタンダードは製造業・20年)\n2. 2年目からは、年のはじめに専務が「去年耳に入った話」をまとめてくれる。それを見て、今年の売上の計画と在庫の持ち方を一緒に決める(強気・普通・慎重・専務にお任せ)\n3. 専務が各部署の課題を見て、プロジェクトを3つ提案する。今年のプロジェクトを選ぶ(見送ってもよい)\n4. 毎月、画面の下のアイコンから活動を1つ選ぶと、その部署が育って1か月進む\n5. 年度末に決算書(損益と財産)で1年を振り返る</p>';
+  o+='<p class="speech" style="margin:0;font-size:17px">1. 会社を登記して、難易度を選ぶ(ビギナーは製造業・10年・専務の簿記セミナーつき、スタンダードは製造業・20年)\n2. 2年目からは、年のはじめに専務が「去年耳に入った話」をまとめてくれる。それを見て、今年の売上の計画と在庫の持ち方を一緒に決める(強気・普通・慎重・専務にお任せ)\n3. 専務が各部署の課題を見て、プロジェクトを3つ提案する。今年のプロジェクトを選ぶ(見送ってもよい)\n4. 毎月、今月の活動(パソコン・横向きの画面は左の列、スマホ・たて向きは画面の下)から1つ選ぶと、その部署が育って1か月進む\n5. 年度末に決算書(損益と財産)で1年を振り返る</p>';
+  // 2026-12-13 精査3の2:ゴール・規模・成長の段階・会社の格を、遊び方のはじめに
+  o+='<p class="speech" style="margin:0;font-size:17px">ゴール:直近1年の売上高が目標('+(isTrade()?'ビギナー5億円・スタンダード10億円・ハード16億円':'ビギナー2.5億円・スタンダード5億円・ハード8億円')+')に届くと、本社を駅前の一等地に移します(会社の格 +1)。届いたあとも、経営期間の終わりまで経営を続けます。</p>';
+  o+='<p class="speech" style="margin:0;font-size:17px">会社の規模:土地・建物・設備など、固定資産(買った値段の合計)で14段に分かれます。決算のあとの株主総会で投資を決めると大きくなります。ただし急には大きくなれず、前に上がってから創業期12か月・成長期18か月・拡大期24か月(ハードは1.5倍)たってから1段ずつです。規模が上がるほど、プロジェクトの費用や爆弾が増えます(駅前本社に移っても、費用はゴール前の規模のまま)。</p>';
+  o+='<p class="speech" style="margin:0;font-size:17px">成長の段階:会社は創業期 → 成長期 → 拡大期と進みます。段階の終わり(壁)に着くと銀行の審査があり、計画のプレゼンと質問に通れば次の段階へ進めます。創業期を抜けるには、コンペで競合に勝って受注した実績が要ります(3回負けても、会社の格が★3以上なら審査を受けられます)。法律上の区分(小規模企業・中小企業)は、これとは別に社員の数で決まります。</p>';
+  o+='<p class="speech" style="margin:0;font-size:17px">会社の格(★5つまで):段階ごとに★0から数えます。配当・銀行の評価・3期続けての黒字・市場の評判・働きやすい会社の表彰(社員のやる気が高い)・規模が段階の上のほうまで大きくなる・大手に勝つ、などで上がります(上がるのは1年に★1つまで)。1年に失敗や問題が5件以上あると、決算で★1つ下がります。最後の評価は、段階ごとの★の平均です。</p>';
   o+='<div class="tablebox"><table class="helptab"><thead><tr><th>毎月の活動</th><th>育つ力</th><th>社長の体力</th></tr></thead><tbody>';
   MACT_KEYS.forEach(function(k){var a=MACT[k];o+='<tr><td>'+esc(mactName(k))+'</td><td>'+(a.stat?esc(statName(a.stat))+(a.sub?'(少し'+esc(statName(a.sub))+'も)':''):'—')+'。'+esc(mactAim(k))+'</td><td>'+(a.fat<0?'+'+(-a.fat):'−'+a.fat)+'</td></tr>';});
   o+='</tbody></table></div>';
@@ -10632,13 +10643,15 @@ function helpGame(){
   o+='<p class="speech" style="margin:0;font-size:17px">営業力・開発力・生産力・総合力は、時代とともにも少しずつ育ちます(パソコン、インターネット、生成AIなど)。人が辞めるなどのトラブルでは下がることもあります。</p>';
   o+='<p class="speech" style="margin:0;font-size:17px">面倒なときは、上のバーの「専務に聞く」の横にある自動のボタン(AUTO)を押します。下の「専務に任せる」を押すと、毎月の活動と休みを専務が選んで進めます(出来事・年初めの準備・決算では止まります)。ただ専務は詰めが甘く、伸びは社長が選ぶより1割5分ほど落ちます。半年以上任せた年は、その年の評価から8点を引きます。</p>';
   o+='<p class="speech" style="margin:0;font-size:17px">ときどき「出来事」が起きます。選択肢の下の「狙い」が判断のヒントです。月末には、ときどき「宝物」や「不運」が舞い込みます。宝物は「専務に聞く」の画面から使えます。</p>';
+  o+='<p class="speech" style="margin:0;font-size:17px">不運は、その言葉や仕組みが広まった年からしか起きません(ネットの悪い口コミは2007年から、など)。人事が会社の大きさに比べて強いと「静かな退職」「やる気のある無能」が起きにくく、十分に強ければ起きません。「大企業病」は、人事が十分に強いか、社員のやる気が70以上なら起きません。営業が強いと「モンスター顧客」「厄介な取引先」がつきにくくなります。</p>';
   // 2026-11-28 出来事の結果(成功・無難・失敗)と、爆弾・炎上
-  o+='<p class="speech" style="margin:0;font-size:17px">運しだいの選択肢は「成功・無難・失敗」のどれかになります(無難=費用は払うが、大きな得も損もない)。黄色の「見せどころ」の選択肢は、たいてい成功か無難ですが、ときどき空回りして失敗します。</p>';
+  o+='<p class="speech" style="margin:0;font-size:17px">運しだいの選択肢は、ルーレットを回して「成功・無難・失敗」のどれかになります(無難=費用は払うが、大きな得も損もない)。金色の細い枠は「大成功」(良い効き目が2倍・社員のやる気+3)、黒い細い枠は「大失敗」(悪い効き目が2倍・やる気−3)です。会社の調子(絶好調・やる気・社長の体力)が良いと、成功の枠が広がります。黄色の「見せどころ」の選択肢は、たいてい成功か無難ですが、ときどき空回りして失敗します。</p>';
   o+='<p class="speech" style="margin:0;font-size:17px">部署には、ときどき爆弾(社内・社外の問題のくすぶり)がひそみます。数字は爆発までの残りの月数です。その部署の活動を選ぶと処理できます。爆発までは3か月です(出来事に答えた月は数えず、毎月の活動をした月だけ1つ進みます)。士気が高い部署はすぐに報告が上がり、士気が低い部署は報告がないまま、いきなり爆発します。爆弾が爆発すると、その部署に炎が上がります。炎は自然には消えず、放っておくとレベルが上がって(最大3)費用とお客の信頼の損が増え、関係の深い部署へ飛び火します(飛び火した先には爆弾ができます)。その部署の活動で消火できますが、レベルが高いほど費用がかかります。出来事が続いて手が回らないときは、炎がLv2以上か爆発寸前の爆弾があれば次の月は出来事が起きにくくなります(ハードを除く)。出来事が2か月続いたら、3か月目は必ず毎月の活動を選べます。社長が倒れて休養中に、ハイローが当たると、専務がいちばん急ぐものを1つ片づけてくれます。避難訓練の出来事で社員の安全意識が高まると消火器がもらえ、炎が上がると専務が使うか聞いてくれます(燃えている炎をまとめて消す・1本で1回)。M&Aのあと2年ほどは爆弾が増えやすく、PMI(買収後の統合)の出来事で手を打つと、爆弾をまとめて処理できます。</p>';
   // 2026-11-28 競合とのコンペと、厄介な取引先
   o+='<p class="speech" style="margin:0;font-size:17px">ときどき、大口案件の「コンペ」が起きます。お客は「価格・機能・アフターサポート」の重みを示し、それぞれ生産力・開発力・営業力のレベルとサイコロで競合と比べます。勝った条件の重みの合計が多いほうが受注。勝てば半年は注文が大きく増え、負ければ競合に流れて半年ほど注文が落ち、全部門の士気も下がります。必勝だるまを持っていると競合のサイコロが下がり、熊手を納めるとさらに下がります。案件の製品が、設立のときに選んだ得意製品と同じなら、競合のレベルが'+SPEC_DN+'下がった状態で戦えます。</p>';
-  o+='<p class="speech" style="margin:0;font-size:17px">力が競合に劣っていると、「厄介な取引先」がとりつくことがあります。注文はくれますが、毎月のように値引き・無茶な短納期・長電話・仕様変更で手を焼かされます。営業・開発・生産の力で競合を上回ると、競合へ移っていきます(今月の活動の見出しに名前が出ます)。各部門の札の左上の「Lv」は、その部門の力のレベルです。</p>';
-  o+='<p class="speech" style="margin:0;font-size:17px">競合は会社の大きさに合わせて「同じ規模の町工場 → 中堅メーカー → 大手メーカー」と3段階で格上になります。大手が最後の相手です。自己資本比率が30%以上になると、銀行が純資産と同じ額まで「成長融資」を提案してくれます(1年に1回)。その融資で大型倉庫・営業所の支店網・M&A(同業の町工場を買う)・第2工場に投資し、市場シェアで大手を1年間上回り続ければ、大手を打ち負かしたことになります(会社の格 +1・最終評価 +5点)。ただし大きく広げたあと2年ほどは、品質トラブル・資金繰り・社内の対立など「急拡大の弊害」が起きやすくなります。</p>';   // 2026-11-29
+  o+='<p class="speech" style="margin:0;font-size:17px">力が競合に劣っていると、「厄介な取引先」がとりつくことがあります。注文はくれますが、毎月のように値引き・無茶な短納期・長電話・仕様変更で手を焼かされます。営業・開発・生産の力で競合を上回ると、競合へ移っていきます(今月の活動の見出しに名前が出ます)。今月の活動の札の「Lv」は、その部門の力のレベルです。</p>';
+  o+='<p class="speech" style="margin:0;font-size:17px">競合は会社の大きさに合わせて「同じ規模の町工場 → 中堅メーカー → 大手メーカー」と3段階で格上になります。国内の大手を破ったあとは、海外の大手が待っています。自己資本比率が30%以上になると、銀行が純資産と同じ額まで「成長融資」を提案してくれます(1年に1回)。その融資で大型倉庫・営業所の支店網・M&A(同業の町工場を買う)・第2工場に投資し、市場シェアで大手を1年間上回り続ければ、大手を打ち負かしたことになります(会社の格 +1・最終評価 +5点)。ただし大きく広げたあと2年ほどは、品質トラブル・資金繰り・社内の対立など「急拡大の弊害」が起きやすくなります。</p>';
+  o+='<p class="speech" style="margin:0;font-size:17px">売上高が目標の半分を超えると、国内の大手が取引先や仕入先に圧力をかけるなどの嫌がらせをしてきます。国内の大手を打ち負かすか、売上高が目標の1.2倍に届くと、海外の大手があらわれます。技術力で負けているうちは、売上高が目標の約1.35倍で頭打ちになります。技術力で並ぶと壁が消え、市場シェアで1年上回れば抜けます。</p>';   // 2026-11-29
   // 2026-11-28 派遣・パート、部門長の絶好調、部門タッグといがみ合い
   o+='<p class="speech" style="margin:0;font-size:17px">'+T('生産が注文に追いつかないと、生産の責任者が派遣社員やパートを入れ、不景気や減産のときは契約を打ち切ります(そのたびに報告があります)。パートの給料は労務費、派遣会社に払う派遣料は製造経費です。')+'ときどき良い働きやトラブルがあり、働きぶりの良い人は正社員に採用されます。</p>';
   o+='<p class="speech" style="margin:0;font-size:17px">士気が絶好調の部門は、ときどき責任者が「絶好調」になり、サイコロの目の月数だけ、その部門の活動の伸びが1.3倍になります。逆に士気が不調の部門は、ときどき責任者が「不調」になり、その月数だけ伸びが0.7倍になります。相性の良い2部門(営業と開発、開発と生産など)の士気がそろって高いと「部門タッグ」で良い効果が出ます。逆に士気が低い2部門は「いがみ合い」を起こします。人事の力(総合力のレベルと、評価・配置・キャリアの仕組み)が高いほど、人事が間に入って収めてくれます。</p>';
@@ -11421,7 +11434,10 @@ I18N=I18N.concat([["大成功","Huge success","大成功","대성공","สำเ
 ["おすすめ?","Pick?","推荐?","추천?","แนะนำ?"],
 ["専務:たぶん…","Senmu: maybe…","专务:大概……","전무: 아마도…","เซ็นมุ: น่าจะ…"],
 ["専務(絶不調・あと{0}か月):「うーむ…損が少ないのは","Senmu (slump, {0} mo left): “Hmm… the least loss is","专务(状态极差·还剩{0}个月):“嗯……损失较少的是","전무(최악 컨디션·앞으로 {0}개월): 「음… 손해가 적은 건","เซ็นมุ (ฟอร์มตก・อีก {0} เดือน): “อืม… ที่เสียน้อยที่สุดคือ"],
-["…ですかな?」","…I think?”","……吧?”","…일까요?」","…มั้งครับ?”"]]);   // 経理の札「経費−○万円/月」
+["…ですかな?」","…I think?”","……吧?”","…일까요?」","…มั้งครับ?”"],
+["目標は、直近1年の売上高を{M0}にして、本社を駅前の一等地に移すことですぞ。","Our goal: get sales over the last 12 months to {M0} and move our head office to a prime site by the station.","目标是让最近一年的销售额达到{M0},把总部搬到车站前的黄金地段。","목표는 최근 1년 매출을 {M0}로 올려 역 앞의 노른자 땅으로 본사를 옮기는 것입니다.","เป้าหมายคือทำยอดขาย 12 เดือนล่าสุดให้ถึง {M0} แล้วย้ายสำนักงานใหญ่ไปทำเลทองหน้าสถานี"],
+["ゴールは、直近1年の売上高が目標(ビギナー{0}億円・スタンダード{1}億円・ハード{2}億円)に届いて、本社を駅前の一等地に移すことです。","The goal: once sales over the last 12 months reach the target (Beginner ¥250M, Standard ¥500M, Hard ¥800M), move your head office to a prime site by the station.","目标:最近一年的销售额达到目标(新手{0}亿日元・标准{1}亿日元・困难{2}亿日元)后,把总部搬到车站前的黄金地段。","목표: 최근 1년 매출이 목표(비기너 {0}억 엔·스탠더드 {1}억 엔·하드 {2}억 엔)에 닿으면 역 앞의 노른자 땅으로 본사를 옮깁니다.","เป้าหมาย: เมื่อยอดขาย 12 เดือนล่าสุดถึงเป้า (มือใหม่ 250 ล้านเยน มาตรฐาน 500 ล้านเยน ยาก 800 ล้านเยน) ให้ย้ายสำนักงานใหญ่ไปทำเลทองหน้าสถานี"],
+["管理職が社長の顔色ばかり見て、悪い報告が上がってこない。出来事の運しだいの選択とプロジェクトの見込みが{0}%。{1}年〜{2}年続く。社員のやる気が高い({3}以上)か、人事が会社の大きさより十分に強いと起きない。","Managers only watch the President's face, and bad news never comes up. Luck-based event choices and project odds {0}%. Lasts {1} to {2} years. It does not occur if staff motivation is high ({3}+) or HR is well ahead of the company's size.","管理层只看社长脸色,坏消息报不上来。事件中靠运气的选项和项目的成功率{0}%。持续{1}到{2}年。员工干劲高({3}以上),或人事远强于公司规模时不会发生。","관리직이 사장 눈치만 보고 나쁜 보고가 올라오지 않는다. 사건의 운에 맡기는 선택과 프로젝트 전망 {0}%. {1}년~{2}년 계속된다. 직원 의욕이 높거나({3} 이상) 인사가 회사 규모보다 충분히 강하면 생기지 않는다.","ผู้บริหารคอยดูแต่สีหน้าประธาน ข่าวร้ายไม่ขึ้นมา ตัวเลือกที่ขึ้นกับดวงในเหตุการณ์และโอกาสของโปรเจกต์ {0}% ต่อเนื่อง {1} ถึง {2} ปี จะไม่เกิดถ้าแรงจูงใจพนักงานสูง ({3} ขึ้นไป) หรือฝ่ายบุคคลแข็งแกร่งกว่าขนาดบริษัทมาก"]]);   // 経理の札「経費−○万円/月」
 // 2026-12-12 精査2回目:創業期の壁の助け舟・時代の言いかえ
 I18N=I18N.concat([["専務:「創業期はここまでですな。この先は銀行に計画を認めてもらって進みます。それには、コンペで競合に勝って受注した実績が要りますぞ({0}回負けても、会社の格が★{1}以上なら話を通せます)」","Senmu: “This is as far as the startup stage goes. To move on, the bank must approve our plan — and for that we need a track record of beating a rival in a pitch. (Even after {0} losses, I can take it to the bank if prestige is ★{1} or higher.)”","专务:“创业期就到这里了。往后要请银行认可经营计划才能前进,为此需要有在竞标中赢过对手拿下订单的业绩(输了{0}次后,只要公司地位在★{1}以上也能谈)。”","전무: 「창업기는 여기까지군요. 앞으로는 은행이 계획을 인정해 줘야 나아갈 수 있습니다. 그러려면 경쟁 입찰에서 경쟁사를 이기고 수주한 실적이 필요합니다({0}번 져도 회사의 격이 ★{1} 이상이면 말을 넣을 수 있습니다)」","เซ็มมุ: “ระยะเริ่มต้นสุดแค่นี้ ต่อจากนี้ต้องให้ธนาคารรับรองแผนจึงจะไปต่อได้ ซึ่งต้องมีผลงานชนะคู่แข่งในการประมูล (แม้แพ้ {0} ครั้ง ถ้าศักดิ์ศรีบริษัท ★{1} ขึ้นไปก็คุยได้)”"],
 ["この先は、銀行の審査で成長期へ。審査の話は、コンペで競合に勝って受注した実績ができると来ます(コンペに{0}回負けても、会社の格が★{1}以上なら来ます。いま負け{2}回・★{3})","Next: the bank review to enter the growth stage. The bank will come to talk once you win a pitch against a rival (or, after {0} pitch losses, if prestige is ★{1} or higher; losses so far: {2} · ★{3})","接下来通过银行审查进入成长期。在竞标中赢过对手拿下订单后,银行就会来谈(竞标输{0}次后,公司地位在★{1}以上也会来;现在输{2}次・★{3})","다음은 은행 심사로 성장기로. 경쟁 입찰에서 경쟁사를 이기고 수주하면 심사 이야기가 옵니다(경쟁 입찰에 {0}번 져도 회사의 격이 ★{1} 이상이면 옵니다. 지금 {2}패・★{3})","ต่อไปคือการตรวจของธนาคารเพื่อเข้าสู่ระยะเติบโต ธนาคารจะมาคุยเมื่อชนะประมูลคู่แข่ง (หรือแพ้ประมูล {0} ครั้งแล้วศักดิ์ศรีบริษัท ★{1} ขึ้นไป ตอนนี้แพ้ {2} ครั้ง · ★{3})"],
@@ -14689,7 +14705,7 @@ document.addEventListener('focusin',function(e){hoverExplain(e,true);});
 
 // 動作確認用(PLとBSの整合チェック)
 window.__machikoba={render:function(){render();},state:function(){return s;},ui:function(){return ui;},speed:function(ms){ui.speed=ms;},share:function(){return s?{rep:repScore(),repRaw:repRaw(),our:shareNow(),riv:rivalShareNow(),tier:rivalTier(),eqr:Math.round(eqRatio()*100),lead:s.leadN,beat:s.beatM,gl:s.glM,exp:(s.expHist||[]).map(function(x){return x.k;}).join(",")}:null;},check:function(){if(!s)return true;return s.cash+s.ar+s.equipBook+(s.land||0)+(s.invVal||0)===s.loan+eqNow();},
-  dbg:function(n){return {rivalName:rivalName,bigSplit:bigSplit,bigEff:bigEff,roulSegs:roulSegs,rollW:rollW,choiceLoss:choiceLoss,slumpAct:slumpAct,awakeAct:awakeAct,slumpPick:slumpPick,awakePick:awakePick,EVENT_MAP:EVENT_MAP,ERA_SUB:ERA_SUB,i18nTry:i18nTry,LANG_IX:LANG_IX,i18nStr:i18nStr,i18nKey:i18nKey,EVENTS:EVENTS,TREASURE_EV:TREASURE_EV,BOMB_DEFS:BOMB_DEFS,PROJ:PROJ,DEPTS:DEPTS,STAGES:STAGES,INCIDENTS:INCIDENTS,eraTxt:eraTxt,evoNeedWin:evoNeedWin,wallPass:wallPass,evYearOk:evYearOk,deptDesc:deptDesc,evoBase:evoBase,cal:cal,itemYearOk:itemYearOk,netOk:netOk,hrRisk:hrRisk,salesRisk:salesRisk,riskW:riskW,kakuTip:kakuTip,helpGame:helpGame,i18nDom:i18nDom,setLang:setLang,KPI_SLIDES:KPI_SLIDES,kpiGame:kpiGame,kCF:kCF,kIRR:kIRR,kNPV:kNPV,kWACC:kWACC,makePaper:makePaper,rollPaper:rollPaper,advice:advice,advHtml:advHtml,econTruth:econTruth,ITEMS:ITEMS,T:T,queueTreasure:function(i){queueTreasure(TREASURE_EV[i]);},TREASURE_EV:TREASURE_EV,gainItem:gainItem,newItem:newItem,slotsMax:slotsMax,EV_ART:EV_ART,TR_ART:TR_ART,NEWS_ART:NEWS_ART,ACT_ART:ACT_ART,actArt:actArt,trArt:trArt,newsArt:newsArt,endScenes:endScenes,svgArt:svgArt,evArt:evArt,evoTick:evoTick,evoPlans:evoPlans,newQuiz:newQuiz,newHoshin:newHoshin,hoshinKind:hoshinKind,newKokki:newKokki,KOKKI_C:KOKKI_C,flagSvg:flagSvg,stFa:stFa,checkStage:checkStage,applyGrowth:applyGrowth,industryRows:industryRows,pmiOn:pmiOn,bombP:bombP,defuseEff:defuseEff,addPmiBomb:addPmiBomb,PMI_STEPS:PMI_STEPS,lateOn:lateOn,indRank:indRank,mktF:mktF,gblWall:gblWall,gblShare:gblShare,gblWallSh:gblWallSh,techNow:techNow,goalSales:goalSales,shareNow:shareNow}[n];}};   // 2026-11-30 テスト用
+  dbg:function(n){return {rivalName:rivalName,riskW:riskW,lvC:lvC,engGuard:engGuard,pjCost:pjCost,bombP:bombP,checkStage:checkStage,bigSplit:bigSplit,bigEff:bigEff,roulSegs:roulSegs,rollW:rollW,choiceLoss:choiceLoss,slumpAct:slumpAct,awakeAct:awakeAct,slumpPick:slumpPick,awakePick:awakePick,EVENT_MAP:EVENT_MAP,ERA_SUB:ERA_SUB,i18nTry:i18nTry,LANG_IX:LANG_IX,i18nStr:i18nStr,i18nKey:i18nKey,EVENTS:EVENTS,TREASURE_EV:TREASURE_EV,BOMB_DEFS:BOMB_DEFS,PROJ:PROJ,DEPTS:DEPTS,STAGES:STAGES,INCIDENTS:INCIDENTS,eraTxt:eraTxt,evoNeedWin:evoNeedWin,wallPass:wallPass,evYearOk:evYearOk,deptDesc:deptDesc,evoBase:evoBase,cal:cal,itemYearOk:itemYearOk,netOk:netOk,hrRisk:hrRisk,salesRisk:salesRisk,riskW:riskW,kakuTip:kakuTip,helpGame:helpGame,i18nDom:i18nDom,setLang:setLang,KPI_SLIDES:KPI_SLIDES,kpiGame:kpiGame,kCF:kCF,kIRR:kIRR,kNPV:kNPV,kWACC:kWACC,makePaper:makePaper,rollPaper:rollPaper,advice:advice,advHtml:advHtml,econTruth:econTruth,ITEMS:ITEMS,T:T,queueTreasure:function(i){queueTreasure(TREASURE_EV[i]);},TREASURE_EV:TREASURE_EV,gainItem:gainItem,newItem:newItem,slotsMax:slotsMax,EV_ART:EV_ART,TR_ART:TR_ART,NEWS_ART:NEWS_ART,ACT_ART:ACT_ART,actArt:actArt,trArt:trArt,newsArt:newsArt,endScenes:endScenes,svgArt:svgArt,evArt:evArt,evoTick:evoTick,evoPlans:evoPlans,newQuiz:newQuiz,newHoshin:newHoshin,hoshinKind:hoshinKind,newKokki:newKokki,KOKKI_C:KOKKI_C,flagSvg:flagSvg,stFa:stFa,checkStage:checkStage,applyGrowth:applyGrowth,industryRows:industryRows,pmiOn:pmiOn,bombP:bombP,defuseEff:defuseEff,addPmiBomb:addPmiBomb,PMI_STEPS:PMI_STEPS,lateOn:lateOn,indRank:indRank,mktF:mktF,gblWall:gblWall,gblShare:gblShare,gblWallSh:gblWallSh,techNow:techNow,goalSales:goalSales,shareNow:shareNow}[n];}};   // 2026-11-30 テスト用
 // 2026-12-06 シリーズのトップ(index.html)の主人公選びから来たとき:
 //   ?go=new=はじめから(設立画面。オープニングで決めた会社を引き継ぐ)・?go=cont=つづきから(記録があればそのまま遊ぶ画面)・?go=omake=おまけ(海外の会社)
 //   前の入口 ?new=1 は、記録がなければ設立画面から
