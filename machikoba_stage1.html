@@ -6167,7 +6167,7 @@ function enterAction(){
     if(fp.length){s.event={id:pick(fp).id};s.phase='event';return;}
   }
   // 借入が少ないと、銀行が「低金利で借りませんか?」とやってくる
-  if(s.diff!=='beginner'&&s.m>=24&&s.loan<Math.max(1000,totalAssets()*0.15)&&(s.eventLast.bank==null||s.m-s.eventLast.bank>=36)&&Math.random()<0.12){s.event={id:'bank'};s.phase='event';return;}
+  if(s.diff!=='beginner'&&s.m>=24&&s.loan<Math.max(1000,totalAssets()*0.15)&&bankRoom()>=2000&&(s.eventLast.bank==null||s.m-s.eventLast.bank>=36)&&Math.random()<0.12){s.event={id:'bank'};s.phase='event';return;}
   if(Math.random()>=(s.diff==='beginner'?0.07:(s.diff==='hard'?0.3:0.24)))return;   // 2026-11-29 ビギナーは0.12→0.07
   var pool=EVENTS.filter(function(e){
     if(s.diff==='beginner'&&!e.mild)return false;
@@ -7960,7 +7960,7 @@ function bsBox(){
   var L=r('現金',s.cash,'','cash')+r('売掛金',s.ar)+r('在庫('+INV_POL[s.invPolicy||'normal'].name+')',s.invVal||0)+r(isTrade()?'設備':'機械装置',s.equipBook-bb-gwBook())+(bb?r('建物',bb):'')+(gwBook()?r('のれん',gwBook()):'')+(s.land?r('土地',s.land):'');
   var Rt='<div class="bsh">負債</div>'+r('借入金',s.loan,'','loan')+'<div class="bsh">純資産</div>'+r('資本金',s.capital)+r('利益剰余金',s.retained)+(s.treasury?r('自己株式',-s.treasury):'');
   var o='<div class="gold" style="margin-bottom:8px">資産(貸借対照表・万円)</div><div class="bst"><div class="bsc"><div class="bsh">資産</div>'+L+'<div class="sp"></div>'+r('資産合計',ta,'sum')+'</div><div class="bsc">'+Rt+'<div class="sp"></div>'+r('負債・純資産合計',s.loan+eqNow(),'sum')+'</div></div>';
-  return o+'<div class="note" style="margin-top:8px">左(資産)と右(負債・純資産)の合計は、いつも同じになります。自己資本比率 '+(ta?((eqNow())/ta*100).toFixed(1):'0')+'% / 社員 '+employees()+'人 / '+(isTrade()?'扱える量':'生産能力')+' 月'+fmt(capacity())+'万円分</div>';
+  return o+'<div class="note" style="margin-top:8px">左(資産)と右(負債・純資産)の合計は、いつも同じになります。自己資本比率 '+(ta?((eqNow())/ta*100).toFixed(1):'0')+'% / 借入金は月の売上高の'+fmt1(debtMonths())+'か月分(銀行の目安は'+BANK_DM+'か月分まで) / 社員 '+employees()+'人 / '+(isTrade()?'扱える量':'生産能力')+' 月'+fmt(capacity())+'万円分</div>';
 }
 // 年ごとの社史(売上高・営業利益と、その年の主なできごと)。1年目の決算が終わると見られる
 function yearChronBox(){
@@ -8972,6 +8972,7 @@ function evoPlans(){
   P.forEach(function(x){
     x.need+=s.diff==='beginner'?-5:s.diff==='hard'?5:0;   // 合格の点数:ビギナーは5点やさしく、ハードは5点きびしく
     x.b=r100(x.cost*x.pb); x.o=r100(x.cost*x.br); x.e=x.cost-x.b-x.o;
+    x.loan=Math.min(x.cost,Math.max(bankRoom(),c1)); x.own=x.cost-x.loan; x.ok=x.own===0||s.cash-x.own>=300;   // 2026-12-13 借入金月商倍率で貸す額を決める
     x.capA=Math.round(x.cost*x.cap); x.demA=Math.round(x.cost*x.dem); x.runM=Math.max(3,Math.round((x.e+x.b)*0.003)); x.runS=x.o?Math.max(3,Math.round(x.o*0.004)):0;
     var L=[T('作れる量')+' 月+'+fmt(x.capA)+'万円分'];
     if(x.demA)L.push('お客 月+'+fmt(x.demA)+'万円分');
@@ -9032,7 +9033,8 @@ function evoScore(q){   // 実績の行(win)は点数0。条件は evoTick で�
 return q.base.reduce(function(a,x){return a+x.p;},0)+q.qs.filter(function(x){return x.ans===x.ok;}).length*10;}
 function applyEvo(q){
   var o=q.planO, cm=s.m-1, c0=cls(), nm=o.name, msg=[];
-  s.cash+=o.cost; s.loan+=o.cost; msg.push('借入金 +'+fmt(o.cost)+'万円(現金 +'+fmt(o.cost)+'万円)');
+  var ln=o.loan!=null?o.loan:o.cost, own=o.cost-ln;   // 2026-12-13 銀行が貸すのは貸せる額まで、残りは手元の現金
+  s.cash+=ln; s.loan+=ln; msg.push('借入金 +'+fmt(ln)+'万円(現金 +'+fmt(ln)+'万円)'+(own?'・手元の現金から '+fmt(own)+'万円':''));
   s.cash-=o.cost; s.equipBook+=o.cost;
   if(o.e)s.assets.push({kind:'equip',name:nm+'(機械)',cost:o.e,book:o.e,life:C().equipLife,cap:o.capA,dem:o.o?0:o.demA,runM:o.b?0:o.runM,staff:o.staff||0});
   if(o.staff){s.siteStaff=(s.siteStaff||0)+o.staff;msg.push('工場の人 +'+o.staff+'人(労務費 毎月+'+fmt(o.staff*EMP_COST)+'万円)');}
@@ -9042,7 +9044,7 @@ function applyEvo(q){
   s.capBonus=(s.capBonus||0)+o.capA; s.baseDemand+=o.demA; s.extraMfg=(s.extraMfg||0)+o.runM; s.extraSga=(s.extraSga||0)+o.runS;
   if(o.mat)s.matRate=Math.max(C().matFloor,s.matRate-o.mat);
   msg.push('現金 −'+fmt(o.cost)+'万円 → '+(o.e?'機械 '+fmt(o.e)+'万円':'')+(o.b?'・工場の建物 '+fmt(o.b)+'万円':'')+(o.o?'・建物 '+fmt(o.o)+'万円':'')+'(BS)');
-  jr('経営計画:借入金 '+fmt(o.cost)+'万円で設備を買う → 現金は出入りなし/固定資産 +'+fmt(o.cost)+'万円/借入金 +'+fmt(o.cost)+'万円','借りたお金で設備を買うと、資産(固定資産)と負債(借入金)が同じだけ増えます。純資産は変わらないので、自己資本比率は下がりますな。利息は毎月、返済は決算のときにいつもどおりですぞ。');
+  jr(own?'経営計画:借入金 '+fmt(ln)+'万円と手元の現金 '+fmt(own)+'万円で設備を買う → 現金 −'+fmt(own)+'万円/固定資産 +'+fmt(o.cost)+'万円/借入金 +'+fmt(ln)+'万円':'経営計画:借入金 '+fmt(o.cost)+'万円で設備を買う → 現金は出入りなし/固定資産 +'+fmt(o.cost)+'万円/借入金 +'+fmt(o.cost)+'万円','借りたお金で設備を買うと、資産(固定資産)と負債(借入金)が同じだけ増えます。純資産は変わらないので、自己資本比率は下がりますな。利息は毎月、返済は決算のときにいつもどおりですぞ。');
   s.cls=c0+1; s.wallM=null; s.evoM=null; s.evoLog=(s.evoLog||[]).concat([{m:cm,c:s.cls,k:o.k}]);
   s.kakuLog=(s.kakuLog||[]).concat([s.prestige||0]); msg.push('会社の格は、'+clsName(s.cls)+'の中で★0から数え直し('+clsName(c0)+'は★'+(s.prestige||0)+')'); s.prestige=0; s.kakuGot={}; s.kakuY0=Math.ceil(s.m/12);   // 2026-12-12 段階ごとにリセット(3期連続の黒字は次の決算の期から数える)
   chron(clsName(s.cls)+'に進化した(銀行の審査に合格・借入金 '+fmt(o.cost)+'万円)',cm); addNews('銀行の審査に合格し、'+clsName(s.cls)+'に進化した');
@@ -9052,7 +9054,7 @@ function evoAct(act,v){
   var q=s.queue[0]; if(!q||q.type!=='evo')return;
   if(act==='evoplan'){
     if(v==='skip'){addNews('銀行への経営計画の提出を見送った(半年後にまた話が来る)');s.queue.shift();return;}
-    var o=evoPlans().filter(function(x){return x.k===v;})[0]; if(!o)return;
+    var o=evoPlans().filter(function(x){return x.k===v;})[0]; if(!o||!o.ok)return;
     q.planO=o; q.base=q.base||evoBase(); q.qs=evoQs(); q.qi=0; q.step='qa';
   } else if(act==='evoans'){
     var x=q.qs[q.qi]; if(!x||x.ans!=null)return; x.ans=+v;
@@ -9069,11 +9071,11 @@ function renderEvo(q){
   if(q.step==='plan'){
     var base=q.base||evoBase(), bp=base.reduce(function(a,x){return a+x.p;},0);
     o+='<div class="small" style="letter-spacing:4px;color:var(--gold)">BANK PRESENTATION</div><h2 id="q-title" style="font-size:24px">'+esc(nx)+'への経営計画</h2>';
-    o+=spk('専務','社長、銀行の支店長が「'+nx+'を目指す経営計画を聞かせてほしい」と来られましたぞ。計画を選び、支店長の質問に答えましょう。お金は全額借りて、計画の設備を買いますぞ(借入金と固定資産が同じだけ増える)。');
+    o+=spk('専務','社長、銀行の支店長が「'+nx+'を目指す経営計画を聞かせてほしい」と来られましたぞ。計画を選び、支店長の質問に答えましょう。お金は銀行から借りて、計画の設備を買いますぞ(借入金と固定資産が同じだけ増える)。ただし銀行が貸すのは、借入金が月の売上高の'+BANK_DM+'か月分までが目安(いまは'+fmt1(debtMonths())+'か月分)。超える分は手元の現金で払います。');
     o+='<div class="evotop"><div class="evart">'+evArt('evo')+'</div><div class="evoscore"><div class="evo-h">審査の点数(いまの会社)</div>'+base.map(function(x){return '<div><span>'+esc(x.l)+'</span><b>'+(x.k==='win'?'条件クリア':(x.p>0?'+':'')+x.p+'点')+'</b></div>';}).join('')+'<div><span>支店長の質問(1問10点×3問)</span><b>+0〜30点</b></div><div class="evo-t"><span>質問の前の点数</span><b>'+bp+'点</b></div></div></div>';
     o+='<div class="choices-ev">';
     evoPlans().forEach(function(x){var need=x.need-bp, tag=need<=0?'質問なしでも合格':need<=30?'あと'+Math.ceil(need/10)+'問の正解で合格':'質問を全部当てても届かない';
-      o+='<button class="evc'+(need<=20?' lvopt':'')+'" data-act="evoplan" data-v="'+x.k+'"><span class="invwho">'+headPortrait(x.who)+esc(headTitle(x.who))+'の推し</span><b>'+esc(x.name)+'(借入 '+fmt(x.cost)+'万円) <span class="rec">合格 '+x.need+'点</span> <span class="sub small">'+esc(tag)+'</span></b><i>狙い:'+esc(x.aim)+'</i></button>';});
+      o+='<button class="evc'+(need<=20?' lvopt':'')+'" data-act="evoplan" data-v="'+x.k+'"'+(x.ok?'':' disabled')+'><span class="invwho">'+headPortrait(x.who)+esc(headTitle(x.who))+'の推し</span><b>'+esc(x.name)+'(借入 '+fmt(x.loan)+'万円'+(x.own?'・手元の現金 '+fmt(x.own)+'万円':'')+') <span class="rec">合格 '+x.need+'点</span> <span class="sub small">'+esc(tag)+'</span></b><i>狙い:'+esc(x.aim)+(x.ok?'':'(手元の現金が足りない。銀行は借入金が月の売上高の'+BANK_DM+'か月分を超えて貸せない)')+'</i></button>';});
     o+='<button class="evc" data-act="evoplan" data-v="skip"><b>今回は見送る</b><i>狙い:借入を増やさない。半年後に、また銀行から話が来る</i></button></div>';
   } else if(q.step==='qa'){
     var x=q.qs[q.qi], d=evoDoc(), hard=s.diff==='hard';
@@ -9298,7 +9300,12 @@ function renderRank(q){
   o+='<div class="rep-c ok" style="text-align:left"><div class="rep-h">効いたところ</div><div>・<span>社員のやる気 +4</span></div></div>';
   return o+'<div><button class="btn primary" data-act="qok">次を目指す! ▶</button></div></div></div></div>';
 }
-function glLimit(){return Math.max(0,Math.floor(eqNow()/100)*100);}
+// 2026-12-13 精査3の4:銀行は「借入金月商倍率」(借入金が月の売上高の何か月分か)を見て貸す。目安は BANK_DM=6か月分まで。前は成長融資が毎年・審査の計画は全額借りられ、後半の借入金が年商を超えていた
+var BANK_DM=6;
+function monthSales(){var h=s.history.slice(-12);return h.length?h.reduce(function(a,x){return a+(x.sales||0);},0)/h.length:0;}
+function debtMonths(){var ms=monthSales();return ms>0?s.loan/ms:0;}
+function bankRoom(){return Math.max(0,Math.floor((BANK_DM*monthSales()-s.loan)/100)*100);}
+function glLimit(){return Math.max(0,Math.min(Math.floor(eqNow()/100)*100,bankRoom()));}
 function growthPlan(){
   var ta=totalAssets(), c1=Math.max(1000,r100(ta*0.12)), c2=Math.max(1200,r100(ta*0.15)), c3=Math.max(2000,r100(ta*0.25)), c4=Math.max(2400,r100(ta*0.3));
   var w={k:'whs',who:'proc',name:'大型倉庫を建てる',cost:c1,cap:Math.round(c1*0.08),dem:Math.round(c1*0.015),run:Math.max(4,Math.round(c1*0.004))};
@@ -9315,6 +9322,7 @@ function growthFin(cost){var lim=glLimit(), loan=Math.min(cost,lim), own=cost-lo
 function growthTick(msgs){
   if(isTrade()||rivalTier()<2||s.m<12||(s.glM!=null&&s.m-s.glM<12))return;
   if(eqRatio()<GL_EQR||eqNow()<1000)return;
+  if(glLimit()<1000){s.glM=s.m;addNews('銀行:借入金が月の売上高の'+fmt1(debtMonths())+'か月分。目安の'+BANK_DM+'か月分に近いので、今年は成長融資の話はなし');return;}   // 2026-12-13
   s.glM=s.m; s.queue.push({type:'growth'});
   msgs.push('自己資本比率が'+Math.round(eqRatio()*100)+'%に。銀行から、大手と戦うための成長融資の提案が来た'); addNews('銀行から成長融資の提案(最大'+fmt(glLimit())+'万円)');
 }
@@ -9428,7 +9436,7 @@ function renderGrowth(q){
   var o='<div class="overlay" role="dialog" aria-modal="true" aria-labelledby="q-title"><div class="modal" style="max-width:680px"><div class="win" style="display:flex;flex-direction:column;gap:12px">';
   o+='<div class="small" style="letter-spacing:4px;color:var(--gold)">GROWTH LOAN</div><h2 id="q-title" style="font-size:24px">銀行から成長融資の提案</h2>';
   o+='<div class="evart">'+evArt('bank')+'</div>';
-  o+=spk('専務','社長、銀行の支店長が来られましたぞ。「自己資本比率が'+er+'%と、御社の財務はとても健全です。大手と戦うための投資なら、最大'+fmt(lim)+'万円までご融資します」とのこと。借入金に加わり、利息と毎年の返済はいつもと同じですぞ。');
+  o+=spk('専務','社長、銀行の支店長が来られましたぞ。「自己資本比率が'+er+'%と、御社の財務はとても健全です。大手と戦うための投資なら、最大'+fmt(lim)+'万円までご融資します」とのこと。上限は純資産と、借入金が月の売上高の'+BANK_DM+'か月分に収まる額の小さいほうですな。借入金に加わり、利息と毎年の返済はいつもと同じですぞ。');
   o+='<div class="lvcash">市場シェア 自社 <b>'+shareNow()+'%</b><span>大手の「'+esc(rivalName())+'」 '+rivalShareNow()+'%</span></div>';
   o+='<div><button class="btn" data-act="ask" data-v="growth">専務に聞く(今の財務と投資の判断)</button></div>';   // 2026-12-01 専務に聞くの「成長融資の判断」タブを開く
   o+='<div class="choices-ev">';
@@ -10650,7 +10658,7 @@ function helpGame(){
   // 2026-11-28 競合とのコンペと、厄介な取引先
   o+='<p class="speech" style="margin:0;font-size:17px">ときどき、大口案件の「コンペ」が起きます。お客は「価格・機能・アフターサポート」の重みを示し、それぞれ生産力・開発力・営業力のレベルとサイコロで競合と比べます。勝った条件の重みの合計が多いほうが受注。勝てば半年は注文が大きく増え、負ければ競合に流れて半年ほど注文が落ち、全部門の士気も下がります。必勝だるまを持っていると競合のサイコロが下がり、熊手を納めるとさらに下がります。案件の製品が、設立のときに選んだ得意製品と同じなら、競合のレベルが'+SPEC_DN+'下がった状態で戦えます。</p>';
   o+='<p class="speech" style="margin:0;font-size:17px">力が競合に劣っていると、「厄介な取引先」がとりつくことがあります。注文はくれますが、毎月のように値引き・無茶な短納期・長電話・仕様変更で手を焼かされます。営業・開発・生産の力で競合を上回ると、競合へ移っていきます(今月の活動の見出しに名前が出ます)。今月の活動の札の「Lv」は、その部門の力のレベルです。</p>';
-  o+='<p class="speech" style="margin:0;font-size:17px">競合は会社の大きさに合わせて「同じ規模の町工場 → 中堅メーカー → 大手メーカー」と3段階で格上になります。国内の大手を破ったあとは、海外の大手が待っています。自己資本比率が30%以上になると、銀行が純資産と同じ額まで「成長融資」を提案してくれます(1年に1回)。その融資で大型倉庫・営業所の支店網・M&A(同業の町工場を買う)・第2工場に投資し、市場シェアで大手を1年間上回り続ければ、大手を打ち負かしたことになります(会社の格 +1・最終評価 +5点)。ただし大きく広げたあと2年ほどは、品質トラブル・資金繰り・社内の対立など「急拡大の弊害」が起きやすくなります。</p>';
+  o+='<p class="speech" style="margin:0;font-size:17px">競合は会社の大きさに合わせて「同じ規模の町工場 → 中堅メーカー → 大手メーカー」と3段階で格上になります。国内の大手を破ったあとは、海外の大手が待っています。自己資本比率が30%以上になると、銀行が「成長融資」を提案してくれます(1年に1回)。貸してくれるのは、純資産と同じ額と、借入金が月の売上高の6か月分に収まる額の小さいほうまでです(借入金月商倍率。専務に聞くの資産の欄で、いまの倍率が見られます)。銀行の審査の計画も、超える分は手元の現金で払います。その融資で大型倉庫・営業所の支店網・M&A(同業の町工場を買う)・第2工場に投資し、市場シェアで大手を1年間上回り続ければ、大手を打ち負かしたことになります(会社の格 +1・最終評価 +5点)。ただし大きく広げたあと2年ほどは、品質トラブル・資金繰り・社内の対立など「急拡大の弊害」が起きやすくなります。</p>';
   o+='<p class="speech" style="margin:0;font-size:17px">売上高が目標の半分を超えると、国内の大手が取引先や仕入先に圧力をかけるなどの嫌がらせをしてきます。国内の大手を打ち負かすか、売上高が目標の1.2倍に届くと、海外の大手があらわれます。技術力で負けているうちは、売上高が目標の約1.35倍で頭打ちになります。技術力で並ぶと壁が消え、市場シェアで1年上回れば抜けます。</p>';   // 2026-11-29
   // 2026-11-28 派遣・パート、部門長の絶好調、部門タッグといがみ合い
   o+='<p class="speech" style="margin:0;font-size:17px">'+T('生産が注文に追いつかないと、生産の責任者が派遣社員やパートを入れ、不景気や減産のときは契約を打ち切ります(そのたびに報告があります)。パートの給料は労務費、派遣会社に払う派遣料は製造経費です。')+'ときどき良い働きやトラブルがあり、働きぶりの良い人は正社員に採用されます。</p>';
@@ -11435,6 +11443,18 @@ I18N=I18N.concat([["大成功","Huge success","大成功","대성공","สำเ
 ["専務:たぶん…","Senmu: maybe…","专务:大概……","전무: 아마도…","เซ็นมุ: น่าจะ…"],
 ["専務(絶不調・あと{0}か月):「うーむ…損が少ないのは","Senmu (slump, {0} mo left): “Hmm… the least loss is","专务(状态极差·还剩{0}个月):“嗯……损失较少的是","전무(최악 컨디션·앞으로 {0}개월): 「음… 손해가 적은 건","เซ็นมุ (ฟอร์มตก・อีก {0} เดือน): “อืม… ที่เสียน้อยที่สุดคือ"],
 ["…ですかな?」","…I think?”","……吧?”","…일까요?」","…มั้งครับ?”"],
+["最新の機械を入れる(借入 {M0}・手元の現金 {M1})","Install the latest machines (borrow {M0}, cash on hand {M1})","引进最新机器(借款 {M0}·自有现金 {M1})","최신 기계를 들인다(차입 {M0}·보유 현금 {M1})","ติดตั้งเครื่องจักรรุ่นใหม่ล่าสุด (กู้ {M0} เงินสดในมือ {M1})"],
+["工場を建て増す(借入 {M0}・手元の現金 {M1})","Extend the factory (borrow {M0}, cash on hand {M1})","扩建工厂(借款 {M0}·自有现金 {M1})","공장을 증축한다(차입 {M0}·보유 현금 {M1})","ต่อเติมโรงงาน (กู้ {M0} เงินสดในมือ {M1})"],
+["新工場と{N0}を一度に建てる(借入 {M0}・手元の現金 {M1})","Build a new factory and a {N0} at once (borrow {M0}, cash on hand {M1})","同时新建工厂和{N0}(借款 {M0}·自有现金 {M1})","새 공장과 {N0}를 한꺼번에 짓는다(차입 {M0}·보유 현금 {M1})","สร้างโรงงานใหม่และ{N0}พร้อมกัน (กู้ {M0} เงินสดในมือ {M1})"],
+["工場をまるごと自動化する(借入 {M0}・手元の現金 {M1})","Automate the whole factory (borrow {M0}, cash on hand {M1})","把整个工厂自动化(借款 {M0}·自有现金 {M1})","공장을 통째로 자동화한다(차입 {M0}·보유 현금 {M1})","ทำให้ทั้งโรงงานเป็นอัตโนมัติ (กู้ {M0} เงินสดในมือ {M1})"],
+["{N0}を建てる(借入 {M0}・手元の現金 {M1})","Build a {N0} (borrow {M0}, cash on hand {M1})","建设{N0}(借款 {M0}·自有现金 {M1})","{N0}를 짓는다(차입 {M0}·보유 현금 {M1})","สร้าง{N0} (กู้ {M0} เงินสดในมือ {M1})"],
+["海外に工場を建てる(借入 {M0}・手元の現金 {M1})","Build a factory overseas (borrow {M0}, cash on hand {M1})","在海外建工厂(借款 {M0}·自有现金 {M1})","해외에 공장을 짓는다(차입 {M0}·보유 현금 {M1})","สร้างโรงงานในต่างประเทศ (กู้ {M0} เงินสดในมือ {M1})"],
+["社長、銀行の支店長が来られましたぞ。「自己資本比率が{0}%と、御社の財務はとても健全です。大手と戦うための投資なら、最大{M0}までご融資します」とのこと。上限は純資産と、借入金が月の売上高の{1}か月分に収まる額の小さいほうですな。借入金に加わり、利息と毎年の返済はいつもと同じですぞ。","President, the bank's branch manager is here. “With an equity ratio of {0}%, your finances are very sound. For investments to take on the big player, we'll lend up to {M0}.” The cap is the smaller of our net assets and the amount that keeps borrowings within {1} months of sales. It adds to our loans; interest and yearly repayments work as usual.","社长,银行的支行行长来了。他说:“贵公司自有资本比率为{0}%,财务非常健全。如果是为了与大企业竞争的投资,最多可以贷款{M0}。”上限是净资产与借款控制在月销售额{1}个月以内的金额中较小的一方。这会计入借款,利息和每年的还款和平常一样。","사장님, 은행 지점장이 오셨습니다. “자기자본비율이 {0}%로 재무가 아주 건전합니다. 대기업과 싸우기 위한 투자라면 최대 {M0}까지 융자해 드리겠습니다.” 상한은 순자산과, 차입금이 월 매출의 {1}개월분 안에 들어가는 금액 중 작은 쪽입니다. 차입금에 더해지고, 이자와 매년 상환은 평소와 같습니다.","ท่านประธาน ผู้จัดการสาขาธนาคารมาแล้ว “อัตราส่วนทุนของท่าน {0}% การเงินแข็งแรงมาก ถ้าเป็นการลงทุนเพื่อสู้กับบริษัทใหญ่ เราให้กู้ได้สูงสุด {M0}” เพดานคือค่าที่น้อยกว่าระหว่างส่วนของผู้ถือหุ้นกับจำนวนที่ทำให้เงินกู้ไม่เกินยอดขาย {1} เดือน เงินกู้จะรวมกับเงินกู้เดิม ดอกเบี้ยและการผ่อนคืนรายปีเหมือนเดิม"],
+["社長、銀行の支店長が「成長期を目指す経営計画を聞かせてほしい」と来られましたぞ。計画を選び、支店長の質問に答えましょう。お金は銀行から借りて、計画の設備を買いますぞ(借入金と固定資産が同じだけ増える)。ただし銀行が貸すのは、借入金が月の売上高の{0}か月分までが目安(いまは{1}か月分)。超える分は手元の現金で払います。","President, the bank's branch manager is here: “Please tell me your business plan for reaching the growth stage.” Let's pick a plan and answer the manager's questions. We'll borrow from the bank and buy the plan's equipment (borrowings and fixed assets rise by the same amount). But the bank lends only while borrowings stay within about {0} months of sales (now {1} months). Anything beyond that is paid from cash on hand.","社长,银行的支行长来了,说“想听听贵公司迈向成长期的经营计划”。我们选好计划,回答支行长的提问吧。资金向银行借款,用来购买计划中的设备(借款和固定资产同额增加)。不过银行放贷的标准是借款不超过月销售额的{0}个月(现在是{1}个月)。超出的部分用手头现金支付。","사장님, 은행 지점장님이 ‘성장기를 목표로 하는 경영계획을 들려주십시오’ 하고 오셨습니다. 계획을 고르고 지점장님의 질문에 답합시다. 돈은 은행에서 빌려 계획의 설비를 삽니다(차입금과 고정자산이 같은 만큼 늘어남). 다만 은행이 빌려주는 기준은 차입금이 월 매출의 {0}개월분까지입니다(지금은 {1}개월분). 넘는 부분은 보유 현금으로 냅니다.","ท่านประธาน ผู้จัดการสาขาธนาคารมาแล้ว บอกว่า “อยากฟังแผนธุรกิจที่มุ่งสู่ระยะเติบโต” มาเลือกแผนและตอบคำถามของผู้จัดการสาขากันเถอะ เราจะกู้ธนาคารเพื่อซื้ออุปกรณ์ตามแผน (เงินกู้ยืมและสินทรัพย์ถาวรเพิ่มเท่ากัน) แต่ธนาคารให้กู้ได้ตราบที่เงินกู้ไม่เกินยอดขาย {0} เดือน (ตอนนี้ {1} เดือน) ส่วนที่เกินจ่ายด้วยเงินสดในมือ"],
+["社長、銀行の支店長が「拡大期を目指す経営計画を聞かせてほしい」と来られましたぞ。計画を選び、支店長の質問に答えましょう。お金は銀行から借りて、計画の設備を買いますぞ(借入金と固定資産が同じだけ増える)。ただし銀行が貸すのは、借入金が月の売上高の{0}か月分までが目安(いまは{1}か月分)。超える分は手元の現金で払います。","President, the bank's branch manager is here: “Please tell me your business plan for reaching the expansion stage.” Let's pick a plan and answer the manager's questions. We'll borrow from the bank and buy the plan's equipment (borrowings and fixed assets rise by the same amount). But the bank lends only while borrowings stay within about {0} months of sales (now {1} months). Anything beyond that is paid from cash on hand.","社长,银行的支行长来了,说“想听听贵公司迈向扩张期的经营计划”。我们选好计划,回答支行长的提问吧。资金向银行借款,用来购买计划中的设备(借款和固定资产同额增加)。不过银行放贷的标准是借款不超过月销售额的{0}个月(现在是{1}个月)。超出的部分用手头现金支付。","사장님, 은행 지점장님이 ‘확장기를 목표로 하는 경영계획을 들려주십시오’ 하고 오셨습니다. 계획을 고르고 지점장님의 질문에 답합시다. 돈은 은행에서 빌려 계획의 설비를 삽니다(차입금과 고정자산이 같은 만큼 늘어남). 다만 은행이 빌려주는 기준은 차입금이 월 매출의 {0}개월분까지입니다(지금은 {1}개월분). 넘는 부분은 보유 현금으로 냅니다.","ท่านประธาน ผู้จัดการสาขาธนาคารมาแล้ว บอกว่า “อยากฟังแผนธุรกิจที่มุ่งสู่ระยะขยายตัว” มาเลือกแผนและตอบคำถามของผู้จัดการสาขากันเถอะ เราจะกู้ธนาคารเพื่อซื้ออุปกรณ์ตามแผน (เงินกู้ยืมและสินทรัพย์ถาวรเพิ่มเท่ากัน) แต่ธนาคารให้กู้ได้ตราบที่เงินกู้ไม่เกินยอดขาย {0} เดือน (ตอนนี้ {1} เดือน) ส่วนที่เกินจ่ายด้วยเงินสดในมือ"],
+["銀行:借入金が月の売上高の{0}か月分。目安の{1}か月分に近いので、今年は成長融資の話はなし","Bank: borrowings are {0} months of sales. That's close to the {1}-month guideline, so no growth loan offer this year","银行:借款相当于月销售额的{0}个月。接近{1}个月的标准,今年不提成长贷款","은행: 차입금이 월 매출의 {0}개월분. 기준인 {1}개월분에 가까워 올해는 성장 융자 이야기는 없음","ธนาคาร: เงินกู้เท่ากับยอดขาย {0} เดือน ใกล้เกณฑ์ {1} เดือนแล้ว ปีนี้จึงไม่มีข้อเสนอเงินกู้เพื่อการเติบโต"],
+["借入金は月の売上高の{0}か月分(銀行の目安は{1}か月分まで)","Borrowings: {0} months of sales (bank guideline: up to {1})","借款为月销售额的{0}个月(银行标准为{1}个月以内)","차입금은 월 매출의 {0}개월분(은행 기준은 {1}개월분까지)","เงินกู้เท่ากับยอดขาย {0} เดือน (เกณฑ์ธนาคารไม่เกิน {1} เดือน)"],
+["(手元の現金が足りない。銀行は借入金が月の売上高の{0}か月分を超えて貸せない)","(Not enough cash on hand. The bank won't lend beyond {0} months of sales.)","(手头现金不足。银行不能放贷到超过月销售额{0}个月的程度)","(보유 현금이 부족합니다. 은행은 차입금이 월 매출의 {0}개월분을 넘으면 빌려주지 않습니다)","(เงินสดในมือไม่พอ ธนาคารให้กู้เกินยอดขาย {0} เดือนไม่ได้)"],
 ["目標は、直近1年の売上高を{M0}にして、本社を駅前の一等地に移すことですぞ。","Our goal: get sales over the last 12 months to {M0} and move our head office to a prime site by the station.","目标是让最近一年的销售额达到{M0},把总部搬到车站前的黄金地段。","목표는 최근 1년 매출을 {M0}로 올려 역 앞의 노른자 땅으로 본사를 옮기는 것입니다.","เป้าหมายคือทำยอดขาย 12 เดือนล่าสุดให้ถึง {M0} แล้วย้ายสำนักงานใหญ่ไปทำเลทองหน้าสถานี"],
 ["ゴールは、直近1年の売上高が目標(ビギナー{0}億円・スタンダード{1}億円・ハード{2}億円)に届いて、本社を駅前の一等地に移すことです。","The goal: once sales over the last 12 months reach the target (Beginner ¥250M, Standard ¥500M, Hard ¥800M), move your head office to a prime site by the station.","目标:最近一年的销售额达到目标(新手{0}亿日元・标准{1}亿日元・困难{2}亿日元)后,把总部搬到车站前的黄金地段。","목표: 최근 1년 매출이 목표(비기너 {0}억 엔·스탠더드 {1}억 엔·하드 {2}억 엔)에 닿으면 역 앞의 노른자 땅으로 본사를 옮깁니다.","เป้าหมาย: เมื่อยอดขาย 12 เดือนล่าสุดถึงเป้า (มือใหม่ 250 ล้านเยน มาตรฐาน 500 ล้านเยน ยาก 800 ล้านเยน) ให้ย้ายสำนักงานใหญ่ไปทำเลทองหน้าสถานี"],
 ["管理職が社長の顔色ばかり見て、悪い報告が上がってこない。出来事の運しだいの選択とプロジェクトの見込みが{0}%。{1}年〜{2}年続く。社員のやる気が高い({3}以上)か、人事が会社の大きさより十分に強いと起きない。","Managers only watch the President's face, and bad news never comes up. Luck-based event choices and project odds {0}%. Lasts {1} to {2} years. It does not occur if staff motivation is high ({3}+) or HR is well ahead of the company's size.","管理层只看社长脸色,坏消息报不上来。事件中靠运气的选项和项目的成功率{0}%。持续{1}到{2}年。员工干劲高({3}以上),或人事远强于公司规模时不会发生。","관리직이 사장 눈치만 보고 나쁜 보고가 올라오지 않는다. 사건의 운에 맡기는 선택과 프로젝트 전망 {0}%. {1}년~{2}년 계속된다. 직원 의욕이 높거나({3} 이상) 인사가 회사 규모보다 충분히 강하면 생기지 않는다.","ผู้บริหารคอยดูแต่สีหน้าประธาน ข่าวร้ายไม่ขึ้นมา ตัวเลือกที่ขึ้นกับดวงในเหตุการณ์และโอกาสของโปรเจกต์ {0}% ต่อเนื่อง {1} ถึง {2} ปี จะไม่เกิดถ้าแรงจูงใจพนักงานสูง ({3} ขึ้นไป) หรือฝ่ายบุคคลแข็งแกร่งกว่าขนาดบริษัทมาก"]]);   // 経理の札「経費−○万円/月」
