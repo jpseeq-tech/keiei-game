@@ -364,7 +364,8 @@ body.ingame{background:#F6F7F9}
 .ev-l .evart svg,.game.event .ev-l .evart svg{width:100%;height:auto;max-height:44vh}
 .ev-r .choices-ev{grid-template-columns:1fr}.ev-r .rep{grid-template-columns:1fr}
 .game.event .midzone .msgwin{overflow:auto}@media (max-height:800px){.ev-l .evart svg,.game.event .ev-l .evart svg{max-height:28vh}.ev-l .speech{font-size:13px}}
-@media (max-width:700px){.evgrid{grid-template-columns:1fr;gap:8px}.ev-l .evart svg,.game.event .ev-l .evart svg{max-height:20vh}.game.event .midzone .msgwin{overflow:auto}}
+@media (max-width:360px){.evgrid.rlon .roul-box svg{width:140px!important;height:140px!important}}
+@media (max-width:700px){.evgrid.rlon .ev-l{display:none}.evgrid.rlon .roul-box svg{width:170px;height:170px}.evgrid.rlon .roller{gap:6px;padding:8px}.evgrid{grid-template-columns:1fr;gap:8px}.ev-l .evart svg,.game.event .ev-l .evart svg{max-height:20vh}.game.event .midzone .msgwin{overflow:auto}}
 .game .tb-row2{display:flex;align-items:center;gap:6px 16px;padding:4px 20px;border-bottom:1px solid #E2E5EA;flex-wrap:wrap}
 .game .tb-row2 .tb-gauges{flex:0 1 560px;min-width:220px;padding:2px 0;border:0}
 .floorrow{position:relative}
@@ -2987,11 +2988,11 @@ var INV_POL = {
 };
 function avgVol(){var hs=s.history.slice(-3);if(!hs.length)return s.baseDemand;return hs.reduce(function(a,h){return a+(h.vol||h.sales);},0)/hs.length;}
 function coverCash(){
-  // 現金が足りないときは銀行から借りる。ハードでは、自己資本比率が10%を切る会社に銀行は貸さない(=倒産)
+  // 現金が足りないときは銀行から借りる。ハードでは、自己資本比率が10%を切る会社に銀行は貸さない(=倒産)。2026-12-14 精査4の1:社長交代から3年(HARD_GRACE)は貸す(hardStrict)
   var borrowed=0;
   while(s.cash<0){
     var need=C().emergency;
-    if(s.diff==='hard'){
+    if(hardStrict()){
       var assets=s.cash+s.ar+s.equipBook+(s.land||0)+(s.invVal||0), equity=eqNow();
       if(equity<=0||equity/(assets+need)<0.1)return {borrowed:borrowed,bankrupt:true};
     }
@@ -3902,9 +3903,9 @@ function stageFor(v){var st=0,S=stages();for(var i=0;i<S.length;i++){var f=stFa(
 function hqIdx(){return stages().length-1;}
 // 2026-12-13 精査3の1:ゴール(駅前本社)は見た目と名誉。活動・プロジェクトの費用、爆弾、人事の守り、補助金の額などは、ゴール前の規模(s.hqFrom)で計算する(前は Lv14 に飛んで、達成直後に赤字とやる気の急落が起きていた)
 function lvC(){return s.hq&&s.hqFrom!=null?s.hqFrom:(s.stageMax||0);}
-// 2026-12-12 ゴールは「駅前の一等地に本社」。直近1年の売上高がゴールの額に届いたら移る(ビギナー2.5億・スタンダード5億・ハード8億円。商社は2倍)
+// 2026-12-12 ゴールは「駅前の一等地に本社」。直近1年の売上高がゴールの額に届いたら移る(ビギナー2億(2026-12-14 まで2.5億)・スタンダード5億・ハード8億円。商社は2倍)
 // 自動プレイ(上手な打ち方)で、ふつうに遊ぶと届かず、上手に遊べばだいたい届く高さ。規模・会社の区分の条件はやめた
-var GOAL_SALES={beginner:25000,standard:50000,hard:80000};
+var GOAL_SALES={beginner:20000,standard:50000,hard:80000};   // 2026-12-14 精査4の2:ビギナーは2.5億→2億(自動プレイで2.5億は最後の10年目か届かない。2億なら多くは6〜9年目)
 function goalSales(){return (GOAL_SALES[s.diff]||50000)*(isTrade()?2:1);}
 function hqText(){return '直近1年の売上高 '+fmt(trailingSales())+'万円 / 目標 '+fmt(goalSales())+'万円';}
 function period(){return s.diff==='beginner'?6:3;}
@@ -4734,6 +4735,10 @@ function investCheck(){
 }
 // 月末:総資産で会社の規模を決める
 function stageBlock(){var ta=totalAssets();if(s.cash<finNeed())return '現金が足りない(金策が必要な状態な)';if(ta>0&&eqNow()/ta<0.1)return '自己資本比率が10%を切っている';return null;}
+// 2026-12-14 精査4の1:ハードは自己資本比率13%から始まり、1年目の赤字ひとつで倒産していた(自動プレイで1.5年目・4.8年目など)。社長交代から3年は、銀行が様子を見る
+var HARD_GRACE=36;
+function hardStrict(){return s.diff==='hard'&&s.m>=HARD_GRACE;}
+function dsLimit(){return s.diff==='hard'&&!(s.dsM!=null&&s.dsM<HARD_GRACE)?6:12;}   // 債務超過の猶予(か月)。ハードでも3年のうちに債務超過になったら12か月
 var STAGE_GAP=[12,18,24];   // 2026-12-12 規模が上がる間隔(創業期・成長期・拡大期。ハードは30年あるので1.5倍)
 function stageGap(){return Math.round((STAGE_GAP[cls()]||12)*(s.diff==='hard'?1.5:1));}
 function stageWait(){return s.stUpM==null?0:Math.max(0,s.stUpM+stageGap()-s.m);}
@@ -6014,13 +6019,14 @@ function doMonthCore(aid,ci){
   hN.notes=msgs.map(T).filter(function(x){return x.indexOf(skipA)!==0&&x.indexOf('(専務の口癖)')!==0;}).slice(0,3);
   s.m+=1;
   if(s.awake>0&&s.awakeM!==m)s.awake--;   // 覚醒は、サイコロを振った月の次の月から数える
-  if(s.slump>0&&s.slumpM!==m)s.slump--;   // 2026-12-13 絶不調も同じ数え方
+  if(s.slump>0&&s.slumpM!==m)s.slump--;
+  if(s.diff==='hard'&&s.m===HARD_GRACE)addNews('銀行:社長交代から3年。これからは、自己資本比率が10%を切ると運転資金は貸せません(債務超過の猶予も6か月)');   // 2026-12-14   // 2026-12-13 絶不調も同じ数え方
   if(cv.bankrupt){s.phase='bankrupt';s.bankruptWhy='月末の支払いに現金が足りず、銀行も融資を断りました(自己資本比率が10%を下回っていました)。';save();return;}
   // 2026-11-29 債務超過:なったら翌月に銀行の再建計画。スタンダード・ハードは12か月たっても債務超過なら倒産(ビギナーは倒産しない)
   if(eqNow()<0){
     if(s.dsM==null){s.dsM=m;s.dsAsk=true;msgs.push('純資産がマイナスに…「債務超過」になった。銀行が再建計画を求めてくる');addNews('債務超過になった(純資産がマイナス)');chron('債務超過になった');}
-    else if(s.diff!=='beginner'&&m-s.dsM>=(s.diff==='hard'?6:12)){s.phase='bankrupt';s.bankruptWhy='債務超過が'+(s.diff==='hard'?'6か月':'1年')+'続き、銀行が融資を打ち切りました。会社の持ち物を全部売っても、借金を返しきれない状態でした。';save();return;}
-    else if(s.diff!=='beginner'&&m-s.dsM===(s.diff==='hard'?3:6))msgs.push(s.diff==='hard'?'債務超過のまま3か月…あと3か月で解消しないと、銀行は融資を打ち切りますぞ':'債務超過のまま半年…あと半年で解消しないと、銀行は融資を打ち切りますぞ');
+    else if(s.diff!=='beginner'&&m-s.dsM>=dsLimit()){s.phase='bankrupt';s.bankruptWhy='債務超過が'+(dsLimit()===6?'6か月':'1年')+'続き、銀行が融資を打ち切りました。会社の持ち物を全部売っても、借金を返しきれない状態でした。';save();return;}
+    else if(s.diff!=='beginner'&&m-s.dsM===dsLimit()/2)msgs.push(dsLimit()===6?'債務超過のまま3か月…あと3か月で解消しないと、銀行は融資を打ち切りますぞ':'債務超過のまま半年…あと半年で解消しないと、銀行は融資を打ち切りますぞ');
   } else if(s.dsM!=null){s.dsM=null;s.dsAsk=false;msgs.push('債務超過を解消した!純資産がプラスに戻った');addNews('債務超過を解消した');chron('債務超過を解消した');}
   s.mods=s.mods.filter(function(md){return md.until>s.m;});
   s.deco=(s.deco||[]).filter(function(x){return x.until>s.m;});
@@ -7960,7 +7966,7 @@ function bsBox(){
   var L=r('現金',s.cash,'','cash')+r('売掛金',s.ar)+r('在庫('+INV_POL[s.invPolicy||'normal'].name+')',s.invVal||0)+r(isTrade()?'設備':'機械装置',s.equipBook-bb-gwBook())+(bb?r('建物',bb):'')+(gwBook()?r('のれん',gwBook()):'')+(s.land?r('土地',s.land):'');
   var Rt='<div class="bsh">負債</div>'+r('借入金',s.loan,'','loan')+'<div class="bsh">純資産</div>'+r('資本金',s.capital)+r('利益剰余金',s.retained)+(s.treasury?r('自己株式',-s.treasury):'');
   var o='<div class="gold" style="margin-bottom:8px">資産(貸借対照表・万円)</div><div class="bst"><div class="bsc"><div class="bsh">資産</div>'+L+'<div class="sp"></div>'+r('資産合計',ta,'sum')+'</div><div class="bsc">'+Rt+'<div class="sp"></div>'+r('負債・純資産合計',s.loan+eqNow(),'sum')+'</div></div>';
-  return o+'<div class="note" style="margin-top:8px">左(資産)と右(負債・純資産)の合計は、いつも同じになります。自己資本比率 '+(ta?((eqNow())/ta*100).toFixed(1):'0')+'% / 借入金は月の売上高の'+fmt1(debtMonths())+'か月分(銀行の目安は'+BANK_DM+'か月分まで) / 社員 '+employees()+'人 / '+(isTrade()?'扱える量':'生産能力')+' 月'+fmt(capacity())+'万円分</div>';
+  return o+'<div class="note" style="margin-top:8px">左(資産)と右(負債・純資産)の合計は、いつも同じになります。自己資本比率 '+(ta?((eqNow())/ta*100).toFixed(1):'0')+'% / '+(s.history.length?'借入金は月の売上高の'+fmt1(debtMonths())+'か月分(銀行の目安は'+BANK_DM+'か月分まで) / ':'')+'社員 '+employees()+'人 / '+(isTrade()?'扱える量':'生産能力')+' 月'+fmt(capacity())+'万円分</div>';
 }
 // 年ごとの社史(売上高・営業利益と、その年の主なできごと)。1年目の決算が終わると見られる
 function yearChronBox(){
@@ -8002,7 +8008,7 @@ function setupHelpHtml(){
   var nt=function(t,st){return '<p class="note" style="margin:0'+(st||'')+'">'+esc(t)+'</p>';};
   var o='<div id="setup-help" class="win dark"'+(ui.setupHelp?'':' hidden')+' style="display:flex;flex-direction:column;gap:8px">'+spk('専務','まずは看板を決めましょう。');
   o+='<div class="asktabs" role="tablist">'+SETUP_TABS.map(function(x){return '<button type="button" role="tab" aria-selected="'+(tab===x[0])+'" class="'+(tab===x[0]?'on':'')+'" data-act="setuptab" data-v="'+x[0]+'">'+x[1]+'</button>';}).join('')+'</div>';
-  o+='<div class="stp" data-tab="game"'+(tab==='game'?'':' hidden')+'>'+nt('これは架空の会社です。あなたが生まれた年月に、先代から経営を引き継ぎます。',';color:var(--gold)')+nt('ゴールは、直近1年の売上高が目標(ビギナー2.5億円・スタンダード5億円・ハード8億円)に届いて、本社を駅前の一等地に移すことです。')+nt('会社を設立したのは先代の社長で、あなたが生まれた年の20年前です。あなたは生まれた年に、社長を引き継ぎます(1995年生まれなら、1975年設立・1995年に就任)。')
+  o+='<div class="stp" data-tab="game"'+(tab==='game'?'':' hidden')+'>'+nt('これは架空の会社です。あなたが生まれた年月に、先代から経営を引き継ぎます。',';color:var(--gold)')+nt('ゴールは、直近1年の売上高が目標(ビギナー2億円・スタンダード5億円・ハード8億円)に届いて、本社を駅前の一等地に移すことです。')+nt('会社を設立したのは先代の社長で、あなたが生まれた年の20年前です。あなたは生まれた年に、社長を引き継ぎます(1995年生まれなら、1975年設立・1995年に就任)。')
     +(LANG==='ja'&&c==='jp'?nt('あなたは、先代の社長・'+kSur()+' 創(はじめ)の息子、'+keitaName()+'です。父の引退で、番頭の専務といっしょに会社を引き継ぎます(名字は会社の名字になります)。',';color:var(--gold)'):'')+(ui.omake?nt('言語と国は別々に選べます。国を選ぶと、名前・通貨・呼び名がその国の会社らしくなります。'):'')+(!ui.omake?'':nt('金額はその国の通貨で表示します(日本円の1万を、70ドル・500元・10万ウォン・2,500バーツとして換算。計算は同じです)。'))
     +nt('金額はすべて今(令和)の物価に置き換えて表示しています。昔の年に設立しても、数字の感覚は今と同じです。')+nt('得意製品は、事業の製品の中から専務が選びます(その製品の大口案件のコンペでは、競合より有利に戦えます)。ハードは、先代が手を広げたほかの2つの事業も抱えて始まります。')
     +nt('ビギナーは、半年ごとの専務の簿記セミナーで、製造業の会計の基本を少しずつ学びます(悪い出来事は少なめ)。スタンダードとハードは、材料費・労務費・製造経費を含む工業会計をくわしく学びます。')+'</div>';
@@ -8099,7 +8105,7 @@ function windowContent(){
     if(!ev.compe)ui.cmp=null; if(!ev.golf)ui.golf=null;
     var evTag='<span class="tag">出来事 Lv'+evLv()+'</span>';
     o+='<div class="evgrid"><div class="ev-l"><div class="evart">'+evArt(ev.id)+'</div><div class="speaker">'+portrait()+'<div><div class="small">'+evTag+' <span class="gold">'+esc(ev.title)+'</span>'+'</div><p class="speech" style="margin:4px 0 0">'+esc(txt)+'</p></div></div>'+(ev.compe?compeBox(null):'')+'</div>';
-    if(ui.roll&&(ui.roll.kind==='ev'||ui.roll.kind==='roul'))return o+'<div class="ev-r">'+rollPanel()+'</div></div>';
+    if(ui.roll&&(ui.roll.kind==='ev'||ui.roll.kind==='roul'))return o.replace('<div class="evgrid">','<div class="evgrid rlon">')+'<div class="ev-r">'+rollPanel()+'</div></div>';   // 2026-12-14 精査4の5:スマホで回すボタンが隠れないよう rlon
     if(ev.golf&&ui.golf)return o.replace('<div class="evgrid">','<div class="evgrid cmpon">')+'<div class="ev-r">'+golfStage()+'</div></div>';
     if(ev.compe&&ui.cmp)return o.replace('<div class="evgrid">','<div class="evgrid cmpon">')+'<div class="ev-r">'+compeStage()+'</div></div>';
     o+='<div class="ev-r">'+(ev.compe?cmpIntelHtml():'')+'<div class="choices-ev">';
@@ -9893,7 +9899,7 @@ var INTRO=[
  {t:'苦渋のリストラ', art:function(){return bgFactory()+pc('worker',20,40,{sweat:true})+pc('old',36,40,{sweat:true})+pc('young',52,40,{sweat:true})+R(66,30,2,30,'#888890')+pc('pres',84,40,{})+pc('young',102,40,{})+pc('worker',120,40,{})+pc('visitor',136,40,{})+say(38,26,'…','#3868b8');},
   txt:function(c){return '先代が退いたとき、会社に残せたのは社長・営業・開発・生産の4人だけ。長年いっしょに働いた仲間に、頭を下げて辞めてもらいました。\n人件費(固定費)は軽くなりましたが、ノウハウも一緒に出ていきましたな。';}},
  {t:'経理の金策', art:function(){return bgBank()+pc('banker',40,40,{})+desk(30,48,40)+pc('clerk',96,40,{sweat:true})+say(98,26,'!')+R(110,46,10,12,'#f8f8f8')+R(112,48,6,1,'#888888')+R(112,51,6,1,'#888888');},
-  txt:function(c){return '経理担当は銀行を何十回も回り、返済の期日を延ばしてもらって、借入をなんとかつなぎとめましたぞ。\n条件は金利5%。そして「自己資本比率が10%を切ったら、もうお貸しできません」。切れば、その時点で倒産ですぞ。';}},
+  txt:function(c){return '経理担当は銀行を何十回も回り、返済の期日を延ばしてもらって、借入をなんとかつなぎとめましたぞ。\n条件は金利5%。新しい社長に代わって3年は様子を見てくれますが、そのあとは「自己資本比率が10%を切ったら、もうお貸しできません」。切れば、その時点で倒産ですぞ。';}},
  {t:'新社長の船出', art:function(){return bgSky()+bgGrass()+R(50,24,60,32,'#e8e0d0')+R(50,24,60,4,'#8a6a48')+R(74,40,12,16,'#6a4a30')+pc('pres',30,42,{up:true})+say(32,28,'!')+pc('worker',116,42,{})+pc('young',130,42,{})+pc('clerk',144,42,{})+pc('senmu',12,42,{});},
   txt:function(c){return '社長、ここからが本番です。借金を減らし、自己資本を積み上げて、30年で会社を立て直しましょう。\n利益を出せば利益剰余金が増え、自己資本比率は上がります。わしもお供しますぞ。';}}
 ];
@@ -10637,7 +10643,7 @@ function helpGame(){
   var o='';
   o+='<p class="speech" style="margin:0;font-size:17px">1. 会社を登記して、難易度を選ぶ(ビギナーは製造業・10年・専務の簿記セミナーつき、スタンダードは製造業・20年)\n2. 2年目からは、年のはじめに専務が「去年耳に入った話」をまとめてくれる。それを見て、今年の売上の計画と在庫の持ち方を一緒に決める(強気・普通・慎重・専務にお任せ)\n3. 専務が各部署の課題を見て、プロジェクトを3つ提案する。今年のプロジェクトを選ぶ(見送ってもよい)\n4. 毎月、今月の活動(パソコン・横向きの画面は左の列、スマホ・たて向きは画面の下)から1つ選ぶと、その部署が育って1か月進む\n5. 年度末に決算書(損益と財産)で1年を振り返る</p>';
   // 2026-12-13 精査3の2:ゴール・規模・成長の段階・会社の格を、遊び方のはじめに
-  o+='<p class="speech" style="margin:0;font-size:17px">ゴール:直近1年の売上高が目標('+(isTrade()?'ビギナー5億円・スタンダード10億円・ハード16億円':'ビギナー2.5億円・スタンダード5億円・ハード8億円')+')に届くと、本社を駅前の一等地に移します(会社の格 +1)。届いたあとも、経営期間の終わりまで経営を続けます。</p>';
+  o+='<p class="speech" style="margin:0;font-size:17px">ゴール:直近1年の売上高が目標('+(isTrade()?'ビギナー4億円・スタンダード10億円・ハード16億円':'ビギナー2億円・スタンダード5億円・ハード8億円')+')に届くと、本社を駅前の一等地に移します(会社の格 +1)。届いたあとも、経営期間の終わりまで経営を続けます。</p>';
   o+='<p class="speech" style="margin:0;font-size:17px">会社の規模:土地・建物・設備など、固定資産(買った値段の合計)で14段に分かれます。決算のあとの株主総会で投資を決めると大きくなります。ただし急には大きくなれず、前に上がってから創業期12か月・成長期18か月・拡大期24か月(ハードは1.5倍)たってから1段ずつです。規模が上がるほど、プロジェクトの費用や爆弾が増えます(駅前本社に移っても、費用はゴール前の規模のまま)。</p>';
   o+='<p class="speech" style="margin:0;font-size:17px">成長の段階:会社は創業期 → 成長期 → 拡大期と進みます。段階の終わり(壁)に着くと銀行の審査があり、計画のプレゼンと質問に通れば次の段階へ進めます。創業期を抜けるには、コンペで競合に勝って受注した実績が要ります(3回負けても、会社の格が★2以上なら審査を受けられます)。法律上の区分(小規模企業・中小企業)は、これとは別に社員の数で決まります。</p>';
   o+='<p class="speech" style="margin:0;font-size:17px">会社の格(★5つまで):段階ごとに★0から数えます。配当・銀行の評価・3期続けての黒字・市場の評判・働きやすい会社の表彰(社員のやる気が高い)・規模が段階の上のほうまで大きくなる・大手に勝つ、などで上がります(上がるのは2年に★1つまで)。1年に失敗や問題が5件以上あると、決算で★1つ下がります。最後の評価は、段階ごとの★の平均です。</p>';
@@ -12361,7 +12367,7 @@ I18N=I18N.concat([["大成功","Huge success","大成功","대성공","สำเ
 ["借入金は月の売上高の{0}か月分(銀行の目安は{1}か月分まで)","Borrowings: {0} months of sales (bank guideline: up to {1})","借款为月销售额的{0}个月(银行标准为{1}个月以内)","차입금은 월 매출의 {0}개월분(은행 기준은 {1}개월분까지)","เงินกู้เท่ากับยอดขาย {0} เดือน (เกณฑ์ธนาคารไม่เกิน {1} เดือน)"],
 ["(手元の現金が足りない。銀行は借入金が月の売上高の{0}か月分を超えて貸せない)","(Not enough cash on hand. The bank won't lend beyond {0} months of sales.)","(手头现金不足。银行不能放贷到超过月销售额{0}个月的程度)","(보유 현금이 부족합니다. 은행은 차입금이 월 매출의 {0}개월분을 넘으면 빌려주지 않습니다)","(เงินสดในมือไม่พอ ธนาคารให้กู้เกินยอดขาย {0} เดือนไม่ได้)"],
 ["目標は、直近1年の売上高を{M0}にして、本社を駅前の一等地に移すことですぞ。","Our goal: get sales over the last 12 months to {M0} and move our head office to a prime site by the station.","目标是让最近一年的销售额达到{M0},把总部搬到车站前的黄金地段。","목표는 최근 1년 매출을 {M0}로 올려 역 앞의 노른자 땅으로 본사를 옮기는 것입니다.","เป้าหมายคือทำยอดขาย 12 เดือนล่าสุดให้ถึง {M0} แล้วย้ายสำนักงานใหญ่ไปทำเลทองหน้าสถานี"],
-["ゴールは、直近1年の売上高が目標(ビギナー{0}億円・スタンダード{1}億円・ハード{2}億円)に届いて、本社を駅前の一等地に移すことです。","The goal: once sales over the last 12 months reach the target (Beginner ¥250M, Standard ¥500M, Hard ¥800M), move your head office to a prime site by the station.","目标:最近一年的销售额达到目标(新手{0}亿日元・标准{1}亿日元・困难{2}亿日元)后,把总部搬到车站前的黄金地段。","목표: 최근 1년 매출이 목표(비기너 {0}억 엔·스탠더드 {1}억 엔·하드 {2}억 엔)에 닿으면 역 앞의 노른자 땅으로 본사를 옮깁니다.","เป้าหมาย: เมื่อยอดขาย 12 เดือนล่าสุดถึงเป้า (มือใหม่ 250 ล้านเยน มาตรฐาน 500 ล้านเยน ยาก 800 ล้านเยน) ให้ย้ายสำนักงานใหญ่ไปทำเลทองหน้าสถานี"],
+["ゴールは、直近1年の売上高が目標(ビギナー{0}億円・スタンダード{1}億円・ハード{2}億円)に届いて、本社を駅前の一等地に移すことです。","The goal: once sales over the last 12 months reach the target (Beginner ¥200M, Standard ¥500M, Hard ¥800M), move your head office to a prime site by the station.","目标:最近一年的销售额达到目标(新手{0}亿日元・标准{1}亿日元・困难{2}亿日元)后,把总部搬到车站前的黄金地段。","목표: 최근 1년 매출이 목표(비기너 {0}억 엔·스탠더드 {1}억 엔·하드 {2}억 엔)에 닿으면 역 앞의 노른자 땅으로 본사를 옮깁니다.","เป้าหมาย: เมื่อยอดขาย 12 เดือนล่าสุดถึงเป้า (มือใหม่ 200 ล้านเยน มาตรฐาน 500 ล้านเยน ยาก 800 ล้านเยน) ให้ย้ายสำนักงานใหญ่ไปทำเลทองหน้าสถานี"],
 ["管理職が社長の顔色ばかり見て、悪い報告が上がってこない。出来事の運しだいの選択とプロジェクトの見込みが{0}%。{1}年〜{2}年続く。社員のやる気が高い({3}以上)か、人事が会社の大きさより十分に強いと起きない。","Managers only watch the President's face, and bad news never comes up. Luck-based event choices and project odds {0}%. Lasts {1} to {2} years. It does not occur if staff motivation is high ({3}+) or HR is well ahead of the company's size.","管理层只看社长脸色,坏消息报不上来。事件中靠运气的选项和项目的成功率{0}%。持续{1}到{2}年。员工干劲高({3}以上),或人事远强于公司规模时不会发生。","관리직이 사장 눈치만 보고 나쁜 보고가 올라오지 않는다. 사건의 운에 맡기는 선택과 프로젝트 전망 {0}%. {1}년~{2}년 계속된다. 직원 의욕이 높거나({3} 이상) 인사가 회사 규모보다 충분히 강하면 생기지 않는다.","ผู้บริหารคอยดูแต่สีหน้าประธาน ข่าวร้ายไม่ขึ้นมา ตัวเลือกที่ขึ้นกับดวงในเหตุการณ์และโอกาสของโปรเจกต์ {0}% ต่อเนื่อง {1} ถึง {2} ปี จะไม่เกิดถ้าแรงจูงใจพนักงานสูง ({3} ขึ้นไป) หรือฝ่ายบุคคลแข็งแกร่งกว่าขนาดบริษัทมาก"]]);   // 経理の札「経費−○万円/月」
 // 2026-12-12 精査2回目:創業期の壁の助け舟・時代の言いかえ
 I18N=I18N.concat([["専務:「創業期はここまでですな。この先は銀行に計画を認めてもらって進みます。それには、コンペで競合に勝って受注した実績が要りますぞ({0}回負けても、会社の格が★{1}以上なら話を通せます)」","Senmu: “This is as far as the startup stage goes. To move on, the bank must approve our plan — and for that we need a track record of beating a rival in a pitch. (Even after {0} losses, I can take it to the bank if prestige is ★{1} or higher.)”","专务:“创业期就到这里了。往后要请银行认可经营计划才能前进,为此需要有在竞标中赢过对手拿下订单的业绩(输了{0}次后,只要公司地位在★{1}以上也能谈)。”","전무: 「창업기는 여기까지군요. 앞으로는 은행이 계획을 인정해 줘야 나아갈 수 있습니다. 그러려면 경쟁 입찰에서 경쟁사를 이기고 수주한 실적이 필요합니다({0}번 져도 회사의 격이 ★{1} 이상이면 말을 넣을 수 있습니다)」","เซ็มมุ: “ระยะเริ่มต้นสุดแค่นี้ ต่อจากนี้ต้องให้ธนาคารรับรองแผนจึงจะไปต่อได้ ซึ่งต้องมีผลงานชนะคู่แข่งในการประมูล (แม้แพ้ {0} ครั้ง ถ้าศักดิ์ศรีบริษัท ★{1} ขึ้นไปก็คุยได้)”"],
