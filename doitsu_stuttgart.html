@@ -759,6 +759,7 @@ details.hmore[open]>summary{margin-bottom:8px}
 .m1log{list-style:none;margin:6px 0 0;padding:0;font-size:13.5px}.m1log li{margin:0;padding:5px 2px;border-bottom:1px solid var(--line)}.m1log .m1mk{font-weight:900}.m1log li.m1ok .m1mk{color:var(--green)}.m1log li.m1ng .m1mk{color:var(--red)}.m1log li::after{content:'';display:block;clear:both}
 .m1log .lap{float:right;margin-left:8px;font-size:12px;color:var(--sub);white-space:nowrap}.m1log .lap.slow{color:var(--orange);font-weight:800}
 .wheel{animation:wheelR 40s linear infinite}@keyframes wheelR{to{transform:rotate(360deg)}}@media (prefers-reduced-motion:reduce){.wheel{animation:none}}.kana{display:inline-block;margin:0 6px;font-size:12px;color:#1F6E60;font-weight:700;letter-spacing:.02em}.kana::before{content:'[';color:var(--dim)}.kana::after{content:']';color:var(--dim)}
+.wnote{display:block;color:#1F5A8A;margin-top:2px}
 </style>
 </head>
 <body>
@@ -844,6 +845,9 @@ var CAST={
 };
 /* 人物のいる建物(町の地図の上で「!」を出す場所)。建物の id は d_map.js の TOWN_BLD(2026-12-16 本物のシュトゥットガルトの並び) */
 var HOME={hoelzle:'haus',brenner:'baecker',yilmaz:'buero',kraemer:'makler',schuster:'bank',weber:'kessel',fischer:'weinstube',schmid:'museum',anna:'books',maier:'police',jonas:'cowork',lena:'bib',koch:'steuer',hartmann:'zeitung',bergmann:'hafen',novak:'cannstatt'};
+/* ===== 2026-12-16 サイドストーリー「駐在事務所ができるまで」(依頼主の依頼:日本での手続き・ビザの種類・国際免許の期限内に現地の免許へ)。決まりは2026年12月時点 ===== */
+CAST.hayase={n:"早瀬さん",r:"日本の本社の総務の担当。駐在の手続きを、一ノ瀬といっしょに進めた。ビデオ会議でよく顔を出す",o:{fem:true,hs:"bob",hair:"#1a1a1a",suit:"#3A4A6A",shirt:"#f8f8f8",glass:true}};
+HOME.hayase="haus";   // ビデオ会議は事務所から
 
 /* ============================================================
    2. 事務所の備品(報酬で買う)
@@ -1815,7 +1819,7 @@ GAMES.flash={
     return '<div class="wcard" aria-live="polite">'+card+'</div>'+(st.slow?'':'<div class="tbar" aria-hidden="true"><i id="g-bar" style="width:'+Math.max(0,st.t/(st.lv.sec*timeMul())*100)+'%"></i></div>')+
       '<div class="bins'+(it.mode==='je'?' en':'')+'">'+it.opts.map(function(o,j){return '<button class="bin" data-act="g" data-v="'+j+'"><span class="tiny muted">'+(j+1)+'</span> '+esc(it.mode==='ej'?o.m:o.w)+'</button>';}).join('')+'</div>';},
   chips:function(st){return chip('ライフ',hearts(st.lives,st.max))+chip('カード',(st.i+1)+'/'+st.items.length)+chip('コンボ','<span class="combo">'+st.combo+'</span>')+chip('点',st.score);},
-  fbOf:function(it,ok,late){var w=it.w;return '<b class="'+(ok?'ok':'ng')+'">'+(ok?'○ ':late?'× 時間切れ ':'× ')+esc(w.w)+' = '+esc(w.m)+'</b>'+(w.e?'<span class="en" style="display:block;margin-top:2px">'+esc(w.e)+'</span><span class="small muted">'+esc(w.j||'')+'</span>':'');},
+  fbOf:function(it,ok,late){var w=it.w;return '<b class="'+(ok?'ok':'ng')+'">'+(ok?'○ ':late?'× 時間切れ ':'× ')+esc(w.w)+' = '+esc(w.m)+'</b>'+wNoteHtml(w)+(w.e?'<span class="en" style="display:block;margin-top:2px">'+esc(w.e)+'</span><span class="small muted">'+esc(w.j||'')+'</span>':'');},
   act:function(st,a,v){if(a!=='g')return;var it=st.items[st.i],ok=+v===it.ai;
     if(ok){st.ok++;st.combo++;st.best=Math.max(st.best,st.combo);st.score+=100+st.combo*10+(st.slow?0:Math.round(st.t*5));}else{st.miss++;st.lives--;st.combo=0;}
     st.log.push([it.w.w,ok]);st.fb={ok:ok?1:0,h:this.fbOf(it,ok)};this.adv(st);},
@@ -1826,7 +1830,7 @@ GAMES.flash={
   tick:function(st,dt){if(st.slow||st.end)return false;st.t-=dt;var el=document.getElementById('g-bar');if(el)el.style.width=Math.max(0,st.t/(st.lv.sec*timeMul())*100)+'%';
     if(st.t<=0){var it=st.items[st.i];st.miss++;st.lives--;st.combo=0;st.log.push([it.w.w,false]);st.fb={ok:0,h:this.fbOf(it,false,true)};this.adv(st);return true;}return false;},
   endx:function(st){var L=st.items.slice(0,st.log.length);if(!L.length)return '';var P=fpickInit(st);
-    return fpickHead(st)+'<details class="rv" open><summary>このゲームの単語(例文つき)</summary><div class="wlist" style="margin-top:6px">'+L.map(function(it,k){var w=it.w,ok=st.log[k]&&st.log[k][1];return '<div class="wrow'+(ok?' m':'')+(P[w.w]?' pk':'')+'">'+fpickBox(st,w.w,ok)+'<b>'+esc(w.w)+'</b>'+kana(w)+'<span class="pos">'+esc(POS[w.p]||w.p)+'</span> '+(ok?'<span class="ok">○</span>':'<span class="ng">×</span>')+'<div>'+esc(w.m)+'</div>'+(w.e?'<span class="ex">'+esc(w.e)+'</span><span class="small muted">'+esc(w.j||'')+'</span>':'')+'</div>';}).join('')+'</div></details>';}
+    return fpickHead(st)+'<details class="rv" open><summary>このゲームの単語(例文つき)</summary><div class="wlist" style="margin-top:6px">'+L.map(function(it,k){var w=it.w,ok=st.log[k]&&st.log[k][1];return '<div class="wrow'+(ok?' m':'')+(P[w.w]?' pk':'')+'">'+fpickBox(st,w.w,ok)+'<b>'+esc(w.w)+'</b>'+kana(w)+'<span class="pos">'+esc(POS[w.p]||w.p)+'</span> '+(ok?'<span class="ok">○</span>':'<span class="ng">×</span>')+'<div>'+esc(w.m)+'</div>'+wNoteHtml(w)+(w.e?'<span class="ex">'+esc(w.e)+'</span><span class="small muted">'+esc(w.j||'')+'</span>':'')+'</div>';}).join('')+'</div></details>';}
 };
 
 
@@ -1855,7 +1859,7 @@ function fpickInit(st){if(st.pick)return st.pick;st.pick={};st.items.slice(0,st.
 function fpickN(st){var p=st.pick||{};return Object.keys(p).filter(function(w){return p[w];}).length;}
 function fpickEntries(st){var p=fpickInit(st),out=[],seen={};
   st.items.slice(0,st.log.length).forEach(function(it,k){var W=it.w;if(!p[W.w]||seen[W.w])return;seen[W.w]=1;var e=nbFind(W.w);
-    if(!e){e={id:'n'+Date.now().toString(36)+Math.floor(Math.random()*1e4),w:W.w,k:/\s/.test(W.w)?'熟語':'単語',ja:W.m||'',def:W.d||'',ex:W.e||'',src:nbSrc(),d:nbDate(),sent:false};s.nb=s.nb||[];s.nb.unshift(e);}
+    if(!e){e={id:'n'+Date.now().toString(36)+Math.floor(Math.random()*1e4),w:W.w,k:/\s/.test(W.w)?'熟語':'単語',ja:(W.m||'')+(typeof WNOTE!=='undefined'&&WNOTE[W.w]?'('+WNOTE[W.w]+')':''),def:W.d||'',ex:W.e||'',src:nbSrc(),d:nbDate(),sent:false};s.nb=s.nb||[];s.nb.unshift(e);}
     e.why=st.log[k]&&st.log[k][1]?'まぐれ':'まちがえた';out.push(e);});return out;}
 function fpickSend(copy){var st=curGame();if(!st||!st.end||!st.items)return;var L=fpickEntries(st);if(!L.length){toast('チェックした語がありません。');return;}
   var c=nbCfg(),md=nbMd(L.slice().reverse(),copy?false:!c.hdr);
@@ -2145,8 +2149,8 @@ var WORDS_RAW=[
 "der Herr|n|(男性の名前の前で)〜さん・紳士|Herr Brenner backt jeden Morgen Brezeln.|ブレンナーさんは毎朝ブレーツェルを焼く。|0|gruss|Herr,Herrn|ヘア",
 "die Frau|n|女性・妻・(女性の名前の前で)〜さん|Frau Hölzle wohnt im dritten Stock.|ヘルツレさんは4階に住んでいる。|0|gruss|Frau,Frauen|フラウ",
 "der Name|n|名前|Wie ist Ihr Name?|お名前は何ですか?|0|gruss|Name,Namen|ナーメ",
-"duzen|v|du で話す(親しい話し方)|Wollen wir uns duzen?|du で話しませんか?|2|gruss|duzt,geduzt|ドゥーツェン",
-"siezen|v|Sie で話す(ていねいな話し方)|Im Büro siezen wir uns.|事務所では、おたがい Sie で話している。|2|gruss|siezt,gesiezt|ズィーツェン",
+"duzen|v|親しい話し方で話す|Wollen wir uns duzen?|du で話しませんか?|2|gruss|duzt,geduzt|ドゥーツェン",
+"siezen|v|ていねいな話し方で話す|Im Büro siezen wir uns.|事務所では、おたがい Sie で話している。|2|gruss|siezt,gesiezt|ズィーツェン",
 /* ----- 数・時間・曜日(zahl) ----- */
 "null|num|0(ゼロ)|Die Telefonnummer beginnt mit null.|電話番号は0ではじまる。|0|zahl||ヌル",
 "eins|num|1|Eins, zwei, drei – los!|1、2、3 ― スタート!|0|zahl||アインス",
@@ -2225,7 +2229,7 @@ var WORDS_RAW=[
 "helfen|v|手伝う・助ける(3格)|Kann ich Ihnen helfen?|お手伝いしましょうか?|1|verb|helfe,hilfst,hilft,half,geholfen|ヘルフェン",
 "gefallen|v|(3格の人の)気に入る|Die Wohnung gefällt mir.|その住まいが気に入った。|2|verb|gefällt,gefiel|ゲファレン",
 "gehören|v|(3格の人の)ものである|Gehört der Schlüssel Ihnen?|その鍵はあなたのですか?|2|verb|gehört,gehörte|ゲヘーレン",
-"warten|v|待つ(auf+4格)|Ich warte auf den Bus.|バスを待っている。|1|verb|warte,wartest,wartet,wartete,gewartet|ヴァルテン",
+"warten|v|待つ|Ich warte auf den Bus.|バスを待っている。|1|verb|warte,wartest,wartet,wartete,gewartet|ヴァルテン",
 "treffen|v|会う|Ich treffe Herrn Weber am Freitag.|金曜にヴェーバーさんと会う。|2|verb|treffe,triffst,trifft,traf,getroffen|トレッフェン",
 "besuchen|v|訪ねる|Morgen besuche ich einen Kunden.|明日、お客さんを訪ねる。|2|verb|besuche,besuchst,besucht,besuchte|ベズーヘン",
 "bestellen|v|注文する|Ich möchte bestellen.|注文したいのですが。|1|verb|bestelle,bestellst,bestellt,bestellte|ベシュテレン",
@@ -2250,10 +2254,10 @@ var WORDS_RAW=[
 "umziehen|pv|引っ越す|Nächsten Monat ziehe ich in die neue Wohnung um.|来月、新しい住まいへ引っ越す。|3|verb|umgezogen|ウムツィーエン",
 "anmelden|pv|届け出る・登録する|Ich muss mich beim Bürgerbüro anmelden.|市民課で住民登録をしなければならない。|2|amt|angemeldet|アンメルデン",
 "ausfüllen|pv|(用紙に)記入する|Füllen Sie bitte das Formular aus.|用紙に記入してください。|2|amt|ausgefüllt|アウスフュレン",
-"sich freuen|v|喜ぶ・楽しみにする(auf+4格)|Ich freue mich auf das Wochenende.|週末が楽しみだ。|3|verb|freue mich,freut sich,gefreut|ズィッヒ フロイエン",
-"sich interessieren|v|興味がある(für+4格)|Ich interessiere mich für Geschichte.|私は歴史に興味がある。|3|verb|interessiere mich,interessiert sich|ズィッヒ インテレスィーレン",
+"sich freuen|v|喜ぶ・楽しみにする|Ich freue mich auf das Wochenende.|週末が楽しみだ。|3|verb|freue mich,freut sich,gefreut|ズィッヒ フロイエン",
+"sich interessieren|v|興味がある|Ich interessiere mich für Geschichte.|私は歴史に興味がある。|3|verb|interessiere mich,interessiert sich|ズィッヒ インテレスィーレン",
 /* ----- 食べ物・買い物(essen) ----- */
-"die Brezel|n|ブレーツェル(結び目の形のパン)|Eine Butterbrezel, bitte!|バターのブレーツェルを1つください!|0|essen|Brezel,Brezeln,Butterbrezel|ブレーツェル",
+"die Brezel|n|結び目の形のパン|Eine Butterbrezel, bitte!|バターのブレーツェルを1つください!|0|essen|Brezel,Brezeln,Butterbrezel|ブレーツェル",
 "das Brötchen|n|小さな丸パン|Ich kaufe sechs Brötchen.|ブレートヒェンを6つ買う。|0|essen|Brötchen|ブレートヒェン",
 "das Brot|n|パン|Deutsches Brot ist sehr gut.|ドイツのパンはとてもおいしい。|0|essen|Brot,Brote|ブロート",
 "der Kaffee|n|コーヒー|Einen Kaffee zum Mitnehmen, bitte.|コーヒーを1つ、持ち帰りで。|0|essen|Kaffee|カフェー",
@@ -2292,7 +2296,7 @@ var WORDS_RAW=[
 "das Zimmer|n|部屋|Das Zimmer ist hell und ruhig.|その部屋は明るくて静かだ。|0|wohnen|Zimmer|ツィマー",
 "die Küche|n|台所・料理|Die Küche ist neu.|台所は新しい。|0|wohnen|Küche|キュッヘ",
 "das Bad|n|浴室|Das Bad hat ein Fenster.|浴室には窓がある。|1|wohnen|Bad|バート",
-"der Stock|n|(建物の)階(1. Stock=日本の2階)|Das Büro liegt im zweiten Stock.|事務所は3階にある。|1|wohnen|Stock|シュトック",
+"der Stock|n|(建物の)階|Das Büro liegt im zweiten Stock.|事務所は3階にある。|1|wohnen|Stock|シュトック",
 "das Erdgeschoss|n|1階(地上の階)|Die Bäckerei ist im Erdgeschoss.|パン屋は1階にある。|2|wohnen|Erdgeschoss|エーアトゲショス",
 "der Vermieter|n|大家・貸し主|Der Vermieter wohnt im selben Haus.|大家は同じ建物に住んでいる。|2|wohnen|Vermieter,Vermieterin|フェアミーター",
 "die Miete|n|家賃|Die Miete ist am Monatsanfang fällig.|家賃は月のはじめに払う。|1|wohnen|Miete|ミーテ",
@@ -2305,7 +2309,7 @@ var WORDS_RAW=[
 "der Schlüssel|n|鍵|Hier ist Ihr Schlüssel.|これがあなたの鍵です。|1|wohnen|Schlüssel|シュリュッセル",
 "der Müll|n|ごみ|Den Müll trennt man in Deutschland genau.|ドイツではごみをきちんと分ける。|2|wohnen|Müll,Mülltonne|ミュル",
 "die Hausordnung|n|(集合住宅の)住まいの決まり|Bitte lesen Sie die Hausordnung.|住まいの決まりを読んでください。|3|wohnen|Hausordnung|ハウスオルドヌング",
-"der Nachbar|n|となりの人(男性)・die Nachbarin(女性)|Unsere Nachbarin ist sehr freundlich.|となりの女性はとても親切だ。|1|wohnen|Nachbar,Nachbarn,Nachbarin|ナッハバー",
+"der Nachbar|n|となりの人(男性)|Unsere Nachbarin ist sehr freundlich.|となりの女性はとても親切だ。|1|wohnen|Nachbar,Nachbarn,Nachbarin|ナッハバー",
 "die Heizung|n|暖房|Die Heizung funktioniert nicht.|暖房が動かない。|2|wohnen|Heizung|ハイツング",
 "der Balkon|n|バルコニー|Vom Balkon sieht man die Weinberge.|バルコニーからぶどう畑が見える。|1|wohnen|Balkon|バルコーン",
 "der Aufzug|n|エレベーター|Das Haus hat keinen Aufzug.|その建物にはエレベーターがない。|2|wohnen|Aufzug|アウフツーク",
@@ -2337,11 +2341,11 @@ var WORDS_RAW=[
 "die Post|n|郵便・郵便局|Die Post ist neben der Bank.|郵便局は銀行のとなりだ。|1|amt|Post|ポスト",
 /* ----- 仕事・事務所(buero) ----- */
 "das Büro|n|事務所・オフィス|Unser Büro liegt im Stuttgarter Westen.|私たちの事務所はシュトゥットガルト西地区にある。|0|buero|Büro,Büros|ビュロー",
-"der Kollege|n|同僚(男性)・die Kollegin(女性)|Das ist meine Kollegin Frau Wolf.|こちらは同僚のヴォルフさんです。|1|buero|Kollege,Kollegen,Kollegin|コレーゲ",
+"der Kollege|n|同僚(男性)|Das ist meine Kollegin Frau Wolf.|こちらは同僚のヴォルフさんです。|1|buero|Kollege,Kollegen,Kollegin|コレーゲ",
 "die Firma|n|会社|Die Firma hat 200 Mitarbeiter.|その会社は社員が200人いる。|0|buero|Firma,Firmen|フィルマ",
 "der Mitarbeiter|n|社員・従業員|Wir suchen einen neuen Mitarbeiter.|新しい社員を探している。|2|buero|Mitarbeiter,Mitarbeiterin,Mitarbeitern|ミットアルバイター",
-"der Kunde|n|顧客(男性)・die Kundin(女性)|Herr Weber ist ein wichtiger Kunde.|ヴェーバーさんは大事なお客さまだ。|1|buero|Kunde,Kunden,Kundin|クンデ",
-"der Chef|n|上司・社長(男性)・die Chefin(女性)|Mein Chef ist in Japan.|私の上司は日本にいる。|1|buero|Chef,Chefin|シェフ",
+"der Kunde|n|顧客(男性)|Herr Weber ist ein wichtiger Kunde.|ヴェーバーさんは大事なお客さまだ。|1|buero|Kunde,Kunden,Kundin|クンデ",
+"der Chef|n|上司・社長(男性)|Mein Chef ist in Japan.|私の上司は日本にいる。|1|buero|Chef,Chefin|シェフ",
 "die Besprechung|n|打ち合わせ・会議|Die Besprechung beginnt um zehn Uhr.|打ち合わせは10時にはじまる。|2|buero|Besprechung|ベシュプレッヒュング",
 "die E-Mail|n|メール|Ich schicke Ihnen eine E-Mail.|メールをお送りします。|0|buero|E-Mail,E-Mails|イーメール",
 "der Brief|n|手紙|Ein Brief vom Finanzamt ist gekommen.|税務署から手紙が来た。|1|buero|Brief,Briefe|ブリーフ",
@@ -2370,8 +2374,8 @@ var WORDS_RAW=[
 "der Bahnhof|n|駅|Der Bahnhof ist nicht weit.|駅は遠くない。|0|stadt|Bahnhof|バーンホーフ",
 "der Hauptbahnhof|n|中央駅|Der Zug kommt am Hauptbahnhof an.|列車は中央駅に着く。|1|stadt|Hauptbahnhof,Hbf|ハウプトバーンホーフ",
 "die Haltestelle|n|停留所|Die Haltestelle ist direkt vor dem Büro.|停留所は事務所のすぐ前だ。|1|stadt|Haltestelle|ハルテシュテレ",
-"die Stadtbahn|n|シュタットバーン(路面と地下を走る電車)|In der Innenstadt fährt die Stadtbahn unter der Erde.|町の中心では、シュタットバーンは地下を走る。|1|stadt|Stadtbahn|シュタットバーン",
-"die S-Bahn|n|Sバーン(近郊電車)|Mit der S-Bahn fährt man zum Flughafen.|Sバーンで空港へ行く。|1|stadt|S-Bahn|エスバーン",
+"die Stadtbahn|n|路面と地下を走る電車|In der Innenstadt fährt die Stadtbahn unter der Erde.|町の中心では、シュタットバーンは地下を走る。|1|stadt|Stadtbahn|シュタットバーン",
+"die S-Bahn|n|近郊電車|Mit der S-Bahn fährt man zum Flughafen.|Sバーンで空港へ行く。|1|stadt|S-Bahn|エスバーン",
 "der Bus|n|バス|Der Bus kommt alle zehn Minuten.|バスは10分おきに来る。|0|stadt|Bus,Busse|ブス",
 "die Fahrkarte|n|乗車券|Wo kann ich eine Fahrkarte kaufen?|乗車券はどこで買えますか?|1|stadt|Fahrkarte|ファールカルテ",
 "das Gleis|n|(駅の)〜番線|Der Zug fährt von Gleis 8 ab.|列車は8番線から出る。|2|stadt|Gleis|グライス",
@@ -2392,17 +2396,17 @@ var WORDS_RAW=[
 "der Flughafen|n|空港|Der Flughafen ist südlich der Stadt.|空港は町の南にある。|1|stadt|Flughafen|フルークハーフェン",
 "die Stadt|n|町・都市|Stuttgart ist eine Stadt im Kessel.|シュトゥットガルトは盆地の町だ。|0|stadt|Stadt,Städte|シュタット",
 /* ----- シュトゥットガルトの名物・文化(kultur) ----- */
-"die Maultasche|n|マウルタッシェ(肉や野菜を包んだ大きなパスタ)|Maultaschen gibt es in der Brühe oder geschmälzt.|マウルタッシェはスープに入れるか、バターでいためた玉ねぎをのせて食べる。|1|kultur|Maultasche,Maultaschen|マウルタッシェ",
-"die Spätzle|n|シュペッツレ(卵入りの手作りの麺。ふつう複数形)|Zu Käsespätzle trinkt man gern einen Trollinger.|チーズのシュペッツレには、よくトロリンガーを合わせる。|1|kultur|Spätzle,Käsespätzle|シュペッツレ",
-"der Trollinger|n|トロリンガー(ヴュルテンベルクの赤ワイン)|Der Trollinger wächst an den Hängen am Neckar.|トロリンガーはネッカー川の斜面で育つ。|2|kultur|Trollinger|トロリンガー",
+"die Maultasche|n|肉や野菜を包んだ大きなパスタ|Maultaschen gibt es in der Brühe oder geschmälzt.|マウルタッシェはスープに入れるか、バターでいためた玉ねぎをのせて食べる。|1|kultur|Maultasche,Maultaschen|マウルタッシェ",
+"die Spätzle|n|卵入りの手作りの麺(ふつう複数形)|Zu Käsespätzle trinkt man gern einen Trollinger.|チーズのシュペッツレには、よくトロリンガーを合わせる。|1|kultur|Spätzle,Käsespätzle|シュペッツレ",
+"der Trollinger|n|ヴュルテンベルクの赤ワイン|Der Trollinger wächst an den Hängen am Neckar.|トロリンガーはネッカー川の斜面で育つ。|2|kultur|Trollinger|トロリンガー",
 "die Weinstube|n|ワイン酒場|In der Weinstube essen wir Maultaschen.|ワイン酒場でマウルタッシェを食べる。|2|kultur|Weinstube,Weinstuben|ヴァインシュトゥーベ",
 "der Besen|n|ほうき・(ほうきを出した季節だけの)ぶどう農家の酒場|Wenn ein Besen vor der Tür hängt, ist die Besenwirtschaft offen.|戸口にほうきが下がっていたら、季節の酒場が開いている。|3|kultur|Besen,Besenwirtschaft|ベーゼン",
 "das Volksfest|n|民衆のお祭り|Das Cannstatter Volksfest ist im Herbst.|カンシュタットのお祭りは秋にある。|2|kultur|Volksfest|フォルクスフェスト",
-"der Wasen|n|ヴァーゼン(カンシュタットの祭りの広場)|Gehen wir am Samstag auf den Wasen?|土曜日、ヴァーゼンに行こうか?|3|kultur|Wasen|ヴァーゼン",
+"der Wasen|n|カンシュタットの祭りの広場|Gehen wir am Samstag auf den Wasen?|土曜日、ヴァーゼンに行こうか?|3|kultur|Wasen|ヴァーゼン",
 "der Weihnachtsmarkt|n|クリスマス市|Der Stuttgarter Weihnachtsmarkt ist einer der ältesten in Deutschland.|シュトゥットガルトのクリスマス市は、ドイツでもっとも古いものの1つだ。|2|kultur|Weihnachtsmarkt|ヴァイナハツマルクト",
 "der Fernsehturm|n|テレビ塔|Der Stuttgarter Fernsehturm war der erste Fernsehturm aus Beton.|シュトゥットガルトのテレビ塔は、世界で最初のコンクリートのテレビ塔だった。|2|kultur|Fernsehturm|フェルンゼートゥルム",
-"die Kehrwoche|n|ケーアヴォッヘ(住人が順番に階段や歩道をそうじする週)|Diese Woche haben Sie Kehrwoche.|今週はあなたがそうじ当番です。|3|kultur|Kehrwoche|ケーアヴォッヘ",
-"die Stäffele|n|シュテッフェレ(坂の町の階段の道。シュヴァーベンの言葉)|Zum Büro gehe ich über die Stäffele.|事務所へは階段の道を通って行く。|3|kultur|Stäffele|シュテッフェレ",
+"die Kehrwoche|n|住人が順番に階段や歩道をそうじする週|Diese Woche haben Sie Kehrwoche.|今週はあなたがそうじ当番です。|3|kultur|Kehrwoche|ケーアヴォッヘ",
+"die Stäffele|n|坂の町の階段の道(シュヴァーベンの言葉)|Zum Büro gehe ich über die Stäffele.|事務所へは階段の道を通って行く。|3|kultur|Stäffele|シュテッフェレ",
 "schaffen|v|(シュヴァーベンで)働く・やりとげる|Er schafft den ganzen Tag.|彼は一日じゅう働いている(シュヴァーベンの言い方)。|3|kultur|schafft,geschafft|シャッフェン",
 "Schaffe, schaffe, Häusle baue|ph|はたらけ、はたらけ、家を建てろ(シュヴァーベンのことわざ)|„Schaffe, schaffe, Häusle baue“, sagt Frau Hölzle und lacht.|「はたらけ、はたらけ、家を建てろ」とヘルツレさんは言って笑う。|3|kultur|Schaffe schaffe|シャッフェ シャッフェ ホイスレ バウエ",
 "der Feierabend|n|仕事の終わり・終業後の時間|Schönen Feierabend!|おつかれさまでした!(よい夕べを)|2|kultur|Feierabend|ファイアーアーベント",
@@ -2411,7 +2415,7 @@ var WORDS_RAW=[
 "das Mineralbad|n|鉱泉の公衆浴場|In Bad Cannstatt gibt es Mineralbäder.|バート・カンシュタットには鉱泉の浴場がある。|3|kultur|Mineralbad,Mineralbäder|ミネラールバート",
 "das Weckle|n|(シュヴァーベンで)小さな丸パン|Zwei Weckle, bitte!|ヴェックレを2つ!|2|kultur|Weckle|ヴェックレ",
 "Ha noi|ph|(シュヴァーベンで)まさか!・いやいや|Ha noi, des goht doch net!|まさか、それはだめだよ!(シュヴァーベンの言葉)|3|kultur|ha noi|ハー ノイ",
-"der Neckar|n|ネッカー川|Der Neckar fließt durch Stuttgart.|ネッカー川はシュトゥットガルトを流れている。|1|kultur|Neckar|ネッカー",
+"der Neckar|n|シュトゥットガルトを流れる川|Der Neckar fließt durch Stuttgart.|ネッカー川はシュトゥットガルトを流れている。|1|kultur|Neckar|ネッカー",
 "der Weinberg|n|ぶどう畑|Mitten in der Stadt gibt es Weinberge.|町のまん中にぶどう畑がある。|2|kultur|Weinberg,Weinberge|ヴァインベルク",
 /* ----- ドイツの歴史(gesch) ----- */
 "die Geschichte|n|歴史・物語|Frau Hölzle war Lehrerin für Deutsch und Geschichte.|ヘルツレさんはドイツ語と歴史の先生だった。|2|gesch|Geschichte|ゲシヒテ",
@@ -2442,7 +2446,7 @@ var WORDS_RAW=[
 "neu|a|新しい|Das ist mein neuer Kollege.|こちらは新しい同僚です。|0|adj|neue,neuen,neuer,neues|ノイ",
 "alt|a|古い・年をとった|Das Haus ist sehr alt.|その建物はとても古い。|0|adj|alte,alten,alter,älter|アルト",
 "gut|a|よい|Das Essen ist gut.|料理がおいしい。|0|adj|gute,guten,guter|グート",
-"besser|a|よりよい(gut の比較級)・am besten いちばんよい|Die zweite Wohnung ist besser.|2つめの住まいのほうがいい。|3|adj|am besten,beste,besten|ベッサー",
+"besser|a|よりよい|Die zweite Wohnung ist besser.|2つめの住まいのほうがいい。|3|adj|am besten,beste,besten|ベッサー",
 "schlecht|a|悪い|Das Wetter ist heute schlecht.|今日は天気が悪い。|0|adj|schlechte,schlechter|シュレヒト",
 "schön|a|美しい・すてきな|Schönen Tag noch!|よい一日を!|0|adj|schöne,schönen,schöner|シェーン",
 "nah|a|近い|Die Haltestelle ist ganz nah.|停留所はすぐ近くだ。|1|adj|näher,am nächsten|ナー",
@@ -2459,7 +2463,7 @@ var WORDS_RAW=[
 "kaputt|a|こわれた|Der Drucker ist kaputt.|プリンターがこわれている。|1|adj|kaputte|カプット",
 "fertig|a|できあがった・終わった|Das Büro ist fast fertig.|事務所はほとんどできあがった。|2|adj|fertige|フェルティヒ",
 "zufrieden|a|満足した|Der Kunde ist zufrieden.|お客さんは満足している。|3|adj|zufriedene|ツフリーデン",
-"lieber|ad|むしろ〜のほうがいい(gern の比較級)|Ich trinke lieber Tee als Kaffee.|コーヒーより紅茶のほうがいい。|3|adj|am liebsten|リーバー",
+"lieber|ad|むしろ〜のほうがいい|Ich trinke lieber Tee als Kaffee.|コーヒーより紅茶のほうがいい。|3|adj|am liebsten|リーバー",
 "mehr|ad|もっと多く|Ich brauche mehr Zeit.|もっと時間が必要だ。|2|adj|am meisten|メーア",
 "oft|ad|しばしば|Ich esse oft Brezeln.|よくブレーツェルを食べる。|1|adj|öfter|オフト",
 "immer|ad|いつも|Die Stadtbahn ist immer pünktlich.|シュタットバーンはいつも時間どおりだ。|0|adj|Immer|イマー",
@@ -2571,8 +2575,8 @@ var WORDS_RAW=[
 "je … desto|ph|〜すればするほど|Je früher Sie bestellen, desto schneller liefern wir.|早く注文するほど、早く納められる。|5|klein|je,desto|イェー … デスト",
 "sowohl … als auch|ph|AもBも|Sowohl der Preis als auch die Qualität sind gut.|値段も品質もよい。|5|klein|sowohl|ゾヴォール … アルス アオホ",
 "weder … noch|ph|AもBも〜ない|Er hat weder Zeit noch Lust.|彼には時間も気もない。|5|klein|weder|ヴェーダー … ノッホ",
-"darauf|ad|それを(auf+物を指す)|Ich freue mich darauf.|それを楽しみにしている。|5|klein||ダラオフ",
-"worauf|ad|何を(auf+何)|Worauf warten Sie?|何を待っているのですか?|5|klein||ヴォラオフ",
+"darauf|ad|それを(物を指す)|Ich freue mich darauf.|それを楽しみにしている。|5|klein||ダラオフ",
+"worauf|ad|何を(物についてたずねる)|Worauf warten Sie?|何を待っているのですか?|5|klein||ヴォラオフ",
 "Ich hätte gern …|ph|〜をお願いしたいのですが|Ich hätte gern einen Termin am Montag.|月曜日に予約をお願いしたいのですが。|5|gruss|hätte|イッヒ ヘッテ ゲルン",
 "Könnten Sie …?|ph|〜していただけますか|Könnten Sie mir bitte helfen?|手伝っていただけますか?|5|gruss|könnten|ケンテン ズィー",
 "Wäre es möglich, …?|ph|〜していただくことはできますか|Wäre es möglich, den Termin zu verschieben?|日程を変えていただくことはできますか?|5|gruss|wäre|ヴェーレ エス メークリヒ",
@@ -2587,8 +2591,11 @@ var WORDS_RAW=[
 "das Wirtschaftswunder|n|経済の奇跡(戦後の急な復興)|Nach 1950 kam das Wirtschaftswunder.|1950年以降、経済の奇跡が来た。|5|gesch|Wirtschaftswunder|ヴィルトシャフツヴンダー",
 "der Gastarbeiter|n|(戦後に招かれた)外国人労働者|Ab 1955 kamen Gastarbeiter aus Italien.|1955年から、イタリアから外国人労働者が来た。|5|gesch|Gastarbeiter|ガストアルバイター"
 ];
+/* 2026-12-16 意味の欄にあった、答えがわかる括弧書き(du で話す・die Nachbarin・gut の比較級など)とカタカナの名前(ブレーツェルなど)は、答えたあとの「補足」へ */
+var WNOTE={"duzen":"du で話す","siezen":"Sie で話す","warten":"auf+4格","sich freuen":"auf+4格","sich interessieren":"für+4格","der Stock":"1. Stock=日本の2階","der Nachbar":"女性は die Nachbarin","der Kollege":"女性は die Kollegin","der Kunde":"女性は die Kundin","der Chef":"女性は die Chefin","die S-Bahn":"エスバーン","die Stadtbahn":"シュタットバーン","besser":"gut の比較級。いちばんよい=am besten","lieber":"gern の比較級","darauf":"da(r)+auf","worauf":"wo(r)+auf","die Brezel":"ブレーツェル","die Maultasche":"マウルタッシェ","die Spätzle":"シュペッツレ","der Trollinger":"トロリンガー","der Wasen":"ヴァーゼン","die Kehrwoche":"ケーアヴォッヘ","die Stäffele":"シュテッフェレ","der Neckar":"ネッカー川"};
 var WORDS=WORDS_RAW.map(function(r){var a=r.split('|');return {w:a[0],p:a[1],m:a[2],e:a[3],j:a[4],lv:+a[5],dk:a[6],al:a[7]?a[7].split(','):[],k:a[8]||''};});
 var WMAP={};WORDS.forEach(function(w){WMAP[w.w]=w;});
+function wNoteHtml(w){var t=w&&typeof WNOTE!=='undefined'&&WNOTE[w.w];return t?'<span class="small wnote">補足:'+esc(t)+'</span>':'';}
 function kana(w){return w&&w.k?'<span class="kana">'+esc(w.k)+'</span>':'';}   // カタカナの読み(2026-12-15)
 var WEAK=[];   // 英語探偵の依頼主の弱点(このゲームでは使わない)
 var WEAKMAP={};WEAK.forEach(function(x){if(WMAP[x[0]])WEAKMAP[x[0]]={n:Math.max(x[1],x[2]),m:x[2],h:x[3]};});
@@ -2937,6 +2944,8 @@ qs:[["Welche Wohnung ist am größten?","2.0","Größe(広さ)の列をくらべ
 ["Welche Wohnung hat die höchsten Nebenkosten?","2.4","Nebenkosten(共益費など)の列:220 € がいちばん高い。höchst=いちばん高い。"],
 ["Wie hoch ist die Kaution?","5.0","Kaution: drei Kaltmieten(敷金は家賃3か月分)。"]]}
 };
+/* ===== 2026-12-16 サイドストーリー「駐在事務所ができるまで」(依頼主の依頼:日本での手続き・ビザの種類・国際免許の期限内に現地の免許へ)。決まりは2026年12月時点 ===== */
+HUNT.ausreise={"k":"Checkliste(チェックリスト)","t":"出国前の手続き(本社総務・早瀬)","rows":["!手続き | 窓口 | いつ","海外転出届 | 住所の市区町村 | 出国のおよそ14日前から","マイナンバーカードの国外継続利用 | 市区町村(転出届と同じとき) | 転出予定日の前日まで","適用証明書(年金) | 年金事務所(会社が申請) | 派遣のおよそ6か月前から","国外運転免許証 | 運転免許センター・指定の警察署 | 出国前(発給から1年有効)","就労のビザ | ドイツ大使館・総領事館 | 出国前(予約が必要)","在留届 | 在ミュンヘン日本国総領事館(ネットでも) | ドイツに着いたら、すぐ","海外転出届は、1年以上海外に住むときに出す。 ^ 在留届は、外国に3か月以上住むときに出す(旅券法)。 ^ 国外運転免許証は、日本の免許証といっしょに使う。"],"qs":[["在留届は、どこに出しますか?","6.1","在外公館に出す。シュトゥットガルトのあるバーデン=ヴュルテンベルク州は、在ミュンヘン日本国総領事館の受け持ち。ネット(ORRネット)でも出せる。"],["マイナンバーカードを国外で使い続ける申請の期限は?","2.2","転出予定日の前日まで。2024年5月27日から、国外に転出したあともカードを使い続けられるようになった。申請しないと失効する。"],["適用証明書(年金)の申請は、どこで?","3.1","年金事務所。申請するのは本人ではなく会社(事業主)。"],["国外運転免許証は、どこで受けますか?","4.1","運転免許センターや指定の警察署。日本の免許は警察(公安委員会)が出す。"],["海外転出届は、いつから出せますか?","1.2","出国のおよそ14日前から、住所の市区町村に出す。"],["在留届が必要になるのは、外国に何か月以上住むとき?","7.1","外国に3か月以上住むときは、旅券法で在留届を出すことになっている。"]]};
 
 /* ---------- 組み合わせ(PAIRS)[[本文の言葉, 選択肢の言いかえ, 意味]] ---------- */
 /* 組み合わせ(英語探偵の言いかえペアのしくみ):PAIRS[id]=[[[左, 右, 日本語の意味], …5組], …ラウンド]。1つのラウンドに、2つ以上の左に合う右を置かない */
@@ -2977,6 +2986,10 @@ meeting:[
 [["Das sehe ich genauso.","Zustimmung","賛成:私もまったく同じ考えです"],["Das sehe ich etwas anders.","Widerspruch","反対:私は少しちがう見方です"],["Wie wäre es, wenn …?","Vorschlag","提案:〜してはいかがでしょう"],["Könnten Sie das bitte genauer erklären?","Nachfrage","確認:もう少しくわしく説明していただけますか"],["Ich bin der Meinung, dass …","Meinung","意見:〜だと思います"]],
 [["Da haben Sie völlig recht.","Zustimmung","賛成:まったくおっしゃるとおりです"],["Ich habe da Bedenken.","Widerspruch","反対:その点には心配があります"],["Was halten Sie davon, wenn …?","Vorschlag","提案:〜してはどうお考えですか"],["Was meinen Sie genau mit …?","Nachfrage","確認:〜とは具体的にどういう意味ですか"],["Ich finde, dass …","Meinung","意見:〜だと思う"]]]
 };
+/* ===== 2026-12-16 サイドストーリー「駐在事務所ができるまで」(依頼主の依頼:日本での手続き・ビザの種類・国際免許の期限内に現地の免許へ)。決まりは2026年12月時点 ===== */
+PAIRS.kyoten=[[["die Repräsentanz","駐在員事務所","市場調査や連絡をする拠点。契約や販売はしない"],["die Zweigniederlassung","支店","営業ができ、商業登記簿に登記する"],["die Tochtergesellschaft","現地法人(子会社)","ドイツの会社(GmbH など)を新しくつくる"],["das Handelsregister","商業登記簿","会社や支店を登記する公の帳簿"],["die Betriebsstätte","恒久的施設","税がかかる拠点。契約を結ぶ事務所は、こうみなされることがある"]],[["der Pass","パスポート","Reisepass とも言う"],["das Visum","ビザ(査証)","入国の前に、大使館・総領事館で受ける"],["der Aufenthaltstitel","滞在許可(の書類)","ドイツに住んで働くための許可。外国人局で受ける"],["die Krankenversicherung","医療保険","滞在許可の条件の1つ"],["die Rente","年金","日本とドイツの社会保障の協定の対象"]]];
+PAIRS.titel=[[["die Ausländerbehörde","外国人局","滞在許可をあつかう役所"],["die Aufenthaltserlaubnis","滞在許可","期限つきの許可"],["die Niederlassungserlaubnis","定住許可","期限のない許可"],["die Blaue Karte EU","EUブルーカード","大学を出た専門職の許可。給料の条件がある"],["die ICT-Karte","ICTカード","会社の中の異動の許可。最長3年"]],[["einreisen","入国する","ein+reisen の分離動詞"],["beantragen","申請する","einen Antrag stellen とも言う"],["der Antrag","申請(書)","auf Antrag=申請すれば"],["die Gebühr","手数料","Gebühren=手数料(複数)"],["abholen","受け取りに行く","ab+holen の分離動詞"]]];
+PAIRS.fahren=[[["der Führerschein","運転免許証","Fahrerlaubnis は「運転の許可」そのもの"],["die Führerscheinstelle","免許の窓口","市や郡の役所。警察ではない"],["die Umschreibung","切りかえ","外国の免許をドイツの免許にかえる"],["die Übersetzung","翻訳","ADAC か宣誓した翻訳者に頼む"],["die Prüfung","試験","日本の免許なら、切りかえの試験はない"]],[["die Frist","期限","6か月の期限"],["verlängern","延ばす","die Frist verlängern=期限を延ばす"],["der Wohnsitz","住所","den Wohnsitz anmelden=住所を登録する"],["abgeben","わたす(返す)","ab+geben の分離動詞"],["das Original","原本","Kopie=コピー"]]];
 
 /* ---------- 書類を読む(FILES)。長文の穴埋め は空所 [[n]] と bl、読解 は根拠 {{id|文}} と ev、文の挿入は [n] と ins ---------- */
 var P6Q='空所に入るものとして、もっとも適切なものを選びなさい。';
@@ -3208,6 +3221,12 @@ x7:{tr:"文書1:ケッセルベルク精機の枠の契約の案(抜粋)。1年�
  {q:"見積もりで1個4.85ユーロになる条件は何ですか?",c:["1年に3,000個以上注文すること","12月31日より前に注文すること","納期を6週間より長くすること","不良を1%以下にすること"],a:0,ev:["d3","d4"],ex:"ab 3.000 Teilen(3,000個から)4,85 Euro。"}],
  deduce:{q:"試しの注文では、500個のうち12個(2.4%)が不良だった。サインする前に、一ノ瀬さんがいちばん先にすべきことは何ですか?",c:["不良を1%以下にできるよう、本社と検査をふやす計画を立ててから話し合う","値段をさらに下げてもらうよう頼む","4回の納品を1回にまとめてもらう","自動で延びる条項を消してもらう"],a:0,ex:"品質の条項では、1回の納品(500個)で6個以上の不良があると全部返される。試しの注文の12個のままでは、毎回返されてしまう。値段より先に、品質を約束できるかを確かめる。"}}
 };
+/* ===== 2026-12-16 サイドストーリー「駐在事務所ができるまで」(依頼主の依頼:日本での手続き・ビザの種類・国際免許の期限内に現地の免許へ)。決まりは2026年12月時点 ===== */
+FILES.sozial={"tr":"日本から来る駐在員向けのお知らせ(ネッカー・リロケーション)。日本とドイツには2000年から社会保障の協定がある。日本の会社が年金事務所で証明書を受ければ、5年までドイツの年金の保険料を払わなくてよい(日本の年金に入ったまま)。協定は年金だけで、医療保険はふくまない。滞在許可には、ドイツで有効な医療保険が要る。出国前に会社と決めておく。","docs":[{"k":"Merkblatt(お知らせ)","t":"Aus Japan nach Deutschland – Rente und Krankenversicherung","p":["{{s1|Zwischen Japan und Deutschland gibt es seit 2000 ein Abkommen über Soziale Sicherheit.}}","Rente: {{s2|Ihr Arbeitgeber in Japan beantragt beim japanischen Rentenamt eine Bescheinigung.}} {{s3|Mit dieser Bescheinigung zahlen Sie bis zu fünf Jahre keine Beiträge zur deutschen Rentenversicherung.}} Sie bleiben in der japanischen Rentenversicherung.","{{s4|Wichtig: Das Abkommen gilt nur für die Rente, nicht für die Krankenversicherung.}}","Krankenversicherung: {{s5|Für den Aufenthaltstitel brauchen Sie eine Krankenversicherung, die in Deutschland gilt.}} {{s6|Klären Sie das bitte schon vor der Abreise mit Ihrem Arbeitgeber.}}","Neckar Relocation – Ihr Start in Stuttgart"]}],"qs":[{"q":"日本とドイツの協定の対象になっているのは、どれですか?","c":["年金だけ","年金と医療保険","医療保険だけ","年金・医療保険・雇用保険のすべて"],"a":0,"ev":"s4","ex":"Das Abkommen gilt nur für die Rente, nicht für die Krankenversicherung.(協定は年金だけで、医療保険はふくまない)。nur=〜だけ。"},{"q":"証明書(適用証明書)は、だれが申請しますか?","c":["日本の会社(雇い主)","一ノ瀬さんが、ドイツの年金の役所で","ドイツの大家さん","在ミュンヘン日本国総領事館"],"a":0,"ev":"s2","ex":"Ihr Arbeitgeber in Japan beantragt …(日本の雇い主が申請する)。Arbeitgeber=雇い主、beantragen=申請する。"},{"q":"証明書があると、何年までドイツの年金の保険料を払わなくてよいですか?","c":["5年","1年","3年","10年"],"a":0,"ev":"s3","ex":"bis zu fünf Jahre keine Beiträge(5年まで保険料なし)。Beitrag=保険料・会費。"},{"q":"医療保険について、お知らせは何をすすめていますか?","c":["出国の前に、会社と相談して決めておく","ドイツに着いてから、5年のあいだに決める","日本の健康保険証を、外国人局に見せる","協定があるので、何もしなくてよい"],"a":0,"ev":["s5","s6"],"ex":"schon vor der Abreise(出発の前に、もう)mit Ihrem Arbeitgeber klären(雇い主と確かめる)。滞在許可(Aufenthaltstitel)の条件にもなる。"}],"deduce":{"q":"出国の前に、一ノ瀬さんが早瀬さんに頼んでおくべきことは何ですか?","c":["適用証明書の申請と、ドイツで使える医療保険の手配","ドイツの年金に入る申しこみ","日本の年金をやめる手続き","シュトゥットガルトの住民登録の予約"],"a":0,"ex":"年金は、日本の会社が証明書を申請すればドイツの保険料は要らない(日本の年金に入ったまま)。でも協定は年金だけなので、医療保険は別に用意する。住民登録は、着いてからドイツでする。"}};
+FILES.visum={"tr":"外国人局のお知らせ「日本の国籍の人の滞在許可」。日本人はビザなしで入国でき、90日をこえて住む・働くなら、入国から90日以内に外国人局で滞在許可を申請する。働けるのは、働くことを認める滞在許可を受けてから。例外:ICTカード(会社の中でドイツへ異動する管理職・専門職、最長3年)は、入国前にビザが要る。EUブルーカードは、大学卒と年50,700ユーロ以上の給料(2026年)。人手の足りない職業は45,934.20ユーロ。","docs":[{"k":"Merkblatt(お知らせ)","t":"Aufenthaltstitel für japanische Staatsangehörige","p":["{{v1|Japanische Staatsangehörige dürfen ohne Visum nach Deutschland einreisen.}} {{v2|Wer länger als 90 Tage bleiben oder hier arbeiten möchte, beantragt den Aufenthaltstitel innerhalb von 90 Tagen nach der Einreise bei der Ausländerbehörde.}}","{{v3|Arbeiten dürfen Sie erst, wenn Ihr Aufenthaltstitel es erlaubt.}}","{{v4|Ausnahme: Für die ICT-Karte brauchen Sie schon vor der Einreise ein Visum.}} {{v5|Die ICT-Karte ist für Führungskräfte und Spezialisten, die innerhalb ihrer Firma nach Deutschland wechseln – für höchstens drei Jahre.}}","{{v6|Blaue Karte EU: Sie brauchen einen Hochschulabschluss und ein Gehalt von mindestens 50.700 Euro im Jahr (2026).}} {{v7|In Berufen, in denen Fachkräfte fehlen, genügen 45.934,20 Euro.}}","Infoblatt der Ausländerbehörde"]}],"qs":[{"q":"日本人は、ドイツにビザなしで入国できますか?","c":["できる。滞在許可は入国から90日以内に申請","できない。日本で必ずビザを取ってから入国する","できるが、90日たつと一度出国しなければならない","できる。滞在許可は5年たってから申しこめばよい"],"a":0,"ev":["v1","v2"],"ex":"ohne Visum einreisen(ビザなしで入国する)。innerhalb von 90 Tagen nach der Einreise(入国から90日以内に)beantragen(申請する)。"},{"q":"ICTカードで働く人が、入国の前に必要なものは何ですか?","c":["ビザ","住民登録","ドイツの運転免許","ブルーカード"],"a":0,"ev":"v4","ex":"Ausnahme(例外):ICT-Karte … schon vor der Einreise ein Visum。ICTカードだけは、ビザなしの入国のあとで申請できない。"},{"q":"ブルーカード(2026年)の給料の条件は、ふつうの職業で年いくら以上ですか?","c":["50,700ユーロ","45,934.20ユーロ","40,000ユーロ","100,000ユーロ"],"a":0,"ev":"v6","ex":"mindestens 50.700 Euro im Jahr。ドイツ語では千の区切りが「.」、小数点が「,」。45.934,20 は人手の足りない職業の条件。"},{"q":"ビザなしで入国した人は、いつから働けますか?","c":["働くことを認める滞在許可を受けてから","入国した次の日から","住民登録をした日から","入国から90日たってから"],"a":0,"ev":"v3","ex":"Arbeiten dürfen Sie erst, wenn …(〜してはじめて働いてよい)。erst=やっと・〜してはじめて。"}],"deduce":{"q":"会社は、一ノ瀬さんをICTカードでドイツへ送ると決めた。まずすることは何ですか?","c":["出国前に、ドイツの大使館か総領事館でビザを申請する","ビザなしで入国して、90日以内に外国人局へ行く","シュトゥットガルトで住民登録だけをする","ブルーカードの給料の条件を調べる"],"a":0,"ex":"ICTカードは、ビザなしの入国のあとで申請できる決まりの例外。入国の前に、日本にあるドイツの大使館・総領事館でビザを受ける。"}};
+FILES.abh={"tr":"外国人局から一ノ瀬への手紙。滞在許可の申請の予約は4月14日(火)9時30分、204号室。持ち物:ビザのあるパスポート、生体認証の写真、住民登録の証明書、医療保険の証明、会社の派遣の書類。ビザは5月31日まで有効で、滞在許可はビザの期限が切れる前に申請する。手数料は当日カードで払う。カード(電子滞在許可証)は4〜6週間後に受け取る。行けないときは2日前までに取り消す。","docs":[{"k":"Brief(手紙)","t":"Ihr Termin bei der Ausländerbehörde","p":["Sehr geehrter Herr Ichinose,","{{a1|Ihr Termin: Dienstag, 14. April, 9.30 Uhr, Zimmer 204.}}","Bitte bringen Sie mit: {{a2|Ihren Pass mit dem Visum, ein biometrisches Foto, die Meldebescheinigung, einen Nachweis über Ihre Krankenversicherung und das Schreiben Ihrer Firma über die Entsendung.}}","{{a3|Ihr Visum gilt bis zum 31. Mai. Den Aufenthaltstitel müssen Sie vor Ablauf des Visums beantragen.}}","{{a4|Die Gebühr bezahlen Sie beim Termin mit Karte.}} {{a5|Ihre Karte (eAT) können Sie etwa vier bis sechs Wochen später abholen.}}","{{a6|Wenn Sie den Termin nicht wahrnehmen können, sagen Sie ihn bitte mindestens zwei Tage vorher ab.}}","Mit freundlichen Grüßen\nIhre Ausländerbehörde"]}],"qs":[{"q":"予約の日時はいつですか?","c":["4月14日(火)9時30分","4月4日(土)9時30分","5月31日(日)9時30分","4月14日(火)14時30分"],"a":0,"ev":"a1","ex":"Dienstag, 14. April, 9.30 Uhr。ドイツでは時刻の区切りに「.」も使う(9.30 Uhr=9時30分)。"},{"q":"持ち物に入っていないものはどれですか?","c":["日本の運転免許証","生体認証の写真","住民登録の証明書","医療保険の証明"],"a":0,"ev":"a2","ex":"持ち物は Pass mit dem Visum・biometrisches Foto・Meldebescheinigung・Nachweis über Ihre Krankenversicherung・Schreiben Ihrer Firma の5つ。運転免許証はない。"},{"q":"滞在許可は、いつまでに申請しなければなりませんか?","c":["ビザの期限(5月31日)が切れる前","カードを受け取る日まで","入国から1年以内","予約の2日前まで"],"a":0,"ev":"a3","ex":"vor Ablauf des Visums(ビザの期限が切れる前に)。Ablauf=期限切れ。"},{"q":"予約の日に行けないときは、どうしますか?","c":["少なくとも2日前までに取り消す","当日の朝、窓口に電話する","代わりに大家さんに行ってもらう","何もしなくてよい"],"a":0,"ev":"a6","ex":"absagen(取り消す)は分離動詞:sagen Sie ihn … ab。mindestens zwei Tage vorher=少なくとも2日前に。"}],"deduce":{"q":"予約の前の週に、一ノ瀬さんが急いでそろえるべきものは何ですか?","c":["生体認証の写真と、医療保険の証明","日本の運転免許証の翻訳","会社の商業登記簿の写し","ブルーカードの給料の証明"],"a":0,"ex":"パスポートと住民登録の証明書(3月11日に登録ずみ)、会社の書類は手もとにある。写真は規格に合うものを写真店で撮り、医療保険の証明は保険会社に出してもらう必要がある。"}};
+FILES.fahr6={"tr":"市の免許の窓口のお知らせ。日本の免許でドイツを運転できるのは、住所を登録してから6か月まで。運転するときは、日本の免許証に国外運転免許証かドイツ語の翻訳をつける。そのあとはドイツの免許が要る。ドイツに住むのが12か月以内なら、申請で最大6か月延ばせる。日本は、試験なしで切りかえられる国のリストにのっている。","docs":[{"k":"Merkblatt(お知らせ)","t":"Mit dem japanischen Führerschein in Deutschland fahren","p":["{{f1|Mit einem japanischen Führerschein dürfen Sie in Deutschland Auto fahren – aber nur zusammen mit einem internationalen Führerschein oder einer deutschen Übersetzung.}}","{{f2|Das gilt bis sechs Monate nach der Anmeldung Ihres Wohnsitzes.}} {{f3|Danach brauchen Sie einen deutschen Führerschein.}}","{{f4|Wenn Sie nicht länger als zwölf Monate in Deutschland wohnen, können wir die Frist auf Antrag um bis zu sechs Monate verlängern.}}","{{f5|Japan steht auf der Liste der Staaten, deren Führerscheine ohne Prüfung umgeschrieben werden.}}","Ihre Führerscheinstelle"]}],"qs":[{"q":"日本の免許で運転するとき、いっしょに持つものは何ですか?","c":["国外運転免許証か、ドイツ語の翻訳","住民登録の証明書だけ","ドイツの医療保険のカード","パスポートのコピー"],"a":0,"ev":"f1","ex":"nur zusammen mit einem internationalen Führerschein oder einer deutschen Übersetzung(国外運転免許証かドイツ語の翻訳といっしょのときだけ)。"},{"q":"日本の免許でドイツを運転できるのは、いつまでですか?","c":["住所を登録してから6か月","国外運転免許証の期限の1年","ドイツに入国してから90日","滞在許可の期限まで"],"a":0,"ev":"f2","ex":"bis sechs Monate nach der Anmeldung Ihres Wohnsitzes。数えはじめは入国の日ではなく、住所の登録(Anmeldung)の日。"},{"q":"期限を延ばしてもらえるのは、どんな人ですか?","c":["ドイツに住むのが12か月以内の人","日本の免許を10年以上持っている人","国外運転免許証を2冊持っている人","ドイツ語の試験に合格した人"],"a":0,"ev":"f4","ex":"nicht länger als zwölf Monate(12か月より長くない)。auf Antrag(申請すれば)um bis zu sechs Monate verlängern(最大6か月延ばす)。"},{"q":"日本の免許をドイツの免許に切りかえるとき、試験はどうなりますか?","c":["理論も実技もない","理論の試験だけある","実技の試験だけある","理論と実技の両方ある"],"a":0,"ev":"f5","ex":"ohne Prüfung umgeschrieben(試験なしで切りかえられる)。このリストは、運転免許令(FeV)の付表11。"}],"deduce":{"q":"一ノ瀬さんは3月11日に住民登録をした。国外運転免許証は1月に日本で受けた(発給から1年有効)。日本の免許で運転できるのは、およそいつまでですか?","c":["9月11日ごろまで(住民登録から6か月)","翌年の1月まで(国外運転免許証の期限)","6月の半ばまで(入国から90日)","いつまでも(切りかえは要らない)"],"a":0,"ex":"国外運転免許証は1年有効でも、ドイツの決まりでは住民登録から6か月で日本の免許が使えなくなる。2つの期限のうち、早いほうが本当の期限。それまでに切りかえる。"}};
+FILES.umschr={"tr":"市の免許の窓口のチェックリスト「外国の免許の切りかえ」。ネットで予約する。持ち物:申請書・パスポート・住民登録の証明書・生体認証の写真、日本の免許証の原本と翻訳(ADAC か宣誓した翻訳者)。コピーでは足りない。日本の免許は、理論も実技も試験なし。ドイツの免許証を受け取るとき、日本の免許証をわたす。ドイツの免許証はおよそ4週間後にできる。","docs":[{"k":"Checkliste(チェックリスト)","t":"Umschreibung einer ausländischen Fahrerlaubnis","p":["{{u1|Bitte vereinbaren Sie online einen Termin.}}","Bringen Sie mit: {{u2|den Antrag, Ihren Pass, die Meldebescheinigung und ein biometrisches Foto.}}","{{u3|Ihren japanischen Führerschein im Original und eine Übersetzung – vom ADAC oder von einem vereidigten Übersetzer.}} {{u4|Eine Kopie genügt nicht.}}","{{u5|Für Führerscheine aus Japan gibt es keine theoretische und keine praktische Prüfung.}}","{{u6|Wenn Sie den deutschen Führerschein abholen, geben Sie den japanischen Führerschein ab.}} {{u7|Der deutsche Führerschein ist nach etwa vier Wochen fertig.}}","Ihre Führerscheinstelle"]}],"qs":[{"q":"日本の免許証は、どの形で持っていきますか?","c":["原本(コピーでは足りない)","コピーを1枚","スマホで撮った写真","国外運転免許証だけ"],"a":0,"ev":["u3","u4"],"ex":"im Original(原本で)。Eine Kopie genügt nicht.(コピーでは足りない)。genügen=足りる。"},{"q":"翻訳を頼める先として書いてあるのは、どれですか?","c":["ADAC か、宣誓した翻訳者","日本の大使館だけ","自分で書いた翻訳","市民課の窓口"],"a":0,"ev":"u3","ex":"vom ADAC oder von einem vereidigten Übersetzer。ADAC=ドイツ自動車連盟、vereidigt=宣誓した(公に認められた)。"},{"q":"ドイツの免許証を受け取るとき、何をしますか?","c":["日本の免許証をわたす","実技の試験を受ける","国外運転免許証を見せる","手数料をもう一度払う"],"a":0,"ev":"u6","ex":"geben Sie den japanischen Führerschein ab(日本の免許証をわたす)。abgeben は分離動詞。"},{"q":"ドイツの免許証は、申請からどれくらいでできますか?","c":["およそ4週間","その日のうち","およそ6か月","およそ1年"],"a":0,"ev":"u7","ex":"nach etwa vier Wochen fertig(およそ4週間でできあがる)。6か月は、日本の免許で運転できる期間。"}],"deduce":{"q":"切りかえの予約の前に、一ノ瀬さんがまず頼んでおくべきものは何ですか?","c":["日本の免許証のドイツ語の翻訳","自動車学校の授業","日本での免許の更新","新しいパスポート"],"a":0,"ex":"翻訳は ADAC か宣誓した翻訳者に頼むので、時間がかかる。試験はないので自動車学校は要らない。ドイツに住所を移したあとに日本で免許を更新すると、切りかえが認められないことがあるので注意。"}};
 
 /* ============================================================
    8. ミッション(依頼)。addMissions('分野のid',[…]) で足す
@@ -3219,14 +3238,14 @@ function addMissions(ch,list){list.forEach(function(m){m.ch=ch;MISSIONS.push(m);
 /* ドイツ語の依頼(2026-12-15)。{id, who, t, g, lv, story:[依頼主の話], me:主人公の返事, card:{t,b:[要点]}, qs:[確認問題(c の最初が正解・画面では並べかえる)。p=ヘルツレ先生のひとこと]} */
 addMissions("gruss",[
 {id:"g1",who:"brenner",t:"パン屋の朝のあいさつ",g:"flash",lv:{deck:"gruss",n:10,sec:9,mode:"ej"},
- story:["Grüß Gott! ……おや、日本の方かな。ここはシュトゥットガルト、南のドイツだ。昼でも夜でも「Grüß Gott」で通じるよ。","ドイツ語を思い出したいなら、まずはあいさつからだ。うちに来るお客さんの言葉、いくつわかるかな?"],
- me:"Guten Morgen……いや、ここでは Grüß Gott。一から、ひとつずつ思い出します。",
+ story:["Grüß Gott! ……おや、日本の方かな。ここはシュトゥットガルト、南のドイツだ。","ドイツ語を思い出したいなら、まずはあいさつからだ。うちに来るお客さんの言葉、いくつわかるかな?"],
+ me:"あいさつは、時間と相手で変わる。一から、ひとつずつ思い出します。",
  card:{t:"あいさつ(時間と相手で選ぶ)",b:["Guten Morgen(朝)・Guten Tag(昼)・Guten Abend(夜)。南ドイツでは一日じゅう Grüß Gott","別れるとき:Auf Wiedersehen(ていねい)・Tschüss(親しい人)・Ade(シュヴァーベン)","Danke(ありがとう)― Bitte(どういたしまして)。Bitte は「どうぞ」「お願いします」にもなる","Entschuldigung(すみません)・Wie bitte?(え、何ですか?)・Freut mich(はじめまして)"]},
  qs:[{q:"(夕方、ワイン酒場に入るとき)___!",c:[["Guten Abend","正解。夕方から夜は Guten Abend。"],["Gute Nacht","Gute Nacht は寝る前・夜の別れのあいさつ。"],["Guten Morgen","朝のあいさつ。"],["Tschüss","別れのあいさつ。"]],p:"Gute Nacht は「おやすみ」。店に入るときには言わないのよ。"},
  {q:"Danke schön! ― ___",c:[["Bitte schön!","正解。ありがとう ― どういたしまして。"],["Danke schön!","お礼にお礼で返すことになる。"],["Entschuldigung!","すみません。"],["Guten Appetit!","めしあがれ。"]],p:"Bitte は「お願いします」「どうぞ」「どういたしまして」。3つの顔をもつ言葉よ。"}]},
 {id:"g2",who:"hoelzle",t:"大家さんとの最初の会話",g:"pair",lv:{set:"frage",sec:50},
  story:["あなたが日本から来た駐在員さんね。私はゲルトルート・ヘルツレ。この建物の大家で、40年ギムナジウムでドイツ語と歴史を教えていたの。","10年前に独検3級? なら、まずは聞かれたことに答えられるかしら。問いと答えを、正しく組み合わせてごらんなさい。"],
- me:"Wie heißen Sie? には名前を、Woher kommen Sie? には国を。問いの最初の言葉が、答えの道しるべです。",
+ me:"問いの最初の言葉が、答えの道しるべです。",
  card:{t:"疑問詞(W ではじまる問い)",b:["Wie(どう・何)・Wo(どこで)・Woher(どこから)・Wohin(どこへ)","Was(何)・Wer(だれ)・Wann(いつ)・Wie viel(いくら)・Wie lange(どのくらいの時間)","疑問詞のあとはすぐ動詞:Woher kommen Sie? Wo wohnen Sie?","はい/いいえの問いは動詞から:Sprechen Sie Englisch? ― Ja, ein bisschen."]},
  qs:[{q:"___ kommen Sie? ― Aus Japan.",c:[["Woher","正解。Woher=どこから。答えが aus Japan。"],["Wo","Wo=どこで。答えなら in Japan。"],["Wohin","Wohin=どこへ。答えなら nach Japan。"],["Wann","Wann=いつ。"]],p:"aus と woher、in と wo、nach と wohin。組で覚えなさい。"},
  {q:"Wie spät ist es? ― Es ist ___ neun.(8時30分)",c:[["halb","正解。halb neun=9時に向かって半分 → 8時30分。"],["Viertel","Viertel vor neun なら8時45分。"],["nach","nach neun だけでは時刻にならない。"],["um","um neun は「9時に」。"]],p:"halb neun を9時半と思ったら遅刻よ。ドイツの「半」は、次の時刻の30分前。"}]},
@@ -3240,13 +3259,13 @@ addMissions("gruss",[
 addMissions("verb",[
 {id:"v1",who:"jonas",t:"コワーキングの自己紹介カード",g:"p5",lv:{set:"v1",sec:20},
  story:["ハロー! 事務所ができるまで、うちのコワーキングを使うんだって? ようこそ。ここではみんな du で話すんだ。","入口の壁に自己紹介のカードを貼ってもらってるんだけど……動詞の語尾がめちゃくちゃなカードが多くてさ。直してくれない?"],
- me:"ich wohne、du wohnst、er wohnt。主語が変われば、動詞の終わりも変わる。",
+ me:"主語が変われば、動詞の終わりも変わる。",
  card:{t:"動詞の現在形(規則変化)と sein・haben",b:["ich -e・du -st・er/sie/es -t・wir -en・ihr -t・sie/Sie -en(wohne, wohnst, wohnt …)","語幹が -t・-d で終わると e をはさむ:du arbeitest, er arbeitet","sein:bin・bist・ist・sind・seid・sind/haben:habe・hast・hat・haben・habt・haben","Sie(あなた)は3人称複数と同じ形:Sind Sie …? Haben Sie …?"]},
  qs:[{q:"Wo ___ ihr? ― Wir wohnen in Stuttgart.",c:[["wohnt","正解。ihr(君たち)は -t:ihr wohnt。"],["wohnen","wir と sie の形。"],["wohnst","du の形。"],["wohne","ich の形。"]],p:"ihr の形は、er と同じ -t になる動詞が多いのよ。"},
  {q:"___ du Hunger? ― Ja, ich möchte eine Brezel.",c:[["Hast","正解。Hunger haben=おなかがすいている。du hast。"],["Bist","sein なら Bist du müde? のように形容詞と。"],["Hat","er の形。"],["Habe","ich の形。"]],p:"「おなかがすいている」は Hunger haben。空腹を「持つ」のよ。"}]},
 {id:"v2",who:"maier",t:"巡査の道案内",g:"p5",lv:{set:"v2",sec:20},
  story:["やあ。道に迷ったのかい? シュトゥットガルトは坂と階段の町だからね。","さっき『Wo kennen der Bahnhof?』って聞いてきた人がいたんだ。言いたいことはわかったけど……君はちゃんと言えるかな。"],
- me:"fahren は du fährst、sprechen は du sprichst。よく使う動詞ほど、形が変わる。",
+ me:"よく使う動詞ほど、du と er のところで形が変わる。",
  card:{t:"形が変わる動詞と、語順",b:["a→ä:fahren(du fährst, er fährt)・schlafen(er schläft)","e→i / e→ie:sprechen(du sprichst)・nehmen(du nimmst)・lesen(du liest)・sehen(du siehst)","wissen(事実を知っている:ich weiß, er weiß)と kennen(人・物を知っている)","動詞はいつも2番目:Morgen fahre ich nach München.(文頭が主語でなくても)"]},
  qs:[{q:"Was ___ du heute Abend? ― Ich lese ein Buch.",c:[["machst","正解。machen は規則変化:du machst。"],["liest","答えの動詞につられない。問いは「何をするの?」。"],["macht","er・ihr の形。"],["machest","e は入らない。"]],p:"問いの動詞と、答えの動詞は別のこともあるのよ。"},
  {q:"Er ___ sehr gut Japanisch.",c:[["spricht","正解。sprechen は e→i:er spricht。"],["sprecht","ihr の形。"],["spreche","ich の形。"],["sprichst","du の形。"]],p:"e→i の動詞は、du と er だけが変わるの。ich は変わらない。"}]},
@@ -3259,20 +3278,20 @@ addMissions("verb",[
 ]);
 addMissions("nomen",[
 {id:"n1",who:"kraemer",t:"物件の説明文の冠詞",g:"p5",lv:{set:"n1",sec:20},
- story:["クレーマー不動産です。お住まい探しですね。いい物件がありますよ!……と言いたいところですが、新人が書いた物件の説明文が、冠詞のまちがいだらけで。","der Balkon、die Küche、das Bad。冠詞が正しくないと、ドイツ人のお客さんは笑ってしまうんです。"],
- me:"名詞は冠詞ごと。das Büro、die Wohnung、der Balkon。性は、名詞の一部です。",
+ story:["クレーマー不動産です。お住まい探しですね。いい物件がありますよ!……と言いたいところですが、新人が書いた物件の説明文が、冠詞のまちがいだらけで。","冠詞が正しくないと、ドイツ人のお客さんは笑ってしまうんです。"],
+ me:"名詞は冠詞ごと。性は、名詞の一部です。",
  card:{t:"名詞の性と冠詞(1格)",b:["男性 der/ein・女性 die/eine・中性 das/ein。複数はいつも die","-ung・-heit・-keit・-in は女性(die Wohnung)/-chen・-lein は中性(das Brötchen, das Mädchen)","組み合わせた名詞の性は最後の語で決まる:die Stadt+die Bahn → die Stadtbahn","名詞は大文字で書く。覚えるときは必ず冠詞をつけて声に出す"]},
  qs:[{q:"___ Küche ist neu und hell.",c:[["Die","正解。Küche は女性 → die Küche。"],["Der","男性の冠詞。"],["Das","中性の冠詞。"],["Den","男性の4格。"]],p:"Küche、Miete、Straße……-e で終わる名詞は、女性が多いのよ(例外もあるけれど)。"},
  {q:"Das ist ___ Bahnhof.(不定冠詞)",c:[["ein","正解。Bahnhof は男性 → 1格の不定冠詞は ein。"],["eine","女性。"],["einen","男性の4格。"],["einem","3格。"]],p:"男性と中性の ein は、1格では同じ形。4格になると男性だけ einen になるの。"}]},
 {id:"n2",who:"schuster",t:"銀行の窓口の持ち物",g:"p5",lv:{set:"n2",sec:20},
- story:["ケッセル銀行のシュスターです。口座を開くには、いくつか必要なものがあります。","『Ich habe ein Termin』……電話でそう言うお客さんが何人もいて。予約をお持ちなら『einen Termin』ですね。4格の練習、いっしょにしましょう。"],
- me:"Ich habe einen Termin. 男性の名詞が目的語になると、ein は einen に変わる。",
+ story:["ケッセル銀行のシュスターです。口座を開くには、いくつか必要なものがあります。","電話で、冠詞の形をまちがえるお客さんが何人もいて。4格の練習、いっしょにしましょう。"],
+ me:"目的語になると、冠詞の形が変わる名詞がある。",
  card:{t:"4格(〜を)と kein・nicht",b:["4格で形が変わるのは男性だけ:der → den、ein → einen、kein → keinen","haben・brauchen・suchen・kaufen・möchten の目的語は4格","名詞を打ち消す → kein(Ich habe keine Zeit)/動詞・形容詞を打ち消す → nicht(Das ist nicht teuer)","Herr は4格・3格で Herrn:Ich kenne Herrn Weber"]},
  qs:[{q:"Ich brauche ___ Termin bei der Bank.",c:[["einen","正解。Termin は男性・brauchen の目的語(4格)→ einen。"],["ein","1格の形。"],["eine","女性。"],["einem","3格。"]],p:"brauchen は「〜を必要とする」。〜を、だから4格よ。"},
  {q:"Haben Sie ein Konto in Deutschland? ― Nein, ich habe noch ___ Konto.",c:[["kein","正解。Konto は中性 → kein。名詞を打ち消すのは kein。"],["nicht","nicht ein とは言わない。"],["keinen","男性の4格。"],["keine","女性・複数。"]],p:"noch kein=まだ〜ない。ドイツに着いたばかりの人の口ぐせね。"}]},
 {id:"n3",who:"brenner",t:"パン屋の注文の数",g:"pair",lv:{set:"plural",sec:50},
- story:["また来たね! きょうは事務所のみんなの分かい?「zwei Brezel」じゃなくて「zwei Brezeln」だよ。","ドイツ語の複数は、-n、-e、-er、ウムラウト……いろいろだ。パン屋の注文で、まとめて覚えちまいな。"],
- me:"die Brezel → die Brezeln、das Haus → die Häuser。複数の形も、単語の一部です。",
+ story:["また来たね! きょうは事務所のみんなの分かい? 2つ以上なら、言い方が変わるよ。","ドイツ語の複数は、-n、-e、-er、ウムラウト……いろいろだ。パン屋の注文で、まとめて覚えちまいな。"],
+ me:"複数の形も、単語の一部です。",
  card:{t:"名詞の複数形(5つの型)",b:["-n/-en:die Brezel → Brezeln、die Wohnung → Wohnungen(女性に多い)","-e(ウムラウトも):der Tag → Tage、die Stadt → Städte","-er(ウムラウトも):das Kind → Kinder、das Haus → Häuser","形が同じ・ウムラウトだけ:das Zimmer → Zimmer、der Apfel → Äpfel/外来語は -s:das Büro → Büros"]},
  qs:[{q:"Ich möchte zwei ___, bitte.(Brötchen)",c:[["Brötchen","正解。-chen の名詞は複数でも同じ形。"],["Brötchens","-s はつかない。"],["Brötchenen","-en はつかない。"],["Brötchern","-ern という形はない。"]],p:"-chen の名詞は、1つでも10個でも同じ形。パン屋さんでは楽な言葉よ。"},
  {q:"In Stuttgart gibt es viele ___.(Museum)",c:[["Museen","正解。das Museum → die Museen(-um → -en)。"],["Museums","-s はつかない。"],["Museume","-e はつかない。"],["Museumer","-er はつかない。"]],p:"-um で終わる外来語は -en にかわるの。das Datum → die Daten も同じ。"}]}
@@ -3292,27 +3311,27 @@ addMissions("alltag",[
  {q:"Zusammen oder ___? ― Getrennt, bitte.",c:[["getrennt","正解。zusammen(いっしょに)と getrennt(別々に)。"],["allein","ひとりで。会計の言い方ではない。"],["später","あとで。"],["bar","現金で。"]],p:"ドイツでは、ひとりずつ払うのがふつう。店の人は必ずこう聞くわ。"}]},
 {id:"a3",who:"anna",t:"市場の案内を前から読む",g:"slash",lv:{p:"markt",wpm:55},
  story:["土曜日の市場、行ってみた? 町のまん中にある、古くてきれいな建物よ。","日本語とドイツ語の会で、市場の案内文を読むの。前から順に読んで、いつ行けばいいか答えてみて。"],
- me:"Wer in Ruhe einkaufen möchte, kommt besser …。前から読めば、答えは後ろからやってきます。",
+ me:"前から読めば、答えは後ろからやってきます。",
  card:{t:"案内文を前から読む",b:["mitten in(〜のまん中に)・nicht weit von(〜から遠くない)","Wer …, (der) …=〜する人は(Wer in Ruhe einkaufen möchte, kommt besser …)","am Samstagvormittag(土曜の午前)・am Dienstag oder Mittwoch(火曜か水曜に)","Im ersten Stock=日本の2階(Erdgeschoss が1階)"]},
  qs:[{q:"Die Markthalle liegt ___ der Stadt.",c:[["mitten in","正解。mitten in der Stadt=町のまん中に。"],["zwischen","zwischen は2つのもののあいだ。"],["ohne","〜なしで。"],["für","〜のために。"]],p:"mitten は「まん中」。mitten in der Nacht(真夜中に)も同じよ。"},
  {q:"Am Sonntag ist die Markthalle ___.",c:[["geschlossen","正解。日曜日は閉まっている。"],["geöffnet","開いている。本文と逆。"],["voll","こんでいる。土曜の午前のこと。"],["neu","新しい。100年以上前の建物。"]],p:"ドイツの日曜日は、店も市場もお休み。Sonntagsruhe(日曜の静けさ)ね。"}]}
 ]);
 addMissions("praep",[
 {id:"p1",who:"maier",t:"お客さんへの道案内",g:"p5",lv:{set:"p1",sec:20},
- story:["事務所の場所が決まったって? じゃあ、お客さんに道を説明できないとね。","mit der Stadtbahn、zum Bürgerbüro、aus Japan……前置詞のあとの冠詞が変わるのが、ドイツ語のややこしいところだ。"],
- me:"mit、nach、bei、seit、von、zu、aus は3格。für、ohne、durch、um は4格。前置詞が格を決める。",
+ story:["事務所の場所が決まったって? じゃあ、お客さんに道を説明できないとね。","前置詞のあとの冠詞が変わるのが、ドイツ語のややこしいところだ。"],
+ me:"前置詞が格を決める。3格か4格か、前置詞ごとに思い出します。",
  card:{t:"前置詞と格",b:["いつも3格:mit・nach・bei・seit・von・zu・aus","いつも4格:für・ohne・durch・um・gegen","3格の冠詞:男性・中性 dem/einem、女性 der/einer、複数 den(+名詞に -n)","くっつく形:zu+dem=zum、zu+der=zur、bei+dem=beim、von+dem=vom"]},
  qs:[{q:"Ich fahre ___ Stadtbahn zum Büro.",c:[["mit der","正解。mit は3格。die Stadtbahn → der Stadtbahn。"],["mit die","die は1格・4格。"],["mit dem","dem は男性・中性。"],["mit den","den は男性4格か複数3格。"]],p:"mit のあとに die が来たら、まちがいの合図よ。"},
  {q:"Ich wohne ___ drei Wochen in Stuttgart.",c:[["seit","正解。seit=〜前から(今も続いている)。"],["vor","vor drei Wochen は「3週間前に」(1回のこと)。"],["für","für drei Wochen は「3週間の予定で」。"],["um","時刻に使う。"]],p:"seit は、過去から今までずっと。だから動詞は現在形のままでいいの。"}]},
 {id:"p2",who:"hoelzle",t:"事務所の家具の置き場所",g:"p5",lv:{set:"p2",sec:20},
  story:["事務所に入れる机や棚の話をしましょう。運送屋さんに、どこに置くか言わなきゃ。","Wo?(どこに)なら3格、Wohin?(どこへ)なら4格。in・an・auf・neben・vor・hinter・über・unter・zwischen の9つは、このどちらにもなるのよ。"],
- me:"Der Tisch steht im Büro. Ich stelle den Tisch ins Büro. 止まっていれば3格、動けば4格。",
+ me:"止まっていれば3格、動けば4格。",
  card:{t:"3・4格の前置詞(どこに/どこへ)",b:["in・an・auf・neben・vor・hinter・über・unter・zwischen の9つ","Wo?(止まっている場所)→ 3格:Das Formular liegt auf dem Tisch","Wohin?(動いて行く先)→ 4格:Ich lege das Formular auf den Tisch","組の動詞:liegen(ある)/legen(置く)、stehen/stellen、hängen(かかっている/かける)"]},
  qs:[{q:"Ich stelle das Regal ___ Fenster.",c:[["neben das","正解。stellen(置く=動き)→ 4格。das Fenster(中性)の4格は das。"],["neben dem","3格。置いたあとの状態なら Das Regal steht neben dem Fenster。"],["neben der","女性の3格。"],["neben den","男性の4格。"]],p:"stellen は動き、stehen は状態。動詞を見れば、格が決まるの。"},
  {q:"Wo ist Frau Hölzle? ― Sie ist ___ Garten.",c:[["im","正解。Wo? → 3格。in+dem=im。"],["in den","4格。Wohin? のとき。"],["ins","in+das(4格)。"],["zum","〜のところへ(方向)。"]],p:"Wo? に ins で答えたら、私はまだ庭に向かって歩いていることになるわね。"}]},
 {id:"p3",who:"schuster",t:"銀行への電話の代名詞",g:"p5",lv:{set:"p3",sec:20},
- story:["口座のカードは届きましたか? 電話でのお問い合わせ、とても多いんです。","『Können Sie mich helfen?』……お気持ちはわかりますが、helfen は3格なんですよ。mir ですね。"],
- me:"helfen、gefallen、gehören、danken は3格。Können Sie mir helfen?",
+ story:["口座のカードは届きましたか? 電話でのお問い合わせ、とても多いんです。","お気持ちはわかりますが、代名詞の格をまちがえる方が多いんですよ。"],
+ me:"3格をとる動詞は数が少ない。だからこそ、まとめて覚えます。",
  card:{t:"人称代名詞と3格の動詞",b:["1格 ich/du/er/sie/wir/Sie、4格 mich/dich/ihn/sie/uns/Sie、3格 mir/dir/ihm/ihr/uns/Ihnen","3格をとる動詞:helfen・gefallen・gehören・danken・antworten・schmecken","geben・schicken・zeigen は「人に(3格)物を(4格)」","Wie geht es Ihnen? ― Danke, gut. Und Ihnen?(Ihnen は3格)"]},
  qs:[{q:"Die Bankkarte ist da. Ich schicke ___ heute.(それをあなたに)",c:[["sie Ihnen","正解。カード(sie・4格)をあなたに(Ihnen・3格)。代名詞が2つなら4格が先。"],["Ihnen sie","代名詞どうしは4格が前。"],["Sie ihr","Sie は1格・4格、ihr は「彼女に」。"],["ihnen Sie","小文字の ihnen は「彼らに」。"]],p:"代名詞が2つ並んだら、4格が先。名詞なら3格が先。ここは少し上級ね。"},
  {q:"Die Maultaschen ___ mir sehr gut.",c:[["schmecken","正解。schmecken=(3格の人にとって)味が〜だ。Maultaschen は複数。"],["schmeckt","単数の形。主語の Maultaschen は複数。"],["essen","食べる。mir と合わない。"],["gefällt","単数の形。"]],p:"schmecken も3格。料理が主語で、食べる人が3格になるの。"}]}
@@ -3320,45 +3339,45 @@ addMissions("praep",[
 addMissions("modal",[
 {id:"m1",who:"yilmaz",t:"役所の決まり",g:"p5",lv:{set:"m1",sec:20},
  story:["市民課では、してはいけないことと、しなければならないことがあります。","dürfen と müssen。nicht がつくと意味が大きく変わりますから、気をつけてくださいね。"],
- me:"助動詞は2番目、本当の動詞は最後。Hier darf man nicht rauchen.",
+ me:"助動詞は2番目、本当の動詞は最後。",
  card:{t:"話法の助動詞",b:["können(できる)・müssen(しなければならない)・dürfen(してよい)・wollen(するつもり)・sollen(するように言われている)・möchten(したい)","ich と er は語尾なし:ich kann / er kann、ich muss / er muss","本動詞は原形で文の最後:Ich möchte ein Konto eröffnen","nicht dürfen=してはいけない/nicht müssen=しなくてよい"]},
  qs:[{q:"Im Bürgerbüro ___ man nicht telefonieren.(禁止)",c:[["darf","正解。nicht dürfen=〜してはいけない。"],["muss","nicht müssen は「しなくてよい」。"],["will","〜するつもり。"],["möchte","〜したい。"]],p:"nicht müssen と nicht dürfen。いちばんまちがえやすい組よ。"},
  {q:"Ich muss morgen früh ___.",c:[["aufstehen","正解。助動詞のあとは原形が最後。分離動詞もくっついた形。"],["aufstehe","人称変化した形は使わない。"],["stehe auf","分けない。"],["aufgestanden","過去分詞。"]],p:"助動詞があるとき、分離動詞はくっついたまま最後に行くの。"}]},
 {id:"m2",who:"kraemer",t:"内見の日程のメッセージ",g:"chat",lv:{c:"makler"},
  story:["クレーマーです。ちょうどいい物件が空きました! 細かいことはメッセージで送りますね。","ドイツの住まい探しは、早い者勝ちです。返事は早く、短く、正確に。"],
- me:"短いメッセージは、直前の一言と組で読む。Das passt mir.(都合がいい)で返事をします。",
+ me:"短いメッセージは、直前の一言と組で読む。返事も、決まった言い方で短く。",
  card:{t:"メッセージのドイツ語",b:["Passt Ihnen Donnerstag?/Das passt mir gut.(都合がいい)","Bringen Sie bitte … mit.(〜を持ってきてください)・Das reicht.(それで足りる)","Verspätung haben(遅れている)・Ich komme um … Uhr.(〜時に着きます)","Bis Donnerstag!(木曜に!)・Alles klar.(了解)"]},
  qs:[{q:"Können Sie am Donnerstag kommen? ― Ja, das ___ mir gut.",c:[["passt","正解。passen=(3格の人に)都合が合う。"],["gefällt","気に入る。日程の返事には使わない。"],["kommt","来る。"],["geht","Das geht. ならよいが、mir gut とは組まない。"]],p:"Das passt mir.、Das geht.。予定を決めるときの返事の基本よ。"},
  {q:"Die Stadtbahn hat zehn Minuten ___.",c:[["Verspätung","正解。Verspätung haben=遅れている。"],["Abfahrt","出発。"],["Pause","休けい。"],["Termin","予約。"]],p:"ドイツの電車は、ときどき遅れるのよ。だからこの言葉は大事。"}]},
 {id:"m3",who:"jonas",t:"ネット回線の工事の予定",g:"p5",lv:{set:"m3",sec:20},
- story:["事務所のインターネット、申しこんだ? 工事の人が来る日を、メールで決めないとね。","anrufen、vorbeikommen、ankommen……ドイツ語の動詞は前つづりがとれて、文の最後に飛んでいくんだ。"],
- me:"Ich rufe Sie morgen an. 前つづりは文の最後。Schritt für Schritt。",
+ story:["事務所のインターネット、申しこんだ? 工事の人が来る日を、メールで決めないとね。","ドイツ語の動詞は前つづりがとれて、文の最後に飛んでいくんだ。"],
+ me:"前つづりは文の最後。Schritt für Schritt。",
  card:{t:"分離動詞",b:["前つづり(an・auf・ein・mit・aus・vor・um・ab・zu)にアクセントがある動詞","現在形:前つづりは文の最後(Ich rufe Sie an)","助動詞のあと・副文の中ではくっつく(Ich muss Sie anrufen / weil ich Sie anrufe)","過去分詞は前つづり+ge+語幹:angerufen・eingekauft・aufgestanden"]},
- qs:[{q:"Der Techniker kommt am Montag um 9 Uhr ___.(vorbeikommen=立ち寄る)",c:[["vorbei","正解。kommt が2番目、前つづり vorbei が最後。"],["an","ankommen は「着く」。"],["mit","mitkommen は「いっしょに来る」。"],["zurück","zurückkommen は「帰ってくる」。"]],p:"前つづりは、文の最後でお客さんを待っている。そう覚えなさい。"},
+ qs:[{q:"Der Techniker kommt am Montag um 9 Uhr ___.(立ち寄る)",c:[["vorbei","正解。kommt が2番目、前つづり vorbei が最後。"],["an","ankommen は「着く」。"],["mit","mitkommen は「いっしょに来る」。"],["zurück","zurückkommen は「帰ってくる」。"]],p:"前つづりは、文の最後でお客さんを待っている。そう覚えなさい。"},
  {q:"Haben Sie Herrn Weber schon ___?",c:[["angerufen","正解。an+ge+rufen。"],["geanrufen","ge は前つづりのあと。"],["anrufen","原形。"],["angeruft","rufen の過去分詞は -en。"]],p:"分離動詞の過去分詞は、前つづりと語幹のあいだに ge。サンドイッチね。"}]}
 ]);
 addMissions("stadt",[
 {id:"s1",who:"fischer",t:"マウルタッシェの言い伝え",g:"slash",lv:{p:"maul",wpm:55},
  story:["マウルタッシェの名前の由来、知ってる? 修道士さんたちの、ちょっとずるい話よ。","お店のメニューの裏に、その話を書いてあるの。前から順に読んでごらんなさい。"],
- me:"durften … kein Fleisch essen、versteckten es im Teig。過去形の物語も、前から読めば絵になります。",
+ me:"過去形の物語も、前から読めば絵になります。",
  card:{t:"シュヴァーベンの料理",b:["die Maultasche:肉・ほうれん草・パンを生地で包んだ大きなパスタ。スープに入れるか、玉ねぎといためる","die Spätzle:卵入りの手作りの麺。Käsespätzle(チーズ)が人気","言い伝え:マウルブロン修道院の修道士が、肉を食べてはいけない時期に肉を生地に隠した →「Herrgottsbscheißerle」","die Brezel(ブレーツェル)・der Trollinger(赤ワイン)・der Sprudel(炭酸水)"]},
  qs:[{q:"Vor Ostern ___ die Mönche kein Fleisch essen.",c:[["durften","正解。dürfen の過去形(複数)。kein … dürfen=〜してはいけなかった。"],["dürfen","現在形。言い伝えは過去の話。"],["mussten","〜しなければならなかった。kein Fleisch と合わせると意味がずれる。"],["wollten","〜するつもりだった。"]],p:"助動詞の過去形は、ウムラウトがとれるの。dürfen → durften、können → konnten。"},
  {q:"マウルタッシェについて、正しいものはどれですか?",c:[["シュヴァーベンの料理で、中に肉と野菜が入っている","正解。"],["バイエルンのお菓子で、中にりんごが入っている","バイエルンでもお菓子でもない。"],["北ドイツの魚料理","魚ではない。"],["最近イタリアから来た新しい料理","言い伝えは修道院の時代までさかのぼる。"]],p:"シュヴァーベンの人は、マウルタッシェの話になると止まらないのよ。"}]},
 {id:"s2",who:"hoelzle",t:"ケーアヴォッヘの貼り紙",g:"file",lv:{f:"kehr"},
  story:["Grüß Gott, 一ノ瀬さん。この建物には、ケーアヴォッヘがあるの。事務所を借りたら、あなたの会社も当番に入るのよ。","シュヴァーベンでは、階段と歩道のそうじは住人の誇り。貼り紙をよく読んで。……読まなかった人は、近所じゅうのうわさになるわよ。"],
- me:"Kehrwoche。kehren(はく)+Woche(週)。名前の中に、仕事が書いてあります。",
+ me:"Kehrwoche。名前の中に、仕事が書いてあります。",
  card:{t:"ケーアヴォッヘ(シュヴァーベンのそうじ当番)",b:["住人が順番に、階段・廊下(小さいケーアヴォッヘ)や家の前の歩道(大きいケーアヴォッヘ)をそうじする","当番の印の札が、自分のドアの前にかかる","冬は雪かきも当番の仕事。旅行に出るときは近所の人と交代する","掲示の言葉:Mieter(借り主)・Vermieterin(大家)・putzen(そうじする)・kehren(はく)・tauschen(交換する)"]},
  qs:[{q:"Diese Woche ___ Sie Kehrwoche.",c:[["haben","正解。Sie には haben。Kehrwoche haben=当番の週である。"],["hat","er の形。"],["hast","du の形。"],["habt","ihr の形。"]],p:"Kehrwoche haben は「当番の週」、Kehrwoche machen は「そうじをする」。どちらも聞くわよ。"},
  {q:"Den Gehweg vor dem Haus ___.(ほうきではく)",c:[["kehren","正解。kehren=(ほうきで)はく。Kehrwoche の Kehr。"],["kochen","料理する。"],["kaufen","買う。"],["kennen","知っている。"]],p:"言葉の中に仕事が隠れている。ドイツ語は、組み立てる言葉なの。"}]},
 {id:"s3",who:"brenner",t:"シュヴァーベンの言葉",g:"pair",lv:{set:"schwab",sec:50},
- story:["Ha noi! 『Brötchen』だって? ここじゃ Weckle って言うんだよ。","シュヴァーベンの言葉は、ほかの町のドイツ人もわからないことがある。でも、町の人と仲よくなるには、ちょっとくらい知っておかないとな。"],
- me:"-le がつくと小さいもの。Häusle、Weckle、Stäffele。シュヴァーベンの言葉は、かわいい。",
+ story:["Ha noi! ここの言葉で注文しないと、パン屋で笑われるよ。","シュヴァーベンの言葉は、ほかの町のドイツ人もわからないことがある。でも、町の人と仲よくなるには、ちょっとくらい知っておかないとな。"],
+ me:"-le がつくと小さいもの。シュヴァーベンの言葉は、かわいい。",
  card:{t:"シュヴァーベンの言葉(方言)",b:["あいさつ:Grüß Gott(こんにちは)・Ade(さようなら)","-le は小さいものの印:das Häusle(小さな家)・das Weckle(丸パン)・die Stäffele(階段の道)","schaffe(働く)・schwätza(しゃべる)・net(nicht)・a bissle(ein bisschen)","州の宣伝の言葉:「Wir können alles. Außer Hochdeutsch.」(何でもできる。標準語以外は)"]},
  qs:[{q:"シュヴァーベンの言葉「das Weckle」は、標準語で何ですか?",c:[["das Brötchen","正解。小さな丸パン。"],["die Brezel","ブレーツェルはブレーツェル。"],["das Brot","大きなパン。"],["der Kuchen","ケーキ。"]],p:"パン屋で Weckle と言えたら、もう町の人の仲間よ。"},
  {q:"„Wir können alles. Außer Hochdeutsch.“ の意味は?",c:[["何でもできる。標準語以外は。","正解。バーデン=ヴュルテンベルク州の有名な宣伝の言葉。außer=〜以外は。"],["何でもできる。高い山以外は。","Hochdeutsch は「標準語」。山ではない。"],["ぜんぶ知っている。ドイツ語以外は。","können は「できる」。"],["みんなでできる。北ドイツの人と。","außer は「〜以外は」。"]],p:"自分たちの方言を笑いにできる。シュヴァーベンの人の、いいところね。"}]},
 {id:"s4",who:"jonas",t:"テレビ塔の展望台",g:"slash",lv:{p:"turm",wpm:55},
  story:["週末、テレビ塔に行こうよ! 天気がよければ、アルプスまで見えるんだって。","入口の案内板、読んでみて。このテレビ塔、じつは世界で最初のものなんだ。"],
- me:"der erste Fernsehturm aus Beton。最初の、コンクリートの。前から順に、名詞の説明がついてきます。",
+ me:"前から順に、名詞の説明がついてきます。",
  card:{t:"テレビ塔と町の景色",b:["der Fernsehturm:1956年に開業、高さ200mあまり。世界で最初のコンクリートのテレビ塔","Stuttgart は盆地(Kessel)の町。まわりの丘に、ぶどう畑(Weinberge)と森","bei gutem Wetter(天気がよければ)・sogar(〜さえ)・die Alpen(アルプス)","die Aussichtsplattform(展望台)・eröffnen(開業する)・kopieren(まねる)"]},
  qs:[{q:"Der Fernsehturm ___ 1956 eröffnet.",c:[["wurde","正解。受動の過去:wurde+過去分詞(開業された)。"],["wird","現在形。1956年のこと。"],["hat","hat … eröffnet なら「(テレビ塔が何かを)開いた」になる。"],["ist","ist eröffnet は「開いている」という状態。"]],p:"年号が出てきたら、過去形の合図よ。"},
  {q:"Bei ___ Wetter sieht man die Alpen.",c:[["gutem","正解。冠詞なしの3格(中性)→ -em。bei gutem Wetter=天気がよければ。"],["gutes","1格・4格の形。bei は3格。"],["guten","冠詞があるときの3格。"],["gute","女性・複数。"]],p:"冠詞がないとき、形容詞が冠詞の代わりに格を示すの。dem の -m が、gutem に移ったのね。"}]}
@@ -3366,39 +3385,39 @@ addMissions("stadt",[
 addMissions("perf",[
 {id:"f1",who:"anna",t:"月曜日のカフェで週末の話",g:"p5",lv:{set:"f1",sec:20},
  story:["月曜日の朝のカフェでは、みんな週末の話をするの。「Was hast du am Wochenende gemacht?」","haben か sein か。動く・変わる動詞は sein よ。どこへ行った? 何を食べた? 話してみて。"],
- me:"Ich bin auf den Wasen gegangen. Ich habe Maultaschen gegessen. 動いたら sein、食べたら haben。",
+ me:"場所が動いたら sein。それ以外は、たいてい haben。",
  card:{t:"現在完了(haben か sein か)",b:["haben/sein(2番目)+過去分詞(最後):Ich habe Maultaschen gegessen","sein を使う:場所の移動(gehen・fahren・kommen・fliegen)、状態の変化(aufstehen・werden)、sein・bleiben","haben を使う:それ以外のほとんど(machen・essen・schlafen・arbeiten)と、再帰動詞","話し言葉の過去はほとんど現在完了。ただし sein・haben・助動詞は過去形(war・hatte・konnte)がふつう"]},
  qs:[{q:"Am Samstag ___ ich nach Tübingen gefahren.",c:[["bin","正解。fahren(移動)は sein。"],["habe","移動の意味では使わない。"],["hat","er の形。"],["war","過去形。gefahren と組まない。"]],p:"「車を運転した」なら Ich habe das Auto gefahren。でも「〜へ行った」は sein よ。"},
  {q:"Wann ___ du heute aufgestanden?",c:[["bist","正解。aufstehen(状態の変化)は sein。du bist。"],["hast","haben ではない。"],["ist","er の形。"],["bin","ich の形。"]],p:"起きる、は「寝ている」から「起きている」への変化。だから sein なの。"}]},
 {id:"f2",who:"schmid",t:"博物館の日記の展示",g:"p5",lv:{set:"f2",sec:20},
- story:["歴史の博物館へようこそ。私は学芸員のシュミット。昔の人の日記を展示しているのですが……","説明文を書いた学生が、過去分詞をまちがえてばかりでしてね。geschreibt ではなく geschrieben。いっしょに直してくれますか。"],
- me:"be-、ver-、er- のつく動詞は ge がつかない。bezahlt、verstanden。",
+ story:["歴史の博物館へようこそ。私は学芸員のシュミット。昔の人の日記を展示しているのですが……","説明文を書いた学生が、過去分詞をまちがえてばかりでしてね。いっしょに直してくれますか。"],
+ me:"be-、ver-、er- のつく動詞は ge がつかない。",
  card:{t:"過去分詞の作り方と過去形",b:["規則:ge+語幹+t(gemacht・gekauft)、語幹が -t/-d なら -et(gearbeitet・gemietet)","不規則:ge+(変わった)語幹+en(geschrieben・gegessen・gefahren)","be-・ver-・er-・zer- ではじまる動詞と、-ieren で終わる動詞は ge なし(bezahlt・verstanden・studiert)","過去形:war・hatte・konnte・musste・wurde(書き言葉と、sein・haben・助動詞でよく使う)"]},
  qs:[{q:"Lena hat in Tübingen Japanologie ___.",c:[["studiert","正解。-ieren の動詞は ge なし:studiert。"],["gestudiert","ge はつかない。"],["studieren","原形。"],["studierte","過去形。hat と組まない。"]],p:"-ieren の動詞はたいてい外から来た言葉。ge をつけないのよ。"},
  {q:"Als Kind ___ ich wenig Zeit für Hausaufgaben.",c:[["hatte","正解。haben の過去形:ich hatte。"],["habe","現在形。Als Kind(子どものころ)と合わない。"],["war","sein の過去形。Zeit haben と組まない。"],["gehabt","過去分詞だけでは文にならない。"]],p:"als Kind(子どものころ)。昔の話をすると、過去形がよく似合うわ。"}]},
 {id:"f3",who:"hoelzle",t:"ヘルツレ先生の小テスト",g:"pair",lv:{set:"perfekt",sec:55},
- story:["今日は昔の教え子たちに出していた小テストよ。不定詞と過去分詞を組み合わせなさい。","gehen と gegangen、bringen と gebracht。形がずいぶん変わるものもあるでしょう。10年前のあなたも、きっとここで苦労したはずよ。"],
- me:"bringen → gebracht、wissen → gewusst。形の変わる動詞は、3つの形をセットで覚えます。",
+ story:["今日は昔の教え子たちに出していた小テストよ。不定詞と過去分詞を組み合わせなさい。","形がずいぶん変わるものもあるでしょう。10年前のあなたも、きっとここで苦労したはずよ。"],
+ me:"形の変わる動詞は、3つの形をセットで覚えます。",
  card:{t:"よく使う不規則な過去分詞",b:["gehen → gegangen・kommen → gekommen・fahren → gefahren(どれも sein)","essen → gegessen・trinken → getrunken・schreiben → geschrieben・sprechen → gesprochen・nehmen → genommen","sein → gewesen・haben → gehabt・werden → geworden","bringen → gebracht・denken → gedacht・wissen → gewusst・kennen → gekannt(混合変化)"]},
  qs:[{q:"Ich habe dir eine Brezel ___.(mitbringen)",c:[["mitgebracht","正解。mitbringen → mitgebracht(mit+ge+bracht)。"],["mitgebringt","bringen は混合変化:gebracht。"],["gebracht mit","前つづりは分けない。"],["mitbrachte","過去形。"]],p:"bringen → brachte → gebracht。denken → dachte → gedacht も同じ仲間よ。"},
  {q:"Wo bist du gestern ___?(sein)",c:[["gewesen","正解。sein の過去分詞は gewesen。sein と組む。"],["geseint","そういう形はない。"],["gewest","そういう形はない。"],["war","過去形。bist と組まない。"]],p:"会話では Wo warst du gestern? のほうがふつうね。どちらも覚えて。"}]}
 ]);
 addMissions("adj",[
 {id:"j1",who:"fischer",t:"春のメニューの形容詞",g:"p5",lv:{set:"j1",sec:20},
- story:["春の新しいメニューを作ったの。「der frische Spargel」「die hausgemachten Maultaschen」……形容詞の語尾が、いつも心配で。","der のあとは -e、dem のあとは -en……あなたのほうが、規則にはくわしいでしょう?"],
+ story:["春の新しいメニューを作ったの。メニューの形容詞の語尾が、いつも心配で。","der のあとは -e、dem のあとは -en……あなたのほうが、規則にはくわしいでしょう?"],
  me:"定冠詞のあとは、-e か -en の2つだけ。1格の3つと、女性・中性の4格が -e。あとは -en。",
  card:{t:"形容詞の語尾(定冠詞のあと)",b:["der/die/das のあと:1格(男・女・中)と4格(女・中)は -e、それ以外はすべて -en","der neue Kollege・die neue Kollegin・das neue Büro/den neuen Kollegen(男性4格)","3格と複数はいつも -en:mit dem neuen Kollegen・die neuen Kollegen","dieser・jeder・welcher のあとも同じ"]},
  qs:[{q:"Probieren Sie den ___ Spargel!",c:[["frischen","正解。男性4格(den のあと)→ -en。"],["frische","1格の形。"],["frischer","ein のあとの男性1格。"],["frisches","中性。"]],p:"den が見えたら、形容詞は -en。春のシュパーゲル(白アスパラ)は、この地方の春の楽しみよ。"},
  {q:"Die Gäste loben die ___ Maultaschen.",c:[["hausgemachten","正解。複数(die Maultaschen)→ -en。"],["hausgemachte","単数の die のあと。"],["hausgemachter","男性1格(ein のあと)。"],["hausgemachtem","冠詞なしの3格。"]],p:"die のあとでも、複数なら -en。名詞の形を見なさい。"}]},
 {id:"j2",who:"maier",t:"落とし物の届け",g:"p5",lv:{set:"j2",sec:20},
- story:["落とし物の届けを書いてもらうよ。どんなかばん? 色は? 大きさは?","ein schwarzer Koffer、eine kleine Tasche。ein のあとは、形容詞が名詞の性を教えてくれるんだ。"],
- me:"ein schwarzer Koffer、ein kleines Handy。ein が語尾を持たないところで、形容詞ががんばる。",
+ story:["落とし物の届けを書いてもらうよ。どんなかばん? 色は? 大きさは?","ein のあとは、形容詞が名詞の性を教えてくれるんだ。"],
+ me:"ein が語尾を持たないところで、形容詞ががんばる。",
  card:{t:"形容詞の語尾(ein のあと・冠詞なし)と比較",b:["ein のあとの1格:男性 -er(ein schwarzer Koffer)・中性 -es(ein kleines Handy)・女性 -e","4格:男性 -en(einen schwarzen Koffer)、ほかは1格と同じ。3格はいつも -en","冠詞なし:定冠詞の語尾を形容詞に(roter Wein・bei gutem Wetter)","比較:schnell → schneller → am schnellsten、groß → größer、gut → besser → am besten、gern → lieber → am liebsten"]},
  qs:[{q:"Ich habe einen ___ Regenschirm verloren.",c:[["schwarzen","正解。男性4格(einen のあと)→ -en。"],["schwarzer","男性1格。"],["schwarze","女性。"],["schwarzes","中性。"]],p:"einen の -en が見えたら、形容詞も -en。おそろいの語尾ね。"},
  {q:"Die S-Bahn ist schnell, aber der ICE ist noch ___.",c:[["schneller","正解。比較級 schneller。noch=さらに。"],["schnell","原級。"],["am schnellsten","最上級。"],["mehr schnell","ドイツ語では mehr+形容詞で比較級を作らない。"]],p:"noch+比較級=さらに〜。sehr は比較級にはつけないのよ。"}]},
 {id:"j3",who:"kraemer",t:"技術者の住まいくらべ",g:"hunt",lv:{d:"wohn",sec:25},
  story:["日本から技術者の方が来るそうですね。住まいの候補を4つ、表にしておきました。","いちばん広いのは? いちばん安いのは? 比べる言葉を使いながら、表の中から選んでください。"],
- me:"am größten、am billigsten。最上級の問いには、列を縦にくらべて答えます。",
+ me:"最上級の問いには、列を縦にくらべて答えます。",
  card:{t:"住まいの広告を読む",b:["Zimmer(部屋数)・Größe(広さ m²)・Kaltmiete(暖房費などなしの家賃)・Nebenkosten(共益費など)・frei ab(〜から入居可)","möbliert(家具つき)・sofort(すぐに)・Erdgeschoss(1階)・Kaution(敷金)","最上級:am größten・am billigsten、名詞の前なら die größte Wohnung","hoch(高い)/niedrig(低い)は値段・家賃に使う"]},
  qs:[{q:"Die Wohnung in Bad Cannstatt ist ___ als die Wohnung in Feuerbach.",c:[["größer","正解。75 m² と 38 m²。比較級+als。"],["kleiner","逆。"],["am größten","最上級は als と組まない。"],["so groß","so … wie で使う。"]],p:"als を見たら比較級。wie を見たら so … wie。組で覚えなさい。"},
  {q:"Die Wohnung ist ___ frei. Sie können morgen einziehen.",c:[["sofort","正解。sofort=すぐに。"],["nie","決して〜ない。"],["gestern","きのう。"],["spät","遅く。"]],p:"sofort frei は、すぐに入れる住まい。この町では、なかなか見つからないのよ。"}]}
@@ -3406,7 +3425,7 @@ addMissions("adj",[
 addMissions("gesch",[
 {id:"h1",who:"schmid",t:"町の名前と黒い馬",g:"slash",lv:{p:"stute",wpm:55},
  story:["シュトゥットガルトの紋章、見ましたか? 黄色の地に、黒い馬。なぜ馬なのか、知っていますか?","展示の説明文を、前から順に読んでみてください。町の名前そのものに、答えがあるんですよ。"],
- me:"Stutengarten。Stute(雌馬)+Garten(庭)。町の名前も、組み立てた言葉です。",
+ me:"Stutengarten。町の名前も、組み立てた言葉です。",
  card:{t:"シュトゥットガルトの歴史",b:["950年ごろ:リウドルフ公がネッカー川のそばに馬の牧場(Stutengarten)→ 町の名前と紋章の馬","中世:ヴュルテンベルク伯の住む町(Residenz)","1806年:ヴュルテンベルク王国の首都(新宮殿は王の住まい)","1952年:バーデン=ヴュルテンベルク州の州都(Landeshauptstadt)"]},
  qs:[{q:"Um das Jahr 950 ___ Herzog Liudolf ein Gestüt.",c:[["gründete","正解。gründen の過去形。語幹が -d なので e をはさむ。"],["gründet","現在形。"],["gegründet","過去分詞だけでは文にならない。"],["gründen","原形。"]],p:"歴史の文は過去形で書くの。話すときは現在完了でも、書くときは過去形よ。"},
  {q:"Seit 1952 ist Stuttgart die ___ von Baden-Württemberg.",c:[["Landeshauptstadt","正解。州都。"],["Bundeshauptstadt","国の首都(今はベルリン)。"],["Residenz","伯や王が住む町。"],["Königreich","王国。"]],p:"Bund は国、Land は州。ドイツは16の州が集まった国なの。"}]},
@@ -3425,20 +3444,20 @@ addMissions("gesch",[
 ]);
 addMissions("satz",[
 {id:"z1",who:"weber",t:"遅刻の連絡の語順",g:"p5",lv:{set:"z1",sec:20},
- story:["一ノ瀬さん、先日は遅れる連絡をどうも。『Ich komme später, weil die S-Bahn hat Verspätung』……意味はわかりましたよ。","でも、weil のあとは動詞が最後です。私たちの業界では、細かいところをきちんとする人が信用されるんです。"],
- me:"weil、dass、wenn、ob。副文の扉を開けたら、動詞は最後の部屋へ。",
+ story:["一ノ瀬さん、先日は遅れる連絡をどうも。意味はわかりましたよ。","でも、メールの文の並び方が、少しちがっていました。私たちの業界では、細かいところをきちんとする人が信用されるんです。"],
+ me:"副文の扉を開けたら、動詞は最後の部屋へ。",
  card:{t:"副文(動詞は最後)",b:["weil(〜なので)・dass(〜ということ)・wenn(もし〜なら・〜するときはいつも)・ob(〜かどうか)・als(〜したとき・過去1回)","副文の中では、人称変化した動詞が最後:…, weil die S-Bahn Verspätung hat","副文が先に来ると、主文は動詞から:Wenn Sie Zeit haben, rufen Sie mich an","denn は副文を作らない(動詞は2番目のまま):…, denn die S-Bahn hat Verspätung"]},
  qs:[{q:"Ich kann morgen nicht kommen, ___ ich krank bin.",c:[["weil","正解。動詞(bin)が最後 → 副文の weil。"],["denn","denn なら denn ich bin krank(動詞は2番目)。"],["deshalb","deshalb は「だから」で、意味も語順も合わない。"],["aber","しかし。"]],p:"denn と weil は同じ「なので」。でも語順がちがうの。"},
  {q:"Wissen Sie, ob Herr Weber heute im Büro ___?",c:[["ist","正解。ob の副文 → 動詞 ist は最後。"],["sein","原形。"],["ist er","主語はもう Herr Weber。"],["war er","語順も時も合わない。"]],p:"間接の疑問文も副文。ob や wann のあとは、動詞を最後に置くのよ。"}]},
 {id:"z2",who:"lena",t:"応募の手紙の文法",g:"p5",lv:{set:"z2",sec:20},
- story:["はじめまして、レーナ・ヴォルフです。事務所の求人の話を聞いて、応募の手紙を書いてみたんです。","でも、um … zu と、sich freuen の使い方に自信がなくて……日本の方に見てもらうなんて、ちょっと不思議ですね。"],
- me:"um … zu は「〜するために」。zu は最後の動詞のすぐ前に。分離動詞なら真ん中に。",
+ story:["はじめまして、レーナ・ヴォルフです。事務所の求人の話を聞いて、応募の手紙を書いてみたんです。","でも、目的の言い方と、再帰動詞の使い方に自信がなくて……日本の方に見てもらうなんて、ちょっと不思議ですね。"],
+ me:"zu は最後の動詞のすぐ前に。分離動詞なら真ん中に。",
  card:{t:"zu不定詞と再帰動詞",b:["… zu+原形(最後):Ich habe keine Zeit, die E-Mail zu lesen","um … zu=〜するために・ohne … zu=〜せずに","分離動詞は前つづりと語幹のあいだに zu:anzurufen・einzukaufen","再帰動詞:sich freuen auf(楽しみにする)/über(喜ぶ)・sich interessieren für・sich treffen(mich・dich・sich・uns・euch)"]},
  qs:[{q:"Ich lerne Japanisch, ___ in Japan zu arbeiten.",c:[["um","正解。um … zu=〜するために。"],["für","für のあとは名詞。"],["damit","damit は副文を作る(damit ich … arbeite)。"],["weil","weil も副文。zu とは組まない。"]],p:"um … zu の主語は、主文の主語と同じ。ちがうときは damit を使うの。"},
  {q:"Ich interessiere ___ für Ihre Firma.",c:[["mich","正解。sich interessieren:ich interessiere mich(4格)。"],["mir","3格。"],["sich","3人称の形。"],["ich","1格。"]],p:"再帰代名詞は「自分を」。ich なら mich、du なら dich よ。"}]},
 {id:"z3",who:"schmid",t:"博物館の説明文",g:"p5",lv:{set:"z3",sec:20},
- story:["新しい展示の説明文を書いています。『Das ist der Mann, der …』……関係代名詞は、ドイツ語の文を長く、正確にしてくれます。","それと、受動の文。『Die Firma wurde 1886 von Robert Bosch gegründet.』だれがしたかより、何が起きたかが大事なときに使うのです。"],
- me:"関係代名詞は、先行詞の性と、関係文の中の格。受動は werden+過去分詞。",
+ story:["新しい展示の説明文を書いています。関係代名詞は、ドイツ語の文を長く、正確にしてくれます。","それと、受動の文。だれがしたかより、何が起きたかが大事なときに使うのです。"],
+ me:"関係代名詞は、先行詞の性と、関係文の中の格。受動は、助動詞と過去分詞の組み合わせ。",
  card:{t:"関係代名詞と受動",b:["関係代名詞の性・数は先行詞(der Mann → der)、格は関係文の中の役目で決まる(1格 der/4格 den/3格 dem)","関係文の動詞は最後:der Kunde, der aus Esslingen kommt","受動:werden+過去分詞(Das Büro wird eröffnet)、過去 wurde(Die Stadt wurde zerstört)","「だれによって」は von+3格:Die Firma wurde von Robert Bosch gegründet"]},
  qs:[{q:"Robert Bosch ist der Mann, ___ die Firma 1886 gegründet hat.",c:[["der","正解。先行詞は男性(der Mann)、関係文の中で主語 → der。"],["den","4格。"],["dem","3格。"],["die","女性・複数。"]],p:"関係文の中の役目を見なさい。gegründet hat の主語だから1格よ。"},
  {q:"Die Firma ___ 1886 von Robert Bosch gegründet.",c:[["wurde","正解。受動の過去:wurde+gegründet。"],["hat","能動なら Robert Bosch hat die Firma gegründet。"],["wird","現在形。1886年のこと。"],["ist","ist gegründet は状態。von … と年号がなじまない。"]],p:"von+3格で「〜によって」。受動の文の、もう1人の主役ね。"}]}
@@ -3467,39 +3486,39 @@ addMissions("lesen",[
 addMissions("konj",[
 {id:"k1",who:"lena",t:"運送会社へのていねいなお願い",g:"p5",lv:{set:"k1",sec:20},
  story:["一ノ瀬さん、日本から見本の機械が届きます。運送会社に、配達の日を変えてもらうメールを書きたいんです。","でも「Ändern Sie den Termin!」では命令みたいで失礼ですよね。ドイツの会社には、接続法2式でお願いするのがふつうです。"],
- me:"Könnten Sie …? Wäre es möglich, …? 接続法2式は、ドイツ語の「恐れ入りますが」ですね。",
+ me:"接続法2式は、ドイツ語の「恐れ入りますが」ですね。",
  card:{t:"接続法2式(ていねいなお願い)",b:["Könnten Sie mir bitte helfen?(手伝っていただけますか)— können → könnte","Ich hätte gern einen Termin.(予約をお願いしたいのですが)— haben → hätte","Wäre es möglich, den Termin zu verschieben?(日程を変えていただくことはできますか)— sein → wäre","ほかの動詞は würde+不定詞:Würden Sie mich bitte zurückrufen?"]},
  qs:[{q:"Ich ___ gern einen Termin am Montag.(月曜日に予約をお願いしたいのですが)",c:[["hätte","正解。haben の接続法2式 hätte。Ich hätte gern …=〜をお願いしたいのですが。"],["habe","Ich habe gern … は「〜を持つのが好き」の意味になってしまう。"],["hatte","過去形(持っていた)。"],["hätten","wir・Sie の形。ich には合わない。"]],p:"Ich hätte gern … は、パン屋でも役所でも使える魔法の言葉よ。"},
  {q:"___ es möglich, die Lieferung auf Freitag zu verschieben?",c:[["Wäre","正解。sein の接続法2式 wäre。Wäre es möglich, … zu …?=〜していただくことはできますか。"],["Würde","würde のあとには不定詞が要る。es möglich とだけは組まない。"],["Hätte","haben の形。es möglich と組まない。"],["War","過去形の直説法。お願いにならない。"]],p:"Wäre es möglich, … zu …? 日程の変更をお願いするときの決まり文句よ。"}]},
 {id:"k2",who:"novak",t:"面接の「もしも」の練習",g:"p5",lv:{set:"k2",sec:20},
  story:["はじめまして、ミロシュ・ノヴァークです。カンシュタットに住んでいる機械の技術者です。事務所の技術者の募集を見て、応募しようと思っています。","面接で「もし〜なら」と話す練習をしているんですが、接続法2式は、ドイツで育った人でもまちがえるんですよ。いっしょに確かめてもらえますか?"],
- me:"Wenn ich … hätte, würde ich …。事実とちがう「もしも」は、両方とも接続法2式ですね。",
+ me:"事実とちがう「もしも」は、両方とも接続法2式ですね。",
  card:{t:"接続法2式(事実と反対の仮定・願い)",b:["Wenn ich Zeit hätte, würde ich mitkommen.(時間があれば行くのに=実際はない)","過去の仮定:Wenn ich das gewusst hätte, wäre ich früher gekommen.(知っていたら、もっと早く来たのに)","願い:Wenn ich nur mehr Zeit hätte!(もっと時間があればなあ)","als ob+接続法2式:Er tut so, als ob er alles wüsste.(何でも知っているかのように)"]},
  qs:[{q:"Wenn ich das früher ___ hätte, wäre ich pünktlich gekommen.",c:[["gewusst","正解。過去の仮定:hätte+過去分詞 gewusst(知っていたら)。"],["gewissen","過去分詞ではない(gewiss=確かな、の変化した形)。"],["wüsste","wüsste のあとに hätte は続かない。"],["wissen","不定詞。hätte と組まない。"]],p:"過去のことの「もしも」は hätte/wäre+過去分詞。後悔の文法ね。"},
  {q:"Er spricht so gut Deutsch, als ob er in Stuttgart geboren ___.",c:[["wäre","正解。als ob+接続法2式。geboren sein → wäre geboren。"],["ist","直説法。als ob のあとは、ふつう接続法。"],["hätte","geboren は sein と組む。"],["würde","würde geboren は「生まれさせられる」の受動の形になってしまう。"]],p:"als ob … wäre。「まるで〜のように」は、事実ではないから接続法なの。"}]},
 {id:"k3",who:"hartmann",t:"新聞の記事の間接話法",g:"file",lv:{f:"bericht"},
- story:["ケッセル・クーリエのハルトマンです。開所式の記事が今朝の新聞に出ましたよ。","新聞では、人の言葉を「〜と言った」と伝えるとき、接続法1式を使います。sagte, man wolle …。あなたが話したことが正しく書けているか、読んで確かめてください。"],
- me:"er sei・er habe・man wolle。接続法1式は「〜だそうだ」の印。自分の言葉が、新聞の形で返ってきました。",
+ story:["ケッセル・クーリエのハルトマンです。開所式の記事が今朝の新聞に出ましたよ。","新聞では、人の言葉を「〜と言った」と伝えるとき、接続法1式を使います。あなたが話したことが正しく書けているか、読んで確かめてください。"],
+ me:"接続法1式は「〜だそうだ」の印。自分の言葉が、新聞の形で返ってきました。",
  card:{t:"接続法1式(間接話法)",b:["新聞・報告で人の言葉を伝える形:Er sagte, er sei müde.(彼は疲れていると言った)","作り方:語幹+e(er habe・er komme・er wolle)。sein は特別:er sei・sie seien","1式が直説法と同じ形になるときは2式を使う:sie haben → sie hätten","時制:Er sagte, er habe … gelernt(前のこと)・er werde … kommen(これからのこと)"]},
  qs:[{q:"Der Sprecher sagte, die Firma ___ neue Mitarbeiter suchen.",c:[["wolle","正解。接続法1式 wolle(〜するつもりだという)。新聞の間接話法。"],["wollte","過去形(直説法)。本人の言葉の紹介には1式を使う。"],["will","直説法。記事では、記者の判断と区別するため1式を使う。"],["wollen","複数の形。die Firma は単数。"]],p:"新聞の sei・habe・wolle は、「本人がそう言っている」という印よ。記者が保証しているわけではないの。"},
  {q:"Die Ministerin erklärte, sie ___ mit dem Ergebnis zufrieden.",c:[["sei","正解。sein の接続法1式 sei。"],["ist","直説法。間接話法の記事の文には1式。"],["wäre","接続法2式。1式の sei がはっきり使えるので、こちらが標準。"],["seid","ihr の形(直説法)。"]],p:"sein の1式は sei・seiest・sei・seien。ほかの動詞とちがう形だから、すぐ見つかるわ。"}]}
 ]);
 addMissions("bau",[
 {id:"c1",who:"bergmann",t:"税関のお知らせの受動",g:"p5",lv:{set:"c1",sec:20},
- story:["ネッカー港の税関のベルクマンです。日本から届く見本の機械の件ですね。","税関のお知らせは、受動の文ばかりですよ。Die Ware muss angemeldet werden.――「品物は届け出られなければならない」。だれがするのか書いていないのが、役所の文の特徴です。"],
- me:"muss … werden、ist … worden、ist geöffnet。受動にも形がいろいろあるんですね。",
+ story:["ネッカー港の税関のベルクマンです。日本から届く見本の機械の件ですね。","税関のお知らせは、受動の文ばかりですよ。だれがするのか書いていないのが、役所の文の特徴です。"],
+ me:"受動にも形がいろいろあるんですね。",
  card:{t:"受動の発展",b:["助動詞+受動:Die Ware muss angemeldet werden.(届け出られなければならない)","現在完了の受動:Das Paket ist abgeholt worden.(受け取られた)— worden(ge はつかない)","状態受動:Das Büro ist geöffnet.(開いている=開けられた状態)— sein+過去分詞","受動の言いかえ:Das lässt sich leicht ändern.=Das kann leicht geändert werden."]},
  qs:[{q:"Das Paket ist gestern vom Zoll freigegeben ___.",c:[["worden","正解。現在完了の受動:ist+過去分詞+worden。"],["geworden","受動の完了では ge のない worden。geworden は「〜になった」。"],["werden","ist と組む完了には過去分詞の形が要る。"],["wurde","wurde は過去形。ist と重ねて使わない。"]],p:"受動の完了は worden。ge がつかないのが目印よ。"},
  {q:"Wann ist das Zollamt ___? ― Montags bis freitags von 8 bis 15 Uhr.",c:[["geöffnet","正解。状態受動 ist geöffnet(開いている)。"],["öffnen","不定詞。ist と組まない。"],["geöffnete","形容詞の語尾がついた形。述語には語尾をつけない。"],["öffnet","直説法の動詞。ist と重ねない。"]],p:"ist geöffnet は「開いている」状態。ist … worden と区別しなさい。"}]},
 {id:"c2",who:"koch",t:"税理士の説明のzu不定詞",g:"p5",lv:{set:"c2",sec:20},
- story:["税理士のコッホです。日本の本社から、事務所の会計を見てほしいと頼まれました。","Um Fehler zu vermeiden, bitte ich Sie, alle Belege jeden Monat zu schicken.――まちがいを避けるために、領収書を毎月送ってください。税金の話は zu不定詞だらけです。ひとつずつ読めば、こわくありませんよ。"],
- me:"um … zu(〜するために)、ohne … zu(〜しないで)、statt … zu(〜するかわりに)。zu の前に、本当の動詞がかくれています。",
+ story:["税理士のコッホです。日本の本社から、事務所の会計を見てほしいと頼まれました。","領収書は、毎月送ってください。税金の話は zu不定詞だらけです。ひとつずつ読めば、こわくありませんよ。"],
+ me:"zu の前に、本当の動詞がかくれています。",
  card:{t:"zu不定詞の発展",b:["um … zu:Ich spare, um ein Auto zu kaufen.(買うために)","ohne … zu:Er ging, ohne sich zu verabschieden.(あいさつしないで)","statt … zu:Statt anzurufen, schrieb sie eine E-Mail.(電話するかわりに)— 分離動詞は an|zu|rufen","過去の zu不定詞:Ich freue mich, Sie kennengelernt zu haben.(お知り合いになれてうれしい)"]},
  qs:[{q:"Bitte schicken Sie uns alle Belege, ___ Fehler zu vermeiden.",c:[["um","正解。um … zu=〜するために(目的)。"],["damit","damit のあとは副文(主語と動詞)。zu不定詞とは組まない。"],["ohne","ohne … zu=〜しないで。意味が合わない。"],["statt","statt … zu=〜するかわりに。意味が合わない。"]],p:"um … zu は目的。damit も目的だけれど、あとに主語のある文が来るのよ。"},
  {q:"Er hat den Vertrag unterschrieben, ohne ihn ___.",c:[["zu lesen","正解。ohne … zu+不定詞=〜しないで(読まずに)。"],["lesen","ohne … のあとには zu が要る。"],["gelesen","過去分詞。zu不定詞にならない。"],["zu gelesen","zu と過去分詞は組まない(過去なら gelesen zu haben)。"]],p:"契約書を読まずにサイン。zu不定詞の練習だけにしておきなさい。"}]},
 {id:"c3",who:"schmid",t:"博物館の長い説明",g:"pair",lv:{set:"partizip",sec:70},
- story:["一ノ瀬さん、2級の読解で手こずるのは、冠詞と名詞のあいだに長い説明がはさまる文です。","der 1956 eröffnete Fernsehturm――冠詞 der のあと、名詞 Fernsehturm まで、ずっと説明。博物館の説明板には、こういう文がたくさんあります。関係文に言いかえて、組み合わせてごらんなさい。"],
- me:"冠詞を見たら、名詞まで飛んでから、あいだを読む。der … Fernsehturm、die … Firma。",
+ story:["一ノ瀬さん、2級の読解で手こずるのは、冠詞と名詞のあいだに長い説明がはさまる文です。","冠詞のあと、名詞まで、ずっと説明。博物館の説明板には、こういう文がたくさんあります。関係文に言いかえて、組み合わせてごらんなさい。"],
+ me:"冠詞を見たら、名詞まで飛んでから、あいだを読む。",
  card:{t:"冠飾句(冠詞と名詞のあいだの長い説明)",b:["der 1956 eröffnete Fernsehturm=der Fernsehturm, der 1956 eröffnet wurde","過去分詞(〜された)と現在分詞(〜している):die wachsende Stadt=die Stadt, die wächst","読み方:冠詞 → 名詞まで飛ぶ → あいだの分詞(いちばん後ろ)→ その前の説明","zu+現在分詞=〜されるべき:die zu prüfenden Teile=die Teile, die geprüft werden müssen"]},
  qs:[{q:"die von Robert Bosch 1886 gegründete Werkstatt=die Werkstatt, ___ Robert Bosch 1886 gründete",c:[["die","正解。Werkstatt は女性名詞。関係文の中では gründete の目的語(4格)なので die。"],["der","男性1格・女性3格の形。"],["den","男性4格の形。"],["deren","2格(その〜の)の形。"]],p:"冠飾句を関係文に戻せれば、2級の長文はこわくないわ。"},
  {q:"die ständig ___ Zahl der Touristen(絶えず増えている観光客の数)",c:[["wachsende","正解。現在分詞 wachsend+語尾 -e(die のあとの女性1格)。「増えている」。"],["gewachsene","過去分詞は「増えた(終わったこと)」。ständig(絶えず)と合わない。"],["wachsenden","die+女性1格の語尾は -e。-en にはならない。"],["wachsen","不定詞。名詞の前に置けない。"]],p:"現在分詞は「〜している」、過去分詞は「〜された・〜してしまった」。"}]}
@@ -3507,45 +3526,45 @@ addMissions("bau",[
 addMissions("rekt",[
 {id:"r1",who:"anna",t:"カフェの会話の前置詞",g:"p5",lv:{set:"r1",sec:20},
  story:["一ノ瀬さん、こんにちは! 日本語の会のメンバーが、日本人には「Ich freue mich über …」と「Ich freue mich auf …」のちがいがむずかしいみたい、って。","ドイツ語の動詞は、決まった前置詞とセットなんです。日本語の「〜を楽しみにする」の「を」みたいに。セットで覚えないと、意味が変わっちゃうんですよ。"],
- me:"freuen auf は「これからのこと」、freuen über は「もう起きたこと」。前置詞ひとつで、時間が変わる。",
+ me:"前置詞ひとつで、時間が変わる。",
  card:{t:"前置詞と結びつく動詞",b:["sich freuen auf+4格(これからのことを楽しみにする)・über+4格(起きたことを喜ぶ)","warten auf+4格・denken an+4格・sich interessieren für+4格・sich kümmern um+4格","teilnehmen an+3格・sich beschweren über+4格・bitten um+4格・abhängen von+3格","名詞にも:die Frage nach+3格・die Angst vor+3格・das Interesse an+3格"]},
  qs:[{q:"Wir freuen uns schon ___ das Volksfest im Herbst.",c:[["auf","正解。これからのこと → sich freuen auf+4格。"],["über","起きたことを喜ぶとき。秋の祭りはこれから。"],["an","freuen と組まない。"],["für","freuen と組まない。"]],p:"auf はこれから、über はもう起きたこと。秋の祭りは auf で待ちなさい。"},
  {q:"Wer kümmert sich ___ die neue Kaffeemaschine?",c:[["um","正解。sich kümmern um+4格=〜の世話をする・〜を引き受ける。"],["für","sorgen für なら「〜の世話をする」。kümmern とは組まない。"],["auf","aufpassen auf なら「〜に気をつける」。kümmern とは組まない。"],["mit","kümmern と組まない。"]],p:"kümmern は um。動詞と前置詞は、セットで声に出して覚えるの。"}]},
 {id:"r2",who:"jonas",t:"da-とwo-のことば",g:"p5",lv:{set:"r2",sec:20},
- story:["一ノ瀬さん、見本市用のネットの契約、もう決めました? Worauf warten Sie noch?――何を待ってるんです?","ドイツ語では、前置詞のあとに「それ」「何」が来ると、darauf・worauf みたいに1語になるんです。人なら auf ihn、物なら darauf。これを知らないと、メールの半分がわからなくなりますよ。"],
- me:"物なら da(r)+前置詞、問いなら wo(r)+前置詞。人なら前置詞+代名詞のまま。",
+ story:["一ノ瀬さん、見本市用のネットの契約、もう決めました? Worauf warten Sie noch?――何を待ってるんです?","ドイツ語では、前置詞のあとに「それ」「何」が来ると、1語になるんです。人か物かでも、形がちがいます。これを知らないと、メールの半分がわからなくなりますよ。"],
+ me:"人か物か、ふつうの文か問いか。それで形が決まります。",
  card:{t:"da-と wo-のことば",b:["物・ことがらを指す:Ich warte auf den Bus. → Ich warte darauf.(それを待つ)","人を指すときは使わない:Ich warte auf Lena. → Ich warte auf sie.","問い:Worauf wartest du?(何を待っているの)/ Auf wen wartest du?(だれを待っているの)","母音で始まる前置詞の前は r:darauf・darüber・worum・woran(damit・dafür・wofür は r なし)"]},
  qs:[{q:"Hast du an den Termin gedacht? ― Ja, ich habe ___ gedacht.",c:[["daran","正解。an den Termin(物・ことがら)→ daran。"],["an ihn","人を指すときの形。Termin は物。"],["woran","問いの形。"],["damit","前置詞が an なので daran。"]],p:"物は da+前置詞。人は前置詞+代名詞。ここをまちがえると、話が人の話になってしまうのよ。"},
  {q:"___ interessierst du dich? ― Für alte Autos.",c:[["Wofür","正解。für+何 → wofür(何に)。答えが物(alte Autos)。"],["Dafür","答えの形(それに)。問いには wo-。"],["Für wen","人をたずねる形(だれに)。答えは物。"],["Worauf","interessieren は auf ではなく für と組む。"]],p:"答えが物なら wo+前置詞、人なら前置詞+wen/wem。答えから逆に考えなさい。"}]},
 {id:"r3",who:"weber",t:"会議の決まった組み合わせ",g:"pair",lv:{set:"fvg",sec:65},
- story:["一ノ瀬さん、見本市の話を少しだけ。うちの購買でも、あなたの会社のことが話に出ていますよ。Sie kommen als Lieferant in Frage.","ドイツの会議の言葉は、名詞と動詞の組み合わせが多い。zur Verfügung stehen、in Kraft treten、eine Entscheidung treffen。1語の動詞に言いかえられれば、もう会議でまごつきません。"],
- me:"in Frage kommen=möglich sein。名詞の組み合わせは、1語の動詞にもどして読めばいい。",
+ story:["一ノ瀬さん、見本市の話を少しだけ。うちの購買でも、あなたの会社のことが話に出ていますよ。Sie kommen als Lieferant in Frage.","ドイツの会議の言葉は、名詞と動詞の組み合わせが多い。1語の動詞に言いかえられれば、もう会議でまごつきません。"],
+ me:"名詞の組み合わせは、1語の動詞にもどして読めばいい。",
  card:{t:"名詞+動詞の組み合わせ(機能動詞)",b:["eine Entscheidung treffen=entscheiden(決める)","zur Verfügung stehen=verfügbar sein(使える・利用できる)","in Frage kommen=möglich sein(候補になる)/ nicht in Frage kommen=ありえない","in Kraft treten(発効する)・Bescheid geben=informieren(知らせる)・in Anspruch nehmen=nutzen(利用する)"]},
  qs:[{q:"Der neue Vertrag tritt am 1. Januar in ___.",c:[["Kraft","正解。in Kraft treten=発効する。"],["Frage","in Frage kommen と組む。treten とは組まない。"],["Ordnung","in Ordnung sein=問題ない。treten とは組まない。"],["Gang","in Gang kommen=動き出す。treten とは組まない。"]],p:"契約書や法律の決まり文句。in Kraft treten、覚えておきなさい。"},
  {q:"Bitte geben Sie uns bis Freitag ___.",c:[["Bescheid","正解。Bescheid geben=知らせる・返事をする。"],["Entscheidung","Entscheidung は treffen と組む。"],["Verfügung","zur Verfügung stellen と組む。"],["Frage","eine Frage stellen と組む。"]],p:"Bescheid geben は、仕事でも友だちとでも毎日使うわ。"}]},
 {id:"r4",who:"schuster",t:"銀行と取引の単語",g:"flash",lv:{deck:"wirt",n:10,sec:9,mode:"mix"},
  story:["一ノ瀬さん、事務所の口座の明細、読めましたか? Kontoauszug、Überweisung、Lastschrift……。","事務所が本格的に動くと、銀行や取引の言葉がぐっと増えます。2級の読解にも、こういう言葉がそのまま出てきますよ。"],
- me:"Lastschrift は引き落とし、Überweisung は振り込み。お金がどちらへ動くかで覚えます。",
+ me:"お金がどちらへ動くかで覚えます。",
  card:{t:"仕事とお金の単語(2級)",b:["die Überweisung(振り込み)・die Lastschrift(引き落とし)・der Kontoauszug(口座の明細)","das Angebot(見積もり)・der Auftrag(注文)・die Lieferung(納品)・die Rechnung(請求書)","die Frist(期限)・die Kündigung(解約)・die Bedingung(条件)・der Rabatt(値引き)","der Umsatz(売上)・der Gewinn(利益)・die Mehrwertsteuer(付加価値税)"]},
  qs:[{q:"Die Miete wird jeden Monat per ___ von Ihrem Konto abgebucht.",c:[["Lastschrift","正解。Lastschrift=口座引き落とし。abbuchen=引き落とす。"],["Überweisung","振り込み(自分から送る)。abbuchen とは向きが逆。"],["Kündigung","解約。"],["Quittung","領収書。"]],p:"引き落としは相手が引く(Lastschrift)、振り込みは自分が送る(Überweisung)。"},
  {q:"Bitte senden Sie uns bis Ende der Woche ein ___ für 500 Teile.",c:[["Angebot","正解。Angebot=見積もり(売る側の提案)。"],["Auftrag","注文。注文するのは買う側。"],["Kontoauszug","口座の明細。"],["Gewinn","利益。"]],p:"Angebot(見積もり)→ Auftrag(注文)→ Lieferung(納品)→ Rechnung(請求)。仕事の流れの順で覚えなさい。"}]}
 ]);
 addMissions("presse",[
 {id:"t1",who:"hartmann",t:"見本市の予告記事",g:"slash",lv:{p:"messe",wpm:70},
- story:["ケッセル・クーリエのハルトマンです。9月の見本市の予告記事を書きました。あなたの事務所のことも、最後に少しだけ。","2級の長文は、1文が長い。でも前から、かたまりごとに読めば大丈夫。findet … statt のように、動詞の一部が最後に戻ってくるところに気をつけて。"],
- me:"findet … statt、ist … zu erreichen。文のわくを意識して、前から読みます。",
+ story:["ケッセル・クーリエのハルトマンです。9月の見本市の予告記事を書きました。あなたの事務所のことも、最後に少しだけ。","2級の長文は、1文が長い。でも前から、かたまりごとに読めば大丈夫。動詞の一部が最後に戻ってくるところに気をつけて。"],
+ me:"文のわくを意識して、前から読みます。",
  card:{t:"長い文を前から読む(2級)",b:["文のわく:findet … statt / ist … zu erreichen / werden … erwartet。2つ目の部分は文の最後","前に出た語(Erwartet werden …)は強調。主語はあとから来ることがある","関係文(die … liefern können)は、名詞のすぐあとに来て、動詞が最後","引用:„…“ sagt ein Sprecher(〜と広報の担当者が言う)"]},
  qs:[{q:"Die Messe ___ jedes zweite Jahr im September statt.",c:[["findet","正解。stattfinden(開かれる)は分離動詞。findet … statt。"],["gibt","es gibt と組む。statt とは組まない。"],["nimmt","teilnehmen なら「参加する」。statt とは組まない。"],["hält","halten は statt と組まない。"]],p:"statt が文の最後に見えたら、前のどこかに findet があるはずよ。"},
  {q:"Das Gelände ist vom Hauptbahnhof aus leicht zu ___.",c:[["erreichen","正解。sein+zu+不定詞=〜できる(受動の意味)。leicht zu erreichen=簡単に行ける。"],["erreicht","過去分詞。zu とは組まない。"],["erreichbar","形容詞。zu のあとには不定詞が要る(zu がなければ ist leicht erreichbar で正しい)。"],["erreichend","現在分詞。zu とは組まない。"]],p:"ist … zu+不定詞は「〜されうる・〜されるべき」。2級の長文によく出るわ。"}]},
 {id:"t2",who:"koch",t:"技術者の雇用契約",g:"file",lv:{f:"vertrag"},
- story:["コッホです。技術者のノヴァークさんの採用、決まったそうですね。おめでとうございます。","雇用契約の案を作りました。サインする前に、一ノ瀬さんも読んでください。brutto と netto、Frist と Probezeit。契約書の言葉は、1語で意味が変わります。"],
- me:"brutto は税の前、netto は税のあと。Probezeit は試用期間。数字と条件を、1つずつ確かめます。",
+ story:["コッホです。技術者のノヴァークさんの採用、決まったそうですね。おめでとうございます。","雇用契約の案を作りました。サインする前に、一ノ瀬さんも読んでください。契約書の言葉は、1語で意味が変わります。"],
+ me:"数字と条件を、1つずつ確かめます。",
  card:{t:"雇用契約の言葉",b:["das Arbeitsverhältnis(雇用関係)・der Arbeitgeber(雇い主)・der Arbeitnehmer(働く人)","die Probezeit(試用期間)・die Frist(期間・期限)・kündigen(解約する)","das Bruttogehalt(税などを引く前の給料)↔ netto(引いたあと・手取り)","erstatten(払い戻す)・die Zustimmung(同意)・der Anspruch auf+4格(〜の権利)"]},
  qs:[{q:"Reisekosten werden vom Arbeitgeber ___.",c:[["erstattet","正解。werden+過去分詞(受動)。erstatten=払い戻す。"],["erstatten","不定詞。受動には過去分詞。"],["erstattete","過去形。"],["geerstattet","er- で始まる動詞の過去分詞に ge はつかない。"]],p:"vom Arbeitgeber は「雇い主によって」。受動の von よ。"},
  {q:"Der Arbeitnehmer hat Anspruch ___ 30 Tage Urlaub.",c:[["auf","正解。Anspruch auf+4格=〜の権利。"],["für","Anspruch とは組まない。"],["an","Anspruch とは組まない。"],["über","Anspruch とは組まない。"]],p:"Anspruch auf、Recht auf。権利の話は auf よ。"}]},
 {id:"t3",who:"fischer",t:"民族祭りの特集記事",g:"file",lv:{f:"volksfest"},
  story:["一ノ瀬さん、もうすぐ Wasen よ! カンシュタットの民族祭り。うちの店も、トロリンガーのワインを出すの。","お客さんに祭りの歴史を聞かれたら、答えられるようにしておいて。新聞の特集記事、読んでみて。1816年の「夏のない年」の話から、はじまるのよ。"],
- me:"1816年の飢饉、1818年の王の祭り。実の柱は、ビールではなく、畑の実りの記念なんですね。",
+ me:"1816年の飢饉、1818年の王の祭り。祭りの始まりには、わけがあるんですね。",
  card:{t:"カンシュタットの民族祭り(Volksfest)",b:["1818年、ヴュルテンベルク王ヴィルヘルム1世がはじめた","1816年は「夏のない年」:寒さと長雨で不作、ひどい飢饉(Hungersnot)","はじめは農業の祭り。記念に、果物と野菜の「実の柱」(Fruchtsäule)が立つ","今は9月の終わりから10月にかけて、2週間あまり。ビールの大テント・観覧車"]},
  qs:[{q:"1816 ___ es kaum einen Sommer gegeben.",c:[["hatte","正解。過去完了:hatte+過去分詞(gegeben)。es gibt は haben と組む。"],["war","geben は sein と組まない。"],["wurde","受動の形になってしまう。"],["hätte","接続法2式。本当にあったことなので直説法。"]],p:"過去完了は「その時より前」。記事の中の、もっと前の話よ。"},
  {q:"Das Fest sollte die Landwirtschaft fördern, ___ die Menschen nie wieder hungern mussten.",c:[["damit","正解。damit+副文=〜するように(目的)。主語が変わる(die Menschen)。"],["um","um … zu は主語が同じとき。ここは主語のある副文。"],["obwohl","〜にもかかわらず。意味が合わない。"],["weil","理由。目的ではない。"]],p:"主語が変わる目的は damit。um … zu とのちがいは、2級の定番よ。"}]}
@@ -3553,12 +3572,12 @@ addMissions("presse",[
 addMissions("beruf",[
 {id:"u1",who:"weber",t:"クレームのメール",g:"file",lv:{f:"rekl"},
  story:["一ノ瀬さん、残念な知らせです。10月5日に届いた試しの注文の500個のうち、12個が図面の寸法から外れていました。","メールにまとめました。ドイツでは、クレームへの最初の返事で、その会社の本当の力がわかると言われます。落ち着いて、正確に読んでください。"],
- me:"Ursache(原因)と Maßnahmen(対策)。言いわけではなく、数字で答えます。",
+ me:"原因と対策。言いわけではなく、数字で答えます。",
  card:{t:"クレーム(Reklamation)のメール",b:["die Reklamation(クレーム)・fehlerhaft(不良の)・außerhalb der Toleranz(公差の外)","die Stellungnahme(見解・説明)・die Ursache(原因)・die Maßnahme(対策)","der Ersatz(代わりの品)・spätestens(遅くとも)・verwenden(使う)","返事の形:Wir bedauern …(申し訳なく思う)・Wir werden umgehend …(ただちに〜します)"]},
  qs:[{q:"Wir ___ sehr, dass Ihnen fehlerhafte Teile geliefert wurden.",c:[["bedauern","正解。bedauern=残念に思う・申し訳なく思う。クレームへの返事の決まり文句。"],["bedanken","sich bedanken(お礼を言う)。意味が合わず、sich もない。"],["beschweren","sich beschweren(苦情を言う)は客の側。"],["bestätigen","確認する。意味が合わない。"]],p:"Wir bedauern … は、ドイツ語のおわびの基本形よ。"},
  {q:"Die Teile, ___ Maße außerhalb der Toleranz liegen, schicken wir zurück.",c:[["deren","正解。関係代名詞の2格(複数)deren=その寸法が。"],["die","1格・4格。Maße の前には2格(その〜の)が要る。"],["denen","複数3格。"],["dessen","男性・中性単数の2格。Teile は複数。"]],p:"deren・dessen は「その〜の」。2級の関係文の山場よ。"}]},
 {id:"u2",who:"lena",t:"会議の言いまわし",g:"pair",lv:{set:"meeting",sec:65},
- story:["一ノ瀬さん、来週ケッセルベルク精機で、クレームの説明の会議ですね。","ドイツの会議では、反対するときも、ていねいな決まった言い方があります。Da bin ich anderer Meinung. 言い方と、そのはたらき(賛成・反対・提案・確認・意見)を組み合わせて、練習しておきましょう。"],
+ story:["一ノ瀬さん、来週ケッセルベルク精機で、クレームの説明の会議ですね。","ドイツの会議では、反対するときも、ていねいな決まった言い方があります。言い方と、そのはたらき(賛成・反対・提案・確認・意見)を組み合わせて、練習しておきましょう。"],
  me:"賛成・反対・提案・確認。会議の言い方は、気持ちではなく形で覚えます。",
  card:{t:"会議の言いまわし",b:["意見:Meiner Meinung nach …・Ich bin der Meinung, dass …","賛成:Da stimme ich Ihnen zu.・Das sehe ich genauso.","反対:Da bin ich anderer Meinung.・Das sehe ich etwas anders.","提案:Ich schlage vor, dass …・Wie wäre es, wenn …?/ 確認:Habe ich Sie richtig verstanden, dass …?"]},
  qs:[{q:"___ Meinung nach sollten wir die Prüfung verdoppeln.",c:[["Meiner","正解。meiner Meinung nach(私の意見では)。nach が名詞のあとに置かれ、3格。"],["Meine","1格・4格。nach+3格には meiner。"],["Mein","男性・中性の形。Meinung は女性。"],["Meinen","男性4格などの形。"]],p:"Meiner Meinung nach。nach が後ろに来る、めずらしい形ね。"},
@@ -3576,6 +3595,10 @@ addMissions("beruf",[
  qs:[{q:"Der Weihnachtsmarkt gehört zu den ___ Märkten in Deutschland.",c:[["ältesten","正解。最上級 ältest+語尾 -en(zu den … Märkten は複数3格)。"],["älteste","語尾が合わない。zu den のあとは -en。"],["älter","比較級。語尾もない。"],["ältere","比較級で、語尾も合わない。"]],p:"zu den ältesten … gehören=もっとも〜なものの1つだ。最上級の決まった形よ。"},
  {q:"Auf vielen Buden stehen Figuren, ___ man sonst nur im Museum sieht.",c:[["die","正解。関係代名詞の4格・複数 die。sieht の目的語。"],["denen","複数3格。"],["deren","2格。"],["der","男性1格・女性2格/3格の形。Figuren は複数。"]],p:"関係代名詞の複数は die・die・denen・deren。3格の denen に注意。"}]}
 ]);
+/* ===== 2026-12-16 サイドストーリー「駐在事務所ができるまで」(依頼主の依頼:日本での手続き・ビザの種類・国際免許の期限内に現地の免許へ)。決まりは2026年12月時点 ===== */
+addMissions("gruss",[{"id":"jp1","who":"hayase","t":"駐在員事務所って何?","g":"pair","lv":{"set":"kyoten","sec":60},"story":["一ノ瀬さん、お疲れさまです。本社総務の早瀬です。ビデオ会議、つながってますか?","半年前、辞令が出た日に説明したこと、覚えてます? 社長が「ドイツに事務所を」と言ったとき、まず決めたのは事務所の形でした。もう一度、整理しておきましょう。"],"me":"事務所にも種類がある。何ができて、何ができないのか。まずは形から確かめます。","card":{"t":"駐在員事務所・支店・現地法人","b":["駐在員事務所(Repräsentanz):市場調査・情報集め・連絡だけ。契約や販売はしない","支店(Zweigniederlassung)と現地法人(GmbH など)は、商業登記簿(Handelsregister)に登記して営業する","事務所が契約を結ぶなど営業をすると、税がかかる拠点(恒久的施設)とみなされることがある","Repräsentanz は法律の会社の形ではない。何をするかで扱いが決まる"]},"qs":[{"q":"駐在員事務所(Repräsentanz)が、ふつうしないことは何ですか?","c":[["お客と売買の契約を結ぶ","正解。駐在員事務所は、市場調査・情報集め・連絡のための拠点。契約や販売をすると、税がかかる拠点とみなされることがある。"],["市場を調べる","市場調査は、駐在員事務所の中心の仕事。"],["取引先と連絡をとる","連絡や本社への取りつぎは、駐在員事務所の仕事。"],["見本市の情報を集めて本社に送る","情報集めも、駐在員事務所の仕事。"]],"p":"できることより、できないことを先に覚えなさい。役所も税務署も、そこを見るのよ。"},{"q":"支店や現地法人とちがって、駐在員事務所は ___ に登記しない。","c":[["商業登記簿(Handelsregister)","正解。支店(Zweigniederlassung)や GmbH は商業登記簿に登記する。駐在員事務所は登記しない。"],["住民登録(Anmeldung)","住民登録は、人が住所を届けるもの。事務所の登記ではない。"],["土地の登記簿(Grundbuch)","土地や建物の持ち主を記す帳簿。事務所を借りるだけなら関係ない。"],["電話帳","電話帳は公の登記ではない。"]],"p":"Handel(商売)+Register(帳簿)。言葉を分ければ、中身が見えるわ。"}]},{"id":"jp2","who":"hayase","t":"出国前のチェックリスト","g":"hunt","lv":{"d":"ausreise","sec":30},"story":["出国前の手続き、一緒にリストにしましたよね。市役所、年金事務所、免許センター、大使館……あちこち走りまわりました。","ドイツで「日本ではどうしたの?」と聞かれても答えられるように、リストをもう一度読んでおいてください。"],"me":"出国の前に日本で、着いてからドイツで。手続きは、窓口と期限をセットで覚えます。","card":{"t":"出国前の手続き(日本)","b":["海外転出届:1年以上海外に住むとき、住所の市区町村へ(出国のおよそ14日前から)","マイナンバーカード:2024年5月27日から国外でも使い続けられる。申請は転出予定日の前日まで","国外運転免許証:運転免許センターなどで。発給から1年有効。日本の免許証といっしょに使う","在留届:外国に3か月以上住むとき、在外公館へ(ネットの ORRネットでも)。シュトゥットガルトは在ミュンヘン総領事館"]},"qs":[{"q":"在留届は、外国に ___ 以上住むときに出す。","c":[["3か月","正解。旅券法で、外国に住所や居所を定めて3か月以上いる人は、在外公館に在留届を出す。"],["1年","1年は、海外転出届を出す目安。"],["6か月","6か月は、ドイツで日本の免許が使える期間。"],["2週間","2週間は、ドイツの住民登録の期限。"]],"p":"数字が似ている手続きほど、取りちがえるの。3か月・1年・6か月・2週間。どれが何の数字か、言えるかしら。"},{"q":"マイナンバーカードを国外でも使うには、___ までに申請する。","c":[["転出予定日の前日","正解。2024年5月27日から、国外に転出したあともカードを使い続けられる。申請しないと、カードは失効する。"],["出国した日","出国の日では間に合わない。"],["ドイツに着いた日","国外に出てからでは、この手続きは間に合わない。"],["在留届を出した日","在留届は、外国に着いてから出すもの。"]],"p":"日本の手続きは、日本にいるうちに。あたりまえのようで、いちばん忘れやすいのよ。"}]},{"id":"jp3","who":"hayase","t":"年金と医療保険","g":"file","lv":{"f":"sozial"},"story":["ドイツのリロケーション会社から、お知らせが届いていました。年金と医療保険のことです。","保険の話は、細かいところが大事なんです。ドイツ語のお知らせ、一緒に確かめましょう。"],"me":"2つの国の保険。どちらに入り、どちらに入らなくてよいのか。お知らせの文を、1つずつ確かめます。","card":{"t":"日独社会保障協定(2000年から)","b":["協定の対象は年金だけ。医療保険・雇用保険などは対象ではない","日本の会社が年金事務所で適用証明書を受ける(派遣のおよそ6か月前から申請できる)","派遣の最初の5年(60か月)は、日本の年金だけに入り、ドイツの年金の保険料は払わない","滞在許可には、ドイツで使える十分な医療保険が要る。出国前に会社と決めておく"]},"qs":[{"q":"日本とドイツの協定で、二重に払わなくてよくなるのは ___ の保険料。","c":[["年金","正解。日本とドイツの社会保障協定の対象は、年金だけ。"],["医療保険","医療保険は協定の対象ではない。滞在許可には、ドイツで使える医療保険が要る。"],["雇用保険","雇用保険は協定の対象ではない。"],["介護保険","介護保険も協定の対象ではない。"]],"p":"名前は「社会保障」の協定でも、中身は年金だけ。名前で中身を決めつけないこと。"},{"q":"Mit der Bescheinigung zahlen Sie bis zu fünf Jahre ___ Beiträge.","c":[["keine","正解。名詞を打ち消すのは kein。Beiträge は複数なので keine。"],["nicht","名詞の前の否定は kein。nicht は名詞の前に置かない。"],["kein","Beiträge は複数。複数4格は keine。"],["keinen","keinen は男性4格か複数3格の形。"]],"p":"kein は「ゼロの冠詞」。冠詞と同じように、性と数で形が変わるのよ。"}]}]);
+addMissions("modal",[{"id":"vz1","who":"yilmaz","t":"滞在許可の種類","g":"file","lv":{"f":"visum"},"story":["一ノ瀬さん、住民登録は終わりましたね。次は滞在許可です。外国人局は、市民課とは別の窓口ですよ。","滞在許可にはいくつも種類があって、日本の方からもよく質問されます。外国人局のお知らせを、読んでおきましょう。"],"me":"ビザ、滞在許可、カード。似た言葉ほど、ちがいをはっきりさせます。","card":{"t":"滞在許可の種類(2026年)","b":["日本人はビザなしで入国でき、入国から90日以内に外国人局で滞在許可を申請できる","ただし ICTカード(会社の中の異動・管理職と専門職・最長3年)は、入国前にビザが要る","EUブルーカード:大学卒+給料の条件(2026年:年50,700ユーロ、人手の足りない職業は45,934.20ユーロ。毎年変わる)","働けるのは、働くことを認める滞在許可を受けてから"]},"qs":[{"q":"ICTカード(会社の中の異動)で働く日本人は、入国 ___ にビザが要る。","c":[["前","正解。ICTカードだけは、ビザなしで入国してから申請する決まりの例外。入国前に、ドイツの大使館・総領事館でビザを受ける。"],["後","入国後に申請できるのは、ICTカード以外の滞在許可。"],["から90日以内","90日は、ビザなしで入国した人が滞在許可を申請する期限。"],["から5年後","5年は、年金の協定の数字。"]],"p":"決まりを覚えたら、次は例外。例外のほうが試験にも、本当の手続きにも出るのよ。"},{"q":"Arbeiten ___ Sie erst, wenn Ihr Aufenthaltstitel es erlaubt.","c":[["dürfen","正解。dürfen=〜してよい(許可)。許可が出て、はじめて働いてよい。"],["müssen","müssen=〜しなければならない。意味が合わない。"],["möchten","möchten=〜したい。"],["sollen","sollen=〜すべきだ(ほかの人の考え)。"]],"p":"erlauben(許す)と dürfen(〜してよい)は、いつも組で出てくるわ。"}]},{"id":"vz2","who":"yilmaz","t":"外国人局からの手紙","g":"file","lv":{"f":"abh"},"story":["外国人局から、一ノ瀬さんあての手紙が来ていますよ。予約の知らせですね。","持ち物がそろっていないと、その日は何もできずに帰ることになります。ドイツの役所は、そういうところなんです。"],"me":"予約の日時、持ち物、期限。役所の手紙は、この3つから読みます。","card":{"t":"外国人局の予約","b":["持ち物:ビザのあるパスポート・生体認証の写真・住民登録の証明書・医療保険の証明・会社の派遣の書類","申請はビザの期限が切れる前に(vor Ablauf des Visums)","カード(eAT=電子滞在許可証)は、数週間後に受け取りに行く(abholen)","行けないときは、前もって取り消す(absagen)"]},"qs":[{"q":"Den Aufenthaltstitel müssen Sie ___ Ablauf des Visums beantragen.","c":[["vor","正解。vor+3格=〜の前に。vor Ablauf=期限が切れる前に。"],["nach","nach=〜のあとで。期限のあとでは遅い。"],["seit","seit=〜以来。"],["ohne","ohne=〜なしで。"]],"p":"Ablauf(期限切れ)の前か、後か。前置詞ひとつで、合法か不法かが分かれるのよ。"},{"q":"滞在許可のカード(eAT)は、どうやって受け取りますか?","c":[["数週間後に、外国人局へ取りに行く","正解。カードは国の印刷所で作るので、その日には出ない。できたら abholen(取りに行く)。"],["予約の日に、その場で受け取る","カードは専用の印刷所で作るので、当日には出ない。"],["日本の本社に郵便で届く","カードは本人が受け取る。"],["住民登録の証明書に、はんこを押してもらう","日本のようなはんこの手続きはない。"]],"p":"abholen は分離動詞。Ich hole die Karte ab. 受け取りに行く日も、予定に入れておきなさい。"}]},{"id":"vz3","who":"yilmaz","t":"滞在許可のことば","g":"pair","lv":{"set":"titel","sec":60},"story":["手続きの言葉は、長い名詞ばかりでしょう? でも、分けて読めばむずかしくありません。","外国人局で聞かれても困らないように、組み合わせて覚えておきましょう。"],"me":"許可の名前は長い。でも、組み立てがわかれば読めるはずです。","card":{"t":"滞在許可のことば","b":["Aufenthaltserlaubnis=滞在許可(期限つき)、Niederlassungserlaubnis=定住許可(期限なし)","Blaue Karte EU=EUブルーカード、ICT-Karte=会社の中の異動のカード","einreisen=入国する、beantragen=申請する、abholen=受け取りに行く","Gebühr=手数料、Antrag=申請(書)、Ausländerbehörde=外国人局"]},"qs":[{"q":"期限のない「定住許可」は、ドイツ語で ___ 。","c":[["die Niederlassungserlaubnis","正解。sich niederlassen=住みつく。期限のない許可。"],["die Aufenthaltserlaubnis","期限つきの滞在許可。"],["das Visum","入国のためのビザ。"],["die Wohnungsgeberbestätigung","大家が出す入居の証明書(住民登録で使う)。"]],"p":"Aufenthalt(滞在)と Niederlassung(住みつくこと)。長い名詞は、最初の部分で意味が決まるのよ。"},{"q":"Ich möchte meine Karte morgen ___.","c":[["abholen","正解。möchte のあとは原形を最後に置く。分離動詞もくっつけたまま abholen。"],["hole ab","möchte と使うときは、分けない原形 abholen。"],["abgeholt","過去分詞。möchte のあとには置けない。"],["abzuholen","zu不定詞。möchte のあとには zu はいらない。"]],"p":"助動詞があるとき、分離動詞はくっついて文の最後。前つづりが飛んでいかないの。"}]}]);
+addMissions("perf",[{"id":"fs1","who":"maier","t":"日本の免許で、いつまで?","g":"file","lv":{"f":"fahr6"},"story":["こんにちは、マイヤーです。日本の免許で運転しているそうですね。いつまで運転できるか、知っていますか?","市の免許の窓口のお知らせを持ってきました。期限をまちがえると、大変なことになりますよ。"],"me":"期限が2つある……。どちらが先に来るのか、決まりの文で確かめます。","card":{"t":"日本の免許で運転できる期間","b":["住所を登録(Anmeldung)してから6か月まで。日本の免許証に、国外運転免許証かドイツ語の翻訳をつける","国外運転免許証は発給から1年有効。でもドイツでは、6か月の決まりが先に来る","ドイツに住むのが12か月以内なら、申請で最大6か月延ばせる","6か月をすぎて日本の免許で運転すると、無免許運転になる"]},"qs":[{"q":"日本で受ける国外運転免許証の有効期間は、発給から ___ 。","c":[["1年","正解。国外運転免許証は発給の日から1年。ただしドイツでは、住所の登録から6か月で日本の免許が使えなくなる。"],["6か月","6か月は、ドイツで日本の免許が使える期間。国外運転免許証そのものの有効期間ではない。"],["3年","3年ではない。"],["5年","5年は、年金の協定の数字。"]],"p":"期限が2つあるときは、早いほうが本当の期限よ。"},{"q":"Das gilt bis sechs Monate ___ der Anmeldung Ihres Wohnsitzes.","c":[["nach","正解。nach+3格=〜のあとで。住所を登録してから6か月。"],["vor","vor=〜の前に。"],["seit","seit=〜以来(今も続く)。bis と組まない。"],["um","um=〜のまわり・〜時に。"]],"p":"nach der Anmeldung。数えはじめは入国の日ではなく、登録の日よ。"}]},{"id":"fs2","who":"maier","t":"免許の切りかえの申請","g":"file","lv":{"f":"umschr"},"story":["切りかえの申請は、市の免許の窓口でします。チェックリストを、窓口でもらってきました。","国によって、手続きがちがうんです。持ち物は、どの国の人もきびしく見られますよ。"],"me":"持ち物の1つでも欠けたら、もう一度予約からやり直し。チェックリストを、上から順に。","card":{"t":"免許の切りかえ(Umschreibung)","b":["日本は試験なしの国(運転免許令 FeV の付表11)。理論も実技もない","持ち物:申請書・パスポート・住民登録の証明書・写真・日本の免許証の原本・翻訳(ADAC か宣誓した翻訳者)","ドイツの免許証を受け取るとき、日本の免許証をわたす","ドイツに住んでから日本で免許を更新すると、切りかえが認められないことがある"]},"qs":[{"q":"日本の免許は、ドイツの免許に ___ で切りかえられる。","c":[["試験なし","正解。日本は運転免許令の付表11にのる国で、理論・実技の試験なしで切りかえられる。"],["理論の試験だけ","理論の試験だけが要る国もあるが、日本はちがう。"],["実技の試験だけ","日本の免許なら、実技の試験もない。"],["自動車学校の卒業","日本の免許なら、自動車学校に通う必要はない。"]],"p":"国のリストで決まるの。日本はそのリストの中。でも、持ち物の決まりは同じよ。"},{"q":"Eine Kopie ___ nicht.","c":[["genügt","正解。genügen=足りる。Eine Kopie genügt nicht.=コピーでは足りない。"],["gibt","geben=与える。目的語がなく、文にならない。"],["kommt","kommen=来る。意味が合わない。"],["sagt","sagen=言う。意味が合わない。"]],"p":"genügen は役所の手紙によく出るわ。Das genügt.(それで足ります)と言われたら、ひと安心ね。"}]},{"id":"fs3","who":"maier","t":"免許のことば","g":"pair","lv":{"set":"fahren","sec":60},"story":["免許の窓口では、ドイツ語の言葉が次々に出てきます。","私も若いころは、役所の言葉に苦労しました(笑)。組み合わせて覚えれば、窓口でまごつきませんよ。"],"me":"免許の言葉を覚えておけば、窓口でまごつきません。","card":{"t":"免許のことば","b":["Führerschein=免許証、Führerscheinstelle=免許の窓口(市や郡の役所。警察ではない)","Umschreibung=切りかえ、Übersetzung=翻訳、Prüfung=試験","Frist=期限、verlängern=延ばす、Wohnsitz=住所","abgeben=わたす、Original=原本"]},"qs":[{"q":"ドイツで運転免許をあつかうのは、どこですか?","c":[["市や郡の免許の窓口","正解。ドイツの Führerscheinstelle は、市や郡の役所の窓口。日本のように警察(公安委員会)ではない。"],["警察署","日本の免許は都道府県の公安委員会(警察)があつかうが、ドイツはちがう。"],["外国人局","外国人局は滞在許可をあつかう。"],["自動車連盟(ADAC)","ADAC は翻訳を作れるが、免許は出さない。"]],"p":"日本と同じだと思うと、窓口をまちがえるわ。"},{"q":"住所の登録から6か月をすぎても、まだ切りかえていない。どうなりますか?","c":[["日本の免許では運転できない","正解。6か月(延ばしてもらった人はその期限)をすぎると、日本の免許ではドイツで運転できない。運転すれば無免許運転になる。"],["罰金を払えば運転できる","お金を払っても、運転できるようにはならない。"],["国外運転免許証の期限まで運転できる","国外運転免許証が有効でも、ドイツの6か月の決まりが先に来る。"],["半年ごとに届ければ運転できる","そういう届けはない。期限までに切りかえる。"]],"p":"Frist(期限)は、待ってくれないの。カレンダーに書いておきなさい。"}]}]);
 /*HUB_GAME メイン画面(外伝と同じしくみ:地図に依頼主を出し、オフィスと講義を同じ舞台で切りかえる)*/
 var MAIN_VIEW='map', LECT_WHO='hoelzle';
 var HUB_PAGES=[['board','🧩 段取りボード'],['note','要点ノート'],['words','単語帳'],['lab','練習ラボ'],['shop','備品']];   // 舞台のタブに並べる画面(単語帳はこのゲームで足した)
@@ -3930,6 +3953,10 @@ STORY.push(
  {"w":"note","x":"Ende gut, alles gut.","tr":"終わりよければ、すべてよし。(ドイツのことわざ)"},
  {"w":"nar","x":"シュトゥットガルト事務所の2年目が、もうすぐはじまる。"}]}
 );
+/* ===== 2026-12-16 サイドストーリー「駐在事務所ができるまで」(依頼主の依頼:日本での手続き・ビザの種類・国際免許の期限内に現地の免許へ)。決まりは2026年12月時点 ===== */
+STORY.push({"id":"sd_jp","lb":"サイドストーリー","t":"出国の朝","place":"日本・成田空港・3月","bg":"stadt","lines":[{"w":"nar","x":"半年前の3月。一ノ瀬は、成田空港の出発ロビーにいた。"},{"w":"hayase","x":"転出届、マイナンバーカード、適用証明書、国外運転免許証、ビザ。……全部そろってますね。"},{"w":"me","x":"早瀬さんのリストのおかげです。ひとりだったら、半分は忘れていました。"},{"w":"hayase","x":"着いたら、在留届を忘れずに。あと、医療保険の証明書は、すぐ出せるところに入れておいてくださいね。"},{"w":"me","x":"はい。……ドイツ語は、あいさつも怪しいですけど。"},{"w":"hayase","x":"大丈夫。手続きと同じで、一から、ひとつずつですよ。"},{"w":"note","x":"Gute Reise!","tr":"よい旅を!"},{"w":"nar","x":"飛行機は、シュトゥットガルトへ向かって飛び立った。"}]},
+{"id":"sd_visa","lb":"サイドストーリー","t":"小さなカード","place":"外国人局・5月","bg":"amt","lines":[{"w":"nar","x":"5月。外国人局の窓口で、一ノ瀬は小さなカードを受け取った。電子滞在許可証(eAT)だ。"},{"w":"yilmaz","x":"おめでとうございます。これで、ドイツに住んで働く許可が、カードになりました。"},{"w":"me","x":"ビザ、住民登録、写真、保険の証明……。1つでも欠けていたら、今日はなかったんですね。"},{"w":"yilmaz","x":"ええ。でも、期限の前に全部そろえる人は、じつは多くないんですよ。"},{"w":"hoelzle","x":"ほらね。書類を読める人は、役所でも強いのよ。"},{"w":"note","x":"Ordnung muss sein.","tr":"秩序は守られなければならない。(ドイツでよく言うことば)"},{"w":"nar","x":"カードの裏には、シュトゥットガルトの住所が刻まれていた。"}]},
+{"id":"sd_fs","lb":"サイドストーリー","t":"ピンクの免許証","place":"免許の窓口・9月","bg":"stadt","lines":[{"w":"nar","x":"9月のはじめ。住民登録から6か月の期限の、少し前。"},{"w":"me","x":"Ich möchte meinen Führerschein abholen.(免許証を受け取りに来ました)"},{"w":"nar","x":"窓口で日本の免許証をわたすと、かわりにピンク色のカードが渡された。ドイツの免許証だ。"},{"w":"maier","x":"間に合いましたね。期限の1週間前。日本の方らしい、きちんとした仕事です。"},{"w":"me","x":"期限が2つあったので、早いほうに合わせました。マイヤーさんに教わったとおりです。"},{"w":"maier","x":"では、安全運転で。シュトゥットガルトは坂が多いですから、気をつけて。"},{"w":"note","x":"Gute Fahrt!","tr":"よいドライブを!"},{"w":"nar","x":"駐在事務所ができるまでの手続きは、これでひとまず、すべて終わった。"}]});
 var STORY_MAP={};STORY.forEach(function(x){STORY_MAP[x.id]=x;});
 function storySeen(id){return !!(s&&s.seen&&s.seen[id]);}
 function storyAvail(id){if(!s)return false;if(id==='op')return true;if(id==='fin')return !!s.cleared;if(id==='ch9')return s.rank>=6;if(id==='fin9')return !!s.cleared9;if(id==='ch10')return s.rank>=7;if(id==='last')return !!s.clearedF;if(/^sd_/.test(id))return sideStoryOK(id);return bossDoneId(id);}
@@ -4187,7 +4214,7 @@ function startMission(id){ui.view='mission';ui.rules=false;ui.ms={id:id,ph:'intr
   if(s.skipSeen&&s.ms[id]){ui.ms.ph='game';ui.ms.skip=1;ui.rules=false;ui.ms.g=newGameState(MISSION[id]);toast('ヴォルティが話をとばしました(解決ずみの依頼)');}   /* 2026-12-08 解決ずみの依頼は、ヴォルティの設定で話をとばす */
   render();}
 function clientPanel(m,mood){var c=CAST[m.who];
-  return '<div class="client panel"><div class="head">'+face(m.who,'lg',mood||{})+'<div><b>'+esc(c.n)+'</b><i>'+esc(c.r)+'</i></div></div><div>'+(m.boss?bossTag():(m.side?sideTag():'')+chTag(m.ch))+'<b>'+esc(m.t)+'</b></div>'+
+  return '<div class="client panel"><div class="head">'+face(m.who,'lg',mood||{})+'<div><b>'+esc(c.n)+'</b><i>'+esc(c.r)+'</i></div></div><div>'+(m.boss?bossTag():m.side?sideTag():chTag(m.ch))+'<b>'+esc(m.t)+'</b></div>'+
     '<details class="story"'+(!(ui.ms&&ui.ms.skip)&&(ui.ms&&ui.ms.ph==='intro'||ui.storyOpen||wideScreen())?' open':'')+'><summary>依頼の内容</summary><div class="bubble">'+m.story.map(function(p){return '<p>'+markTerms(esc(p))+'</p>';}).join('')+'</div>'+meSay(m.id)+'</details></div>';}
 function rulesHtml(g,lv){return '<ul class="rules">'+GAMES[g].rules(lv).map(function(r){return '<li>'+esc(r)+'</li>';}).join('')+'</ul>';}
 function robSkipBar(){return '<div class="robskip">'+robotSvg()+'<div><b>ヴォルティ</b>:この依頼は解決ずみです。話をとばして、すぐ始められます。<label class="small" style="display:flex;gap:6px;align-items:center;margin-top:4px"><input type="checkbox" data-f="skipseen"'+(s.skipSeen?' checked':'')+'> 解決ずみの依頼は、いつも話をとばす</label></div><button class="btn sm primary" data-act="mskip">🤖 とばして始める</button></div>';}
@@ -4412,7 +4439,7 @@ function renderWords(){
   var dks=[];WORDS.forEach(function(w){if(w.lv===lv&&dks.indexOf(w.dk)<0)dks.push(w.dk);});
   var tabs='<div class="tabs" role="tablist">'+WLV.map(function(n,i){var c=WORDS.filter(function(w){return w.lv===i;}).length,m=WORDS.filter(function(w){return w.lv===i&&s.wd[w.w]&&s.wd[w.w].box>=3;}).length;return '<button role="tab" aria-selected="'+(i===lv)+'" class="'+(i===lv?'on':'')+'" data-act="wlv" data-v="'+i+'">'+esc(n)+' '+m+'/'+c+'</button>';}).join('')+'</div>';
   var sub='<div class="tabs"><button class="'+(!dk?'on':'')+'" data-act="wdk" data-v="">すべての場面</button>'+dks.map(function(d){return '<button class="'+(d===dk?'on':'')+'" data-act="wdk" data-v="'+d+'">'+esc(WDK[d]||d)+'</button>';}).join('')+'</div>';
-  var rows=L.map(function(w){var r=s.wd[w.w];return '<div class="wrow'+(r&&r.box>=3?' m':'')+'"><span class="bx">'+(r?'復習 '+(r.box>=3?'◎':'○'.repeat(r.box+1))+(r.due<=rDay()?' ・ <b class="ng">今日</b>':''):'まだ')+'</span><b>'+esc(w.w)+'</b>'+kana(w)+wkTag(w.w)+'<span class="pos">'+esc(POS[w.p]||w.p)+'</span><div>'+esc(w.m)+'</div><span class="ex">'+esc(w.e)+'</span><span class="small muted">'+esc(w.j)+'</span>'+(WEAKMAP[w.w]?'<span class="small wkhook">覚え方:'+esc(WEAKMAP[w.w].h)+'</span>':'')+'</div>';}).join('');
+  var rows=L.map(function(w){var r=s.wd[w.w];return '<div class="wrow'+(r&&r.box>=3?' m':'')+'"><span class="bx">'+(r?'復習 '+(r.box>=3?'◎':'○'.repeat(r.box+1))+(r.due<=rDay()?' ・ <b class="ng">今日</b>':''):'まだ')+'</span><b>'+esc(w.w)+'</b>'+kana(w)+wkTag(w.w)+'<span class="pos">'+esc(POS[w.p]||w.p)+'</span><div>'+esc(w.m)+'</div>'+wNoteHtml(w)+'<span class="ex">'+esc(w.e)+'</span><span class="small muted">'+esc(w.j)+'</span>'+(WEAKMAP[w.w]?'<span class="small wkhook">覚え方:'+esc(WEAKMAP[w.w].h)+'</span>':'')+'</div>';}).join('');
   return o+'<div class="wide"><h2 style="color:var(--blue);font-size:20px">単語帳</h2><p class="small muted" style="margin:0">独検5級〜3級の単語 '+WORDS.length+'語。単語フラッシュで答えた単語は「復習」に入り、正解するたびに 1→2→4→8→16→32日後と、間をあけて出てきます。日数は本当の日付(カレンダー)で数えるので、毎日少しずつ開くのがいちばん効きます。◎(3回以上つづけて正解)で「覚えた」に数えます。いま覚えた単語 <b>'+wMastered()+'語</b>。</p>'+
     '<div class="exhead">'+(due.length?'<button class="btn primary" data-act="wdue">今日の復習 '+due.length+'語</button>':'<span class="small ok">今日の復習はありません</span>')+'<button class="btn" data-act="wdrill" data-v="'+lv+(dk?':'+dk:'')+'">'+esc(WLV[lv])+(dk?'・'+esc(WDK[dk]||dk):'')+'から20語のドリル</button><span class="small muted">ドリルはドイツ語→意味と、意味→ドイツ語が交互に出ます。まちがえた語・まだの語から先に出ます。</span></div>'+
     nbReviewBox()+wkBox()+'<div class="qdr"><b class="small">文法の問題(独検の形・1回10問・1問20秒)</b><div class="gbtns" style="justify-content:flex-start">'+P5VOCAB.filter(function(x){return !x.wk;}).map(function(x){return '<button class="btn sm" data-act="qdrill" data-v="'+x.id+'">'+esc(x.n)+' <span class="tiny muted">'+P5SETS[x.id].length+'問</span></button>';}).join('')+'</div>'+'<b class="small" style="display:block;margin-top:8px">組み合わせ(5組×3ラウンド)</b><div class="gbtns" style="justify-content:flex-start">'+PVOCAB.filter(function(x){return !x.wk;}).map(function(x){return '<button class="btn sm" data-act="pdrill" data-v="'+x.id+'">'+esc(x.n)+' <span class="tiny muted">'+PAIRS[x.id].length*5+'組</span></button>';}).join('')+'</div>'+'</div>'+
@@ -5158,19 +5185,20 @@ window.__fx={BANK:FXBANK,bankItems:fxBankItems,build:fxBuild,start:fxStart,act:f
 
 /* ---------- サイドストーリー(2026-12-10 依頼主の依頼)----------
    町の人の小さな物語(各3話)。本編の課題とは別(メモ・カギなし)。話は順番に、分野が解放されたら地図に出る(📘)。最後の話を解くと紙芝居 SIDE_ARCS[].st */
-var SIDE_ARCS=[];   // サイドストーリー(このゲームではまだない)
+/* ===== 2026-12-16 サイドストーリー「駐在事務所ができるまで」(依頼主の依頼:日本での手続き・ビザの種類・国際免許の期限内に現地の免許へ)。決まりは2026年12月時点 ===== */
+var SIDE_ARCS=[{id:'jp',who:'hayase',ja:'出国までの準備(日本)',en:'Getting Ready in Japan',eps:['jp1','jp2','jp3'],st:'sd_jp'},{id:'visa',who:'yilmaz',ja:'滞在許可(ビザ)',en:'The Residence Permit',eps:['vz1','vz2','vz3'],st:'sd_visa'},{id:'fs',who:'maier',ja:'運転免許の切りかえ',en:'Switching the Driving Licence',eps:['fs1','fs2','fs3'],st:'sd_fs'}];
 SIDE_ARCS.forEach(function(A){A.eps.forEach(function(id,i){if(MISSION[id])MISSION[id].side={arc:A.id,ep:i+1,n:A.eps.length};});});
 function sideArc(id){return SIDE_ARCS.filter(function(A){return A.id===id;})[0]||null;}
 function sideNext(A){for(var i=0;i<A.eps.length;i++){var m=MISSION[A.eps[i]];if(!s.ms[m.id])return unlocked(m.ch)?m:null;}return null;}
 function sideTag(){return '<span class="tag" style="background:#2E8B57">📘 '+LG('サイド','Side')+'</span>';}
-function sideBanner(m){var A=sideArc(m.side.arc);return '<div class="keyban soft sideban">📘 '+LG('サイドストーリー「'+esc(A.ja)+'」第'+m.side.ep+'話(全'+m.side.n+'話)。本編の課題とは別の、町の人の物語です(メモはありません)。','Side story "'+esc(A.en)+'," episode '+m.side.ep+' of '+m.side.n+'. A townsperson\'s own story, separate from the main mystery (no clues).')+'</div>';}
+function sideBanner(m){var A=sideArc(m.side.arc);return '<div class="keyban soft sideban">📘 '+LG('サイドストーリー「'+esc(A.ja)+'」第'+m.side.ep+'話(全'+m.side.n+'話)。駐在事務所ができるまでの手続きの話です。本編の課題とは別です(メモはありません)。','Side story "'+esc(A.en)+'," episode '+m.side.ep+' of '+m.side.n+'. A townsperson\'s own story, separate from the main mystery (no clues).')+'</div>';}
 function sideStoryOK(st){var A=SIDE_ARCS.filter(function(x){return x.st===st;})[0];return !!(A&&s&&s.ms[A.eps[A.eps.length-1]]);}
 function sideAfter(m,R,prev){if(!m.side||prev)return;var A=sideArc(m.side.arc);if(m.side.ep===m.side.n){R.sideDone=A.id;if(STORY_MAP[A.st])ui.storyQ=(ui.storyQ||[]).concat([A.st]);}else{var nx=MISSION[A.eps[m.side.ep]];R.sideNext=nx.id;}}
 function sideAfterHtml(R){var o='';
   if(R.sideDone){var A=sideArc(R.sideDone);o+='<div class="bossban sideban">📘 '+LG('サイドストーリー「'+esc(A.ja)+'」、完結! ストーリーの場面が見られます(段取りボードの📖からも)。','Side story "'+esc(A.en)+'" complete! A story scene is now unlocked (also on the Clue Board under 📖).')+'</div>';}
   if(R.sideNext){var m=MISSION[R.sideNext],A2=sideArc(m.side.arc);o+='<div class="small" style="margin-top:4px">📘 '+(unlocked(m.ch)?LG('つづきの話「'+esc(m.t)+'」が地図に出ました。','The next episode, "'+esc(m.t)+',", is now on the map.'):LG('つづきの話は、Lv'+(CH[m.ch].rank+1)+' になると地図に出ます。','The next episode appears on the map at Lv'+(CH[m.ch].rank+1)+'.'))+'</div>';}
   return o;}
-function sideShelf(){if(!SIDE_ARCS.length)return '';var h='<section class="stagebox"><h3>📘 '+LG('サイドストーリー(町の人の物語)','Side stories (the townspeople)')+'</h3><p class="small muted" style="margin:0">'+LG('本編の課題とは別の、町の人の小さな物語です。話は順番に進み、ランクが上がると地図に新しい話が出ます(📘の印)。最後の話を解くと、ストーリーの場面が見られます。','Small stories about the townspeople, separate from the main mystery. Episodes come in order, and new ones appear on the map (📘) as your rank rises. Finish the last episode to unlock a story scene.')+'</p>';
+function sideShelf(){if(!SIDE_ARCS.length)return '';var h='<section class="stagebox"><h3>📘 '+LG('サイドストーリー(駐在事務所ができるまで)','Side stories (the townspeople)')+'</h3><p class="small muted" style="margin:0">'+LG('日本での準備・滞在許可・運転免許の切りかえ。駐在事務所ができるまでの手続きの話です(本編の課題とは別)。話は順番に進み、ランクが上がると地図に新しい話が出ます(📘の印)。最後の話を解くと、ストーリーの場面が見られます。','Small stories about the townspeople, separate from the main mystery. Episodes come in order, and new ones appear on the map (📘) as your rank rises. Finish the last episode to unlock a story scene.')+'</p>';
   SIDE_ARCS.forEach(function(A){var done=A.eps.filter(function(id){return s.ms[id];}).length;
     h+='<div class="sdarc">'+face(A.who)+'<div><b>'+esc(LG(A.ja,A.en))+'</b> <span class="small muted">'+done+' / '+A.eps.length+(done===A.eps.length?LG(' 完結',' complete'):'')+'</span><ol class="small">'+A.eps.map(function(id,i){var m=MISSION[id],ok=s.ms[id],prevOK=i===0||s.ms[A.eps[i-1]],open=unlocked(m.ch)&&prevOK;
       return '<li>'+(ok?'✓ '+esc(m.t):open?esc(m.t)+' <span class="muted">'+LG('(地図に出ています)','(on the map)')+'</span>':'<span class="muted">??? '+(prevOK?LG('(Lv'+(CH[m.ch].rank+1)+' から)','(from Lv'+(CH[m.ch].rank+1)+')'):LG('(前の話のあと)','(after the previous episode)'))+'</span>')+'</li>';}).join('')+'</ol></div></div>';});
