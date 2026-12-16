@@ -443,6 +443,7 @@ details.hmore[open]>summary{margin-bottom:8px}
 .hlv.mob{display:none}
 .wkbox{margin:8px 0 2px;padding:8px 10px;border:1px solid #E8B4BF;border-radius:8px;background:#FDF1F3}.wkbox>b{color:#9E1E3D}
 .wkt{display:inline-block;margin-left:6px;font-size:10px;font-weight:800;color:#9E1E3D;background:#FADDE3;border-radius:999px;padding:0 6px;vertical-align:2px}
+.poly2{display:block;color:#1F5A8A;margin-top:2px}
 .wkhook{display:block;color:#7A3346;margin-top:2px}
 .robskip{display:flex;gap:10px;align-items:center;background:#EAF6F2;border:1px solid #9FD3C2;border-radius:8px;padding:8px 10px;margin:8px 0}.robskip>svg{width:30px;height:40px;flex:0 0 auto}.robskip>div{flex:1;font-size:13px}
 .robauto{background:#FFF4E0;border-color:#E8B86A}
@@ -1807,7 +1808,7 @@ GAMES.flash={
     return '<div class="wcard" aria-live="polite">'+card+'</div>'+(st.slow?'':'<div class="tbar" aria-hidden="true"><i id="g-bar" style="width:'+Math.max(0,st.t/(st.lv.sec*timeMul())*100)+'%"></i></div>')+
       '<div class="bins'+(it.mode==='je'?' en':'')+'">'+it.opts.map(function(o,j){return '<button class="bin" data-act="g" data-v="'+j+'"><span class="tiny muted">'+(j+1)+'</span> '+esc(it.mode==='ej'?o.m:o.w)+'</button>';}).join('')+'</div>';},
   chips:function(st){return chip('ライフ',hearts(st.lives,st.max))+chip('カード',(st.i+1)+'/'+st.items.length)+chip('コンボ','<span class="combo">'+st.combo+'</span>')+chip('点',st.score);},
-  fbOf:function(it,ok,late){var w=it.w;return '<b class="'+(ok?'ok':'ng')+'">'+(ok?'○ ':late?'× 時間切れ ':'× ')+esc(w.w)+' = '+esc(w.m)+'</b>'+(w.e?'<span class="en" style="display:block;margin-top:2px">'+esc(w.e)+'</span><span class="small muted">'+esc(w.j||'')+'</span>':'');},
+  fbOf:function(it,ok,late){var w=it.w;return '<b class="'+(ok?'ok':'ng')+'">'+(ok?'○ ':late?'× 時間切れ ':'× ')+esc(w.w)+' = '+esc(w.m)+'</b>'+poly2Html(w)+(w.e?'<span class="en" style="display:block;margin-top:2px">'+esc(w.e)+'</span><span class="small muted">'+esc(w.j||'')+'</span>':'');},
   act:function(st,a,v){if(a!=='g')return;var it=st.items[st.i],ok=+v===it.ai;
     if(ok){st.ok++;st.combo++;st.best=Math.max(st.best,st.combo);st.score+=100+st.combo*10+(st.slow?0:Math.round(st.t*5));}else{st.miss++;st.lives--;st.combo=0;}
     st.log.push([it.w.w,ok]);st.fb={ok:ok?1:0,h:this.fbOf(it,ok)};this.adv(st);},
@@ -1818,7 +1819,7 @@ GAMES.flash={
   tick:function(st,dt){if(st.slow||st.end)return false;st.t-=dt;var el=document.getElementById('g-bar');if(el)el.style.width=Math.max(0,st.t/(st.lv.sec*timeMul())*100)+'%';
     if(st.t<=0){var it=st.items[st.i];st.miss++;st.lives--;st.combo=0;st.log.push([it.w.w,false]);st.fb={ok:0,h:this.fbOf(it,false,true)};this.adv(st);return true;}return false;},
   endx:function(st){var L=st.items.slice(0,st.log.length);if(!L.length)return '';var P=fpickInit(st);
-    return fpickHead(st)+'<details class="rv" open><summary>このゲームの単語(例文つき)</summary><div class="wlist" style="margin-top:6px">'+L.map(function(it,k){var w=it.w,ok=st.log[k]&&st.log[k][1];return '<div class="wrow'+(ok?' m':'')+(P[w.w]?' pk':'')+'">'+fpickBox(st,w.w,ok)+'<b>'+esc(w.w)+'</b><span class="pos">'+esc(POS[w.p]||w.p)+'</span> '+(ok?'<span class="ok">○</span>':'<span class="ng">×</span>')+'<div>'+esc(w.m)+'</div>'+(w.e?'<span class="ex">'+esc(w.e)+'</span><span class="small muted">'+esc(w.j||'')+'</span>':'')+'</div>';}).join('')+'</div></details>';}
+    return fpickHead(st)+'<details class="rv" open><summary>このゲームの単語(例文つき)</summary><div class="wlist" style="margin-top:6px">'+L.map(function(it,k){var w=it.w,ok=st.log[k]&&st.log[k][1];return '<div class="wrow'+(ok?' m':'')+(P[w.w]?' pk':'')+'">'+fpickBox(st,w.w,ok)+'<b>'+esc(w.w)+'</b><span class="pos">'+esc(POS[w.p]||w.p)+'</span> '+(ok?'<span class="ok">○</span>':'<span class="ng">×</span>')+'<div>'+esc(w.m)+'</div>'+poly2Html(w)+(w.e?'<span class="ex">'+esc(w.e)+'</span><span class="small muted">'+esc(w.j||'')+'</span>':'')+'</div>';}).join('')+'</div></details>';}
 };
 
 
@@ -1847,7 +1848,7 @@ function fpickInit(st){if(st.pick)return st.pick;st.pick={};st.items.slice(0,st.
 function fpickN(st){var p=st.pick||{};return Object.keys(p).filter(function(w){return p[w];}).length;}
 function fpickEntries(st){var p=fpickInit(st),out=[],seen={};
   st.items.slice(0,st.log.length).forEach(function(it,k){var W=it.w;if(!p[W.w]||seen[W.w])return;seen[W.w]=1;var e=nbFind(W.w);
-    if(!e){e={id:'n'+Date.now().toString(36)+Math.floor(Math.random()*1e4),w:W.w,k:/\s/.test(W.w)?'熟語':'単語',ja:W.m||'',def:W.d||'',ex:W.e||'',src:nbSrc(),d:nbDate(),sent:false};s.nb=s.nb||[];s.nb.unshift(e);}
+    if(!e){e={id:'n'+Date.now().toString(36)+Math.floor(Math.random()*1e4),w:W.w,k:/\s/.test(W.w)?'熟語':'単語',ja:(W.dk==='poly'&&POLY2[W.w]?W.m+'(もう1つの意味:'+POLY2[W.w][0]+')':W.m||''),def:W.d||'',ex:W.e||'',src:nbSrc(),d:nbDate(),sent:false};s.nb=s.nb||[];s.nb.unshift(e);}
     e.why=st.log[k]&&st.log[k][1]?'まぐれ':'まちがえた';out.push(e);});return out;}
 function fpickSend(copy){var st=curGame();if(!st||!st.end||!st.items)return;var L=fpickEntries(st);if(!L.length){toast('チェックした語がありません。');return;}
   var c=nbCfg(),md=nbMd(L.slice().reverse(),copy?false:!c.hdr);
@@ -2672,8 +2673,8 @@ var WORDS_RAW=[
 'sluggish|a|(売上・動きが)鈍い・伸び悩んでいる|Sales have been sluggish since the holidays.|休暇シーズンのあと、売上が伸び悩んでいる。|4|adj|',
 'unveil|v|(新製品などを)発表する|The company will unveil its new model at the trade show.|その会社は見本市で新しい型を発表する。|4|biz|unveiled,unveils',
 /* 2026-12-09 簡単だけど別の意味(多義語・場面 poly。英文の点線はつけない)と、TOEICの決まり文句(場面 phrase) */
-"book|v|(席・部屋を)予約する(「本」以外の意味)|I'd like to book a table for four at seven.|7時に4人で席を予約したいのですが。|2|poly|booked,booking",
-"figure|n|数字・数値(「姿」以外の意味)|Sales figures for the third quarter will be released on Monday.|第3四半期の売上の数字は月曜に発表される。|2|poly|figures",
+"book|v|(席・部屋を)予約する|I'd like to book a table for four at seven.|7時に4人で席を予約したいのですが。|2|poly|booked,booking",
+"figure|n|数字・数値|Sales figures for the third quarter will be released on Monday.|第3四半期の売上の数字は月曜に発表される。|2|poly|figures",
 "issue|n|(雑誌などの)号/問題|The article appears in the March issue of the magazine.|その記事は雑誌の3月号に載っている。|2|poly|issues",
 "appreciate|v|(価値が)上がる/ありがたく思う|Property in this area has appreciated by 20 percent.|この地域の不動産は2割値上がりした。|3|poly|appreciated,appreciates",
 "settle|v|(勘定を)支払う・(争いを)解決する|Please settle your bill at the front desk before checking out.|チェックアウトの前に、フロントで勘定をお支払いください。|2|poly|settled,settles,settling",
@@ -2721,9 +2722,9 @@ var WORDS_RAW=[
 "grant|n|補助金・助成金/(動詞で)与える|The museum received a grant to repair its roof.|博物館は屋根の修理のために助成金を受けた。|2|poly|grants,granted",
 "interest|n|利子・利息/関心|The loan has an interest rate of four percent.|そのローンの金利は4%だ。|2|poly|",
 "last|v|続く・(電池などが)もつ|The battery lasts up to ten hours.|電池は最大10時間もつ。|2|poly|lasted,lasts,lasting",
-"novel|a|斬新な・目新しい(「小説」以外の意味)|The team came up with a novel approach to recycling.|チームはリサイクルの斬新な方法を考え出した。|3|poly|",
+"novel|a|斬新な・目新しい|The team came up with a novel approach to recycling.|チームはリサイクルの斬新な方法を考え出した。|3|poly|",
 "second|v|(動議・意見に)賛成する|Ms. Park seconded the motion to extend the meeting.|パークさんは会議を延長する動議に賛成した。|4|poly|seconded",
-"sound|a|しっかりした・健全な(「音」以外の意味)|The company is in sound financial condition.|会社の財務状態は健全だ。|3|poly|",
+"sound|a|しっかりした・健全な|The company is in sound financial condition.|会社の財務状態は健全だ。|3|poly|",
 "state|v|述べる・明記する|The contract clearly states that payment is due in 30 days.|契約書には、支払いは30日以内と明記されている。|2|poly|stated,states,stating",
 "succeed|v|(人の)後を継ぐ・後任になる|Mr. Lopez will succeed Ms. Grant as branch manager.|ロペスさんがグラントさんの後任の支店長になる。|3|poly|succeeded,succeeds",
 "term|n|任期・期間(複数の terms は「条件」)|The chair serves a two-year term.|議長の任期は2年だ。|2|poly|",
@@ -2741,7 +2742,7 @@ var WORDS_RAW=[
 "bound|a|〜行きの(bound for)/(be bound to)きっと〜する|This train is bound for Boston.|この列車はボストン行きだ。|3|poly|",
 "clear|v|(税関・審査を)通過する・承認する|The shipment cleared customs this morning.|荷物は今朝、税関を通過した。|3|poly|cleared,clears",
 "fill|v|(注文を)処理する・(職を)埋める|All orders will be filled within two business days.|注文はすべて2営業日以内に処理されます。|2|poly|filled,fills,filling",
-"plant|n|工場(「植物」以外の意味)|The automaker is building a new plant in Ohio.|その自動車会社はオハイオに新しい工場を建てている。|1|poly|plants",
+"plant|n|工場|The automaker is building a new plant in Ohio.|その自動車会社はオハイオに新しい工場を建てている。|1|poly|plants",
 "measure|n|措置・対策|The city has taken measures to reduce traffic.|市は交通量を減らす対策をとった。|2|poly|measures",
 "apply|v|当てはまる・適用される/申しこむ|The discount applies only to online orders.|割引はネットの注文だけに適用される。|2|poly|applied,applies,applying",
 "object|v|反対する(object to)|Several residents objected to the new parking rules.|何人かの住民が新しい駐車の規則に反対した。|3|poly|objected,objects",
@@ -2749,7 +2750,7 @@ var WORDS_RAW=[
 "raise|n|昇給/(動詞で)(話題を)持ち出す・(資金を)集める|All staff will receive a three percent raise in April.|全職員が4月に3%の昇給を受ける。|2|poly|raises",
 "review|v|見直す・審査する/(名詞で)評価|Please review the contract before you sign it.|署名の前に契約書をよく見直してください。|1|poly|reviewed,reviews,reviewing",
 "save|pr|〜を除いて(=except。固い言い方)|All the rooms were booked save one.|1部屋を除いて、全部予約で埋まっていた。|4|poly|",
-"reservation|n|ためらい・懸念(「予約」以外の意味)|I recommend her without reservation.|私は彼女をためらいなく推薦します。|3|poly|reservations",
+"reservation|n|ためらい・懸念|I recommend her without reservation.|私は彼女をためらいなく推薦します。|3|poly|reservations",
 "until further notice|ph|追って知らせるまで|The pool will be closed until further notice.|プールは追って知らせるまで閉鎖します。|2|phrase|",
 "at no extra charge|ph|追加料金なしで|Breakfast is included at no extra charge.|朝食は追加料金なしでつきます。|2|phrase|at no additional charge,at no additional cost,at no extra cost",
 "in stock|ph|在庫がある|The blue model is currently in stock.|青のモデルは今、在庫があります。|1|phrase|",
@@ -2849,6 +2850,12 @@ var WORDS_RAW=[
 "escalation clause|ph|価格調整条項(費用が上がったら価格を見直せる条項)|We asked for an escalation clause to cover rising steel prices.|鋼材の値上がりに備えて、価格調整条項を求めた。|4|law|"
 ];
 var WORDS=WORDS_RAW.map(function(r){var a=r.split('|');return {w:a[0],p:a[1],m:a[2],e:a[3],j:a[4],lv:+a[5],dk:a[6],al:a[7]?a[7].split(','):[]};});
+
+/* 多義語(場面 poly)の2つの意味(2026-12-16 依頼主の方針:問題の意味に「(「本」以外の意味)」のようなヒントを書かず、答えたあとの説明で2つの意味を示す)。[ふだんの意味, この語として覚える意味] */
+var POLY2={"book":["本","(席・部屋を)予約する"],"figure":["姿・人物・図","数字・数値"],"issue":["問題・論点","(雑誌などの)号"],"appreciate":["ありがたく思う","(価値が)上がる"],"settle":["落ち着く・住みつく","(勘定を)支払う・(争いを)解決する"],"fair":["公平な","見本市・説明会"],"release":["(閉じこめた物を)放す","発表する・公開する・発売する"],"post":["郵便・(SNSに)投稿する","掲示する・(人を職に)配属する"],"cover":["おおう・かぶせる","(費用を)まかなう・取材する・代わりにする"],"run":["走る","経営する・(広告を)掲載する"],"board":["板","(乗り物に)乗りこむ"],"branch":["(木の)枝","支店・支社"],"matter":["重要である(動詞)・物質","件・事柄"],"observe":["観察する・気づく","(規則・祝日を)守る"],"credit":["信用・クレジット(後払い)","(功績を人に)認める・(口座に)入金する"],"note":["メモ・ノート","注目する・指摘する"],"present":["贈り物・現在の","提示する・発表する"],"yield":["(道を)ゆずる","(利益・結果を)生む"],"story":["物語","(建物の)階"],"bill":["紙幣・お札","請求する"],"check":["確かめる","小切手・(レストランの)勘定"],"practice":["練習","(医師・弁護士の)事務所・医院"],"property":["性質・特性","不動産・物件"],"return":["戻る・返す","収益・利回り"],"rate":["評価する(動詞)","料金・割合"],"spare":["予備の(形容詞)","(時間・お金を)割く"],"stand":["立つ","売店・屋台・台"],"treat":["扱う・治療する","おごる"],"direct":["直接の","(質問・手紙を)向ける・(道を)案内する"],"field":["野原・分野","(質問・電話を)さばく・応じる"],"move":["動く・引っ越す","措置・決断"],"operate":["手術する","営業する・運行する・(機械を)動かす"],"overlook":["見渡す","見落とす"],"position":["位置・場所","職・地位"],"reflect":["(光・姿を)映す・反射する","反映する・表す"],"sharp":["鋭い","(時刻)ちょうど"],"table":["テーブル・表","(議案を)先送りにする"],"tip":["チップ(心づけ)・先端","助言・こつ"],"window":["窓","(限られた)期間・時間帯"],"carry":["運ぶ","(商品を店で)扱う・置いている"],"lead":["率いる・導く","見込み客・手がかり"],"means":["(mean)意味する","手段・方法"],"command":["命令","(言語の)運用力"],"firm":["かたい・確固たる","会社(とくに法律・会計事務所)"],"compromise":["妥協(名詞)","(安全・質を)損なう"],"fine":["元気な・すばらしい","罰金"],"grant":["与える・認める(動詞)","補助金・助成金"],"interest":["関心・興味","利子・利息"],"last":["最後の","続く・(電池などが)もつ"],"novel":["小説","斬新な・目新しい"],"second":["2番目の・秒","(動議・意見に)賛成する"],"sound":["音","しっかりした・健全な"],"state":["州・状態","述べる・明記する"],"succeed":["成功する","(人の)後を継ぐ・後任になる"],"term":["用語","任期・期間"],"fixture":["いつもいる人・おなじみの物","(作りつけの)設備・器具"],"appointment":["(人と会う)約束・予約","任命"],"coverage":["(保険の)補償範囲","報道"],"capacity":["立場・資格(in my capacity as …)","収容能力・生産能力"],"close":["閉める・近い","(取引を)成立させる"],"bear":["クマ","(費用・責任を)負担する"],"honor":["名誉・光栄","(約束・クーポンを)守る・受け付ける"],"entertain":["楽しませる・もてなす","(提案を)検討する"],"assume":["思いこむ・推測する","(職務・責任を)引き受ける"],"land":["土地・着陸する","(契約・仕事を)勝ち取る"],"still":["まだ・それでも","(水が)炭酸なしの"],"bound":["(be bound to)きっと〜する","(bound for)〜行きの"],"clear":["はっきりした・晴れた","(税関・審査を)通過する・承認する"],"fill":["満たす・いっぱいにする","(注文を)処理する・(職を)埋める"],"plant":["植物","工場"],"measure":["測る","措置・対策"],"apply":["申しこむ","当てはまる・適用される"],"object":["物・目的","反対する(object to)"],"deliver":["配達する","(演説を)行う・(約束を)果たす"],"raise":["上げる・(資金を)集める","昇給"],"review":["批評・レビュー(名詞)","見直す・審査する"],"save":["救う・ためる","〜を除いて(=except)"],"reservation":["予約","ためらい・懸念"]};
+function poly2Ja(w){var p=w&&POLY2[w.w||w];return p?'2つの意味:① '+p[0]+' ② '+p[1]+'(例文の意味)':'';}
+function poly2Html(w){var t=w&&w.dk==='poly'?poly2Ja(w):'';return t?'<span class="small poly2">'+esc(t)+'</span>':'';}
+function polyOf(t){t=String(t||'').toLowerCase();var c=[t,t.replace(/ies$/,'y'),t.replace(/s$/,''),t.replace(/ed$/,''),t.replace(/d$/,'')];for(var i=0;i<c.length;i++)if(POLY2[c[i]])return c[i];return '';}
 var WMAP={};WORDS.forEach(function(w){WMAP[w.w]=w;});
 /* 依頼主の弱点(TOEICトレーナーの記録・11/16 時点)。[単語, 過去の最多✗, いまの✗, 覚え方(依頼主のメモ)]。単語帳の「弱点」・弱点ドリル・レキシーの「あなたの覚え方」に使う(2026-12-08) */
 var WEAK=[
@@ -3488,6 +3495,10 @@ wk4:[   /* 弱点:よく抜ける熟語(依頼主の TOEICトレーナーの記�
 ["The company offers a performance bonus on ___ of the regular salary.","top",["head","peak","side"],"on top of=〜に加えて。"]
 ]
 };
+
+/* 2026-12-16 簡単な語の別の意味(vm1・vm2)の解説に、2つの意味を足す */
+['vm1','vm2'].forEach(function(id){(P5SETS[id]||[]).forEach(function(r){var m=/\((\w+) ≈/.exec(r[0]),k=polyOf(m?m[1]:r[1]);if(!k)return;var p=POLY2[k],t=k+' の2つの意味:① '+p[0]+' ② '+p[1]+'。';
+  if(r.length>=5){r[3]+=' (Two meanings of '+k+': ① '+POLY2_EN[k]+' ② '+(WDEF[k]||'')+'.)';r[4]+=t;}else r[3]+=t;});});
 
 /* ---------- スラッシュ速読の文(SPEED) ---------- */
 var SPEED={
@@ -5067,7 +5078,7 @@ function renderWords(){
   var dks=[];WORDS.forEach(function(w){if(w.lv===lv&&dks.indexOf(w.dk)<0)dks.push(w.dk);});
   var tabs='<div class="tabs" role="tablist">'+WLV.map(function(n,i){var c=WORDS.filter(function(w){return w.lv===i;}).length,m=WORDS.filter(function(w){return w.lv===i&&s.wd[w.w]&&s.wd[w.w].box>=3;}).length;return '<button role="tab" aria-selected="'+(i===lv)+'" class="'+(i===lv?'on':'')+'" data-act="wlv" data-v="'+i+'">'+esc(n)+' '+m+'/'+c+'</button>';}).join('')+'</div>';
   var sub='<div class="tabs"><button class="'+(!dk?'on':'')+'" data-act="wdk" data-v="">すべての場面</button>'+dks.map(function(d){return '<button class="'+(d===dk?'on':'')+'" data-act="wdk" data-v="'+d+'">'+esc(WDK[d]||d)+'</button>';}).join('')+'</div>';
-  var rows=L.map(function(w){var r=s.wd[w.w];return '<div class="wrow'+(r&&r.box>=3?' m':'')+'"><span class="bx">'+(r?'復習 '+(r.box>=3?'◎':'○'.repeat(r.box+1))+(r.due<=rDay()?' ・ <b class="ng">今日</b>':''):'まだ')+'</span><b>'+esc(w.w)+'</b>'+wkTag(w.w)+'<span class="pos">'+esc(POS[w.p]||w.p)+'</span><div>'+esc(w.m)+'</div><span class="ex">'+esc(w.e)+'</span><span class="small muted">'+esc(w.j)+'</span>'+(WEAKMAP[w.w]?'<span class="small wkhook">覚え方:'+esc(WEAKMAP[w.w].h)+'</span>':'')+'</div>';}).join('');
+  var rows=L.map(function(w){var r=s.wd[w.w];return '<div class="wrow'+(r&&r.box>=3?' m':'')+'"><span class="bx">'+(r?'復習 '+(r.box>=3?'◎':'○'.repeat(r.box+1))+(r.due<=rDay()?' ・ <b class="ng">今日</b>':''):'まだ')+'</span><b>'+esc(w.w)+'</b>'+wkTag(w.w)+'<span class="pos">'+esc(POS[w.p]||w.p)+'</span><div>'+esc(w.m)+'</div>'+poly2Html(w)+'<span class="ex">'+esc(w.e)+'</span><span class="small muted">'+esc(w.j)+'</span>'+(WEAKMAP[w.w]?'<span class="small wkhook">覚え方:'+esc(WEAKMAP[w.w].h)+'</span>':'')+'</div>';}).join('');
   return o+'<div class="wide"><h2 style="color:var(--blue);font-size:20px">単語帳</h2><p class="small muted" style="margin:0">TOEIC によく出る単語・熟語 '+WORDS.length+'語。単語フラッシュで答えた単語は「復習」に入り、正解するたびに 1→2→4→8→16→32日後と、間をあけて出てきます。日数は本当の日付(カレンダー)で数えるので、毎日少しずつ開くのがいちばん効きます。◎(3回以上つづけて正解)で「覚えた」に数えます。いま覚えた単語 <b>'+wMastered()+'語</b>。</p>'+
     '<div class="exhead">'+(due.length?'<button class="btn primary" data-act="wdue">今日の復習 '+due.length+'語</button>':'<span class="small ok">今日の復習はありません</span>')+'<button class="btn" data-act="wdrill" data-v="'+lv+(dk?':'+dk:'')+'">'+esc(WLV[lv])+(dk?'・'+esc(WDK[dk]||dk):'')+'から20語のドリル</button><span class="small muted">ドリルは英語→意味と、意味→英語が交互に出ます。まちがえた語・まだの語から先に出ます。</span></div>'+
     nbReviewBox()+wkBox()+'<div class="qdr"><b class="small">単語・熟語の問題(Part 5 の形・1回10問・1問20秒)</b><div class="gbtns" style="justify-content:flex-start">'+P5VOCAB.filter(function(x){return !x.wk;}).map(function(x){return '<button class="btn sm" data-act="qdrill" data-v="'+x.id+'">'+esc(x.n)+' <span class="tiny muted">'+P5SETS[x.id].length+'問</span></button>';}).join('')+'</div>'+'<b class="small" style="display:block;margin-top:8px">熟語の照合(言いかえのペアをつなぐ・5組×3ラウンド)</b><div class="gbtns" style="justify-content:flex-start">'+PVOCAB.filter(function(x){return !x.wk;}).map(function(x){return '<button class="btn sm" data-act="pdrill" data-v="'+x.id+'">'+esc(x.n)+' <span class="tiny muted">'+PAIRS[x.id].length*5+'組</span></button>';}).join('')+'</div>'+'</div>'+
