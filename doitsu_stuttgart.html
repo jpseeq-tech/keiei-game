@@ -1081,7 +1081,7 @@ var TOWN_BLD={
   tvturm:{n:'テレビ塔',x:326,y:192,w:8,d:8,h:66,top:70}
 };
 var TOWN_U=1, TOWN_OX=0, TOWN_OY=0, TOWN_W=400, TOWN_H=240;
-var TOWN_MAN=.5;   // 町の人の大きさ(歩いている人も、立っている依頼主も同じ)
+var TOWN_MAN=.22;   // 町の人の高さ(22×この値=約4.8。2026-12-16 依頼主の方針:車とくらべて人が大きすぎたので、顔のない小さなアイコンにした。「!」の高さもこれで決まる)
 function townP(x,y,z){return [x, y-(z||0)];}
 var TOWN_RIVER=[[400,126],[378,116],[356,102],[338,86],[326,70],[316,52],[306,32],[298,14],[294,0]];   // ネッカー川(南東から北西へ流れる)
 var TOWN_ROADS=[   // [点の並び, 幅, 色, 名前の札]
@@ -1281,7 +1281,10 @@ function townMap(opt){
   // フォイアー湖のヨハネス教会
   add(208,spire(98,206,3.6,7,'#D8CCB4','#7A6A5A',7));
   // ---------- 町の人と、動くもの ----------
-  function man(x,y,o){var p=P(x,y,0);return '<g shape-rendering="crispEdges" transform="translate('+f(p[0])+' '+f(p[1])+') scale('+TOWN_MAN+') translate(-4.5 -22)">'+pxMan(0,0,o)+'</g>';}
+  /* 町の人のアイコン(2026-12-16 依頼主の方針:顔まではわからなくてよい。頭の丸+服の色の胴。白いふちで地図の上でも見える) */
+  function pIcon(o){o=o||{};var c=o.suit||'#3A6A9A',hd=o.hair||'#3a2a20';
+    return '<ellipse cx="0" cy=".1" rx="1.5" ry=".55" fill="#000" opacity=".18"/><path d="M-1.15 0v-1.9a1.15 1.15 0 0 1 2.3 0V0z" fill="'+c+'" stroke="#fff" stroke-width=".35"/><circle cx="0" cy="-3.85" r=".95" fill="'+hd+'" stroke="#fff" stroke-width=".35"/>';}
+  function man(x,y,o){var p=P(x,y,0);return '<g transform="translate('+f(p[0])+' '+f(p[1])+')">'+pIcon(o)+'</g>';}
   var ppl=(opt.people||[]).map(function(p){var c=typeof CAST!=='undefined'&&CAST[p[0]];return c?[p[1],p[2],c.o]:null;}).filter(Boolean).concat(opt.crowd||[]);
   if(opt.me)ppl.push(opt.me);
   ppl.forEach(function(p){add(p[1]+.05,man(p[0],p[1],Object.assign({},p[2])));});
@@ -1289,7 +1292,7 @@ function townMap(opt){
   function mover(pts,dur,beg,svg,rot){var d='M'+pts.map(function(p){return f(p[0])+' '+f(p[1]);}).join(' L');
     return '<g class="mv" aria-hidden="true"><animateMotion path="'+d+'" dur="'+dur+'s" begin="-'+beg+'s" repeatCount="indefinite"'+(rot?' rotate="auto"':'')+'/><animate attributeName="opacity" values="0;1;1;0" keyTimes="0;.05;.95;1" dur="'+dur+'s" begin="-'+beg+'s" repeatCount="indefinite"/>'+svg+'</g>';}
   var LK=[{hair:'#3a2a20',hs:'bob',fem:true,suit:'#E07050'},{hair:'#282828',hs:'part',suit:'#3A6A9A'},{hair:'#d0d0d0',hs:'bun',fem:true,suit:'#8a6a9a',cardigan:true},{hair:'#4a3020',hs:'crew',suit:'#5a7a3a',cap:'#1E3A6A'},{hair:'#c8a040',hs:'pony',fem:true,suit:'#2A8C7A'},{hair:'#5a3a20',hs:'spiky',suit:'#E0A800'}];
-  function walkerW(o){return '<g class="wkb" shape-rendering="crispEdges"><g transform="scale('+TOWN_MAN+') translate(-4.5 -22)">'+pxMan(0,0,Object.assign({noSh:false},o))+'</g></g>';}
+  function walkerW(o){return '<g class="wkb">'+pIcon(o)+'</g>';}
   var tram='<rect x="-6" y="-1.6" width="12" height="3.2" rx="1" fill="#F2C200" stroke="#8A7000" stroke-width=".3"/><rect x="-5" y="-.9" width="10" height="1.2" fill="#3A4A5A"/>';
   function car(c){return '<rect x="-2.4" y="-1.2" width="4.8" height="2.4" rx=".8" fill="'+c+'" stroke="'+shade(c,.6)+'" stroke-width=".25"/><rect x=".2" y="-1" width="1.4" height="2" fill="#CFE3F2"/>';}
   var train='<rect x="-9" y="-1.4" width="18" height="2.8" rx="1" fill="#E8E8E8" stroke="#8A8A8A" stroke-width=".3"/><rect x="-9" y="-.5" width="18" height=".8" fill="#C8161D"/>';
@@ -1558,7 +1561,7 @@ function lectHtml(o){   // o:{ch:分野, deck, i, who:話す人の id, whoN:名�
 /* --- メイン画面の舞台:地図の上の依頼主(人物は地図の絵に、「!」は押せるボタンとして上にかさねる) --- */
 /* 依頼主の立つ場所(2026-12-06 依頼主の方針:車道に立たせない。奥の列は建物の前の歩道 y≒7.35、工業地域は建物と道のあいだ、商店街は遊歩道 y=17.2) */
 /* 依頼主の立つ場所(2026-12-16 シュトゥットガルトの地図:建物の南(手前)の歩道。同じ建物に何人かいるときは横にずらす。広場は広場の中) */
-function pinSpot(b,k,n){var B=TOWN_BLD[b];if(!B)return null;var off=(k-(n-1)/2)*7,x=B.x+B.w*.5+off,y=B.y+B.d+4;
+function pinSpot(b,k,n){var B=TOWN_BLD[b];if(!B)return null;var off=(k-(n-1)/2)*4.5,x=B.x+B.w*.5+off,y=B.y+B.d+3;
   if(b==='wasen')y=B.y+B.d*.75;
   return [x,y];}
 /* list=[{who, b(建物), items:[{act,v,col,t(題),sub,tag,lbl,sp}]}]、more=ほかの町の人 [[人物id,x,y]]、me=[x,y,見た目]、self={b:自分の職場の建物,hot:イベントあり,label}
@@ -4022,7 +4025,7 @@ function renderMap(){
   evCheck();var td=todayMissions(), due=dueList(), wd=wDue();
   var byW={},list=[];td.forEach(function(m){if(!byW[m.who]){byW[m.who]={who:m.who,b:HOME[m.who]||SELF_BLD,items:[]};list.push(byW[m.who]);}byW[m.who].items.push({act:'mis',v:m.id,col:m.ch==='boss'?'#C8161D':CH[m.ch].col,t:m.t,sub:(m.side?LG('サイドストーリー','Side story')+' ・ ':'')+GAMES[m.g].n,tag:(m.side?sideTag():'')+chTag(m.ch)});});
   evPin(list);bossPin(list);
-  var pl=pinLayer(list,[],[TOWN_BLD[SELF_BLD].x+TOWN_BLD[SELF_BLD].w-1.5,TOWN_BLD[SELF_BLD].y+TOWN_BLD[SELF_BLD].d+4,myLook()],{b:SELF_BLD,hot:!!evOpen(),label:evOfficeLabel()});   // 自分は事務所の前の歩道
+  var pl=pinLayer(list,[],[TOWN_BLD[SELF_BLD].x+TOWN_BLD[SELF_BLD].w-1.5,TOWN_BLD[SELF_BLD].y+TOWN_BLD[SELF_BLD].d+3,myLook()],{b:SELF_BLD,hot:!!evOpen(),label:evOfficeLabel()});   // 自分は事務所の前の歩道
   var town=townScene({},{crowd:pl.people})+pl.svg+pl.pins;
   var st=hubStage();
   var lect='';
