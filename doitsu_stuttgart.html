@@ -616,6 +616,7 @@ details.hmore[open]>summary{margin-bottom:8px}
 .hseg{cursor:pointer;font:inherit;text-align:left;border:1px solid transparent;border-radius:4px;background:transparent;padding:2px 6px;color:#1A1A1A;line-height:1.5}
 .hrow.tb .hseg{border-color:#E4DECC;background:#fff}
 .hrow.th .hseg{background:#F4EFE2;font-weight:800;cursor:default}
+.hseg.ro{cursor:default}.hseg.ro:hover{border-color:transparent;background:transparent}.hrow.tb .hseg.ro:hover{border-color:#E4DECC;background:#fff}
 .hseg:hover:not(:disabled),.hseg:focus-visible{border-color:#6A4AB0;background:#F1ECFA;outline:none}
 .hseg.ok{background:#CDEED8!important;border-color:var(--green)!important;font-weight:800}
 .hseg.ng{background:var(--redbg)!important;border-color:var(--red)!important}
@@ -4070,8 +4071,8 @@ function officeIso(){
       K.add(2.6,2.0,K.man(2.6,2.0,CAST.hoelzle.o));
       K.add(5.2,3.1,K.man(5.9,3.15,Object.assign({},kitLook(),{sit:true,stool:true,noSh:true})));
       K.desk(4.6,3.5,2.7,1.2);K.pc(6.3,3.55);jpBookArt(K);
-      if(F.coffee)K.coffee(4.75,3.6);
-      if(F.watch)K.add(5.8,4.6,K.box(5.5,4.3,.72,.3,.3,.06,'#E8ECF0'));
+      if(F.coffee)K.add(7.35,4.72,K.box(4.75,3.6,.72,.35,.3,.4,'#2E3640')+K.box(4.83,3.9,.74,.18,.02,.14,'#C8161D'));
+      if(F.watch)K.add(7.35,4.8,K.box(5.55,4.25,.72,.3,.3,.06,'#E8ECF0'));
       K.add(8.7,2.2,K.robo(8.7,2.2));
       if(F.kohai){K.add(12.3,6.2,K.man(13.0,6.25,Object.assign({},CAST.lena.o,{sit:true,stool:true,noSh:true})));K.desk(11.9,6.6,2.4,1.1);}
       return o;}});
@@ -5647,6 +5648,29 @@ function pqPick(st){var L=st.items.slice(0,st.log.length),D=L.filter(function(it
 function jpBookAct(){var A=jpArc();if(!A||!s)return null;var left=A.eps.filter(function(id){return !s.ms[id];}).length;
   return {x:5.15,y:4.25,z:.85,edge:'top',label:'📘 着任までの物語'+(left?'(のこり'+left+'話)':''),act:'stage',v:'japan',col:'#2A4A7A',tip:'辞令から出国までの日本(下町の地図)の物語'};}
 function jpBookArt(K){K.add(7.35,4.75,K.box(4.85,4.05,.72,.62,.42,.05,'#F2EEE4')+K.box(4.85,4.05,.77,.62,.42,.04,'#2A4A7A'));}   // 机の上の青い本(机より手前の深さで描く。机の天板に隠れないように)
+/* ===== 2026-12-17 依頼主の依頼:日本の話の「さがし読み」は、表のマスを全部押せて選択肢が多すぎた(12〜18個)。4択にしぼる =====
+   lv.four のとき:表は読むだけ(押せない)、答えは問いの下の4つのボタン(正解のマス+同じ列のほかのマス3つ。足りなければほかの列から)。
+   ボタンは data-act="gh" data-v=マスのid なので、判定・まちがい帳(h:)・テストの解き方は、ふつうのさがし読みと同じ。日本の話のさがし読みには、自動で lv.four をつける */
+SIDE_ARCS.forEach(function(A){if(!A.jp)return;A.eps.forEach(function(id){var m=MISSION[id];if(m&&m.g==='hunt')m.lv.four=1;});});
+function huntOpts(st){st.opt=st.opt||{};if(st.opt[st.i])return st.opt[st.i];var q=st.qs[st.i],p=q[1].split('.'),col=+p[1],ans=GAMES.hunt.cellT(st,q[1]),same=[],other=[];
+  var seen={};seen[ans]=1;   // 同じ文のマスは1つだけ(同じ列に同じ文があっても4つにする)
+  st.R.forEach(function(r,ri){if(!r.c||r.th)return;r.c.forEach(function(c,ci){var id=ri+'.'+ci;if(id===q[1]||!c)return;(ci===col?same:other).push(id);});});
+  var pick=[];function take(L){shuf(L).forEach(function(id){var t=GAMES.hunt.cellT(st,id);if(pick.length<3&&!seen[t]){seen[t]=1;pick.push(id);}});}take(same);take(other);
+  return (st.opt[st.i]=shuf([q[1]].concat(pick)));}
+(function(H){var view=H.view,rules=H.rules;
+  H.rules=function(lv){if(!lv.four)return rules.call(this,lv);return ['上に問いが出ます。下の書類(表)を読んで、答えを4つの中から選びます。','全部を読む必要はありません。問いの中の言葉を手がかりに、表の見出しや列をたどって拾い読みします。',
+    slowMode()?'じっくりモード:時間制限なし。':'1問あたり '+Math.round(lv.sec*timeMul())+'秒。まちがえるか時間切れでライフが1つ減ります。','全部で '+HUNT[lv.d].qs.length+'問。ミスなし★3、1回★2、2回以上★1。キーボードの 1〜4 でも選べます。'];};
+  H.view=function(st){if(!st.lv.four)return view.call(this,st);var D=st.D,q=st.qs[st.i],O=huntOpts(st),self=this;
+    var o='<div class="hq"><span class="fl">問い '+(st.i+1)+' / '+st.qs.length+'</span>'+esc(q[0])+'</div>'+(st.slow?'':'<div class="tbar" aria-hidden="true"><i id="g-bar" style="width:'+Math.max(0,st.t/(st.lv.sec*timeMul())*100)+'%"></i></div>');
+    o+='<div class="bins">'+O.map(function(id,j){return '<button class="bin" data-act="gh" data-v="'+id+'"><span class="tiny muted">'+(j+1)+'</span> '+esc(self.cellT(st,id))+'</button>';}).join('')+'</div>';
+    o+='<div class="hdoc"><div class="hk">'+esc(D.k)+'</div>'+(D.t?'<div class="hh">'+esc(D.t)+'</div>':'');
+    st.R.forEach(function(r,ri){
+      if(r.h!=null){o+='<div class="hh" style="font-size:'+(r.lv===2?14:17)+'px">'+esc(r.h)+'</div>';return;}
+      o+='<div class="hrow'+(r.tb?' tb':'')+(r.th?' th':'')+'"'+(r.tb?' style="--cols:repeat('+r.c.length+',minmax(0,1fr))"':'')+'>'+r.c.map(function(c,ci){var id=ri+'.'+ci;
+        return '<span class="hseg ro'+(st.okC===id?' ok':st.ngC===id?' ng':'')+'">'+esc(c)+'</span>';}).join('')+'</div>';});
+    return o+'</div>';};
+  H.key=function(st,k){if(!st.lv.four||!/^[1-4]$/.test(k))return false;var O=huntOpts(st),id=O[+k-1];if(id==null)return false;this.act(st,'gh',id);return true;};
+})(GAMES.hunt);
 SIDE_ARCS.forEach(function(A){A.eps.forEach(function(id,i){if(MISSION[id])MISSION[id].side={arc:A.id,ep:i+1,n:A.eps.length};});});
 for(var qi=QLIST.length-1;qi>=0;qi--){var qm=MISSION[QS[QLIST[qi]].mid];if(qm&&qm.side)QLIST.splice(qi,1);}   // 2026-12-16 サイドストーリーの問題は模試などに出さない
 function sideArc(id){return SIDE_ARCS.filter(function(A){return A.id===id;})[0]||null;}
