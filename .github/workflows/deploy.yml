@@ -1,0 +1,48 @@
+name: Deploy to S3 + CloudFront
+
+# 経営ゲームの公開(選定ツールと同じ形)。main へ push すると S3 へ写し、CloudFront の古い写しを消す。
+# 置き場所は GitHub のリポジトリ変数 S3_BUCKET・CF_DISTRIBUTION_ID、鍵はシークレット AWS_ACCESS_KEY_ID・AWS_SECRET_ACCESS_KEY。
+# 変数がまだ無いあいだは何もしない。
+on:
+  push:
+    branches: [main]
+  workflow_dispatch:
+
+jobs:
+  deploy:
+    runs-on: ubuntu-latest
+    if: vars.S3_BUCKET != ''
+    steps:
+      - uses: actions/checkout@v4
+
+      # どのページにも「検索に出さない」の札があることを確かめる(無ければ送らない)
+      - name: Check noindex
+        run: |
+          status=0
+          for f in *.html; do
+            grep -q '<meta name="robots" content="noindex' "$f" || { echo "noindex なし: $f"; status=1; }
+          done
+          exit $status
+
+      - name: Configure AWS credentials
+        uses: aws-actions/configure-aws-credentials@v4
+        with:
+          aws-access-key-id: ${{ secrets.AWS_ACCESS_KEY_ID }}
+          aws-secret-access-key: ${{ secrets.AWS_SECRET_ACCESS_KEY }}
+          aws-region: ap-northeast-1
+
+      - name: Sync to S3
+        run: |
+          aws s3 sync . "s3://${{ vars.S3_BUCKET }}" \
+            --delete \
+            --exclude ".git/*" \
+            --exclude ".github/*" \
+            --exclude "README.md" \
+            --exclude ".nojekyll" \
+            --exclude ".DS_Store"
+
+      - name: Invalidate CloudFront cache
+        run: |
+          aws cloudfront create-invalidation \
+            --distribution-id "${{ vars.CF_DISTRIBUTION_ID }}" \
+            --paths "/*"
